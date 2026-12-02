@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import Search from '../../components/Search.astro';
+import { loadData } from '../../lib/data';
+const { counties } = loadData();
+---
+<Base title="Find a Property Inventory Clerk by County | Property Inventory Direct"
+  description="Browse independent property inventory clerks by county and town across England and Wales.">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> › Find a clerk</div>
+      <h1>Find a property inventory clerk</h1>
+      <p>Search by town or postcode, or browse by county.</p>
+      <div style="margin-top:20px"><Search /></div>
+    </div>
+  </div>
+  <section>
+    <div class="wrap">
+      <ul class="county-list">
+        {counties.map((c) => <li><a href={`/property-inventory/${c.slug}/`}>{c.name}</a> <span class="muted">({c.places.length})</span></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

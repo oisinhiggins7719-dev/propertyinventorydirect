@@ -1,0 +1,69 @@
+---
+interface Props { placeholder?: string }
+const { placeholder = 'Enter a town, area or postcode, e.g. York or YO24' } = Astro.props;
+---
+<div class="search" data-search>
+  <input type="search" autocomplete="off" aria-label="Search by town or postcode" placeholder={placeholder} />
+  <ul hidden></ul>
+</div>
+<script>
+  type Index = { p: [string, string, string][]; d: Record<string, string> };
+  let index: Index | null = null;
+  async function load() {
+    if (!index) index = await (await fetch('/search-index.json')).json();
+    return index!;
+  }
+  for (const box of document.querySelectorAll<HTMLElement>('[data-search]')) {
+    const input = box.querySelector('input')!;
+    const list = box.querySelector('ul')!;
+    let active = -1;
+    const render = (items: { label: string; sub: string; url: string }[]) => {
+      list.innerHTML = '';
+      active = -1;
+      for (const it of items) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = it.url;
+        a.textContent = it.label + ' ';
+        const s = document.createElement('small');
+        s.textContent = it.sub;
+        a.append(s);
+        li.append(a);
+        list.append(li);
+      }
+      list.hidden = items.length === 0;
+    };
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      if (q.length < 2) return render([]);
+      const { p, d } = await load();
+      const out: { label: string; sub: string; url: string }[] = [];
+      const pc = q.toUpperCase().replace(/\s+/g, ' ').split(' ')[0];
+      if (/^[A-Z]{1,2}\d/.test(pc)) {
+        const exact = d[pc];
+        if (exact) out.push({ label: pc, sub: 'postcode district', url: exact });
+        for (const k of Object.keys(d)) {
+          if (out.length >= 6) break;
+          if (k !== pc && k.startsWith(pc)) out.push({ label: k, sub: 'postcode district', url: d[k] });
+        }
+      }
+      const starts = p.filter(([n]) => n.toLowerCase().startsWith(q));
+      const contains = p.filter(([n]) => !n.toLowerCase().startsWith(q) && n.toLowerCase().includes(q));
+      for (const [n, c, u] of [...starts, ...contains].slice(0, 8 - out.length)) out.push({ label: n, sub: c, url: u });
+      render(out);
+    });
+    input.addEventListener('keydown', (e) => {
+      const links = [...list.querySelectorAll('a')];
+      if (!links.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        active = (active + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+        links.forEach((l, i) => l.classList.toggle('on', i === active));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        location.href = links[Math.max(active, 0)].href;
+      }
+    });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target as Node)) list.hidden = true; });
+  }
+</script>

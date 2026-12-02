@@ -1,12 +1,18 @@
 ---
+import '../styles/global.css';
+import { loadData } from '../lib/data';
+
 interface Props {
   title: string;
   description: string;
   canonical?: string;
-  noindex?: boolean;
+  schema?: object;
 }
-const { title, description, canonical, noindex = false } = Astro.props;
+const { title, description, canonical, schema } = Astro.props;
 const url = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
+// Pre-launch: every page stays out of search engines until the unique town content is in.
+const PRE_LAUNCH = true;
+const { counties } = loadData();
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -16,15 +22,46 @@ const url = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {PRE_LAUNCH && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content="Property Inventory Direct" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
   <body>
+    {PRE_LAUNCH && <div class="preview-banner">Preview site: content and clerk listings are still being added.</div>}
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="none" stroke="#f2a11f" stroke-width="2.4" stroke-linejoin="round"/><path d="m10.5 19 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Property Inventory Direct
+        </a>
+        <nav class="nav">
+          <a href="/property-inventory/">Find a clerk</a>
+          <a href="/how-it-works/">How it works</a>
+          <a class="btn small" href="/for-clerks/">For clerks</a>
+        </nav>
+      </div>
+    </header>
     <slot />
+    <footer class="site-foot">
+      <div class="wrap cols">
+        <div>
+          <h4>Property Inventory Direct</h4>
+          <p>Independent, accredited inventory clerks across the UK. Book your local clerk directly: no agency fees, no commission.</p>
+          <p><a href="/for-clerks/">Claim your area</a> · <a href="/how-it-works/">How it works</a></p>
+        </div>
+        <div style="grid-column: span 2">
+          <h4>Find a clerk by county</h4>
+          <ul>
+            {counties.map((c) => <li><a href={`/property-inventory/${c.slug}/`}>{c.name}</a></li>)}
+          </ul>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

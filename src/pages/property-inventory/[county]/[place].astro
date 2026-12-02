@@ -1,0 +1,121 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../../layouts/Base.astro';
+import { loadData, territoryOf, nearbyPlaces, fmt, type Place } from '../../../lib/data';
+
+export function getStaticPaths() {
+  return loadData().places.map((p) => ({ params: { county: p.countySlug, place: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Place };
+const t = territoryOf(p);
+const others = t.places.filter((x) => x !== p);
+const nearby = nearbyPlaces(p, 6);
+const isNb = p.kind === 'neighbourhood';
+
+// Unique, hand-written content per page lives in data/content/<county>/<place>.html once written.
+const contentFile = path.resolve(process.cwd(), 'data/content', p.countySlug, `${p.slug}.html`);
+const content = fs.existsSync(contentFile) ? fs.readFileSync(contentFile, 'utf8') : null;
+
+const typeLine = p.name === p.county ? p.name : `${p.name}, ${p.county}`;
+const title = `Property Inventory Clerk in ${p.name} | Check-ins, Check-outs & Inventories`;
+const description = `Independent, accredited inventory clerk covering ${p.name}${isNb ? '' : ` and ${t.districts.slice(0, 4).join(', ')}`}. Inventories, check-ins and check-outs booked direct, with no agency fees.`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://propertyinventorydirect.co.uk/' },
+    { '@type': 'ListItem', position: 2, name: p.county, item: `https://propertyinventorydirect.co.uk/property-inventory/${p.countySlug}/` },
+    { '@type': 'ListItem', position: 3, name: p.name, item: `https://propertyinventorydirect.co.uk${p.url}` },
+  ],
+};
+---
+<Base title={title} description={description} schema={schema}>
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › <a href={`/property-inventory/${p.countySlug}/`}>{p.county}</a> › {p.name}</div>
+      <h1>Property inventory clerk in {p.name}</h1>
+      <p>Inventories, check-ins, check-outs and mid-term inspections across {typeLine}, by an independent, accredited local clerk.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap layout">
+      <main>
+        <h2>{p.name}'s rental market</h2>
+        <div class="stats">
+          <div class="stat"><b>{fmt(p.privateRented)}</b><span>privately rented homes</span></div>
+          <div class="stat"><b>{p.prsPct}%</b><span>of households rent privately</span></div>
+          {p.flatsPct > 0 && <div class="stat"><b>{p.flatsPct}%</b><span>of homes are flats</span></div>}
+          {p.studentPct > 0 && <div class="stat"><b>{p.studentPct}%</b><span>of adults are full-time students</span></div>}
+        </div>
+        <p class="muted" style="font-size:14px">Source: Census 2021, Office for National Statistics.</p>
+
+        {content ? (
+          <div set:html={content} />
+        ) : (
+          <div class="placeholder">
+            <p><b>Local guide coming soon.</b> This page will carry a guide written specifically for {p.name}: the kind of rented homes here, what tends to come up at check-out, local licensing rules, and what to expect from an inventory in {p.name}.</p>
+          </div>
+        )}
+
+        <h2 style="margin-top:36px">What an inventory clerk covers</h2>
+        <div class="grid three">
+          <div class="card"><h3>Inventory and check-in</h3><p>A written and photographic record of the property's condition, contents and cleanliness at the start of the tenancy.</p></div>
+          <div class="card"><h3>Check-out</h3><p>A room-by-room comparison against the check-in, separating fair wear and tear from damage.</p></div>
+          <div class="card"><h3>Mid-term inspection</h3><p>A visit during the tenancy to catch maintenance issues and confirm the property is being looked after.</p></div>
+        </div>
+
+        {others.length > 0 && (
+          <>
+            <h2 style="margin-top:36px">Also covered by the {p.name} clerk</h2>
+            <ul class="place-list">{others.map((o) => <li><a href={o.url}>{o.name}</a></li>)}</ul>
+          </>
+        )}
+
+        <h2 style="margin-top:36px">Nearby areas</h2>
+        <ul class="place-list nearby">
+          {nearby.map(({ p: n, d }) => <li><a href={n.url}>{n.name}</a> <span class="muted">{d.toFixed(0)} km</span></li>)}
+        </ul>
+      </main>
+
+      <aside class="side">
+        <div class="status open">
+          <span class="tag amber">Area available</span>
+          <h3 style="margin-top:8px">No clerk listed for {p.name} yet</h3>
+          <p style="margin:0 0 12px">Send your details below and we'll put you in touch with an accredited clerk who covers {p.name}.</p>
+        </div>
+        <div class="card" id="request">
+          <h3>Request a clerk</h3>
+          <form class="enquiry" data-enquiry data-place={p.url}>
+            <label>Property postcode<input name="postcode" required autocomplete="postal-code" /></label>
+            <label>Type of visit
+              <select name="visit"><option>Inventory and check-in</option><option>Check-out</option><option>Mid-term inspection</option><option>Not sure yet</option></select>
+            </label>
+            <label>Bedrooms<select name="beds"><option>Studio</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></label>
+            <label>Your email<input type="email" name="email" required autocomplete="email" /></label>
+            <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" /></label>
+            <button class="btn" type="submit">Send request</button>
+            <p class="muted" style="font-size:13px;margin:0" data-msg hidden></p>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Inventory clerk in this area?</h3>
+          <p style="margin:0 0 12px">The {t.name} area ({fmt(t.privateRented)} rented homes) is available. Claim it free for your first 12 months.</p>
+          <a class="btn small" href={`/claim/${t.id}/`}>Claim {t.name}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <div class="mobile-bar"><a class="btn" href="#request">Request a clerk</a></div>
+</Base>
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry]')) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+      msg.hidden = false;
+      msg.textContent = 'Preview site: enquiries open at launch.';
+    });
+  }
+</script>
