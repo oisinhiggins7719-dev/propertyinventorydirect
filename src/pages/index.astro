@@ -3,7 +3,14 @@ import Base from '../layouts/Base.astro';
 import Search from '../components/Search.astro';
 import CoverageMap from '../components/CoverageMap.astro';
 import RegionBrowse from '../components/RegionBrowse.astro';
-import { Search as SearchIcon, Phone, FileText, Scale, BadgeCheck, House, ShieldCheck, MapPin, PoundSterling } from '@lucide/astro';
+import TagTicker from '../components/TagTicker.astro';
+import FloorPlan from '../components/art/FloorPlan.astro';
+import StepFind from '../components/art/StepFind.astro';
+import StepContact from '../components/art/StepContact.astro';
+import StepReport from '../components/art/StepReport.astro';
+import Compare from '../components/art/Compare.astro';
+import Keys from '../components/art/Keys.astro';
+import { ShieldCheck, MapPin, PoundSterling } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
 const { counties, places, territories } = loadData();
 const prs = territories.reduce((s, t) => s + t.privateRented, 0);
@@ -13,6 +20,7 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
   description="Find independent, vetted property inventory clerks across the UK and book them directly. No agency fees, no commission: the clerk keeps 100% of the fee."
 >
   <div class="hero">
+    <FloorPlan />
     <div class="wrap">
       <h1>Find an independent inventory clerk near you</h1>
       <p>Check-ins, check-outs, inventories and mid-term inspections by local professionals. Contact them directly: no agency in the middle, no booking fees.</p>
@@ -24,15 +32,16 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
       </div>
     </div>
   </div>
+  <TagTicker />
 
-  <section>
+  <section class="steps-sec">
     <div class="wrap">
       <h2>How it works</h2>
-      <div class="grid three">
-        <div class="card"><div class="icon amber"><SearchIcon size={26} /></div><h3>1. Find your area</h3><p>Search by town or postcode. Every area is covered by one vetted local clerk.</p></div>
-        <div class="card"><div class="icon amber"><Phone size={26} /></div><h3>2. Contact the clerk</h3><p>Call, email or send a request. You agree the date and price with them directly.</p></div>
-        <div class="card"><div class="icon amber"><FileText size={26} /></div><h3>3. Get your report</h3><p>A detailed, photographic report: the evidence deposit schemes rely on if there is a dispute.</p></div>
-      </div>
+      <ol class="steps">
+        <li><StepFind /><h3>Find your area</h3><p>Search by town or postcode. Every area is covered by one vetted local clerk.</p></li>
+        <li><StepContact /><h3>Contact the clerk</h3><p>Call, email or send a request. You agree the date and price with them directly.</p></li>
+        <li><StepReport /><h3>Get your report</h3><p>A detailed, photographic report: the evidence deposit schemes rely on if there is a dispute.</p></li>
+      </ol>
     </div>
   </section>
 
@@ -50,17 +59,19 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
     <div class="wrap">
       <h2>Why use an independent clerk?</h2>
       <p class="lead">An inventory by an independent clerk carries far more weight at a deposit dispute than one done by the landlord or agent. TDS, DPS and mydeposits all rely on the check-in report as the starting evidence.</p>
-      <div class="grid three" style="margin-top:20px">
-        <div class="card"><div class="icon"><Scale size={26} /></div><h3>Impartial</h3><p>The clerk works for neither side, so the report stands up when the deposit is contested.</p></div>
-        <div class="card"><div class="icon"><BadgeCheck size={26} /></div><h3>Vetted</h3><p>We check every clerk's sample report, pricing and insurance before their listing goes live.</p></div>
-        <div class="card"><div class="icon"><House size={26} /></div><h3>Local</h3><p>Clerks know the housing in their patch, from period terraces to new-build flats.</p></div>
+      <Compare />
+      <div class="why">
+        <div><h3><span class="dot green"></span>Impartial</h3><p>The clerk works for neither side, so the report stands up when the deposit is contested.</p></div>
+        <div><h3><span class="dot blue"></span>Vetted</h3><p>We check every clerk's sample report, pricing and insurance before their listing goes live.</p></div>
+        <div><h3><span class="dot amber"></span>Local</h3><p>Clerks know the housing in their patch, from period terraces to new-build flats.</p></div>
       </div>
     </div>
   </section>
 
 
-  <section class="alt">
+  <section class="clerk-cta">
     <div class="wrap">
+      <Keys />
       <h2>Are you an inventory clerk?</h2>
       <p class="lead">Claim your area: one vetted clerk per area, every enquiry comes straight to you, and the first year is free.</p>
       <p><a class="btn" href="/for-clerks/">See how it works for clerks</a></p>

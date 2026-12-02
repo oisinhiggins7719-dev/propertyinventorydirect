@@ -1,0 +1,48 @@
+---
+// Blueprint-style floor plan with numbered photo markers, as a clerk would mark photos in an inventory.
+// Decorative only.
+---
+<svg class="floorplan" viewBox="0 0 900 520" aria-hidden="true" focusable="false">
+  <g class="walls" fill="none" stroke-linecap="square">
+    <!-- outer walls -->
+    <path d="M60 60 H840 V460 H60 Z" stroke-width="9"/>
+    <!-- internal walls -->
+    <path d="M360 60 V250 M360 300 V460 M60 250 H200 M250 250 H360 M360 230 H560 M610 230 H840 M600 230 V330 M600 380 V460" stroke-width="5"/>
+  </g>
+  <g class="doors" fill="none" stroke-width="2">
+    <path d="M200 250 A50 50 0 0 1 250 200"/><line x1="250" y1="250" x2="250" y2="200"/>
+    <path d="M360 250 A50 50 0 0 0 410 300"/><line x1="360" y1="300" x2="410" y2="300"/>
+    <path d="M560 230 A50 50 0 0 0 610 180"/><line x1="610" y1="230" x2="610" y2="180"/>
+    <path d="M600 330 A50 50 0 0 1 650 380"/><line x1="600" y1="380" x2="650" y2="380"/>
+  </g>
+  <g class="windows" stroke-width="3">
+    <path d="M120 56 H280 M120 64 H280 M460 56 H700 M460 64 H700 M836 300 V420 M844 300 V420 M140 456 H300 M140 464 H300 M56 320 V420 M64 320 V420"/>
+  </g>
+  <g class="fittings" fill="none" stroke-width="2">
+    <rect x="390" y="80" width="150" height="40" rx="3"/><circle cx="420" cy="100" r="11"/><circle cx="455" cy="100" r="11"/>
+    <rect x="650" y="390" width="90" height="50" rx="20"/><rect x="760" y="250" width="60" height="110" rx="25"/>
+    <rect x="90" y="90" width="150" height="90" rx="10"/><rect x="100" y="285" width="200" height="120" rx="6"/>
+  </g>
+  <g class="labels" font-size="17" font-family="inherit">
+    <text x="210" y="225" text-anchor="middle">Lounge</text>
+    <text x="460" y="180" text-anchor="middle">Kitchen</text>
+    <text x="720" y="150" text-anchor="middle">Bedroom 1</text>
+    <text x="230" y="440" text-anchor="middle">Bedroom 2</text>
+    <text x="480" y="400" text-anchor="middle">Hall</text>
+    <text x="720" y="300" text-anchor="middle">Bathroom</text>
+  </g>
+  <g class="dims" font-size="13">
+    <path d="M60 30 H840 M60 24 V36 M840 24 V36" stroke-width="1.5"/>
+    <text x="450" y="22" text-anchor="middle">9.75 m</text>
+  </g>
+  <g class="markers" font-size="15" font-weight="700" text-anchor="middle">
+    <g class="m red"><circle cx="150" cy="150" r="17"/><text x="150" y="155">1</text></g>
+    <g class="m amber"><circle cx="300" cy="120" r="17"/><text x="300" y="125">2</text></g>
+    <g class="m blue"><circle cx="500" cy="150" r="17"/><text x="500" y="155">3</text></g>
+    <g class="m green"><circle cx="680" cy="110" r="17"/><text x="680" y="115">4</text></g>
+    <g class="m amber"><circle cx="790" cy="190" r="17"/><text x="790" y="195">5</text></g>
+    <g class="m blue"><circle cx="690" cy="420" r="17"/><text x="690" y="425">6</text></g>
+    <g class="m green"><circle cx="460" cy="350" r="17"/><text x="460" y="355">7</text></g>
+    <g class="m red"><circle cx="160" cy="350" r="17"/><text x="160" y="355">8</text></g>
+  </g>
+</svg>

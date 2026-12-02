@@ -1,0 +1,12 @@
+---
+// A strip of key tags drifting across the page; pauses for people who prefer reduced motion.
+const items = [
+  ['No commission', 'red'], ['Book direct with the clerk', 'amber'], ['Sample reports checked', 'blue'], ['One clerk per area', 'green'],
+  ['England, Scotland, Wales and NI', 'amber'], ['Insurance checked', 'red'], ['No booking fees', 'blue'], ['Local, independent clerks', 'green'],
+];
+---
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    {[0, 1].map(() => items.map(([t, c]) => <span class={`ktag ${c}`}><i></i>{t}</span>))}
+  </div>
+</div>
