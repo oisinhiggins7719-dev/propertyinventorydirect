@@ -205,6 +205,6 @@ form.card { text-align: left; }
 .band-sub { margin: 0 auto 12px !important; }
 
 /* Written local guide on town pages */
-.local-guide { margin-top: 28px; }
+.local-guide { margin-top: 28px; text-align: center; }
 .local-guide h2 { margin-top: 32px; }
 .local-guide p { max-width: 68ch; margin-left: auto; margin-right: auto; line-height: 1.65; }
