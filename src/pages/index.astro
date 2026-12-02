@@ -10,6 +10,10 @@ import StepContact from '../components/art/StepContact.astro';
 import StepReport from '../components/art/StepReport.astro';
 import Compare from '../components/art/Compare.astro';
 import Keys from '../components/art/Keys.astro';
+import VettedBadge from '../components/art/VettedBadge.astro';
+import { MapPin as Pin } from '@lucide/astro';
+const popular = ['Greater London', 'Greater Manchester', 'West Midlands', 'West Yorkshire', 'Glasgow', 'Edinburgh', 'Merseyside', 'Bristol', 'Belfast', 'North Yorkshire']
+  .map((n) => counties.find((c) => c.name === n)).filter(Boolean);
 import { ShieldCheck, MapPin, PoundSterling } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
 const { counties, places, territories } = loadData();
@@ -22,9 +26,13 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
   <div class="hero">
     <FloorPlan />
     <div class="wrap">
+      <VettedBadge />
       <h1>Find an independent inventory clerk near you</h1>
       <p>Check-ins, check-outs, inventories and mid-term inspections by local professionals. Contact them directly: no agency in the middle, no booking fees.</p>
       <Search />
+      <div class="popular" aria-label="Popular areas">
+        {popular.map((c) => <a class="pill" href={`/property-inventory/${c!.slug}/`}><Pin size={15} />{c!.name}</a>)}
+      </div>
       <div class="trust">
         <span><ShieldCheck size={18} /> Sample reports and insurance checked</span>
         <span><MapPin size={18} /> One vetted clerk per area</span>
@@ -71,10 +79,14 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
 
   <section class="clerk-cta">
     <div class="wrap">
-      <Keys />
-      <h2>Are you an inventory clerk?</h2>
-      <p class="lead">Claim your area: one vetted clerk per area, every enquiry comes straight to you, and the first year is free.</p>
-      <p><a class="btn" href="/for-clerks/">See how it works for clerks</a></p>
+      <div class="promo">
+        <div class="promo-text">
+          <h2>Inventory clerk? Your area is free for 12 months.</h2>
+          <p>One clerk per area. Every landlord and agent who searches for an inventory there comes straight to you, with no commission.</p>
+          <a class="btn white" href="/for-clerks/">Claim your area</a>
+        </div>
+        <Keys />
+      </div>
     </div>
   </section>
 </Base>
