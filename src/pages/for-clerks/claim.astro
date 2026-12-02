@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadData } from '../../lib/data';
+const territories = [...loadData().territories].sort((a, b) => a.name.localeCompare(b.name));
+const bodies = ['AIIC', 'TDS Academy', 'Propertymark (ARLA)', 'Other (please give details)'];
+const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 'Inventory make', 'Interim inspection'];
+---
+<Base title="Claim Your Area | Property Inventory Direct"
+  description="Apply to become the listed inventory clerk for your area. First 12 months free.">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › Claim your area</div>
+      <h1>Claim your area</h1>
+      <p>Takes about five minutes. Have your insurance certificate and a sample report ready to upload. Your first 12 months are free.</p>
+    </div>
+  </div>
+  <section>
+    <div class="wrap" style="max-width:760px">
+      <form class="enquiry card" data-claim enctype="multipart/form-data">
+        <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+        <h3>Your area</h3>
+        <label>Area
+          <select name="territory" required data-area>
+            <option value="">Choose your area</option>
+            {territories.map((t) => <option value={t.id}>{t.name} ({t.county})</option>)}
+          </select>
+        </label>
+
+        <h3 style="margin-top:12px">You and your business</h3>
+        <label>Your name<input name="contact_name" required autocomplete="name" /></label>
+        <label>Business name (as it should appear on your listing)<input name="business_name" required /></label>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Phone<input type="tel" name="phone" required autocomplete="tel" /></label>
+        <label>Website (optional)<input type="url" name="website" placeholder="https://" /></label>
+        <label>Services you offer</label>
+        <div style="display:grid;gap:4px">
+          {services.map((s) => <label style="font-weight:400"><input type="checkbox" name="services" value={s} checked={s !== 'Interim inspection'} style="width:auto" /> {s}</label>)}
+        </div>
+        <label>About you (optional: experience, areas you know, report software)<textarea name="bio" rows="4"></textarea></label>
+
+        <h3 style="margin-top:12px">Accreditation and insurance</h3>
+        <label>Accreditation body
+          <select name="accreditation_body" required>
+            <option value="">Choose one</option>
+            {bodies.map((b) => <option>{b}</option>)}
+          </select>
+        </label>
+        <label>Membership or accreditation number (optional)<input name="accreditation_number" /></label>
+        <label>Insurance expiry date (professional indemnity and public liability)<input type="date" name="insurance_expiry" required /></label>
+        <label>Insurance certificate (PDF or image, max 10 MB)<input type="file" name="doc_insurance" accept=".pdf,image/*" required /></label>
+        <label>Accreditation certificate (optional)<input type="file" name="doc_accreditation" accept=".pdf,image/*" /></label>
+        <label>Sample check-in report, with tenant details removed<input type="file" name="doc_sample_report" accept=".pdf,image/*" required /></label>
+
+        <label style="font-weight:400;margin-top:8px"><input type="checkbox" name="terms" required style="width:auto" /> I accept the <a href="/clerk-terms/" target="_blank">clerk terms</a>, including the free first year and the year-two renewal price.</label>
+        <button class="btn" type="submit">Claim this area</button>
+        <p data-msg hidden style="margin:0"></p>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-claim]')!;
+  const area = new URLSearchParams(location.search).get('area');
+  if (area) form.querySelector<HTMLSelectElement>('[data-area]')!.value = area;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    const btn = form.querySelector<HTMLButtonElement>('button')!;
+    btn.disabled = true;
+    msg.hidden = false;
+    msg.textContent = 'Uploading your documents…';
+    try {
+      const res = await fetch('/api/claim', { method: 'POST', body: new FormData(form) });
+      const out = await res.json();
+      if (out.ok) {
+        form.innerHTML = `<h3>Thanks: ${out.territory ?? 'your area'} is held for you</h3><p>We'll check your documents, usually within two working days, and email your login link once your listing is live.</p>`;
+        return;
+      }
+      msg.textContent = out.error ?? 'Something went wrong. Please try again.';
+    } catch {
+      msg.textContent = 'Something went wrong. Please try again.';
+    }
+    btn.disabled = false;
+  });
+</script>

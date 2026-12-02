@@ -87,7 +87,11 @@ const schema = {
         </div>
         <div class="card" id="request">
           <h3>Request a clerk</h3>
-          <form class="enquiry" data-enquiry data-place={p.url}>
+          <form class="enquiry" data-enquiry>
+            <input type="hidden" name="place" value={p.url} />
+            <input type="hidden" name="place_name" value={p.name} />
+            <input type="hidden" name="territory" value={t.id} />
+            <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
             <label>Property postcode<input name="postcode" required autocomplete="postal-code" /></label>
             <label>Type of visit
               <select name="visit"><option>Inventory and check-in</option><option>Check-out</option><option>Mid-term inspection</option><option>Not sure yet</option></select>
@@ -111,11 +115,28 @@ const schema = {
 </Base>
 <script>
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry]')) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+      const btn = form.querySelector<HTMLButtonElement>('button')!;
+      btn.disabled = true;
       msg.hidden = false;
-      msg.textContent = 'Preview site: enquiries open at launch.';
+      msg.textContent = 'Sending…';
+      try {
+        const res = await fetch('/api/enquiry', { method: 'POST', body: new FormData(form) });
+        const out = await res.json();
+        if (out.ok) {
+          form.reset();
+          msg.textContent = out.clerk
+            ? `Thanks: your request has gone to ${out.clerk}, who will contact you directly.`
+            : "Thanks: we've got your request and will put you in touch with an accredited clerk.";
+        } else {
+          msg.textContent = out.error ?? 'Something went wrong. Please try again.';
+        }
+      } catch {
+        msg.textContent = 'Something went wrong. Please try again.';
+      }
+      btn.disabled = false;
     });
   }
 </script>
