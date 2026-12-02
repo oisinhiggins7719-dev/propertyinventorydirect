@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import { loadData } from '../lib/data';
+const areaNames = Object.fromEntries(loadData().territories.map((t) => [t.id, t.name]));
 const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 'Inventory make', 'Interim inspection'];
 ---
 <Base title="Your Dashboard | Property Inventory Direct" description="Manage your Property Inventory Direct listing.">
@@ -7,6 +9,7 @@ const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 
     <div class="wrap">
       <h1>Your dashboard</h1>
       <p data-who>Loading…</p>
+      <script type="application/json" id="area-names" set:html={JSON.stringify(areaNames)} />
     </div>
   </div>
   <section>
@@ -81,7 +84,7 @@ const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 
     $('[data-clk30]').textContent = String(clk.filter((c: any) => Date.parse(c.created_at) > ago(30)).length);
     $('[data-areas]').textContent = String(ls.length);
     const exp = new Date(Math.min(...ls.map((x: any) => Date.parse(x.expires_at))));
-    $('[data-expiry]').textContent = `${ls.map((x: any) => x.territory_id.replace(/-/g, ' ')).join(', ')}. Free until ${exp.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
+    $('[data-expiry]').textContent = `${ls.map((x: any) => (JSON.parse(document.getElementById('area-names')?.textContent || '{}')[x.territory_id]) ?? x.territory_id.replace(/-/g, ' ')).join(', ')}. Free until ${exp.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
 
     const form = $<HTMLFormElement>('[data-edit]');
     for (const k of ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from', 'turnaround_hours', 'report_software', 'bio']) {
