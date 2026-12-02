@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import { loadData } from '../lib/data';
 const areaNames = Object.fromEntries(loadData().territories.map((t) => [t.id, t.name]));
-const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 'Inventory make', 'Interim inspection'];
+import { SERVICES } from '../lib/services';
+const services = SERVICES;
 ---
 <Base title="Your Dashboard | Property Inventory Direct" description="Manage your Property Inventory Direct listing.">
   <div class="page-head">
