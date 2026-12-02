@@ -9,3 +9,4 @@ data/raw/
 .DS_Store
 data/build/_*
 data/build/oa_profile.csv
+__pycache__/

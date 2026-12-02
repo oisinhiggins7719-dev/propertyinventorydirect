@@ -203,3 +203,8 @@ form.card { text-align: left; }
 .mock-btn.primary { background: #fde9c2; border-color: #f6cf85; color: #7a5200; }
 @media (max-width: 560px) { .mock-card { flex-direction: column; text-align: center; } .mock-actions { justify-content: center; } }
 .band-sub { margin: 0 auto 12px !important; }
+
+/* Written local guide on town pages */
+.local-guide { margin-top: 28px; }
+.local-guide h2 { margin-top: 32px; }
+.local-guide p { max-width: 68ch; margin-left: auto; margin-right: auto; line-height: 1.65; }

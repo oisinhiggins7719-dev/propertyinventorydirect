@@ -33,6 +33,7 @@ export interface Territory {
 
 export interface Place {
   kind: 'town' | 'neighbourhood';
+  code: string; // BUA code for towns, IPN place code for neighbourhoods, territory id for fallback pages
   name: string;
   slug: string;
   county: string;
@@ -121,6 +122,7 @@ export function loadData() {
     const t = territories.get(r.territory_id)!;
     add({
       kind: 'town',
+      code: r.bua,
       name: r.town,
       county: r.county || t.county,
       region: r.region || t.region,
@@ -141,6 +143,7 @@ export function loadData() {
     const t = territories.get(r.territory_id)!;
     add({
       kind: 'neighbourhood',
+      code: r.place23cd,
       name: r.neighbourhood,
       county: t.county,
       region: t.region,
@@ -162,6 +165,7 @@ export function loadData() {
     if (t.places.length === 0) {
       add({
         kind: 'town',
+        code: t.id,
         name: t.name.replace(/^Rural /, ''),
         county: t.county,
         region: t.region,

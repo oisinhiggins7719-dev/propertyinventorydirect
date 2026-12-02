@@ -7,6 +7,17 @@ import { loadData, territoryOf, nearbyPlaces, fmt, type Place } from '../../../l
 import { getListings, telHref } from '../../../lib/listings';
 import ClerkCard from '../../../components/ClerkCard.astro';
 
+type Written = { h1: string; lead: string; title: string; description: string; html: string;
+  services: { h: string; p: string }[]; labels: { rental: string; services: string; also: string; nearby: string } };
+let writtenCache: Record<string, Written> | null = null;
+function loadWritten() {
+  if (!writtenCache) {
+    const f = path.resolve(process.cwd(), 'data/content/pages.json');
+    writtenCache = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  }
+  return writtenCache!;
+}
+
 export function getStaticPaths() {
   return loadData().places.map((p) => ({ params: { county: p.countySlug, place: p.slug }, props: { p } }));
 }
@@ -19,13 +30,12 @@ const { byTerritory, clerkOf } = await getListings();
 const listing = byTerritory.get(t.id) ?? null;
 const clerk = listing ? clerkOf(listing) : null;
 
-// Unique, hand-written content per page lives in data/content/<county>/<place>.html once written.
-const contentFile = path.resolve(process.cwd(), 'data/content', p.countySlug, `${p.slug}.html`);
-const content = fs.existsSync(contentFile) ? fs.readFileSync(contentFile, 'utf8') : null;
+// Each page's own copy, headings, title and meta, written from its data profile by scripts/06_write_content.py.
+const written = loadWritten()[`${p.countySlug}/${p.slug}`];
 
 const typeLine = p.name === p.county ? p.name : `${p.name}, ${p.county}`;
-const title = `Property Inventory Clerk in ${p.name} | Check-ins, Check-outs & Inventories`;
-const description = listing
+const title = written?.title ?? `Property Inventory Clerk in ${p.name} | Check-ins, Check-outs & Inventories`;
+const description = written && !listing ? written.description : listing
   ? `${listing.business_name}: independent inventory clerk covering ${p.name}. Inventories, check-ins and check-outs booked direct, with no agency fees.`
   : `Independent, vetted inventory clerk covering ${p.name}${isNb ? '' : ` and ${t.districts.slice(0, 4).join(', ')}`}. Inventories, check-ins and check-outs booked direct, with no agency fees.`;
 const schema = {
@@ -42,8 +52,8 @@ const schema = {
   <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › <a href={`/property-inventory/${p.countySlug}/`}>{p.county}</a> › {p.name}</div>
-      <h1>Property inventory clerk in {p.name}</h1>
-      <p>Inventories, check-ins, check-outs and mid-term inspections across {typeLine}, by an independent, vetted local clerk.</p>
+      <h1>{written?.h1 ?? `Property inventory clerk in ${p.name}`}</h1>
+      <p>{written?.lead ?? `Inventories, check-ins, check-outs and mid-term inspections across ${typeLine}.`}</p>
     </div>
   </div>
 
@@ -78,14 +88,14 @@ const schema = {
       </div>
       <a class="btn" href={`/for-clerks/claim/?area=${t.id}`}>Claim {t.name}</a>
       <a class="band-link" href={`/claim/${t.id}/`}>See what's included</a>
-      <p class="band-note">Example listing. One clerk per area: once claimed, it's closed to other clerks.</p>
+      <p class="band-note">Example listing. One clerk per area, closed once claimed.</p>
     </div>
   </div>}
 
   <section>
     <div class="wrap layout">
       <main>
-        <h2>{p.name}'s rental market</h2>
+        <h2>{written?.labels.rental ?? `${p.name}'s rental market`}</h2>
         <div class="stats">
           <div class="stat"><House size={22} /><b>{fmt(p.privateRented)}</b><span>privately rented homes</span></div>
           <div class="stat"><Percent size={22} /><b>{p.prsPct}%</b><span>of households rent privately</span></div>
@@ -94,29 +104,25 @@ const schema = {
         </div>
         <p class="muted" style="font-size:14px">Source: Census 2021, Office for National Statistics.</p>
 
-        {content ? (
-          <div set:html={content} />
-        ) : (
-          <div class="placeholder">
-            <p><b>Local guide coming soon.</b> This page will carry a guide written specifically for {p.name}: the kind of rented homes here, what tends to come up at check-out, local licensing rules, and what to expect from an inventory in {p.name}.</p>
-          </div>
-        )}
+        {written && <div class="local-guide" set:html={written.html} />}
 
-        <h2 style="margin-top:36px">What an inventory clerk covers</h2>
-        <div class="grid three">
-          <div class="card"><div class="icon"><ClipboardList size={26} /></div><h3>Inventory and check-in</h3><p>A written and photographic record of the property's condition, contents and cleanliness at the start of the tenancy.</p></div>
-          <div class="card"><div class="icon"><DoorOpen size={26} /></div><h3>Check-out</h3><p>A room-by-room comparison against the check-in, separating fair wear and tear from damage.</p></div>
-          <div class="card"><div class="icon"><CalendarCheck size={26} /></div><h3>Mid-term inspection</h3><p>A visit during the tenancy to catch maintenance issues and confirm the property is being looked after.</p></div>
-        </div>
+        {written && <>
+          <h2 style="margin-top:36px">{written.labels.services}</h2>
+          <div class="grid three">
+            <div class="card"><div class="icon"><ClipboardList size={26} /></div><h3>{written.services[0].h}</h3><p>{written.services[0].p}</p></div>
+            <div class="card"><div class="icon"><DoorOpen size={26} /></div><h3>{written.services[1].h}</h3><p>{written.services[1].p}</p></div>
+            <div class="card"><div class="icon"><CalendarCheck size={26} /></div><h3>{written.services[2].h}</h3><p>{written.services[2].p}</p></div>
+          </div>
+        </>}
 
         {others.length > 0 && (
           <>
-            <h2 style="margin-top:36px">Also in the {t.name} area</h2>
+            <h2 style="margin-top:36px">{written?.labels.also ?? `Also in the ${t.name} area`}</h2>
             <ul class="place-list">{others.map((o) => <li><a href={o.url}>{o.name}</a></li>)}</ul>
           </>
         )}
 
-        <h2 style="margin-top:36px">Nearby areas</h2>
+        <h2 style="margin-top:36px">{written?.labels.nearby ?? 'Nearby areas'}</h2>
         <ul class="place-list nearby">
           {nearby.map(({ p: n, d }) => <li><a href={n.url}>{n.name}</a> <span class="muted">{d.toFixed(0)} km</span></li>)}
         </ul>
@@ -126,7 +132,7 @@ const schema = {
         <div class="status open">
           {listing ? <span class="tag teal">Clerk listed</span> : <span class="tag amber">Area available</span>}
           <h3 style="margin-top:8px">Need an inventory in {p.name}?</h3>
-          <p style="margin:0 0 12px">{listing ? `Tell us about the property and your request goes straight to ${listing.business_name}.` : `Tell us about the property and we'll pass your request to a vetted inventory clerk who covers ${p.name}.`}</p>
+          <p style="margin:0 0 12px">{listing ? `Tell us about the property and your request goes straight to ${listing.business_name}.` : `Tell us about the property and we'll find a clerk for ${p.name}.`}</p>
         </div>
         <div class="card" id="request">
           <h3>Request an inventory</h3>
