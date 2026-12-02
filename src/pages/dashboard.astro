@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 'Inventory make', 'Interim inspection'];
+---
+<Base title="Your Dashboard | Property Inventory Direct" description="Manage your Property Inventory Direct listing.">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Your dashboard</h1>
+      <p data-who>Loading…</p>
+    </div>
+  </div>
+  <section>
+    <div class="wrap dash" data-dash hidden>
+      <div class="grid three">
+        <div class="card"><h3>Enquiries</h3><p class="big" data-enq30>0</p><p class="muted">last 30 days (<span data-enq90>0</span> in 90)</p></div>
+        <div class="card"><h3>Profile clicks</h3><p class="big" data-clk30>0</p><p class="muted">calls, emails, website and booking taps, last 30 days</p></div>
+        <div class="card"><h3>Your areas</h3><p class="big" data-areas>0</p><p class="muted" data-expiry></p></div>
+      </div>
+
+      <h2 style="margin-top:36px">Your listing</h2>
+      <p class="lead">Changes go live on all your area pages within a few minutes.</p>
+      <form class="enquiry card" data-edit style="max-width:760px;margin:0 auto">
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <img data-logo alt="Your logo" width="96" height="96" style="width:96px;height:96px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff" />
+          <label style="flex:1">Logo (PNG, JPG, WebP or SVG, under 2 MB)<input type="file" accept="image/*" data-logo-file /></label>
+        </div>
+        <label>Business name<input name="business_name" required /></label>
+        <label>Contact name<input name="contact_name" /></label>
+        <label>Phone<input name="phone" required /></label>
+        <label>Website<input name="website" placeholder="https://" /></label>
+        <label>Online booking link<input name="booking_url" placeholder="https://" /></label>
+        <label>Price list link<input name="pricing_url" placeholder="https://" /></label>
+        <label>Inventories from (£)<input name="price_from" type="number" min="0" /></label>
+        <label>Usual report turnaround (hours)<input name="turnaround_hours" type="number" min="0" /></label>
+        <label>Report software<input name="report_software" placeholder="e.g. InventoryHive, Inventory Base" /></label>
+        <label>Services</label>
+        <div style="display:grid;gap:4px">
+          {services.map((s) => <label style="font-weight:400"><input type="checkbox" name="services" value={s} style="width:auto" /> {s}</label>)}
+        </div>
+        <label>About you<textarea name="bio" rows="6"></textarea></label>
+        <button class="btn" type="submit">Save changes</button>
+        <p data-msg hidden style="margin:0"></p>
+      </form>
+
+      <h2 style="margin-top:36px">Recent enquiries</h2>
+      <div data-enquiries class="enq-list"></div>
+      <p style="text-align:center;margin-top:28px"><button class="btn ghost-dark small" data-logout>Log out</button> <a data-admin hidden class="btn small" href="/admin/">Admin</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .big { font-size: 40px; font-weight: 800; color: var(--navy); margin: 4px 0 0; }
+  .enq-list { display: grid; gap: 10px; max-width: 760px; margin: 0 auto; }
+  .enq { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .enq b { color: var(--navy); }
+</style>
+<script>
+  import { supabase, api, escapeHtml } from '../lib/client/auth';
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const who = $('[data-who]');
+  const { data: sess } = await supabase.auth.getSession();
+  if (!sess.session) location.href = '/login/';
+
+  const d = await api('/api/me');
+  if (!d.ok) {
+    who.textContent = d.error ?? 'Something went wrong.';
+  } else if (!d.listings?.length) {
+    who.innerHTML = `Logged in as ${escapeHtml(d.email)}, but there's no listing on this email yet. <a href="/for-clerks/" style="color:#fff">Claim an area</a>.`;
+    if (d.admin) who.innerHTML += ' <a href="/admin/" style="color:#fff">Go to admin</a>.';
+  } else {
+    const ls = d.listings;
+    const l = ls[0];
+    who.textContent = `${l.business_name} · ${d.email}`;
+    $('[data-dash]').hidden = false;
+    if (d.admin) $('[data-admin]').hidden = false;
+    const ago = (days: number) => Date.now() - days * 864e5;
+    const enq = d.enquiries ?? [];
+    const clk = d.clicks ?? [];
+    $('[data-enq30]').textContent = String(enq.filter((e: any) => Date.parse(e.created_at) > ago(30)).length);
+    $('[data-enq90]').textContent = String(enq.length);
+    $('[data-clk30]').textContent = String(clk.filter((c: any) => Date.parse(c.created_at) > ago(30)).length);
+    $('[data-areas]').textContent = String(ls.length);
+    const exp = new Date(Math.min(...ls.map((x: any) => Date.parse(x.expires_at))));
+    $('[data-expiry]').textContent = `${ls.map((x: any) => x.territory_id.replace(/-/g, ' ')).join(', ')}. Free until ${exp.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
+
+    const form = $<HTMLFormElement>('[data-edit]');
+    for (const k of ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from', 'turnaround_hours', 'report_software', 'bio']) {
+      const el = form.elements.namedItem(k) as HTMLInputElement | null;
+      if (el) el.value = l[k] ?? '';
+    }
+    for (const box of form.querySelectorAll<HTMLInputElement>('input[name=services]')) box.checked = (l.services ?? []).includes(box.value);
+    const logo = $<HTMLImageElement>('[data-logo]');
+    if (l.logo_url) logo.src = l.logo_url;
+
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const body: Record<string, unknown> = Object.fromEntries([...f.entries()].filter(([k]) => k !== 'services'));
+      body.services = f.getAll('services');
+      msg.hidden = false; msg.textContent = 'Saving…';
+      const r = await api('/api/me', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      msg.textContent = r.ok ? 'Saved. Your pages update within a few minutes.' : r.error ?? 'Could not save.';
+    });
+    $<HTMLInputElement>('[data-logo-file]').addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      const fd = new FormData(); fd.append('logo', file);
+      msg.hidden = false; msg.textContent = 'Uploading logo…';
+      const r = await api('/api/logo', { method: 'POST', body: fd });
+      if (r.ok) { logo.src = r.url; msg.textContent = 'Logo updated.'; } else msg.textContent = r.error ?? 'Upload failed.';
+    });
+
+    const list = $('[data-enquiries]');
+    list.innerHTML = enq.length ? enq.slice(0, 30).map((e: any) => `<div class="enq"><b>${escapeHtml(e.postcode)}</b> · ${escapeHtml(e.visit_type ?? '')} · ${escapeHtml(e.bedrooms ?? '')} bed · ${new Date(e.created_at).toLocaleDateString('en-GB')}<br>
+      <a href="mailto:${escapeHtml(e.email)}">${escapeHtml(e.email)}</a>${e.phone ? ` · <a href="tel:${escapeHtml(e.phone)}">${escapeHtml(e.phone)}</a>` : ''}${e.message ? `<br><span class="muted">${escapeHtml(e.message)}</span>` : ''}</div>`).join('')
+      : '<p class="muted" style="text-align:center">No enquiries yet. They also arrive by email.</p>';
+  }
+  document.querySelector('[data-logout]')?.addEventListener('click', async () => { await supabase.auth.signOut(); location.href = '/'; });
+</script>

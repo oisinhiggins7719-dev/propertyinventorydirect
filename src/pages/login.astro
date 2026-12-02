@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Clerk Login | Property Inventory Direct" description="Log in to manage your Property Inventory Direct listing.">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Clerk login</h1>
+      <p>Enter the email address on your listing and we'll send you a one-click login link. No password needed.</p>
+    </div>
+  </div>
+  <section>
+    <div class="wrap" style="max-width:520px">
+      <form class="enquiry card" data-login>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <button class="btn" type="submit">Send my login link</button>
+        <p data-msg hidden style="margin:0"></p>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  import { supabase } from '../lib/client/auth';
+  const form = document.querySelector<HTMLFormElement>('[data-login]')!;
+  const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+  const next = new URLSearchParams(location.search).get('next') === 'admin' ? '/admin/' : '/dashboard/';
+  supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = next; });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = String(new FormData(form).get('email')).trim();
+    msg.hidden = false;
+    msg.textContent = 'Sending…';
+    const { error } = await supabase.auth.signInWithOtp({
+      email, options: { emailRedirectTo: location.origin + next, shouldCreateUser: true },
+    });
+    msg.textContent = error ? `Couldn't send the link: ${error.message}` : 'Check your inbox for your login link. It works once and expires after an hour.';
+  });
+</script>

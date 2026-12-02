@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Admin | Property Inventory Direct" description="Admin.">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Applications</h1>
+      <p data-who>Loading…</p>
+    </div>
+  </div>
+  <section>
+    <div class="wrap" style="max-width:900px">
+      <div data-list class="apps"></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .apps { display: grid; gap: 16px; }
+  .app { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; text-align: left; }
+  .app h3 { margin: 0 0 4px; }
+  .app .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .app textarea { width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #c8d3df; border-radius: 8px; font: inherit; }
+  .st { font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: #eef2f6; }
+  .st.pending { background: #fff1d6; color: #8a5a00; } .st.approved { background: #dff2f2; color: #0b5c5f; }
+</style>
+<script>
+  import { supabase, api, escapeHtml as h } from '../lib/client/auth';
+  const who = document.querySelector<HTMLElement>('[data-who]')!;
+  const list = document.querySelector<HTMLElement>('[data-list]')!;
+  const { data: sess } = await supabase.auth.getSession();
+  if (!sess.session) location.href = '/login/?next=admin';
+
+  async function load() {
+    const d = await api('/api/admin/applications');
+    if (!d.ok) { who.textContent = d.error ?? 'Admins only.'; return; }
+    const names = new Map((d.territories ?? []).map((t: any) => [t.id, `${t.name} (${t.county})`]));
+    const pending = d.applications.filter((a: any) => a.status === 'pending' || a.status === 'needs_fixing');
+    who.textContent = `${pending.length} waiting · ${d.applications.length} in total`;
+    const docLabel: Record<string, string> = { doc_sample_report: 'Sample report', doc_insurance: 'Insurance', doc_accreditation: 'Accreditation', doc_price_list: 'Price list' };
+    list.innerHTML = d.applications.map((a: any) => `
+      <div class="app" data-id="${h(a.id)}">
+        <span class="st ${h(a.status)}">${h(a.status.replace('_', ' '))}</span>
+        <h3 style="margin-top:8px">${h(a.business_name)} → ${h(names.get(a.territory_id) ?? a.territory_id)}</h3>
+        <p style="margin:0">${h(a.contact_name)} · <a href="mailto:${h(a.email)}">${h(a.email)}</a> · ${h(a.phone)}${a.website ? ` · <a href="${h(a.website)}" target="_blank" rel="noopener">website</a>` : ''}</p>
+        <p style="margin:6px 0 0">From £${h(a.price_from ?? '?')}${a.pricing_url ? ` · <a href="${h(a.pricing_url)}" target="_blank" rel="noopener">price list</a>` : ''} · Insurance to ${h(a.insurance_expiry)} · ${h(a.accreditation_body ?? 'No accreditation')}</p>
+        <p style="margin:6px 0 0">${Object.entries(a.docs).map(([k, u]) => `<a href="${h(u)}" target="_blank" rel="noopener">${docLabel[k] ?? k}</a>`).join(' · ')}</p>
+        ${a.bio ? `<p class="muted" style="margin:8px 0 0">${h(a.bio)}</p>` : ''}
+        ${a.admin_note ? `<p style="margin:8px 0 0"><b>Note:</b> ${h(a.admin_note)}</p>` : ''}
+        ${a.status === 'pending' || a.status === 'needs_fixing' ? `
+          <textarea rows="2" placeholder="Note to the clerk (needed for 'Needs fixing')"></textarea>
+          <div class="row">
+            <button class="btn small" data-act="approve">Approve and publish</button>
+            <button class="btn small ghost-dark" data-act="needs_fixing">Needs fixing</button>
+            <button class="btn small ghost-dark" data-act="reject">Reject</button>
+          </div>` : ''}
+      </div>`).join('') || '<p class="muted" style="text-align:center">No applications yet.</p>';
+  }
+  list.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
+    if (!b) return;
+    const card = b.closest<HTMLElement>('.app')!;
+    const note = card.querySelector('textarea')?.value.trim() ?? '';
+    const action = b.dataset.act!;
+    if (action === 'needs_fixing' && !note) { alert('Add a note saying what needs fixing.'); return; }
+    if (action === 'reject' && !confirm('Reject this application and reopen the area?')) return;
+    b.disabled = true;
+    const r = await api('/api/admin/applications', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: card.dataset.id, action, note }) });
+    if (!r.ok) alert(r.error ?? 'Failed.');
+    await load();
+  });
+  await load();
+</script>

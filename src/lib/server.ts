@@ -62,3 +62,26 @@ export function safe(handler: (ctx: any) => Promise<Response>) {
     }
   };
 }
+
+/** The signed-in user from the request's "Authorization: Bearer <token>" header, or null. */
+export async function userFrom(request: Request) {
+  const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  if (!token) return null;
+  const { data, error } = await supabaseAdmin().auth.getUser(token);
+  if (error || !data.user) return null;
+  return data.user;
+}
+
+export const isAdmin = (email?: string | null) =>
+  !!email && (env('ADMIN_EMAIL') ?? '').toLowerCase().split(',').map((s) => s.trim()).includes(email.toLowerCase());
+
+/** Rebuild the static site so listing changes show on town pages (Vercel deploy hook). */
+export async function rebuildSite(reason: string) {
+  const hook = env('VERCEL_DEPLOY_HOOK');
+  if (!hook) return console.log('[rebuild skipped: no VERCEL_DEPLOY_HOOK]', reason);
+  const res = await fetch(hook, { method: 'POST' });
+  console.log('[rebuild]', reason, res.status);
+}
+
+export const slugifyServer = (s: string) =>
+  s.toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
