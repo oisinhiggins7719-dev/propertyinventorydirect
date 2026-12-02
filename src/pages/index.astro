@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Search from '../components/Search.astro';
+import CoverageMap from '../components/CoverageMap.astro';
 import { loadData, fmt } from '../lib/data';
 const { counties, places, territories } = loadData();
 const prs = territories.reduce((s, t) => s + t.privateRented, 0);
@@ -47,9 +48,11 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
 
   <section>
     <div class="wrap">
-      <h2>Coverage</h2>
-      <p class="lead">{fmt(places.length)} towns and neighbourhoods across {fmt(counties.length)} counties, covering {fmt(prs)} privately rented homes.</p>
-      <ul class="county-list" style="margin-top:20px">
+      <h2>Find your local clerk on the map</h2>
+      <p class="lead">{fmt(places.length)} towns and neighbourhoods across {fmt(counties.length)} counties, covering {fmt(prs)} privately rented homes. Click an area to see who covers it.</p>
+      <div style="margin:20px 0 28px"><CoverageMap /></div>
+      <h3>Browse by county</h3>
+      <ul class="county-list" style="margin-top:12px">
         {counties.map((c) => <li><a href={`/property-inventory/${c.slug}/`}>{c.name}</a></li>)}
       </ul>
     </div>

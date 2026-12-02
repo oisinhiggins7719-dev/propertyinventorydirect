@@ -21,8 +21,12 @@
     "@astrojs/vercel": "^12.0.0",
     "@supabase/supabase-js": "^2.120.0",
     "astro": "^7.4.14",
-    "csv-parse": "^7.0.3"
+    "csv-parse": "^7.0.3",
+    "leaflet": "^1.9.4"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23"
+  }
 }

@@ -1,0 +1,60 @@
+---
+// Homepage coverage map: every clerk area as a dot; click for its towns and clerk.
+---
+<div class="map-wrap">
+  <div id="coverage-map" class="map" role="region" aria-label="Map of clerk areas"></div>
+  <div class="map-key">
+    <span><i class="dot taken"></i> Clerk listed</span>
+    <span><i class="dot open"></i> Area available</span>
+  </div>
+</div>
+<style is:global>
+  @import 'leaflet/dist/leaflet.css';
+  .map-wrap { position: relative; }
+  .map { height: 560px; border-radius: 12px; border: 1px solid var(--line); z-index: 0; }
+  @media (max-width: 760px) { .map { height: 440px; } }
+  .map-key { display: flex; gap: 18px; font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+  .dot.taken { background: #0f7c80; }
+  .dot.open { background: #f2a11f; }
+  .leaflet-popup-content { margin: 14px 16px; font: 14px/1.45 Inter, system-ui, sans-serif; }
+  .leaflet-popup-content h4 { margin: 0 0 2px; font-size: 16px; color: #14324f; }
+  .leaflet-popup-content .meta { color: #5b6776; margin: 0 0 8px; }
+  .leaflet-popup-content .towns { margin: 0 0 10px; }
+  .leaflet-popup-content .pop-btn { display: inline-block; background: #f2a11f; color: #1b1300; font-weight: 700;
+    text-decoration: none; padding: 6px 12px; border-radius: 6px; margin-right: 6px; }
+  .leaflet-popup-content .pop-link { font-weight: 600; }
+</style>
+<script>
+  import L from 'leaflet';
+  type Area = {
+    n: string; c: string; la: number; lo: number; r: number; u: string; k: string;
+    p: [string, string][]; m: number; clerk: null | { name: string; phone?: string; url: string };
+  };
+  const el = document.getElementById('coverage-map')!;
+  const map = L.map(el, { scrollWheelZoom: false, minZoom: 5, maxZoom: 13 }).setView([53.2, -2.4], 6);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: 'abcd',
+  }).addTo(map);
+  map.on('focus', () => map.scrollWheelZoom.enable());
+  map.on('blur', () => map.scrollWheelZoom.disable());
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
+  const areas: Area[] = await (await fetch('/map-data.json')).json();
+  for (const a of areas) {
+    const taken = !!a.clerk;
+    const radius = Math.max(4, Math.min(10, Math.sqrt(a.r) / 14));
+    const towns = a.p.map(([n, u]) => `<a href="${esc(u)}">${esc(n)}</a>`).join(', ') + (a.m ? ` and ${a.m} more` : '');
+    const body = taken
+      ? `<p class="meta">${esc(a.c)} · Clerk: <b>${esc(a.clerk!.name)}</b></p>
+         <p class="towns">${towns}</p>
+         <a class="pop-btn" href="${esc(a.clerk!.url)}">View clerk</a>${a.clerk!.phone ? `<a class="pop-link" href="tel:${esc(a.clerk!.phone)}">${esc(a.clerk!.phone)}</a>` : ''}`
+      : `<p class="meta">${esc(a.c)} · ${a.r.toLocaleString('en-GB')} rented homes · <b>available</b></p>
+         <p class="towns">${towns}</p>
+         <a class="pop-btn" href="${esc(a.u)}">Request a clerk</a><a class="pop-link" href="${esc(a.k)}">Claim this area</a>`;
+    L.circleMarker([a.la, a.lo], {
+      radius, weight: 1.5, color: '#fff', fillColor: taken ? '#0f7c80' : '#f2a11f', fillOpacity: 0.9,
+    }).bindPopup(`<h4>${esc(a.n)}</h4>${body}`, { maxWidth: 280 }).addTo(map);
+  }
+</script>
