@@ -18,24 +18,32 @@ export function supabaseAdmin() {
 export const SITE = 'https://propertyinventorydirect.co.uk';
 export const adminEmail = () => env('ADMIN_EMAIL');
 
-/** Send an email through Resend. Without a key it logs and carries on, so forms still work pre-email. */
+/** Send an email through Brevo (or Resend if that key is set instead). Without a key it logs and carries on. */
 export async function sendEmail(opts: { to: string | string[]; subject: string; html: string; replyTo?: string }) {
-  const key = env('RESEND_API_KEY');
-  if (!key) {
-    console.log('[email skipped: no RESEND_API_KEY]', opts.subject, opts.to);
+  const to = Array.isArray(opts.to) ? opts.to : [opts.to];
+  const from = { name: 'Property Inventory Direct', email: env('MAIL_FROM') ?? 'hello@propertyinventorydirect.co.uk' };
+  const brevo = env('BREVO_API_KEY');
+  const resend = env('RESEND_API_KEY');
+  let res: Response;
+  if (brevo) {
+    res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': brevo, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        sender: from, to: to.map((email) => ({ email })), subject: opts.subject, htmlContent: opts.html,
+        ...(opts.replyTo ? { replyTo: { email: opts.replyTo } } : {}),
+      }),
+    });
+  } else if (resend) {
+    res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${resend}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: `${from.name} <${from.email}>`, to, subject: opts.subject, html: opts.html, reply_to: opts.replyTo }),
+    });
+  } else {
+    console.log('[email skipped: no BREVO_API_KEY or RESEND_API_KEY]', opts.subject, to);
     return { skipped: true };
   }
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: 'Property Inventory Direct <hello@propertyinventorydirect.co.uk>',
-      to: opts.to,
-      subject: opts.subject,
-      html: opts.html,
-      reply_to: opts.replyTo,
-    }),
-  });
   if (!res.ok) console.error('[email failed]', res.status, await res.text());
   return { ok: res.ok };
 }
