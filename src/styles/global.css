@@ -169,3 +169,37 @@ form.card { text-align: left; }
 .foot-bottom { border-top: 1px solid rgba(255,255,255,.1); margin-top: 36px; padding: 18px 0; font-size: 13px; color: #8ea6bd; }
 .foot-bottom .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 .foot-bottom a { color: #b9cde0; margin-left: 14px; }
+
+/* listed clerk band */
+.clerk-band { background: linear-gradient(135deg, #0b3b3d 0%, #0f7c80 100%); color: #fff; padding: 30px 0; text-align: center; }
+.clerk-band .tag.light { background: #fff; color: #0b3b3d; }
+.clerk-card { display: flex; gap: 22px; align-items: center; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.clerk-logo { width: 120px; height: 120px; object-fit: contain; background: #fff; border-radius: 14px; padding: 8px; }
+.clerk-body h2 { color: #fff; margin: 0 0 6px; font-size: clamp(24px, 3.4vw, 32px); }
+.clerk-meta { color: #d4ecec; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; }
+.clerk-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.clerk-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.clerk-actions .btn { display: inline-flex; align-items: center; gap: 8px; }
+.clerk-band .btn.ghost { border-color: #8fd0d2; }
+.clerk-more { margin: 14px 0 0; font-size: 15px; }
+.clerk-more a { color: #fff; }
+.tag.teal { background: #dff2f2; color: #0b5c5f; }
+.profile-card { max-width: 820px; margin: 0 auto; }
+.btn.ghost-dark { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+
+/* "this could be you" mock listing */
+.mock-card { position: relative; display: flex; gap: 18px; align-items: center; text-align: left; max-width: 620px;
+  margin: 18px auto 18px; background: #fff; color: var(--ink); border-radius: 14px; padding: 20px 22px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  pointer-events: none; user-select: none; }
+.mock-ribbon { position: absolute; top: -12px; right: 16px; background: var(--amber); color: #1b1300; font-weight: 800; font-size: 13px;
+  padding: 5px 12px; border-radius: 99px; box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+.mock-logo { flex: none; width: 84px; height: 84px; border: 2px dashed #b9c6d3; border-radius: 12px; display: grid; place-items: center;
+  font-size: 13px; color: #8291a1; }
+.mock-name { font-size: 22px; font-weight: 800; color: var(--navy); }
+.mock-meta { color: var(--muted); font-size: 14px; margin: 2px 0 10px; }
+.mock-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mock-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 7px 12px; border-radius: 8px;
+  border: 1.5px solid #d3dce5; color: #6b7a89; }
+.mock-btn.primary { background: #fde9c2; border-color: #f6cf85; color: #7a5200; }
+@media (max-width: 560px) { .mock-card { flex-direction: column; text-align: center; } .mock-actions { justify-content: center; } }
+.band-sub { margin: 0 auto 12px !important; }

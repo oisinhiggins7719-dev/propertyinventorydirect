@@ -1,11 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { loadData, fmt, type Territory } from '../../lib/data';
+import { getListings } from '../../lib/listings';
 
 export function getStaticPaths() {
   return loadData().territories.map((t) => ({ params: { territory: t.id }, props: { t } }));
 }
 const { t } = Astro.props as { t: Territory };
+const taken = (await getListings()).byTerritory.get(t.id) ?? null;
 const typeLabel = { 'city or town': 'City and town area', 'metro district': 'City district', 'rural zone': 'Rural area' }[t.type];
 ---
 <Base title={`Claim ${t.name}: Inventory Clerk Area | Property Inventory Direct`}
@@ -14,7 +16,7 @@ const typeLabel = { 'city or town': 'City and town area', 'metro district': 'Cit
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › {t.name}</div>
       <h1>Claim {t.name}</h1>
-      <p>{typeLabel} in {t.county}. One accredited clerk only: every enquiry from these pages comes straight to you.</p>
+      <p>{typeLabel} in {t.county}. One clerk only: every enquiry from these pages comes straight to you.</p>
     </div>
   </div>
   <section>
@@ -33,12 +35,21 @@ const typeLabel = { 'city or town': 'City and town area', 'metro district': 'Cit
         <p class="muted" style="font-size:14px">Council area: {t.council}. Rented homes from Census 2021 (ONS).</p>
       </main>
       <aside class="side">
-        <div class="status open">
-          <span class="tag amber">Available</span>
-          <h3 style="margin-top:8px">First 12 months free</h3>
-          <p>Founding members keep a locked-in rate after year one. You'll need proof of accreditation and insurance.</p>
-          <a class="btn" href={`/for-clerks/claim/?area=${t.id}`}>Claim this area</a>
-        </div>
+        {taken ? (
+          <div class="card">
+            <span class="tag teal">Taken</span>
+            <h3 style="margin-top:8px">Listed: {taken.business_name}</h3>
+            <p>This area has a clerk. Email us to join the waiting list and we'll tell you if it reopens.</p>
+            <a class="btn small" href={`mailto:hello@propertyinventorydirect.co.uk?subject=Waiting list: ${t.name}`}>Join the waiting list</a>
+          </div>
+        ) : (
+          <div class="status open">
+            <span class="tag amber">Available</span>
+            <h3 style="margin-top:8px">First 12 months free</h3>
+            <p>Founding members keep a locked-in rate after year one. You'll need a sample report, your prices and your insurance certificate.</p>
+            <a class="btn" href={`/for-clerks/claim/?area=${t.id}`}>Claim this area</a>
+          </div>
+        )}
       </aside>
     </div>
   </section>

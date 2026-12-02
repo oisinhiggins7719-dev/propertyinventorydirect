@@ -1,0 +1,47 @@
+---
+// One profile per clerk business, listing every area they cover.
+import Base from '../../layouts/Base.astro';
+import { Phone, Mail, Globe, CalendarCheck, BadgeCheck, PoundSterling, MapPin, ClipboardList } from '@lucide/astro';
+import { loadData } from '../../lib/data';
+import { getListings, telHref, type Clerk } from '../../lib/listings';
+
+export async function getStaticPaths() {
+  const { clerks } = await getListings();
+  return clerks.map((c) => ({ params: { clerk: c.key }, props: { c } }));
+}
+const { c } = Astro.props as { c: Clerk };
+const l = c.main;
+const { territories } = loadData();
+const areas = c.listings.map((x) => territories.find((t) => t.id === x.territory_id)).filter(Boolean);
+---
+<Base title={`${c.name} | Independent Inventory Clerk | Property Inventory Direct`}
+  description={`${c.name}: independent inventory clerk covering ${areas.map((a) => a!.name).slice(0, 4).join(', ')}. Check-ins, check-outs and inventories booked direct.`}>
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › {c.name}</div>
+      {l.logo_url && <img src={l.logo_url} alt={`${c.name} logo`} width="110" height="110" style="background:#fff;border-radius:14px;padding:8px;object-fit:contain;margin-bottom:12px" />}
+      <h1>{c.name}</h1>
+      <p>Independent inventory clerk{l.accreditation_body ? ` · ${l.accreditation_body}` : ''}</p>
+    </div>
+  </div>
+  <section>
+    <div class="wrap profile-card">
+      <div class="clerk-actions" style="margin-bottom:28px">
+        <a class="btn" href={telHref(l.phone)}><Phone size={18} /> {l.phone}</a>
+        <a class="btn ghost-dark" href={`mailto:${l.email}`}><Mail size={18} /> Email</a>
+        {l.booking_url && <a class="btn ghost-dark" href={l.booking_url} rel="nofollow noopener" target="_blank"><CalendarCheck size={18} /> Book online</a>}
+        {l.website && <a class="btn ghost-dark" href={l.website} rel="nofollow noopener" target="_blank"><Globe size={18} /> Website</a>}
+      </div>
+      {l.bio && <><h2>About {c.name}</h2><p style="text-align:center">{l.bio}</p></>}
+      <div class="grid three" style="margin:24px 0">
+        <div class="card"><div class="icon"><ClipboardList size={26} /></div><h3>Services</h3><p>{l.services.join(' · ')}</p></div>
+        <div class="card"><div class="icon"><PoundSterling size={26} /></div><h3>Prices</h3><p>{l.price_from ? `Inventories from £${l.price_from}. ` : ''}{l.pricing_url ? <a href={l.pricing_url} rel="nofollow noopener" target="_blank">See full prices</a> : 'Ask for a quote.'}</p></div>
+        <div class="card"><div class="icon"><BadgeCheck size={26} /></div><h3>Checked by us</h3><p>Sample report reviewed{l.accreditation_body ? `; ${l.accreditation_body}` : ''}.</p></div>
+      </div>
+      <h2>Areas covered</h2>
+      <ul class="place-list">
+        {areas.flatMap((a) => a!.places).map((p) => <li><MapPin size={14} class="icon-inline" /><a href={p.url}>{p.name}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

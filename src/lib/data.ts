@@ -20,6 +20,7 @@ export interface Territory {
   type: TerritoryType;
   county: string;
   countySlug: string;
+  region: string;
   council: string;
   districts: string[];
   households: number;
@@ -35,6 +36,7 @@ export interface Place {
   name: string;
   slug: string;
   county: string;
+  region: string;
   countySlug: string;
   territoryId: string;
   households: number;
@@ -52,6 +54,7 @@ export interface Place {
 export interface County {
   name: string;
   slug: string;
+  region: string;
   territories: Territory[];
   places: Place[];
   privateRented: number;
@@ -78,6 +81,7 @@ export function loadData() {
       type: r.ttype as TerritoryType,
       county: r.county,
       countySlug: slugify(r.county),
+      region: r.region,
       council: r.council,
       districts: r.districts.split(' ').filter(Boolean),
       households: num(r.households),
@@ -118,7 +122,8 @@ export function loadData() {
     add({
       kind: 'town',
       name: r.town,
-      county: t.county,
+      county: r.county || t.county,
+      region: r.region || t.region,
       territoryId: r.territory_id,
       households: num(r.households),
       privateRented: num(r.private_rented),
@@ -138,6 +143,7 @@ export function loadData() {
       kind: 'neighbourhood',
       name: r.neighbourhood,
       county: t.county,
+      region: t.region,
       territoryId: r.territory_id,
       households: num(r.households),
       privateRented: num(r.private_rented),
@@ -158,6 +164,7 @@ export function loadData() {
         kind: 'town',
         name: t.name.replace(/^Rural /, ''),
         county: t.county,
+        region: t.region,
         territoryId: t.id,
         households: t.households,
         privateRented: t.privateRented,
@@ -174,20 +181,30 @@ export function loadData() {
   }
 
   const counties = new Map<string, County>();
-  for (const t of territories.values()) {
-    const c = counties.get(t.countySlug) ?? {
-      name: t.county, slug: t.countySlug, territories: [], places: [], privateRented: 0, households: 0,
-    };
-    c.territories.push(t);
-    c.places.push(...t.places);
-    c.privateRented += t.privateRented;
-    c.households += t.households;
-    counties.set(t.countySlug, c);
+  const getCounty = (name: string, region: string) => {
+    const slug = slugify(name);
+    let c = counties.get(slug);
+    if (!c) {
+      c = { name, slug, region, territories: [], places: [], privateRented: 0, households: 0 };
+      counties.set(slug, c);
+    }
+    return c;
+  };
+  for (const p of places) {
+    const t = territories.get(p.territoryId)!;
+    const c = getCounty(p.county, p.region);
+    c.places.push(p);
+    if (!c.territories.includes(t)) c.territories.push(t);
+    if (p.kind === 'town' || t.places.every((x) => x.kind === 'neighbourhood')) {
+      c.privateRented += p.privateRented;
+      c.households += p.households;
+    }
   }
   for (const c of counties.values()) {
     c.places.sort((a, b) => a.name.localeCompare(b.name));
     c.territories.sort((a, b) => a.name.localeCompare(b.name));
   }
+  for (const [k, c] of counties) if (c.places.length === 0) counties.delete(k);
 
   cache = {
     territories: [...territories.values()],
@@ -217,3 +234,12 @@ export function nearbyPlaces(place: Place, n = 6) {
 }
 
 export const fmt = (n: number) => n.toLocaleString('en-GB');
+
+export const REGION_ORDER = ['North East', 'North West', 'Yorkshire and The Humber', 'East Midlands', 'West Midlands',
+  'East of England', 'London', 'South East', 'South West', 'Wales', 'Scotland', 'Northern Ireland'];
+
+export function countiesByRegion() {
+  const groups = new Map<string, County[]>();
+  for (const c of loadData().counties) groups.set(c.region, [...(groups.get(c.region) ?? []), c]);
+  return REGION_ORDER.filter((r) => groups.has(r)).map((r) => ({ region: r === 'Yorkshire and The Humber' ? 'Yorkshire' : r, counties: groups.get(r)! }));
+}

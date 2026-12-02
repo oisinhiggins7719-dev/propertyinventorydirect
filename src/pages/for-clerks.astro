@@ -1,15 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import { loadData, fmt } from '../lib/data';
+import { getListings } from '../lib/listings';
 import { MapPin, BadgeCheck, Users } from '@lucide/astro';
 const { territories } = loadData();
+const { byTerritory } = await getListings();
+const available = territories.filter((t) => !byTerritory.has(t.id)).length;
 ---
 <Base title="For Inventory Clerks: Claim Your Area | Property Inventory Direct"
   description="Independent inventory clerks: claim an exclusive area, get enquiries direct from landlords and agents, keep 100% of your fees. First year free.">
   <div class="hero">
     <div class="wrap">
       <h1>Claim your area. Keep every enquiry. Keep 100% of the fee.</h1>
-      <p>One accredited clerk per area. Landlords and agents searching for an inventory in your patch find you, and contact you directly. Your first 12 months are free.</p>
+      <p>One clerk per area. Landlords and agents searching for an inventory in your patch find you, and contact you directly. Your first 12 months are free.</p>
       <a class="btn" href="#areas">Find your area</a>
     </div>
   </div>
@@ -18,7 +21,7 @@ const { territories } = loadData();
       <h2>How it works for clerks</h2>
       <div class="grid three">
         <div class="card"><div class="icon amber"><MapPin size={26} /></div><h3>1. Find your area</h3><p>Areas are built from postcode districts, so the boundary is clear and nobody else can list in yours.</p></div>
-        <div class="card"><div class="icon amber"><BadgeCheck size={26} /></div><h3>2. Send your details</h3><p>Accreditation, insurance certificate and a sample report. We check them and your listing goes live.</p></div>
+        <div class="card"><div class="icon amber"><BadgeCheck size={26} /></div><h3>2. Send your details</h3><p>A sample report, your prices and your insurance certificate. We check the quality and your listing goes live.</p></div>
         <div class="card"><div class="icon amber"><Users size={26} /></div><h3>3. Run your own listing</h3><p>Edit your profile, prices and services any time, and see every enquiry and click each month.</p></div>
       </div>
     </div>
@@ -27,8 +30,10 @@ const { territories } = loadData();
     <div class="wrap">
       <h2>Who can join</h2>
       <ul style="max-width:640px;margin:0 auto">
-        <li>Accredited with the AIIC, TDS Academy, Propertymark or an equivalent body</li>
-        <li>Holding current professional indemnity and public liability insurance</li>
+        <li>A sample report that shows the quality of your work (we read it)</li>
+        <li>Clear pricing: a starting price and a price list or link</li>
+        <li>Current professional indemnity and public liability insurance</li>
+        <li>Accreditation (AIIC, TDS Academy, Propertymark) is welcome and shown on your profile, but not required</li>
         <li>Working independently: not an agency employee or franchise</li>
       </ul>
     </div>
@@ -36,9 +41,9 @@ const { territories } = loadData();
   <section id="areas">
     <div class="wrap">
       <h2>All areas</h2>
-      <p class="lead">{fmt(territories.length)} areas, all currently available.</p>
+      <p class="lead">{fmt(available)} of {fmt(territories.length)} areas still available.</p>
       <ul class="place-list">
-        {[...territories].sort((a, b) => a.name.localeCompare(b.name)).map((t) => <li><a href={`/claim/${t.id}/`}>{t.name}</a> <span class="muted">{fmt(t.privateRented)}</span></li>)}
+        {[...territories].sort((a, b) => a.name.localeCompare(b.name)).map((t) => <li><a href={`/claim/${t.id}/`}>{t.name}</a> {byTerritory.has(t.id) ? <span class="tag teal">Taken</span> : <span class="muted">{fmt(t.privateRented)}</span>}</li>)}
       </ul>
     </div>
   </section>

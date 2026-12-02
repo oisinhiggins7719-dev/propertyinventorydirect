@@ -20,7 +20,9 @@ export const POST: APIRoute = safe(async ({ request }) => {
     email: clean(f.get('email'), 200).toLowerCase(),
     phone: clean(f.get('phone'), 40),
     website: clean(f.get('website'), 200) || null,
-    accreditation_body: clean(f.get('accreditation_body'), 80),
+    accreditation_body: clean(f.get('accreditation_body'), 80) || null,
+    price_from: Number(clean(f.get('price_from'), 6)) || null,
+    pricing_url: clean(f.get('pricing_url'), 300) || null,
     accreditation_number: clean(f.get('accreditation_number'), 80) || null,
     insurance_expiry: clean(f.get('insurance_expiry'), 10),
     services: f.getAll('services').map((s) => clean(s, 60)).filter(Boolean),
@@ -28,17 +30,17 @@ export const POST: APIRoute = safe(async ({ request }) => {
   };
   const missing = Object.entries({
     territory: app.territory_id, 'your name': app.contact_name, 'business name': app.business_name,
-    phone: app.phone, 'accreditation body': app.accreditation_body, 'insurance expiry date': app.insurance_expiry,
+    phone: app.phone, 'starting price': app.price_from, 'insurance expiry date': app.insurance_expiry,
   }).filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) return json({ ok: false, error: `Please fill in: ${missing.join(', ')}.` }, 400);
   if (!isEmail(app.email)) return json({ ok: false, error: 'Please enter a valid email address.' }, 400);
   if (new Date(app.insurance_expiry) < new Date()) return json({ ok: false, error: 'Your insurance expiry date is in the past.' }, 400);
   if (f.get('terms') !== 'on') return json({ ok: false, error: 'Please accept the clerk terms.' }, 400);
 
-  const files = { doc_insurance: f.get('doc_insurance'), doc_accreditation: f.get('doc_accreditation'), doc_sample_report: f.get('doc_sample_report') };
+  const files = { doc_insurance: f.get('doc_insurance'), doc_accreditation: f.get('doc_accreditation'), doc_sample_report: f.get('doc_sample_report'), doc_price_list: f.get('doc_price_list') };
   for (const [k, v] of Object.entries(files)) {
     if (!(v instanceof File) || v.size === 0) {
-      if (k === 'doc_accreditation') continue; // optional
+      if (k === 'doc_accreditation' || k === 'doc_price_list') continue; // optional
       return json({ ok: false, error: `Please upload your ${k === 'doc_insurance' ? 'insurance certificate' : 'sample report'}.` }, 400);
     }
     if (v.size > MAX_FILE) return json({ ok: false, error: 'Each file must be under 10 MB.' }, 400);
@@ -89,7 +91,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
       to: admin, replyTo: app.email,
       subject: `New claim: ${terr.name} (${app.business_name})`,
       html: `<p><b>${esc(app.business_name)}</b> (${esc(app.contact_name)}) has claimed <b>${esc(terr.name)}</b>.</p>
-        <p>Accreditation: ${esc(app.accreditation_body)} ${esc(app.accreditation_number ?? '')}<br>Insurance expires: ${esc(app.insurance_expiry)}<br>
+        <p>Prices from: £${esc(app.price_from)} ${app.pricing_url ? `(<a href="${esc(app.pricing_url)}">price list</a>)` : ''}<br>Accreditation: ${esc(app.accreditation_body ?? 'none')} ${esc(app.accreditation_number ?? '')}<br>Insurance expires: ${esc(app.insurance_expiry)}<br>
         Email: ${esc(app.email)}<br>Phone: ${esc(app.phone)}</p><p><a href="${SITE}/admin/">Review it in the admin screen</a></p>`,
     });
   }

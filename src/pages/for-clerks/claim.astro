@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { loadData } from '../../lib/data';
 const territories = [...loadData().territories].sort((a, b) => a.name.localeCompare(b.name));
-const bodies = ['AIIC', 'TDS Academy', 'Propertymark (ARLA)', 'Other (please give details)'];
+const bodies = ['AIIC', 'TDS Academy', 'Propertymark (ARLA)', 'Other'];
 const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 'Inventory make', 'Interim inspection'];
 ---
 <Base title="Claim Your Area | Property Inventory Direct"
@@ -11,7 +11,7 @@ const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › Claim your area</div>
       <h1>Claim your area</h1>
-      <p>Takes about five minutes. Have your insurance certificate and a sample report ready to upload. Your first 12 months are free.</p>
+      <p>Takes about five minutes. Have a sample report, your prices and your insurance certificate ready. Your first 12 months are free.</p>
     </div>
   </div>
   <section>
@@ -38,10 +38,14 @@ const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 
         </div>
         <label>About you (optional: experience, areas you know, report software)<textarea name="bio" rows="4"></textarea></label>
 
-        <h3 style="margin-top:12px">Accreditation and insurance</h3>
-        <label>Accreditation body
-          <select name="accreditation_body" required>
-            <option value="">Choose one</option>
+        <h3 style="margin-top:12px">Your prices</h3>
+        <label>Inventories from (£, e.g. a 1-bed unfurnished check-in)<input type="number" name="price_from" min="1" max="2000" required /></label>
+        <label>Price list link (or upload one below)<input type="url" name="pricing_url" placeholder="https://" /></label>
+
+        <h3 style="margin-top:12px">Quality and insurance</h3>
+        <label>Accreditation (optional)
+          <select name="accreditation_body">
+            <option value="">None</option>
             {bodies.map((b) => <option>{b}</option>)}
           </select>
         </label>
@@ -49,7 +53,8 @@ const services = ['Inventory and check-in', 'Check-out', 'Mid-term inspection', 
         <label>Insurance expiry date (professional indemnity and public liability)<input type="date" name="insurance_expiry" required /></label>
         <label>Insurance certificate (PDF or image, max 10 MB)<input type="file" name="doc_insurance" accept=".pdf,image/*" required /></label>
         <label>Accreditation certificate (optional)<input type="file" name="doc_accreditation" accept=".pdf,image/*" /></label>
-        <label>Sample check-in report, with tenant details removed<input type="file" name="doc_sample_report" accept=".pdf,image/*" required /></label>
+        <label>Sample check-in report, with tenant details removed (this is what we judge your work on)<input type="file" name="doc_sample_report" accept=".pdf,image/*" required /></label>
+        <label>Price list (optional, if you don't have a link)<input type="file" name="doc_price_list" accept=".pdf,image/*" /></label>
 
         <label style="font-weight:400;margin-top:8px"><input type="checkbox" name="terms" required style="width:auto" /> I accept the <a href="/clerk-terms/" target="_blank">clerk terms</a>, including the free first year and the year-two renewal price.</label>
         <button class="btn" type="submit">Claim this area</button>

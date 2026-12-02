@@ -2,8 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../../layouts/Base.astro';
-import { House, Percent, Building, GraduationCap, ClipboardList, DoorOpen, CalendarCheck, MapPin, KeyRound } from '@lucide/astro';
+import { House, Percent, Building, GraduationCap, ClipboardList, DoorOpen, CalendarCheck, MapPin, KeyRound, Phone, Mail } from '@lucide/astro';
 import { loadData, territoryOf, nearbyPlaces, fmt, type Place } from '../../../lib/data';
+import { getListings, telHref } from '../../../lib/listings';
+import ClerkCard from '../../../components/ClerkCard.astro';
 
 export function getStaticPaths() {
   return loadData().places.map((p) => ({ params: { county: p.countySlug, place: p.slug }, props: { p } }));
@@ -13,6 +15,9 @@ const t = territoryOf(p);
 const others = t.places.filter((x) => x !== p);
 const nearby = nearbyPlaces(p, 6);
 const isNb = p.kind === 'neighbourhood';
+const { byTerritory, clerkOf } = await getListings();
+const listing = byTerritory.get(t.id) ?? null;
+const clerk = listing ? clerkOf(listing) : null;
 
 // Unique, hand-written content per page lives in data/content/<county>/<place>.html once written.
 const contentFile = path.resolve(process.cwd(), 'data/content', p.countySlug, `${p.slug}.html`);
@@ -20,7 +25,9 @@ const content = fs.existsSync(contentFile) ? fs.readFileSync(contentFile, 'utf8'
 
 const typeLine = p.name === p.county ? p.name : `${p.name}, ${p.county}`;
 const title = `Property Inventory Clerk in ${p.name} | Check-ins, Check-outs & Inventories`;
-const description = `Independent, accredited inventory clerk covering ${p.name}${isNb ? '' : ` and ${t.districts.slice(0, 4).join(', ')}`}. Inventories, check-ins and check-outs booked direct, with no agency fees.`;
+const description = listing
+  ? `${listing.business_name}: independent inventory clerk covering ${p.name}. Inventories, check-ins and check-outs booked direct, with no agency fees.`
+  : `Independent, vetted inventory clerk covering ${p.name}${isNb ? '' : ` and ${t.districts.slice(0, 4).join(', ')}`}. Inventories, check-ins and check-outs booked direct, with no agency fees.`;
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -36,29 +43,44 @@ const schema = {
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › <a href={`/property-inventory/${p.countySlug}/`}>{p.county}</a> › {p.name}</div>
       <h1>Property inventory clerk in {p.name}</h1>
-      <p>Inventories, check-ins, check-outs and mid-term inspections across {typeLine}, by an independent, accredited local clerk.</p>
+      <p>Inventories, check-ins, check-outs and mid-term inspections across {typeLine}, by an independent, vetted local clerk.</p>
     </div>
   </div>
 
+  {listing && clerk && <ClerkCard listing={listing} clerk={clerk} place={p.url} areaName={t.places.length > 1 ? `${p.name} and the ${t.name} area` : p.name} />}
+
   {/* Unclaimed: make it obvious to a clerk checking their own patch that this page can be theirs. */}
-  <div class="claim-band">
+  {!listing && <div class="claim-band">
     <div class="wrap">
       <span class="tag light">Area available</span>
       <h2>Be the only inventory clerk listed for {p.name}</h2>
       {t.name !== p.name && t.places.length > 1 && (
-        <div class="band-part">{p.name} is part of the {t.name} area: claim {t.name} and you also get {others.map((o) => o.name).join(', ')}.</div>
+        <div class="band-part">{p.name} is part of the {t.name} area, along with {others.map((o) => o.name).join(', ')}.</div>
       )}
-      <p>When landlords and letting agents search for an inventory in {p.name}, this page is what they find. Claim the {t.name} area and every enquiry from {t.places.length > 1 ? `its ${t.places.length} town and area pages` : 'this page'} comes straight to you. One clerk per area, first come first served.</p>
+      <div class="mock-card" aria-label="Example listing">
+        <span class="mock-ribbon">This could be you</span>
+        <div class="mock-logo">Your logo</div>
+        <div class="mock-body">
+          <div class="mock-name">Your business name</div>
+          <div class="mock-meta">Covers {t.places.length > 1 ? `${p.name} and the ${t.name} area` : p.name} · Inventories from £…</div>
+          <div class="mock-actions">
+            <span class="mock-btn primary"><Phone size={16} /> Your number</span>
+            <span class="mock-btn"><Mail size={16} /> Email</span>
+            <span class="mock-btn"><CalendarCheck size={16} /> Book online</span>
+          </div>
+        </div>
+      </div>
+      <p class="band-sub">Every landlord and agent searching for an inventory in {p.name} lands here. Claim {t.name} and they all come straight to you.</p>
       <div class="band-stats">
-        <span><House size={18} /><b>{fmt(t.privateRented)}</b> rented homes in the area</span>
-        <span><MapPin size={18} /><b>{t.districts.length}</b> postcode {t.districts.length === 1 ? 'district' : 'districts'}</span>
-        <span><KeyRound size={18} /><b>Free</b> for your first 12 months</span>
+        <span><House size={18} /><b>{fmt(t.privateRented)}</b> rented homes</span>
+        <span><MapPin size={18} /><b>{t.places.length}</b> {t.places.length === 1 ? 'page' : 'town and area pages'}</span>
+        <span><KeyRound size={18} /><b>Free</b> for 12 months</span>
       </div>
       <a class="btn" href={`/for-clerks/claim/?area=${t.id}`}>Claim {t.name}</a>
       <a class="band-link" href={`/claim/${t.id}/`}>See what's included</a>
-      <p class="band-note">Exclusive: once claimed, this area is closed to other clerks.</p>
+      <p class="band-note">Example listing. One clerk per area: once claimed, it's closed to other clerks.</p>
     </div>
-  </div>
+  </div>}
 
   <section>
     <div class="wrap layout">
@@ -102,9 +124,9 @@ const schema = {
 
       <aside class="side">
         <div class="status open">
-          <span class="tag amber">Area available</span>
+          {listing ? <span class="tag teal">Clerk listed</span> : <span class="tag amber">Area available</span>}
           <h3 style="margin-top:8px">Need an inventory in {p.name}?</h3>
-          <p style="margin:0 0 12px">Tell us about the property and we'll pass your request to an accredited inventory clerk who covers {p.name}.</p>
+          <p style="margin:0 0 12px">{listing ? `Tell us about the property and your request goes straight to ${listing.business_name}.` : `Tell us about the property and we'll pass your request to a vetted inventory clerk who covers ${p.name}.`}</p>
         </div>
         <div class="card" id="request">
           <h3>Request an inventory</h3>
@@ -127,7 +149,7 @@ const schema = {
       </aside>
     </div>
   </section>
-  <div class="mobile-bar"><a class="btn" href="#request">Request an inventory</a></div>
+  <div class="mobile-bar">{listing && <a class="btn" href={telHref(listing.phone)}>Call {listing.business_name.split(' ')[0]}</a>}<a class={listing ? 'btn ghost-dark' : 'btn'} href="#request">Request an inventory</a></div>
 </Base>
 <script>
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry]')) {
@@ -145,7 +167,7 @@ const schema = {
           form.reset();
           msg.textContent = out.clerk
             ? `Thanks: your request has gone to ${out.clerk}, who will contact you directly.`
-            : "Thanks: we've got your request and will put you in touch with an accredited clerk.";
+            : "Thanks: we've got your request and will put you in touch with a vetted local clerk.";
         } else {
           msg.textContent = out.error ?? 'Something went wrong. Please try again.';
         }

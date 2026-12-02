@@ -1,15 +1,17 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { loadData, fmt, type County } from '../../../lib/data';
+import { getListings } from '../../../lib/listings';
 
 export function getStaticPaths() {
   return loadData().counties.map((c) => ({ params: { county: c.slug }, props: { c } }));
 }
 const { c } = Astro.props as { c: County };
+const { byTerritory } = await getListings();
 const pct = ((100 * c.privateRented) / c.households).toFixed(1);
 ---
 <Base title={`Property Inventory Clerks in ${c.name} | Property Inventory Direct`}
-  description={`Independent, accredited inventory clerks covering ${c.name}: ${c.places.length} towns and areas, ${fmt(c.privateRented)} privately rented homes.`}>
+  description={`Independent, vetted inventory clerks covering ${c.name}: ${c.places.length} towns and areas, ${fmt(c.privateRented)} privately rented homes.`}>
   <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › {c.name}</div>
@@ -23,7 +25,7 @@ const pct = ((100 * c.privateRented) / c.households).toFixed(1);
       <div class="grid three">
         {c.territories.map((t) => (
           <div class="card">
-            <span class="tag amber">Available</span>
+            {byTerritory.get(t.id) ? <span class="tag teal">{byTerritory.get(t.id)!.business_name}</span> : <span class="tag amber">Available</span>}
             <h3 style="margin-top:8px">{t.name}</h3>
             <p class="muted" style="margin:0 0 8px">{fmt(t.privateRented)} rented homes · {t.districts.join(', ')}</p>
             <p style="margin:0">{t.places.slice(0, 8).map((p, i) => <>{i > 0 && ', '}<a href={p.url}>{p.name}</a></>)}{t.places.length > 8 && ` and ${t.places.length - 8} more`}</p>

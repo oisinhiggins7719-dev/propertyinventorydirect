@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Search from '../components/Search.astro';
 import CoverageMap from '../components/CoverageMap.astro';
+import RegionBrowse from '../components/RegionBrowse.astro';
 import { Search as SearchIcon, Phone, FileText, Scale, BadgeCheck, House, ShieldCheck, MapPin, PoundSterling } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
 const { counties, places, territories } = loadData();
@@ -9,15 +10,15 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
 ---
 <Base
   title="Property Inventory Direct | Find a Local Inventory Clerk"
-  description="Find independent, accredited property inventory clerks across the UK and book them directly. No agency fees, no commission: the clerk keeps 100% of the fee."
+  description="Find independent, vetted property inventory clerks across the UK and book them directly. No agency fees, no commission: the clerk keeps 100% of the fee."
 >
   <div class="hero">
     <div class="wrap">
-      <h1>Find an independent, accredited inventory clerk near you</h1>
+      <h1>Find an independent inventory clerk near you</h1>
       <p>Check-ins, check-outs, inventories and mid-term inspections by local professionals. Contact them directly: no agency in the middle, no booking fees.</p>
       <Search />
       <div class="trust">
-        <span><ShieldCheck size={18} /> Accreditation and insurance checked</span>
+        <span><ShieldCheck size={18} /> Sample reports and insurance checked</span>
         <span><MapPin size={18} /> One vetted clerk per area</span>
         <span><PoundSterling size={18} /> No commission: the clerk keeps 100%</span>
       </div>
@@ -35,34 +36,33 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
     </div>
   </section>
 
-  <section class="alt">
+  <section id="map" class="alt">
+    <div class="wrap">
+      <h2>Find your local clerk on the map</h2>
+      <p class="lead">{fmt(places.length)} towns and neighbourhoods across England and Wales, covering {fmt(prs)} privately rented homes. Click an area to see who covers it.</p>
+      <div style="margin:20px 0 28px"><CoverageMap /></div>
+      <h2 style="margin-top:8px">Browse by county</h2>
+      <RegionBrowse />
+    </div>
+  </section>
+
+  <section>
     <div class="wrap">
       <h2>Why use an independent clerk?</h2>
-      <p class="lead">An inventory by an independent, accredited clerk carries far more weight at a deposit dispute than one done by the landlord or agent. TDS, DPS and mydeposits all rely on the check-in report as the starting evidence.</p>
+      <p class="lead">An inventory by an independent clerk carries far more weight at a deposit dispute than one done by the landlord or agent. TDS, DPS and mydeposits all rely on the check-in report as the starting evidence.</p>
       <div class="grid three" style="margin-top:20px">
         <div class="card"><div class="icon"><Scale size={26} /></div><h3>Impartial</h3><p>The clerk works for neither side, so the report stands up when the deposit is contested.</p></div>
-        <div class="card"><div class="icon"><BadgeCheck size={26} /></div><h3>Vetted</h3><p>Every clerk sends proof of accreditation and insurance before their listing goes live.</p></div>
+        <div class="card"><div class="icon"><BadgeCheck size={26} /></div><h3>Vetted</h3><p>We check every clerk's sample report, pricing and insurance before their listing goes live.</p></div>
         <div class="card"><div class="icon"><House size={26} /></div><h3>Local</h3><p>Clerks know the housing in their patch, from period terraces to new-build flats.</p></div>
       </div>
     </div>
   </section>
 
-  <section id="map">
-    <div class="wrap">
-      <h2>Find your local clerk on the map</h2>
-      <p class="lead">{fmt(places.length)} towns and neighbourhoods across {fmt(counties.length)} counties, covering {fmt(prs)} privately rented homes. Click an area to see who covers it.</p>
-      <div style="margin:20px 0 28px"><CoverageMap /></div>
-      <h3>Browse by county</h3>
-      <ul class="county-list" style="margin-top:12px">
-        {counties.map((c) => <li><a href={`/property-inventory/${c.slug}/`}>{c.name}</a></li>)}
-      </ul>
-    </div>
-  </section>
 
   <section class="alt">
     <div class="wrap">
       <h2>Are you an inventory clerk?</h2>
-      <p class="lead">Claim your area: one accredited clerk per territory, every enquiry comes straight to you, and the first year is free.</p>
+      <p class="lead">Claim your area: one vetted clerk per area, every enquiry comes straight to you, and the first year is free.</p>
       <p><a class="btn" href="/for-clerks/">See how it works for clerks</a></p>
     </div>
   </section>

@@ -44,13 +44,36 @@ lad_name = dict(zip(lad_names.lad, lad_names.lad_name))
 cty_name = dict(zip(cty_names.cty, cty_names.cty_name))
 
 
+# Ceremonial counties for England (from the ONS Index of Place Names' lieutenancy areas),
+# familiar county names (principal areas) for Wales.
+ipn = pd.read_csv(os.path.join(RAW, "IPN_GB_2024.csv"), encoding="latin-1", low_memory=False, dtype=str,
+                  usecols=["lad23cd", "ctyltnm", "ctry23nm"])
+ipn = ipn[ipn.ctry23nm == "England"].dropna(subset=["ctyltnm"])
+ceremonial = ipn.groupby("lad23cd").ctyltnm.agg(lambda s: s.mode().iat[0]).to_dict()
+FIX = {"Durham": "County Durham", "Tyne & Wear": "Tyne and Wear", "Berwickshire": "Northumberland",
+       "Dumfries": "Cumbria", "City and County of the City of L": "Greater London"}
+rgn_names = pd.read_csv(os.path.join(doc, "RGN Region names and codes EN as at 05_25.csv"),
+                        encoding="utf-8-sig", usecols=[0, 1], names=["rgn", "rgn_name"], header=0)
+rgn_name = dict(zip(rgn_names.rgn, rgn_names.rgn_name))
+
+
 def county_of(row):
+    lad = str(row.lad)
+    if lad.startswith("W"):
+        return lad_name.get(lad, lad)
     if str(row.rgn) == "E12000007":
         return "Greater London"
+    c = ceremonial.get(lad)
+    if c:
+        return FIX.get(c, c)
     c = cty_name.get(row.cty)
     if isinstance(c, str) and c.strip() and "(pseudo)" not in c:
         return c
-    return lad_name.get(row.lad, row.lad)
+    return lad_name.get(lad, lad)
+
+
+def region_of(row):
+    return "Wales" if str(row.lad).startswith("W") else rgn_name.get(row.rgn, "England")
 
 
 def km(lat1, lon1, lat2, lon2):
@@ -96,6 +119,7 @@ for r in d.itertuples():
     assign[r.district] = active.index[j] if dist[j] <= REACH_KM else None
 d["seed"] = d.district.map(assign)
 d["county"] = d.apply(county_of, axis=1)
+d["region"] = d.apply(region_of, axis=1)
 d["lad_name"] = d.lad.map(lad_name)
 
 
@@ -170,6 +194,7 @@ d[["district", "territory_id", "territory", "ttype", "county", "lad_name", "hous
 
 t = d.groupby(["territory_id", "territory", "ttype"]).agg(
     county=("county", lambda s: s.mode().iat[0]),
+    region=("region", lambda s: s.mode().iat[0]),
     council=("lad_name", lambda s: ", ".join(sorted(set(s.dropna())))),
     districts=("district", lambda s: " ".join(sorted(s))),
     n_districts=("district", "size"),
@@ -185,12 +210,13 @@ bua_terr = oa.merge(d[["district", "territory_id"]], on="district").groupby(["bu
     .households.sum().reset_index().sort_values("households", ascending=False).drop_duplicates("bua")
 towns = towns.merge(bua_terr[["bua", "territory_id"]], on="bua", how="left")
 towns["county"] = towns.apply(county_of, axis=1)
+towns["region"] = towns.apply(region_of, axis=1)
 towns["prs_pct"] = (100 * towns.private_rented / towns.households).round(1)
 towns["student_pct"] = (100 * towns.students / towns.residents16).round(1)
 towns["flats_pct"] = (100 * towns.flats / towns.households).round(1)
 towns["terraced_pct"] = (100 * towns.terraced / towns.households).round(1)
 towns = towns.rename(columns={"bua_name": "town"})
-towns[["bua", "town", "territory_id", "county", "households", "private_rented", "prs_pct", "social_rented",
+towns[["bua", "town", "territory_id", "county", "region", "households", "private_rented", "prs_pct", "social_rented",
        "student_pct", "flats_pct", "terraced_pct", "lat", "long"]] \
     .to_csv(os.path.join(B, "towns.csv"), index=False)
 
