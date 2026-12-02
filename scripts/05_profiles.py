@@ -24,7 +24,7 @@ with zipfile.ZipFile(f"{RAW}/nspl.zip") as z:
     for n in z.namelist():
         if n.startswith("Data/multi_csv/") and n.endswith(".csv"):
             d = pd.read_csv(z.open(n), usecols=cols, dtype=str)
-            d = d[d.doterm.isna() & d.ctry26cd.isin(["E92000001", "W92000004"])]
+            d = d[d.doterm.isna() & d.ctry26cd.isin(["E92000001", "W92000004", "S92000003", "N92000002"])]
             frames.append(d.drop(columns=["doterm"]))
     parks = pd.read_csv(z.open("Documents/NPARK National Park names and codes GB as at 03_23.csv"), dtype=str)
     ttwa = pd.read_csv(z.open("Documents/TTWA Travel to Work Area names and codes UK as at 12_11 v5.csv"), dtype=str)
@@ -67,7 +67,24 @@ def build_age(sub):
 # ---------- Rents by local authority ----------
 rents = pd.read_csv(f"{RAW}/rents_latest.csv", dtype=str)
 rents = rents.set_index("Area code")
+# Scotland publishes rents by Broad Rental Market Area (S33...), not council: map each council to its BRMA.
+SCOT_BRMA = {"Aberdeen City": "Aberdeen and Shire", "Aberdeenshire": "Aberdeen and Shire", "Argyll and Bute": "Argyll and Bute",
+    "East Ayrshire": "Ayrshires", "North Ayrshire": "Ayrshires", "South Ayrshire": "Ayrshires", "Dumfries and Galloway": "Dumfries and Galloway",
+    "Dundee City": "Dundee and Angus", "Angus": "Dundee and Angus", "East Dunbartonshire": "East Dunbartonshire", "Fife": "Fife",
+    "Stirling": "Forth Valley", "Falkirk": "Forth Valley", "Clackmannanshire": "Forth Valley", "Glasgow City": "Greater Glasgow",
+    "East Renfrewshire": "Greater Glasgow", "Highland": "Highland and Islands", "Moray": "Highland and Islands",
+    "Na h-Eileanan Siar": "Highland and Islands", "Orkney Islands": "Highland and Islands", "Shetland Islands": "Highland and Islands",
+    "City of Edinburgh": "Lothian", "Midlothian": "Lothian", "East Lothian": "Lothian", "North Lanarkshire": "North Lanarkshire",
+    "Perth and Kinross": "Perth and Kinross", "Renfrewshire": "Renfrewshire/Inverclyde", "Inverclyde": "Renfrewshire/Inverclyde",
+    "Scottish Borders": "Scottish Borders", "South Lanarkshire": "South Lanarkshire", "West Dunbartonshire": "West Dunbartonshire",
+    "West Lothian": "West Lothian"}
+with zipfile.ZipFile(f"{RAW}/nspl.zip") as z:
+    ladn = pd.read_csv(z.open("Documents/LAD Local Authority District names and codes UK as at 04_25.csv"), dtype=str, encoding="utf-8-sig")
+LADNAME = dict(zip(ladn.iloc[:, 0], ladn.iloc[:, 1]))
+BRMA = {r["Area name"]: code for code, r in rents.iterrows() if str(code).startswith("S33")}
 def rent_for(lad):
+    if str(lad).startswith("S"):
+        lad = BRMA.get(SCOT_BRMA.get(LADNAME.get(lad, ""), ""), lad)
     if lad not in rents.index:
         return None
     r = rents.loc[lad]
@@ -129,7 +146,7 @@ for p in pages:
         prof["age"] = build_age(sub)
         prof["districts"] = sub.district.value_counts().head(6).index.tolist()
         pk = sub.npark16cd.value_counts(normalize=True)
-        pk = pk[pk.index.str.match(r"^[EW]2")] if len(pk) else pk
+        pk = pk[pk.index.str.match(r"^[EWS]2")] if len(pk) else pk
         if len(pk) and pk.iloc[0] >= 0.25:
             prof["park"] = park_name.get(pk.index[0])
         prof["ruc"] = sub.ruc21ind.mode().iloc[0] if sub.ruc21ind.notna().any() else None

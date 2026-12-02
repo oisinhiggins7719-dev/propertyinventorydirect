@@ -20,18 +20,26 @@ NAT_AGE = prof_all["national"]["age"]
 
 # ---------------------------------------------------------------- national baselines (England and Wales, from our own district data)
 import csv
-tot = defaultdict(float)
+# "National" means the page's own nation: England and Wales together (one census), Scotland, Northern Ireland.
+def nation_of_lad(lad):
+    return "S" if lad.startswith("S") else "N" if lad.startswith("N") else "EW"
+tots = defaultdict(lambda: defaultdict(float))
 for r in csv.DictReader(open(f"{B}/district_profile.csv")):
+    t = tots[nation_of_lad(r["lad"])]
     for k, v in r.items():
         try:
-            tot[k] += float(v)
+            t[k] += float(v)
         except ValueError:
             pass
-H = tot["households"]
-NAT = {k: 100 * tot[k] / H for k in ["private_rented", "social_rented", "owned_outright", "detached", "semi", "terraced", "flats",
-                                     "flats_purpose", "flats_converted", "caravan"]}
-NAT["students"] = 100 * tot["students"] / tot["residents16"]
-NAT.update({k: v for k, v in NAT_AGE.items()})
+NATS = {}
+for nat, tot in tots.items():
+    H = tot["households"]
+    n = {k: 100 * tot[k] / H for k in ["private_rented", "social_rented", "owned_outright", "detached", "semi", "terraced", "flats",
+                                       "flats_purpose", "flats_converted", "caravan"]}
+    n["students"] = 100 * tot["students"] / tot["residents16"]
+    n.update({k: v for k, v in NAT_AGE.items()})
+    NATS[nat] = n
+NAT = NATS["EW"]
 
 # ---------------------------------------------------------------- tiny phrase grammar: [a|b|c] picks one, nests freely
 def expand(s, rnd):
@@ -139,6 +147,10 @@ class Page:
         self.seed = int(hashlib.md5(p["key"].encode()).hexdigest()[:8], 16)
         self.rnd = random.Random(self.seed)
         self.wales = p["county"] in WALES_COUNTIES or p["region"] == "Wales"
+        self.scot = p["region"] == "Scotland"
+        self.ni = p["region"] == "Northern Ireland"
+        global NAT
+        NAT = NATS["S" if self.scot else "N" if self.ni else "EW"]
         self.n = clean(p["name"])
         near = self.pr.get("nearby") or []
         self.near = near
@@ -151,7 +163,7 @@ class Page:
         rent = pr.get("rent") or {}
         dep = None
         if rent.get("all"):
-            dep = rent["all"] if self.wales else rent["all"] * 12 / 52 * 5
+            dep = rent["all"] if self.wales else rent["all"] * 2 if self.scot else rent["all"] * 12 / 52 * 5
         hh = (c.get("households") or p["households"]) if p["kind"] == "town" else p["households"]
         prs_n = c.get("private_rented") if p["kind"] == "town" else p["privateRented"]
         types = sorted([("semi-detached houses", f["semi"], "semi-detached house"), ("terraced houses", f["terraced"], "terraced house"),
@@ -159,7 +171,7 @@ class Page:
         return {
             "N": self.n, "NS": self.n + ("'" if self.n.endswith("s") else "'s"), "COUNTY": p["county"], "REGION": p["region"], "AREA": p["territoryName"], "COUNCIL": (p["council"] or "").split(",")[0],
             "HH": fmt(hh or 0), "PRSN": fmt(prs_n or p["privateRented"]), "PRS": pct(f["prs"]), "PRSF": frac(f["prs"]),
-            "PRSVS": vs(f["prs"], NAT["private_rented"]), "SOC": pct(f["social"]), "OUT": pct(f["outright"]),
+            "PRSVS": vs(f["prs"], NAT["private_rented"]), "SOC": pct(f["social"]), "OUT": pct(f["outright"]), "MORT": pct(self.c.get("owned_mortgage_pct", 0)),
             "STU": pct(f["students"]), "STUVS": vs(max(f["students"], .1), NAT["students"]),
             "FL": pct(f["flats"]), "FLF": frac(f["flats"]), "FLVS": vs(max(f["flats"], .1), NAT["flats"]), "FP": pct(f["fp"]), "FC": pct(f["fc"]),
             "TER": pct(f["terraced"]), "TERF": frac(f["terraced"]), "TERVS": vs(max(f["terraced"], .1), NAT["terraced"]),
@@ -234,10 +246,13 @@ class Page:
             "social": z(f, "social") * .7 if f["social"] >= 25 else -9,
             "settled": z(f, "outright") * .7 if f["outright"] >= 40 else -9,
         }
+        if not self.pr.get("age"):
+            for k in ["old", "interwar", "postwar", "newbuild"]:
+                cand[k] = -9
         ranked = sorted((v, k) for k, v in cand.items() if v > -9)
         ranked.reverse()
         picks = [k for v, k in ranked[:3]]
-        for k in ["mix", "age"]:
+        for k in (["mix", "age"] if self.pr.get("age") else ["mix", "tenure"]):
             if len(picks) >= 2: break
             if k not in picks: picks.append(k)
         return picks
@@ -392,6 +407,13 @@ class Page:
                 S("[A clerk working in {N}|Inventory work around {N}|A typical week in {N}] [moves between|covers|takes in] [{T1} and {T2}|{T1}, {T2} and the odd {T4S}], [so|and] [the report needs to fit the home|no single template fits {N}|each report is built room by room]."),
             )
             return h, b
+        if key == "tenure":
+            h = self.h("Who rents and who owns in {N}", "{NS} homes by tenure", "Owners and tenants in {N}", "How {N} households live", "Tenure in {N}")
+            b = self.para(
+                S("[In {N}, {OUT} of households own outright and {MORT} have a mortgage|{NS} households: {OUT} own outright, {MORT} with a mortgage], [while {SOC} rent socially and {PRS} rent privately|with social renting at {SOC} and private renting at {PRS}]."),
+                S("[That mix shapes {N} lets|In {N}, that matters at check-in|For a {N} clerk, that means variety]: [some are first lets of a family home|many are owners letting one property|lets range from flats to family houses], [so the report starts from scratch each time|so nothing is copied from a template|each written up room by room]."),
+            )
+            return h, b
         if key == "age":
             h = self.h("When {NS} homes were built", "The age of housing in {N}", "Old and new homes in {N}", "{N} homes by age", "Building ages around {N}")
             b = self.para(
@@ -404,11 +426,16 @@ class Page:
 
     def rents(self):
         F = self.facts
+        if not F["RENT"] and self.ni:
+            h = self.h("Deposits in {N}", "{N} deposits and the check-out", "Protecting deposits in {N}")
+            return h, self.para(self.say(
+                "[Northern Ireland caps {N} deposits at one month's rent|In Northern Ireland, a {N} deposit can't exceed a month's rent|{N} deposits are capped at one month's rent], [and a {N} landlord must protect it in an approved scheme|and must sit in an approved scheme, wherever in {N} the let is|held in an approved scheme for the length of the {N} tenancy]. [The {N} check-out report decides how much goes back|At the end, the {N} inventory is the evidence|What comes back depends on the {N} check-out]."))
         if not F["RENT"]:
             return None, ""
         h = self.h("Rents and deposits in {N}", "What tenants pay in {N}", "{N} rents at a glance", "Rent levels around {N}",
                    "Typical rents in {N}", "{N}: rents and deposits", "Rent and deposit sizes in {N}")
-        dep_rule = ("[In Wales a deposit is capped at one month's rent, so about {DEP}|Welsh rules cap {N} deposits at one month's rent: roughly {DEP}|{N} deposits can't exceed a month's rent in Wales: around {DEP}]"
+        dep_rule = ("[In Scotland a deposit can't be more than two months' rent: about {DEP} for a {N} let|Scottish rules cap {N} deposits at two months' rent, roughly {DEP}|{N} deposits are capped at two months' rent in Scotland: around {DEP}]"
+                    if self.scot else None) or ("[In Wales a deposit is capped at one month's rent, so about {DEP}|Welsh rules cap {N} deposits at one month's rent: roughly {DEP}|{N} deposits can't exceed a month's rent in Wales: around {DEP}]"
                     if self.wales else
                     "[In {N}, a five-week deposit, the legal maximum, is about {DEP}|For a {N} let, five weeks' rent comes to roughly {DEP}|{NS} deposits, capped at five weeks' rent, come to about {DEP}|At the five-week cap, a {N} deposit works out at around {DEP}]")
         s1 = self.say(

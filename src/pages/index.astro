@@ -39,7 +39,7 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
   <section id="map" class="alt">
     <div class="wrap">
       <h2>Find your local clerk on the map</h2>
-      <p class="lead">{fmt(places.length)} towns and neighbourhoods across England and Wales, covering {fmt(prs)} privately rented homes. Click an area to see who covers it.</p>
+      <p class="lead">{fmt(places.length)} towns and neighbourhoods across the UK, covering {fmt(prs)} privately rented homes. Click an area to see who covers it.</p>
       <div style="margin:20px 0 28px"><CoverageMap /></div>
       <h2 style="margin-top:8px">Browse by county</h2>
       <RegionBrowse />

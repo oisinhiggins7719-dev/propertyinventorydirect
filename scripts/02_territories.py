@@ -34,6 +34,14 @@ PAGE_MIN_PRS = 250
 
 d = pd.read_csv(os.path.join(B, "district_profile.csv"))
 bua = pd.read_csv(os.path.join(B, "bua_profile.csv"))
+# Everyday names: NISRA labels ("Belfast City", "Metropolitan Newtownabbey") and the Gaelic-only Scottish names.
+NAME_FIX = {"Belfast City": "Belfast", "Derry City": "Derry", "Lisburn City": "Lisburn", "Armagh City": "Armagh", "Newry City": "Newry",
+            "Craigavon Urban Area Including Aghacommon": "Craigavon", "An Gearasdan": "Fort William",
+            "Ceann Loch Chille Chiarain": "Campbeltown", "Dùn Obhainn": "Dunoon", "Inbhir Nis": "Inverness", "Steòrnabhagh": "Stornoway",
+            "Port Rìgh": "Portree", "Croesoswallt": "Oswestry", "Metropolitan Lisburn": "Dunmurry", "Inbhir Pheofharain": "Dingwall", "Inbhir Ghòrdain": "Invergordon", "Baile an Truiseil": "Ballantrushal"}
+NAME_FIX["Omagh Town"] = "Omagh"
+bua["bua_name"] = (bua.bua_name.replace(NAME_FIX).str.replace(r"^Metropolitan ", "", regex=True)
+                   .str.replace(r"\s*\([^)]*\blgd\)$", "", regex=True, case=False))
 oa = pd.read_csv(os.path.join(B, "oa_profile.csv"), usecols=["oa", "district", "bua", "households"])
 doc = os.path.join(RAW, "Documents")
 lad_names = pd.read_csv(os.path.join(doc, "LAD Local Authority District names and codes UK as at 04_25.csv"),
@@ -57,8 +65,58 @@ rgn_names = pd.read_csv(os.path.join(doc, "RGN Region names and codes EN as at 0
 rgn_name = dict(zip(rgn_names.rgn, rgn_names.rgn_name))
 
 
+# Scotland: traditional county from the nearest ONS place-index entry's lieutenancy area (councils like
+# Highland span several counties, so a per-council lookup would put Inverness in Ross and Cromarty).
+from scipy.spatial import cKDTree
+ipn_s = pd.read_csv(os.path.join(RAW, "IPN_GB_2024.csv"), encoding="latin-1", low_memory=False, dtype=str,
+                    usecols=["place23nm", "descnm", "ctyltnm", "ctry23nm", "lat", "long"])
+ipn_s = ipn_s[(ipn_s.ctry23nm == "Scotland")].dropna(subset=["ctyltnm", "lat"])
+ipn_s["lat"], ipn_s["long"] = ipn_s.lat.astype(float), ipn_s.long.astype(float)
+scot_tree = cKDTree(np.column_stack([ipn_s.lat, ipn_s.long * 0.56]))
+SCOT_FIX = {"City of Glasgow": "Glasgow", "City of Edinburgh": "Edinburgh", "City of Aberdeen": "Aberdeen", "City of Dundee": "Dundee",
+            "Dumfries": "Dumfriesshire", "Wigtown": "Wigtownshire", "The Stewartry of Kirkcudbright": "Kirkcudbrightshire",
+            "Inverness": "Inverness-shire", "Roxburgh, Ettrick and Lauderdale": "Roxburghshire", "Tweeddale": "Peeblesshire",
+            "Stirling and Falkirk": "Stirlingshire", "Ayrshire and Arran": "Ayrshire", "Clackmannan": "Clackmannanshire",
+            "Nairn": "Nairnshire", "Western Isles": "Outer Hebrides", "Northumberland": "Berwickshire", "Cumbria": "Dumfriesshire"}
+
+
+def scot_county(lat, long):
+    _, i = scot_tree.query([lat, long * 0.56])
+    c = ipn_s.ctyltnm.iat[i]
+    return SCOT_FIX.get(c, c)
+
+
+# Northern Ireland: the six counties plus Belfast. Councils are mapped to counties; councils that straddle a
+# county boundary are split along it approximately (the Bann, the Lagan, the Newry river and so on).
+NI_LGD = {"N09000001": "County Antrim", "N09000008": "County Antrim", "N09000011": "County Down", "N09000003": "Belfast"}
+
+
+def ni_county(lad, lat, long):
+    if lad in NI_LGD:
+        return NI_LGD[lad]
+    if lad == "N09000005":   # Derry City and Strabane
+        return "County Londonderry" if lat > 54.88 else "County Tyrone"
+    if lad == "N09000004":   # Causeway Coast and Glens
+        return "County Londonderry" if long < -6.63 else "County Antrim"
+    if lad == "N09000009":   # Mid Ulster
+        return "County Londonderry" if lat > 54.70 else "County Tyrone"
+    if lad == "N09000006":   # Fermanagh and Omagh
+        return "County Fermanagh" if lat < 54.47 else "County Tyrone"
+    if lad == "N09000002":   # Armagh City, Banbridge and Craigavon
+        return "County Down" if (long > -6.36 and lat < 54.43) else "County Armagh"
+    if lad == "N09000010":   # Newry, Mourne and Down
+        return "County Armagh" if long < -6.37 else "County Down"
+    if lad == "N09000007":   # Lisburn and Castlereagh
+        return "County Antrim" if (long < -5.98 and lat > 54.49) else "County Down"
+    return "County Antrim"
+
+
 def county_of(row):
     lad = str(row.lad)
+    if lad.startswith("S"):
+        return scot_county(row.lat, row.long)
+    if lad.startswith("N"):
+        return ni_county(lad, row.lat, row.long)
     if lad.startswith("W"):
         return lad_name.get(lad, lad)
     if str(row.rgn) == "E12000007":
@@ -73,7 +131,12 @@ def county_of(row):
 
 
 def region_of(row):
-    return "Wales" if str(row.lad).startswith("W") else rgn_name.get(row.rgn, "England")
+    lad = str(row.lad)
+    if lad.startswith("S"):
+        return "Scotland"
+    if lad.startswith("N"):
+        return "Northern Ireland"
+    return "Wales" if lad.startswith("W") else rgn_name.get(row.rgn, "England")
 
 
 def km(lat1, lon1, lat2, lon2):
@@ -189,6 +252,28 @@ for t in dup[dup > 1].index:
         d.loc[grp.index, "territory"] = f"{t} ({grp.county.mode().iat[0]})"
 
 d["territory_id"] = d.territory.str.lower().str.replace(r"[^a-z0-9]+", "-", regex=True).str.strip("-")
+
+# Territories already published (and possibly claimed) keep their districts, name and id exactly.
+# data/build/territory_districts_lock.csv is the England & Wales map as first launched; new areas
+# (Scotland, Northern Ireland) are drawn by the method above.
+LOCK = os.path.join(B, "territory_districts_lock.csv")
+if os.path.exists(LOCK):
+    lock = pd.read_csv(LOCK).set_index("district")
+    hit = d.district.isin(lock.index)
+    for c in ["territory_id", "territory", "ttype"]:
+        d.loc[hit, c] = d.loc[hit, "district"].map(lock[c])
+    clash = set(d.loc[~hit, "territory_id"]) & set(lock.territory_id)
+    for tid in clash:   # a new area can't join a locked one: it goes to the main new area in its council
+        m = ~hit & (d.territory_id == tid)
+        for lad, grp in d[m].groupby("lad"):
+            pool = d[~hit & (d.lad == lad) & (d.territory_id != tid)]
+            if len(pool):
+                best = pool.groupby(["territory_id", "territory", "ttype"]).private_rented.sum().idxmax()
+                d.loc[grp.index, ["territory_id", "territory", "ttype"]] = list(best)
+            else:
+                d.loc[grp.index, "territory"] = grp.territory + " (" + grp.county + ")"
+                d.loc[grp.index, "territory_id"] = d.loc[grp.index, "territory"].str.lower().str.replace(r"[^a-z0-9]+", "-", regex=True).str.strip("-")
+    print("locked districts", int(hit.sum()), "new districts", int((~hit).sum()))
 d[["district", "territory_id", "territory", "ttype", "county", "lad_name", "households", "private_rented",
    "lat", "long"]].to_csv(os.path.join(B, "territory_districts.csv"), index=False)
 

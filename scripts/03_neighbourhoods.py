@@ -24,6 +24,9 @@ metro = td[td.ttype == "metro district"]
 oa = pd.read_csv(os.path.join(B, "oa_profile.csv"))
 oa = oa[oa.district.isin(metro.district)].dropna(subset=["lat"])
 oa = oa.merge(metro[["district", "territory_id"]], on="district")
+# Northern Ireland isn't in the place-name index: its metro neighbourhoods are its wards (handled below).
+ni_oa = oa[oa.oa.astype(str).str.startswith("N08")].copy()
+oa = oa[~oa.oa.astype(str).str.startswith("N08")]
 
 ipn = pd.read_csv(os.path.join(RAW, "IPN_GB_2024.csv"), encoding="latin-1", low_memory=False,
                   usecols=["place23cd", "place23nm", "descnm", "lad23nm", "lat", "long", "splitind"])
@@ -52,6 +55,18 @@ nb["district_main"] = g.apply(lambda x: x.groupby("district").households.sum().i
 nb["districts"] = g.district.agg(lambda s: " ".join(sorted(set(s))))
 nb = nb.join(loc[["place23cd", "place23nm", "lad23nm", "lat", "long"]])
 nb = nb[nb.private_rented >= NEIGHBOURHOOD_MIN_PRS].rename(columns={"place23nm": "neighbourhood", "lad23nm": "council"})
+
+# Belfast and other NI metro areas: one page per ward with enough lets (wards are ~1,600 households).
+if len(ni_oa):
+    import sys
+    sys.path.insert(0, os.path.dirname(__file__))
+    import scot_ni
+    names = scot_ni._ni_frame(RAW, "Ward").set_index("oa").name.str.replace(r"\s*\(.*\)$", "", regex=True)
+    w = ni_oa.copy()
+    w["neighbourhood"] = w.oa.map(names)
+    w = w[w.private_rented >= 450]
+    w["place23cd"], w["council"], w["district_main"], w["districts"] = w.oa, "Belfast", w.district, w.district
+    nb = pd.concat([nb, w[["place23cd", "neighbourhood", "council", "territory_id", "district_main", "districts", "lat", "long"] + num]])
 
 # Same name twice (two Newtowns in one city): add the council or postcode district.
 dup = nb.neighbourhood.duplicated(keep=False)

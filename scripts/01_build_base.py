@@ -60,6 +60,10 @@ nssec = census("ts062", {
     "National Statistics Socio-economic Classification (NS-SEC): L15 Full-time students": "students",
 })
 oa = tenure.merge(accom, on="oa").merge(nssec, on="oa")
+# Scotland (2022 output areas) and Northern Ireland (2021 wards, standing in for output areas).
+sys.path.insert(0, os.path.dirname(__file__))
+import scot_ni
+oa = pd.concat([oa, scot_ni.scotland_oas(RAW), scot_ni.ni_wards(RAW)], ignore_index=True)
 oa["private_rented"] = oa.private_landlord + oa.private_other
 oa["social_rented"] = oa.social_council + oa.social_other
 oa["owned"] = oa.owned_outright + oa.owned_mortgage
@@ -67,7 +71,7 @@ oa["flats"] = oa.flats_purpose + oa.flats_converted + oa.flats_other_conv + oa.f
 print("census OAs", len(oa))
 
 # --- postcode directory -----------------------------------------------------
-use = ["pcds", "doterm", "usrtypind", "oa21cd", "cty26cd", "lad26cd", "rgn26cd",
+use = ["pcds", "doterm", "usrtypind", "oa21cd", "wd26cd", "cty26cd", "lad26cd", "rgn26cd",
        "ctry26cd", "bua26cd", "lat", "long"]
 parts = []
 for f in sorted(glob.glob(os.path.join(RAW, "Data", "multi_csv", "NSPL_*_UK_*.csv"))):
@@ -79,7 +83,11 @@ pc["district"] = pc.pcds.str.split(" ").str[0]
 pc["lat"] = pc.lat.astype(float)
 pc["long"] = pc.long.astype(float)
 pc = pc[pc.lat < 90]
-print("live residential postcodes", len(pc))
+# Northern Ireland: wards stand in for output areas; settlements (point in polygon) for built-up areas.
+ni = pc.ctry26cd == "N92000002"
+pc.loc[ni, "oa21cd"] = pc.loc[ni, "wd26cd"]
+pc.loc[ni, "bua26cd"] = scot_ni.ni_postcode_settlements(RAW, pc.loc[ni]).fillna("N99999999").values
+print("live residential postcodes", len(pc), "NI in a settlement:", (pc.loc[ni, "bua26cd"] != "N99999999").mean().round(3))
 pc[["pcds", "district", "oa21cd", "lad26cd", "cty26cd", "rgn26cd", "ctry26cd", "bua26cd", "lat", "long"]] \
     .to_parquet(os.path.join(OUT, "_postcodes.parquet"), index=False)
 
@@ -121,7 +129,7 @@ district = agg(oa.dropna(subset=["district"]), "district")
 district["bua_main"] = oa.dropna(subset=["district"]).groupby("district").apply(
     lambda d: d.groupby(d.bua.fillna("rural")).households.sum().idxmax(), include_groups=False).values
 district.to_csv(os.path.join(OUT, "district_profile.csv"), index=False)
-print("postcode districts (E&W census)", len(district))
+print("postcode districts (UK census)", len(district))
 
 bua_names = pd.read_csv(glob.glob(os.path.join(RAW, "Documents", "BUA Built Up Area names and codes GB*.csv"))[0],
                         encoding="utf-8-sig", dtype=str)
@@ -138,7 +146,22 @@ m = oa[["oa", "bua"]].merge(lk, left_on="oa", right_on="OA21CD")
 english = m.groupby("bua").BUA22NM.agg(lambda s: s.mode().iat[0]).to_dict()
 bua_names["bua_name"] = [english.get(c, n) if str(c).startswith("W") else n
                          for c, n in zip(bua_names.bua, bua_names.bua_name)]
-rural = {"E63999999", "W45999999", "S45999999"}
+rural = {"E63999999", "W45999999", "S45999999", "S99999999", "N99999999"}
 bua = agg(oa.dropna(subset=["bua"]).query("bua not in @rural"), "bua").merge(bua_names, on="bua", how="left")
+# NI settlements: use NISRA's own settlement figures rather than whole wards, which are coarser than small towns.
+st = scot_ni.ni_settlements(RAW)
+st["private_rented"] = st.private_landlord + st.private_other
+st["social_rented"] = st.social_council + st.social_other
+st["owned"] = st.owned_outright + st.owned_mortgage
+st["flats"] = st.flats_purpose + st.flats_converted + st.flats_other_conv + st.flats_commercial
+nipc = pc[pc.bua26cd.str.startswith("N11", na=False)].groupby("bua26cd")
+st["lad"] = st.oa.map(nipc.lad26cd.agg(lambda s: s.mode().iat[0]))
+st["cty"], st["rgn"], st["ctry"] = None, None, "N92000002"
+def ni_title(n):
+    small = {"and", "of", "the", "on"}
+    return " ".join(w if w in small else "-".join(x.capitalize() for x in w.split("-")) for w in n.lower().split())
+st["bua_name"] = st.name.map(ni_title).str.replace("Derry/londonderry", "Derry/Londonderry")
+st = st.rename(columns={"oa": "bua"}).dropna(subset=["lat", "lad"])
+bua = pd.concat([bua[~bua.bua.str.startswith("N11", na=False)], st[bua.columns]], ignore_index=True)
 bua.to_csv(os.path.join(OUT, "bua_profile.csv"), index=False)
-print("built-up areas (E&W census)", len(bua))
+print("built-up areas (UK census)", len(bua))
