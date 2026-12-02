@@ -12,7 +12,6 @@ import Compare from '../components/art/Compare.astro';
 import Keys from '../components/art/Keys.astro';
 import VettedBadge from '../components/art/VettedBadge.astro';
 import { MapPin as Pin } from '@lucide/astro';
-import { ShieldCheck, MapPin, PoundSterling } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
 const { counties, places, territories } = loadData();
 const prs = territories.reduce((s, t) => s + t.privateRented, 0);
@@ -32,11 +31,6 @@ const popular = ['Greater London', 'Greater Manchester', 'West Midlands', 'West 
       <Search />
       <div class="popular" aria-label="Popular areas">
         {popular.map((c) => <a class="pill" href={`/property-inventory/${c!.slug}/`}><Pin size={15} />{c!.name}</a>)}
-      </div>
-      <div class="trust">
-        <span><ShieldCheck size={18} /> Sample reports and insurance checked</span>
-        <span><MapPin size={18} /> One vetted clerk per area</span>
-        <span><PoundSterling size={18} /> No commission: the clerk keeps 100%</span>
       </div>
     </div>
   </div>
