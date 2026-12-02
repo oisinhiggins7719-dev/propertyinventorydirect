@@ -282,7 +282,6 @@ section.alt { background: var(--blueprint); }
 .local-guide h2::before { content: ""; display: block; width: 44px; height: 6px; margin: 0 auto 12px; border-radius: 3px; background: var(--tag-amber); }
 .local-guide h2:nth-of-type(3n+2)::before { background: var(--tag-blue); }
 .local-guide h2:nth-of-type(3n)::before { background: var(--tag-green); }
-.hero h1, .hero p { text-shadow: 0 2px 18px rgba(10, 30, 50, .65); }
 .page-head.has-plan { position: relative; overflow: hidden; }
 .page-head.has-plan .wrap { position: relative; z-index: 1; }
 .page-head.has-plan .floorplan { width: min(1000px, 160%); opacity: .7; }
@@ -311,5 +310,29 @@ section.alt { background: var(--blueprint); }
 .promo .keys { width: min(300px, 100%); margin: 0 auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,.25)); }
 @media (max-width: 760px) { .promo { grid-template-columns: 1fr; text-align: center; padding: 32px 24px; } .promo p { margin-left: auto; margin-right: auto; } }
 .mock-btn, .clerk-band .btn { border-radius: 999px; }
-.promo { text-align: center; }
-.promo p { margin-left: auto; margin-right: auto; }
+
+/* ---------- Hero as a bold blue panel (same language as the clerk block) ---------- */
+.hero { background: #fff; padding: 28px 0 36px; text-align: left; color: #fff; overflow: visible; }
+.hero-panel { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 28px;
+  background: var(--tag-blue); border-radius: 28px; padding: 52px 56px; }
+.hero h1 { margin: 0 0 14px; max-width: 16ch; font-size: clamp(34px, 4.8vw, 56px); line-height: 1.04; }
+.hero p { margin: 0 0 24px; color: #e3eefb; max-width: 48ch; font-size: 19px; }
+.hero .search { margin: 0; max-width: 560px; }
+.hero .search input { box-shadow: 0 10px 28px rgba(10, 40, 90, .35); }
+.popular { justify-content: flex-start; margin: 18px 0 0; max-width: 600px; }
+.pill { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); }
+.pill svg { color: #fff; }
+.hero-art { position: relative; }
+.house-art { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; }
+.hero-art .badge { position: absolute; right: 4%; top: -6%; width: 96px; height: 96px; margin: 0; filter: drop-shadow(0 8px 18px rgba(0,0,0,.3)); }
+@media (max-width: 860px) {
+  .hero-panel { grid-template-columns: 1fr; padding: 34px 24px; text-align: center; }
+  .hero h1, .hero p { margin-left: auto; margin-right: auto; }
+  .hero .search { margin: 0 auto; }
+  .popular { justify-content: center; margin-left: auto; margin-right: auto; }
+  .hero-art { max-width: 300px; margin: 0 auto; }
+}
+.ticker { border-top: 0; }
+/* inner page heads: plain navy, no grid */
+.page-head { background: var(--navy); }
+.claim-band { background: #0e2236; }

@@ -6,7 +6,6 @@ import { House, Percent, Building, GraduationCap, ClipboardList, DoorOpen, Calen
 import { loadData, territoryOf, nearbyPlaces, fmt, type Place } from '../../../lib/data';
 import { getListings, telHref } from '../../../lib/listings';
 import ClerkCard from '../../../components/ClerkCard.astro';
-import FloorPlan from '../../../components/art/FloorPlan.astro';
 
 type Written = { h1: string; lead: string; title: string; description: string; html: string;
   services: { h: string; p: string }[]; labels: { rental: string; services: string; also: string; nearby: string } };
@@ -50,8 +49,7 @@ const schema = {
 };
 ---
 <Base title={title} description={description} schema={schema}>
-  <div class="page-head has-plan">
-    <FloorPlan />
+  <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › <a href={`/property-inventory/${p.countySlug}/`}>{p.county}</a> › {p.name}</div>
       <h1>{written?.h1 ?? `Property inventory clerk in ${p.name}`}</h1>
