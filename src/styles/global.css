@@ -283,3 +283,9 @@ section.alt { background: var(--blueprint); }
 .local-guide h2:nth-of-type(3n+2)::before { background: var(--tag-blue); }
 .local-guide h2:nth-of-type(3n)::before { background: var(--tag-green); }
 .hero h1, .hero p { text-shadow: 0 2px 18px rgba(10, 30, 50, .65); }
+.page-head.has-plan { position: relative; overflow: hidden; }
+.page-head.has-plan .wrap { position: relative; z-index: 1; }
+.page-head.has-plan .floorplan { width: min(1000px, 160%); opacity: .7; }
+.page-head.has-plan .floorplan .markers { opacity: .45; }
+.why { text-align: center; }
+.keys { width: 220px; }
