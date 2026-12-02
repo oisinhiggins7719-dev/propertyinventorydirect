@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import Search from '../components/Search.astro';
 import CoverageMap from '../components/CoverageMap.astro';
 import RegionBrowse from '../components/RegionBrowse.astro';
-import TagTicker from '../components/TagTicker.astro';
 import HouseReport from '../components/art/HouseReport.astro';
 import StepFind from '../components/art/StepFind.astro';
 import StepContact from '../components/art/StepContact.astro';
@@ -26,8 +25,8 @@ const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glas
     <div class="wrap">
       <div class="hero-panel">
         <div class="hero-text">
-          <h1>Find an independent inventory clerk near you</h1>
-          <p>Check-ins, check-outs, inventories and mid-term inspections by local professionals. Contact them directly: no agency in the middle, no booking fees.</p>
+          <h1>Find a property inventory clerk near you</h1>
+          <p>Check-ins, check-outs, inventories and mid-term inspections by independent local clerks. Contact them directly: no agency in the middle, no booking fees.</p>
           <Search />
           <div class="popular" aria-label="Popular areas">
             {popular.map((c) => <a class="pill" href={`/property-inventory/${c!.slug}/`}><Pin size={15} />{c!.name}</a>)}
@@ -37,7 +36,6 @@ const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glas
       </div>
     </div>
   </div>
-  <TagTicker />
 
   <section class="steps-sec">
     <div class="wrap">
