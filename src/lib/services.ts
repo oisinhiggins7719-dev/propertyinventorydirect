@@ -4,5 +4,5 @@ export const SERVICES = [
   'Check-in only (existing inventory)',
   'Check-out',
   'Mid-term inspection',
-  'Inventory only (no check-in)',
+  'Inventory make',
 ];
