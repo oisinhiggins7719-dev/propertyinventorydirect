@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../../layouts/Base.astro';
+import { House, Percent, Building, GraduationCap, ClipboardList, DoorOpen, CalendarCheck, MapPin, KeyRound } from '@lucide/astro';
 import { loadData, territoryOf, nearbyPlaces, fmt, type Place } from '../../../lib/data';
 
 export function getStaticPaths() {
@@ -44,11 +45,14 @@ const schema = {
     <div class="wrap">
       <span class="tag light">Area available</span>
       <h2>Be the only inventory clerk listed for {p.name}</h2>
+      {t.name !== p.name && t.places.length > 1 && (
+        <div class="band-part">{p.name} is part of the {t.name} area: claim {t.name} and you also get {others.map((o) => o.name).join(', ')}.</div>
+      )}
       <p>When landlords and letting agents search for an inventory in {p.name}, this page is what they find. Claim the {t.name} area and every enquiry from {t.places.length > 1 ? `its ${t.places.length} town and area pages` : 'this page'} comes straight to you. One clerk per area, first come first served.</p>
       <div class="band-stats">
-        <span><b>{fmt(t.privateRented)}</b> rented homes in the area</span>
-        <span><b>{t.districts.length}</b> postcode {t.districts.length === 1 ? 'district' : 'districts'}</span>
-        <span><b>Free</b> for your first 12 months</span>
+        <span><House size={18} /><b>{fmt(t.privateRented)}</b> rented homes in the area</span>
+        <span><MapPin size={18} /><b>{t.districts.length}</b> postcode {t.districts.length === 1 ? 'district' : 'districts'}</span>
+        <span><KeyRound size={18} /><b>Free</b> for your first 12 months</span>
       </div>
       <a class="btn" href={`/for-clerks/claim/?area=${t.id}`}>Claim {t.name}</a>
       <a class="band-link" href={`/claim/${t.id}/`}>See what's included</a>
@@ -61,10 +65,10 @@ const schema = {
       <main>
         <h2>{p.name}'s rental market</h2>
         <div class="stats">
-          <div class="stat"><b>{fmt(p.privateRented)}</b><span>privately rented homes</span></div>
-          <div class="stat"><b>{p.prsPct}%</b><span>of households rent privately</span></div>
-          {p.flatsPct > 0 && <div class="stat"><b>{p.flatsPct}%</b><span>of homes are flats</span></div>}
-          {p.studentPct > 0 && <div class="stat"><b>{p.studentPct}%</b><span>of adults are full-time students</span></div>}
+          <div class="stat"><House size={22} /><b>{fmt(p.privateRented)}</b><span>privately rented homes</span></div>
+          <div class="stat"><Percent size={22} /><b>{p.prsPct}%</b><span>of households rent privately</span></div>
+          {p.flatsPct > 0 && <div class="stat"><Building size={22} /><b>{p.flatsPct}%</b><span>of homes are flats</span></div>}
+          {p.studentPct > 0 && <div class="stat"><GraduationCap size={22} /><b>{p.studentPct}%</b><span>of adults are full-time students</span></div>}
         </div>
         <p class="muted" style="font-size:14px">Source: Census 2021, Office for National Statistics.</p>
 
@@ -78,9 +82,9 @@ const schema = {
 
         <h2 style="margin-top:36px">What an inventory clerk covers</h2>
         <div class="grid three">
-          <div class="card"><h3>Inventory and check-in</h3><p>A written and photographic record of the property's condition, contents and cleanliness at the start of the tenancy.</p></div>
-          <div class="card"><h3>Check-out</h3><p>A room-by-room comparison against the check-in, separating fair wear and tear from damage.</p></div>
-          <div class="card"><h3>Mid-term inspection</h3><p>A visit during the tenancy to catch maintenance issues and confirm the property is being looked after.</p></div>
+          <div class="card"><div class="icon"><ClipboardList size={26} /></div><h3>Inventory and check-in</h3><p>A written and photographic record of the property's condition, contents and cleanliness at the start of the tenancy.</p></div>
+          <div class="card"><div class="icon"><DoorOpen size={26} /></div><h3>Check-out</h3><p>A room-by-room comparison against the check-in, separating fair wear and tear from damage.</p></div>
+          <div class="card"><div class="icon"><CalendarCheck size={26} /></div><h3>Mid-term inspection</h3><p>A visit during the tenancy to catch maintenance issues and confirm the property is being looked after.</p></div>
         </div>
 
         {others.length > 0 && (

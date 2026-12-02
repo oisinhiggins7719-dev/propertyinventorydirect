@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, json } from '../../lib/server';
+import { supabaseAdmin, json, safe } from '../../lib/server';
 
 export const prerender = false;
 const KINDS = new Set(['phone', 'email', 'website', 'booking']);
 
 // Logged with navigator.sendBeacon when a visitor taps a clerk's phone, email, website or booking link.
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = safe(async ({ request }) => {
   try {
     const { listing, kind, place } = await request.json();
     if (typeof listing !== 'string' || !KINDS.has(kind)) return json({ ok: false }, 400);
@@ -14,4 +14,4 @@ export const POST: APIRoute = async ({ request }) => {
     console.error('[click]', e);
   }
   return json({ ok: true });
-};
+});

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Search from '../components/Search.astro';
 import CoverageMap from '../components/CoverageMap.astro';
+import { Search as SearchIcon, Phone, FileText, Scale, BadgeCheck, House, ShieldCheck, MapPin, PoundSterling } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
 const { counties, places, territories } = loadData();
 const prs = territories.reduce((s, t) => s + t.privateRented, 0);
@@ -16,9 +17,9 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
       <p>Check-ins, check-outs, inventories and mid-term inspections by local professionals. Contact them directly: no agency in the middle, no booking fees.</p>
       <Search />
       <div class="trust">
-        <span>Accreditation and insurance checked</span>
-        <span>One vetted clerk per area</span>
-        <span>No commission: the clerk keeps 100%</span>
+        <span><ShieldCheck size={18} /> Accreditation and insurance checked</span>
+        <span><MapPin size={18} /> One vetted clerk per area</span>
+        <span><PoundSterling size={18} /> No commission: the clerk keeps 100%</span>
       </div>
     </div>
   </div>
@@ -27,9 +28,9 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
     <div class="wrap">
       <h2>How it works</h2>
       <div class="grid three">
-        <div class="card"><div class="step-num">1</div><h3>Find your area</h3><p>Search by town or postcode. Every area is covered by one vetted local clerk.</p></div>
-        <div class="card"><div class="step-num">2</div><h3>Contact the clerk</h3><p>Call, email or send a request. You agree the date and price with them directly.</p></div>
-        <div class="card"><div class="step-num">3</div><h3>Get your report</h3><p>A detailed, photographic report: the evidence deposit schemes rely on if there is a dispute.</p></div>
+        <div class="card"><div class="icon amber"><SearchIcon size={26} /></div><h3>1. Find your area</h3><p>Search by town or postcode. Every area is covered by one vetted local clerk.</p></div>
+        <div class="card"><div class="icon amber"><Phone size={26} /></div><h3>2. Contact the clerk</h3><p>Call, email or send a request. You agree the date and price with them directly.</p></div>
+        <div class="card"><div class="icon amber"><FileText size={26} /></div><h3>3. Get your report</h3><p>A detailed, photographic report: the evidence deposit schemes rely on if there is a dispute.</p></div>
       </div>
     </div>
   </section>
@@ -39,14 +40,14 @@ const prs = territories.reduce((s, t) => s + t.privateRented, 0);
       <h2>Why use an independent clerk?</h2>
       <p class="lead">An inventory by an independent, accredited clerk carries far more weight at a deposit dispute than one done by the landlord or agent. TDS, DPS and mydeposits all rely on the check-in report as the starting evidence.</p>
       <div class="grid three" style="margin-top:20px">
-        <div class="card"><h3>Impartial</h3><p>The clerk works for neither side, so the report stands up when the deposit is contested.</p></div>
-        <div class="card"><h3>Vetted</h3><p>Every clerk sends proof of accreditation and insurance before their listing goes live.</p></div>
-        <div class="card"><h3>Local</h3><p>Clerks know the housing in their patch, from period terraces to new-build flats.</p></div>
+        <div class="card"><div class="icon"><Scale size={26} /></div><h3>Impartial</h3><p>The clerk works for neither side, so the report stands up when the deposit is contested.</p></div>
+        <div class="card"><div class="icon"><BadgeCheck size={26} /></div><h3>Vetted</h3><p>Every clerk sends proof of accreditation and insurance before their listing goes live.</p></div>
+        <div class="card"><div class="icon"><House size={26} /></div><h3>Local</h3><p>Clerks know the housing in their patch, from period terraces to new-build flats.</p></div>
       </div>
     </div>
   </section>
 
-  <section>
+  <section id="map">
     <div class="wrap">
       <h2>Find your local clerk on the map</h2>
       <p class="lead">{fmt(places.length)} towns and neighbourhoods across {fmt(counties.length)} counties, covering {fmt(prs)} privately rented homes. Click an area to see who covers it.</p>

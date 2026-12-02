@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { loadData, fmt } from '../lib/data';
+import { MapPin, BadgeCheck, Users } from '@lucide/astro';
 const { territories } = loadData();
 ---
 <Base title="For Inventory Clerks: Claim Your Area | Property Inventory Direct"
@@ -16,16 +17,16 @@ const { territories } = loadData();
     <div class="wrap">
       <h2>How it works for clerks</h2>
       <div class="grid three">
-        <div class="card"><div class="step-num">1</div><h3>Find your area</h3><p>Areas are built from postcode districts, so the boundary is clear and nobody else can list in yours.</p></div>
-        <div class="card"><div class="step-num">2</div><h3>Send your details</h3><p>Accreditation, insurance certificate and a sample report. We check them and your listing goes live.</p></div>
-        <div class="card"><div class="step-num">3</div><h3>Run your own listing</h3><p>Edit your profile, prices and services any time, and see every enquiry and click each month.</p></div>
+        <div class="card"><div class="icon amber"><MapPin size={26} /></div><h3>1. Find your area</h3><p>Areas are built from postcode districts, so the boundary is clear and nobody else can list in yours.</p></div>
+        <div class="card"><div class="icon amber"><BadgeCheck size={26} /></div><h3>2. Send your details</h3><p>Accreditation, insurance certificate and a sample report. We check them and your listing goes live.</p></div>
+        <div class="card"><div class="icon amber"><Users size={26} /></div><h3>3. Run your own listing</h3><p>Edit your profile, prices and services any time, and see every enquiry and click each month.</p></div>
       </div>
     </div>
   </section>
   <section class="alt">
     <div class="wrap">
       <h2>Who can join</h2>
-      <ul>
+      <ul style="max-width:640px;margin:0 auto">
         <li>Accredited with the AIIC, TDS Academy, Propertymark or an equivalent body</li>
         <li>Holding current professional indemnity and public liability insurance</li>
         <li>Working independently: not an agency employee or franchise</li>

@@ -121,3 +121,51 @@ form.enquiry input, form.enquiry select, form.enquiry textarea { width: 100%; pa
 .band-stats b { color: #fff; font-size: 18px; }
 .band-link { color: #fff; margin-left: 14px; font-weight: 600; }
 .claim-band .band-note { font-size: 13px; color: #a9c1d8; margin: 12px 0 0; }
+
+/* ---- centred layout (house style) ---- */
+.hero { text-align: center; }
+.hero h1, .hero p { margin-left: auto; margin-right: auto; }
+.hero .search { margin: 0 auto; text-align: left; }
+.trust { justify-content: center; }
+.trust span::before { content: none; }
+.trust span { display: inline-flex; align-items: center; gap: 6px; }
+.trust svg { color: var(--amber); }
+section > .wrap > h2, section > .wrap > h3, section > .wrap > .lead { text-align: center; margin-left: auto; margin-right: auto; }
+section > .wrap > p:has(> .btn) { text-align: center; }
+.page-head { text-align: center; }
+.page-head p { margin-left: auto; margin-right: auto; }
+.page-head .search { margin: 0 auto; text-align: left; }
+.card { text-align: center; }
+.card .icon { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 14px;
+  background: #e9f1f8; color: var(--navy-2); margin-bottom: 12px; }
+.card .icon.amber { background: #fff1d6; color: #9a6200; }
+.step-num { margin: 0 auto 10px; }
+.county-list, .place-list { text-align: center; }
+.stats { text-align: center; }
+.stat svg { color: var(--teal); margin-bottom: 4px; }
+.claim-band { text-align: center; }
+.claim-band p { margin-left: auto; margin-right: auto; }
+.band-stats { justify-content: center; }
+.band-stats span { display: inline-flex; align-items: center; gap: 6px; }
+.band-stats svg { color: var(--amber); }
+.band-part { display: inline-block; background: rgba(255,255,255,.1); border-radius: 8px; padding: 8px 14px; margin: 0 0 16px; color: #fff; font-size: 15px; }
+main > h2 { text-align: center; }
+main > .placeholder { text-align: center; }
+.side .status, .side .card h3 { text-align: center; }
+.side form.enquiry { text-align: left; }
+form.card { text-align: left; }
+.nearby { text-align: center; }
+.icon-inline { vertical-align: -3px; margin-right: 6px; }
+
+/* ---- footer ---- */
+.site-foot { padding: 48px 0 0; }
+.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.4fr; gap: 32px; }
+@media (max-width: 860px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .foot-grid { grid-template-columns: 1fr; text-align: center; } }
+.site-foot ul { columns: 1; }
+.site-foot ul.two { columns: 2; }
+.foot-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+@media (max-width: 520px) { .foot-brand { justify-content: center; } }
+.foot-bottom { border-top: 1px solid rgba(255,255,255,.1); margin-top: 36px; padding: 18px 0; font-size: 13px; color: #8ea6bd; }
+.foot-bottom .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.foot-bottom a { color: #b9cde0; margin-left: 14px; }

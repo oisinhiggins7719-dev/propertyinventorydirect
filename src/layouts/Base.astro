@@ -13,6 +13,7 @@ const url = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
 // Pre-launch: every page stays out of search engines until the unique town content is in.
 const PRE_LAUNCH = true;
 const { counties } = loadData();
+const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRented).slice(0, 11).sort((a, b) => a.name.localeCompare(b.name));
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -49,17 +50,42 @@ const { counties } = loadData();
     </header>
     <slot />
     <footer class="site-foot">
-      <div class="wrap cols">
+      <div class="wrap foot-grid">
         <div>
-          <h4>Property Inventory Direct</h4>
+          <div class="foot-brand">
+            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="none" stroke="#f2a11f" stroke-width="2.4" stroke-linejoin="round"/><path d="m10.5 19 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Property Inventory Direct
+          </div>
           <p>Independent, accredited inventory clerks across the UK. Book your local clerk directly: no agency fees, no commission.</p>
-          <p><a href="/for-clerks/">Claim your area</a> · <a href="/how-it-works/">How it works</a></p>
         </div>
-        <div style="grid-column: span 2">
-          <h4>Find a clerk by county</h4>
+        <div>
+          <h4>Landlords and agents</h4>
           <ul>
-            {counties.map((c) => <li><a href={`/property-inventory/${c.slug}/`}>{c.name}</a></li>)}
+            <li><a href="/property-inventory/">Find a clerk</a></li>
+            <li><a href="/how-it-works/">How it works</a></li>
+            <li><a href="/#map">Coverage map</a></li>
           </ul>
+        </div>
+        <div>
+          <h4>Inventory clerks</h4>
+          <ul>
+            <li><a href="/for-clerks/">Claim your area</a></li>
+            <li><a href="/for-clerks/#areas">Available areas</a></li>
+            <li><a href="/clerk-terms/">Clerk terms</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Popular areas</h4>
+          <ul class="two">
+            {topCounties.map((c) => <li><a href={`/property-inventory/${c.slug}/`}>{c.name}</a></li>)}
+            <li><a href="/property-inventory/"><b>All counties</b></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <div class="wrap">
+          <span>© {new Date().getFullYear()} Property Inventory Direct</span>
+          <span><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/how-it-works/">Contact</a></span>
         </div>
       </div>
     </footer>

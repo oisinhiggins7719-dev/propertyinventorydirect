@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, esc, json, clean, isEmail, SITE } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, esc, json, clean, isEmail, SITE, safe } from '../../lib/server';
 
 export const prerender = false;
 
@@ -8,7 +8,7 @@ const OK_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const HOLD_DAYS = 7;
 
 // A clerk applies to claim a territory. The territory is held while the application is checked.
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
   if (clean(f.get('website_hp'))) return json({ ok: true });
 
@@ -94,4 +94,4 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
   return json({ ok: true, territory: terr.name });
-};
+});
