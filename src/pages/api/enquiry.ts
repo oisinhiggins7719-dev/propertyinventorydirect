@@ -38,8 +38,9 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const details = `<p><b>Area:</b> ${esc(placeName)}<br><b>Postcode:</b> ${esc(postcode)}<br><b>Visit:</b> ${esc(visit)}<br>
     <b>Bedrooms:</b> ${esc(beds)}<br><b>Email:</b> ${esc(email)}<br><b>Phone:</b> ${esc(phone) || 'not given'}</p>
     ${message ? `<p>${esc(message)}</p>` : ''}`;
+  const mail: Record<string, unknown> = {};
   if (listing) {
-    await sendEmail({
+    mail.clerk = await sendEmail({
       to: listing.email, replyTo: email,
       subject: `New inventory enquiry: ${postcode}`,
       html: `<p>Hi ${esc(listing.business_name)},</p><p>You have a new enquiry from Property Inventory Direct. Reply to this email to answer them directly.</p>${details}`,
@@ -47,11 +48,11 @@ export const POST: APIRoute = safe(async ({ request }) => {
   }
   const admin = adminEmail();
   if (admin) {
-    await sendEmail({
+    mail.admin = await sendEmail({
       to: admin, replyTo: email,
       subject: `${listing ? 'Enquiry' : 'Unclaimed-area enquiry'}: ${placeName} ${postcode}`,
       html: `${listing ? `<p>Sent to ${esc(listing.business_name)}.</p>` : '<p>No clerk in this area yet.</p>'}${details}`,
     });
   }
-  return json({ ok: true, clerk: listing?.business_name ?? null });
+  return json({ ok: true, clerk: listing?.business_name ?? null, mail: { clerk: (mail.clerk as any)?.ok ?? null, admin: (mail.admin as any)?.ok ?? null, ...(new URL(request.url).searchParams.has('debug') ? { detail: mail } : {}) } });
 });

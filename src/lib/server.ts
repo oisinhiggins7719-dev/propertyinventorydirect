@@ -44,8 +44,12 @@ export async function sendEmail(opts: { to: string | string[]; subject: string; 
     console.log('[email skipped: no BREVO_API_KEY or RESEND_API_KEY]', opts.subject, to);
     return { skipped: true };
   }
-  if (!res.ok) console.error('[email failed]', res.status, await res.text());
-  return { ok: res.ok };
+  if (!res.ok) {
+    const detail = (await res.text()).slice(0, 300);
+    console.error('[email failed]', res.status, detail);
+    return { ok: false, status: res.status, detail };
+  }
+  return { ok: true };
 }
 
 export const esc = (s: unknown) =>
