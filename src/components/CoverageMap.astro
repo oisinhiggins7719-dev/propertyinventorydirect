@@ -52,7 +52,7 @@
          <a class="pop-btn" href="${esc(a.clerk!.url)}">View clerk</a>${a.clerk!.phone ? `<a class="pop-link" href="tel:${esc(a.clerk!.phone)}">${esc(a.clerk!.phone)}</a>` : ''}`
       : `<p class="meta">${esc(a.c)} · ${a.r.toLocaleString('en-GB')} rented homes · <b>available</b></p>
          <p class="towns">${towns}</p>
-         <a class="pop-btn" href="${esc(a.u)}">Request a clerk</a><a class="pop-link" href="${esc(a.k)}">Claim this area</a>`;
+         <a class="pop-btn" href="${esc(a.u)}">Request an inventory</a><a class="pop-link" href="${esc(a.k)}">Claim this area</a>`;
     L.circleMarker([a.la, a.lo], {
       radius, weight: 1.5, color: '#fff', fillColor: taken ? '#0f7c80' : '#f2a11f', fillOpacity: 0.9,
     }).bindPopup(`<h4>${esc(a.n)}</h4>${body}`, { maxWidth: 280 }).addTo(map);

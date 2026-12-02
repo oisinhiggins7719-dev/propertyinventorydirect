@@ -99,11 +99,11 @@ const schema = {
       <aside class="side">
         <div class="status open">
           <span class="tag amber">Area available</span>
-          <h3 style="margin-top:8px">No clerk listed for {p.name} yet</h3>
-          <p style="margin:0 0 12px">Send your details below and we'll put you in touch with an accredited clerk who covers {p.name}.</p>
+          <h3 style="margin-top:8px">Need an inventory in {p.name}?</h3>
+          <p style="margin:0 0 12px">Tell us about the property and we'll pass your request to an accredited inventory clerk who covers {p.name}.</p>
         </div>
         <div class="card" id="request">
-          <h3>Request a clerk</h3>
+          <h3>Request an inventory</h3>
           <form class="enquiry" data-enquiry>
             <input type="hidden" name="place" value={p.url} />
             <input type="hidden" name="place_name" value={p.name} />
@@ -116,14 +116,14 @@ const schema = {
             <label>Bedrooms<select name="beds"><option>Studio</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></label>
             <label>Your email<input type="email" name="email" required autocomplete="email" /></label>
             <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" /></label>
-            <button class="btn" type="submit">Send request</button>
+            <button class="btn" type="submit">Request an inventory</button>
             <p class="muted" style="font-size:13px;margin:0" data-msg hidden></p>
           </form>
         </div>
       </aside>
     </div>
   </section>
-  <div class="mobile-bar"><a class="btn" href="#request">Request a clerk</a></div>
+  <div class="mobile-bar"><a class="btn" href="#request">Request an inventory</a></div>
 </Base>
 <script>
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry]')) {

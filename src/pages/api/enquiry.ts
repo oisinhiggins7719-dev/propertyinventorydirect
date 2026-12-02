@@ -3,7 +3,7 @@ import { supabaseAdmin, sendEmail, adminEmail, esc, json, clean, isEmail, isUkPo
 
 export const prerender = false;
 
-// Landlord or agent "request a clerk". Goes to the area's clerk when there is one, always copied to admin.
+// Landlord or agent "request an inventory". Goes to the area's clerk when there is one, always copied to admin.
 export const POST: APIRoute = async ({ request }) => {
   const f = await request.formData();
   if (clean(f.get('website_hp'))) return json({ ok: true }); // honeypot: bots fill hidden fields
