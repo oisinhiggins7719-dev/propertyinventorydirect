@@ -110,3 +110,14 @@ form.enquiry input, form.enquiry select, form.enquiry textarea { width: 100%; pa
 .site-foot ul { list-style: none; padding: 0; margin: 0; columns: 2; }
 .site-foot li { margin-bottom: 5px; }
 .preview-banner { background: #fff1d6; color: #5c3d00; text-align: center; font-size: 14px; padding: 8px 12px; }
+
+/* unclaimed-area band */
+.claim-band { background: linear-gradient(135deg, #0f2b45 0%, #1d5a7e 100%); color: #fff; padding: 30px 0 28px;
+  border-top: 1px solid rgba(255,255,255,.12); }
+.claim-band h2 { color: #fff; font-size: clamp(22px, 3.2vw, 30px); margin: 10px 0 8px; }
+.claim-band p { color: #d5e2ef; max-width: 780px; margin: 0 0 14px; }
+.claim-band .tag.light { background: #fff; color: #14324f; }
+.band-stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 18px; color: #d5e2ef; font-size: 15px; }
+.band-stats b { color: #fff; font-size: 18px; }
+.band-link { color: #fff; margin-left: 14px; font-weight: 600; }
+.claim-band .band-note { font-size: 13px; color: #a9c1d8; margin: 12px 0 0; }
