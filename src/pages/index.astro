@@ -15,7 +15,7 @@ import { MapPin as Pin } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
 const { counties, places, territories } = loadData();
 const prs = territories.reduce((s, t) => s + t.privateRented, 0);
-const popular = ['Greater London', 'Greater Manchester', 'West Midlands', 'West Yorkshire', 'Glasgow', 'Edinburgh', 'Merseyside', 'Bristol', 'Belfast', 'North Yorkshire']
+const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glasgow', 'Bristol', 'Belfast']
   .map((n) => counties.find((c) => c.name === n)).filter(Boolean);
 ---
 <Base

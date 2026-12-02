@@ -336,3 +336,4 @@ section.alt { background: var(--blueprint); }
 /* inner page heads: plain navy, no grid */
 .page-head { background: var(--navy); }
 .claim-band { background: #0e2236; }
+.hero h1 { max-width: 18ch; text-wrap: balance; }
