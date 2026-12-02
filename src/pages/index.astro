@@ -12,12 +12,12 @@ import Compare from '../components/art/Compare.astro';
 import Keys from '../components/art/Keys.astro';
 import VettedBadge from '../components/art/VettedBadge.astro';
 import { MapPin as Pin } from '@lucide/astro';
-const popular = ['Greater London', 'Greater Manchester', 'West Midlands', 'West Yorkshire', 'Glasgow', 'Edinburgh', 'Merseyside', 'Bristol', 'Belfast', 'North Yorkshire']
-  .map((n) => counties.find((c) => c.name === n)).filter(Boolean);
 import { ShieldCheck, MapPin, PoundSterling } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
 const { counties, places, territories } = loadData();
 const prs = territories.reduce((s, t) => s + t.privateRented, 0);
+const popular = ['Greater London', 'Greater Manchester', 'West Midlands', 'West Yorkshire', 'Glasgow', 'Edinburgh', 'Merseyside', 'Bristol', 'Belfast', 'North Yorkshire']
+  .map((n) => counties.find((c) => c.name === n)).filter(Boolean);
 ---
 <Base
   title="Property Inventory Direct | Find a Local Inventory Clerk"
