@@ -200,6 +200,13 @@ export function loadData() {
       c.households += p.households;
     }
   }
+  // A ceremonial county can straddle regions (North Yorkshire takes in Middlesbrough), so use the region
+  // where most of its homes are.
+  for (const c of counties.values()) {
+    const w = new Map<string, number>();
+    for (const p of c.places) w.set(p.region, (w.get(p.region) ?? 0) + p.households);
+    c.region = [...w.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? c.region;
+  }
   for (const c of counties.values()) {
     c.places.sort((a, b) => a.name.localeCompare(b.name));
     c.territories.sort((a, b) => a.name.localeCompare(b.name));
