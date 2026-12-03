@@ -10,7 +10,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
   const db = supabaseAdmin();
 
   const { data: listings, error } = await db.from('listings')
-    .select('id,user_id,email,contact_name,business_name,phone,territory_id,starts_at,expires_at,keep_requested_at,insurance_expiry,logo_url,bio,booking_url,pricing,service_area,status,territories(name,renewal_price)')
+    .select('id,user_id,email,contact_name,business_name,phone,territory_id,starts_at,expires_at,keep_requested_at,insurance_expiry,logo_url,photo_url,samples,insurance_url,bio,booking_url,pricing,service_area,status,territories(name,county,renewal_price)')
     .eq('status', 'live');
   if (error) throw error;
   const ids = (listings ?? []).map((l) => l.id);
@@ -48,7 +48,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
     const login = ls!.map((l) => l.user_id && lastLogin.get(l.user_id)).filter(Boolean).sort().pop() ?? null;
     return {
       business: first.business_name, contact: first.contact_name, email: first.email, phone: first.phone,
-      areas: ls!.map((l) => ({ id: l.territory_id, name: (l.territories as any)?.name ?? l.territory_id, price: (l.territories as any)?.renewal_price ?? null })),
+      areas: ls!.map((l) => ({ id: l.territory_id, name: (l.territories as any)?.name ?? l.territory_id, county: (l.territories as any)?.county ?? '', price: (l.territories as any)?.renewal_price ?? null })),
       startedAt: new Date(start).toISOString(), endsAt: new Date(end).toISOString(),
       months: Math.max(0, Math.floor((Date.now() - start) / (30.44 * 864e5))),
       days: Math.max(0, Math.floor((Date.now() - start) / 864e5)),
@@ -59,7 +59,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
       reviews: { approved: ok.length, pending: r.filter((x) => x.status === 'pending').length,
         avg: ok.length ? Math.round((ok.reduce((a, x) => a + x.rating, 0) / ok.length) * 10) / 10 : null },
       lastLogin: login, everLoggedIn: !!login,
-      profile: { logo: !!first.logo_url, bio: !!first.bio, booking: !!first.booking_url,
+      profile: { logo: !!first.logo_url, photo: !!(first as any).photo_url, samples: Array.isArray((first as any).samples) && (first as any).samples.length > 0, insurance: !!(first as any).insurance_url, bio: !!first.bio, booking: !!first.booking_url,
         prices: !!(first.pricing as any)?.services && Object.keys((first.pricing as any).services).length > 0, area: !!first.service_area },
       insuranceExpiry: first.insurance_expiry,
     };

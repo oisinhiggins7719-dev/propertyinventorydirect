@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
     <div class="wrap">
       <h1>Admin</h1>
       <p data-who>Loading…</p>
-      <nav class="admin-tabs"><a href="#clerks">Clerks</a><a href="#applications">Applications</a><a href="#reviews">Reviews</a></nav>
+      <nav class="admin-tabs"><a href="#clerks">Clerks</a><a href="#email">Email clerks</a><a href="#portal">Portal</a><a href="#reviews">Reviews</a><a href="#applications">Applications</a></nav>
     </div>
   </div>
   <section>
@@ -14,6 +14,41 @@ import Base from '../layouts/Base.astro';
       <h2 id="clerks">Clerks</h2>
       <div class="totals" data-totals></div>
       <div data-clerks class="apps"></div>
+
+      <h2 id="email" style="margin-top:40px">Email clerks</h2>
+      <div class="app mail">
+        <div class="filters">
+          <label>Search<input data-f="q" placeholder="Name, email, area or county" /></label>
+          <label>Status<select data-f="login"><option value="">Everyone</option><option value="yes">Has logged in</option><option value="no">Never logged in</option></select></label>
+          <label>Free year ends within<select data-f="ends"><option value="">Any time</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="ended">Already ended</option></select></label>
+          <label>Months on<span class="pair"><input data-f="mmin" type="number" min="0" placeholder="min" /><input data-f="mmax" type="number" min="0" placeholder="max" /></span></label>
+          <label>Area price<select data-f="tier"><option value="">Any</option><option value="149">£149 areas</option><option value="89">£89 areas</option><option value="49">£49 areas</option></select></label>
+          <label>Missing from profile<select data-f="miss"><option value="">Nothing in particular</option><option value="photo">Headshot</option><option value="logo">Logo</option><option value="bio">About text</option><option value="prices">Prices</option><option value="samples">Sample reports</option><option value="insurance">Insurance file</option><option value="area">Service area</option><option value="booking">Booking link</option></select></label>
+          <label>Asked to keep<select data-f="keep"><option value="">Any</option><option value="yes">Yes</option><option value="no">Not yet</option></select></label>
+        </div>
+        <p class="rc"><b data-rcount>0</b> recipients <button type="button" class="linkish" data-all>tick all</button> <button type="button" class="linkish" data-none>untick all</button></p>
+        <div class="recips" data-recips></div>
+        <label>Subject<input data-m="subject" maxlength="150" placeholder="e.g. Your listing: 3 quick wins" /></label>
+        <label>Message<textarea data-m="body" rows="9" placeholder="Hi {first_name},&#10;&#10;Write as normal. A blank line starts a new paragraph. {business} fills in their business name."></textarea></label>
+        <div class="pair2"><label>Button link (optional)<input data-m="cta_url" placeholder="https://propertyinventorydirect.co.uk/dashboard/" /></label><label>Button text<input data-m="cta_label" placeholder="Open your dashboard" /></label></div>
+        <div class="row"><button type="button" class="btn small ghost-dark" data-test>Send me a test</button><button type="button" class="btn small" data-send>Send to <span data-rcount2>0</span></button><span class="muted" data-mstatus></span></div>
+        <div data-sent class="sent"></div>
+      </div>
+
+      <h2 id="portal" style="margin-top:40px">Portal</h2>
+      <p class="muted" style="text-align:center" data-pnote>What clerks see at the top of their dashboard: a video or article on the left, "What's new" on the right.</p>
+      <div class="app">
+        <div class="pair2">
+          <label>Where it goes<select data-p="kind"><option value="media">Video / media slot (left)</option><option value="added">What's new: Added</option><option value="coming">What's new: Coming up</option></select></label>
+          <label>Title<input data-p="title" maxlength="140" /></label>
+        </div>
+        <label>Text<textarea data-p="body" rows="3" maxlength="3000"></textarea></label>
+        <div class="pair2"><label>Video or image URL (YouTube, Vimeo, or an image)<input data-p="media_url" placeholder="https://www.youtube.com/watch?v=…" /></label><label>Link (optional)<input data-p="link_url" placeholder="https://…" /></label></div>
+        <div class="row"><button type="button" class="btn small" data-post>Publish</button><span class="muted" data-pstatus></span></div>
+      </div>
+      <div data-posts class="apps" style="margin-top:12px"></div>
+      <h3 style="margin-top:24px">Feature requests</h3>
+      <div data-requests class="apps"></div>
 
       <h2 id="applications" style="margin-top:40px">Applications</h2>
       <div data-list class="apps"></div>
@@ -42,6 +77,17 @@ import Base from '../layouts/Base.astro';
   .app .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .app textarea { width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #c8d3df; border-radius: 8px; font: inherit; }
   .st { font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: #eef2f6; }
+  .mail label, .app > label, .pair2 label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; margin-top: 10px; }
+  .mail input, .mail select, .mail textarea, .app input, .app select { padding: 8px 10px; border: 1px solid #c8d3df; border-radius: 8px; font: inherit; font-weight: 400; width: 100%; box-sizing: border-box; }
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 12px; }
+  .pair { display: flex; gap: 6px; } .pair2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .pair2 { grid-template-columns: 1fr; } }
+  .rc { margin: 14px 0 6px; } .linkish { background: none; border: 0; color: var(--blue, #2d7dd2); cursor: pointer; font: inherit; text-decoration: underline; }
+  .recips { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #f8fafc; }
+  .recips label { display: flex !important; gap: 8px; align-items: center; font-weight: 400 !important; margin: 0 !important; padding: 3px 0; }
+  .recips input { width: auto !important; }
+  .sent { margin-top: 12px; font-size: 14px; color: var(--muted); }
+  .st.media { background: #e7defa; color: #4b2a8a; } .st.added { background: #dff2e8; color: #1d6b47; } .st.coming { background: #fff1d6; color: #8a5a00; }
   .st.pending { background: #fff1d6; color: #8a5a00; } .st.rejected { background: #fde3de; color: #8a2b1a; } .st.approved { background: #dff2f2; color: #0b5c5f; }
 </style>
 <script>
@@ -119,6 +165,7 @@ import Base from '../layouts/Base.astro';
     const box = document.querySelector<HTMLElement>('[data-clerks]')!;
     if (!d.ok) { box.innerHTML = `<p class="muted">${h(d.error ?? 'Could not load clerks.')}</p>`; return; }
     const cs = d.clerks as any[];
+    everyone = cs; if (!ticked.size) cs.forEach((c) => ticked.add(c.email)); drawRecips();
     const sum = (f: (c: any) => number) => cs.reduce((a, c) => a + f(c), 0);
     const taps = (o: any) => o.phone + o.email + o.website + o.booking;
     document.querySelector<HTMLElement>('[data-totals]')!.innerHTML = [
@@ -145,10 +192,87 @@ import Base from '../layouts/Base.astro';
           <div><b>${c.clicks.last30.booking}</b>booking 30d<br><small>${c.clicks.total.booking} in total</small></div>
           <div><b>${c.reviews.avg ?? '–'}</b>${c.reviews.approved} review${c.reviews.approved === 1 ? '' : 's'}<br><small>${c.reviews.pending} pending</small></div>
         </div>
-        <div class="flags">${flag(c.everLoggedIn, 'logged in')}${flag(c.profile.logo, 'logo')}${flag(c.profile.bio, 'bio')}${flag(c.profile.prices, 'prices')}${flag(c.profile.booking, 'booking link')}${flag(c.profile.area, 'service area')}</div>
+        <div class="flags">${flag(c.everLoggedIn, 'logged in')}${flag(c.profile.photo, 'headshot')}${flag(c.profile.logo, 'logo')}${flag(c.profile.samples, 'samples')}${flag(c.profile.insurance, 'insurance')}${flag(c.profile.bio, 'bio')}${flag(c.profile.prices, 'prices')}${flag(c.profile.booking, 'booking link')}${flag(c.profile.area, 'service area')}</div>
       </div>`).join('') || '<p class="muted" style="text-align:center">No live clerks yet.</p>';
   }
+  // ---- Email clerks: filter, tick, write, test, send ----
+  let everyone: any[] = [];
+  const ticked = new Set<string>();
+  const fv = (k: string) => document.querySelector<HTMLInputElement>(`[data-f="${k}"]`)!.value.trim();
+  const mv = (k: string) => document.querySelector<HTMLInputElement>(`[data-m="${k}"]`)!.value.trim();
+  const matches = () => everyone.filter((c) => {
+    const q = fv('q').toLowerCase();
+    if (q && ![c.business, c.contact, c.email, ...c.areas.map((a: any) => `${a.name} ${a.county}`)].join(' ').toLowerCase().includes(q)) return false;
+    if (fv('login') === 'yes' && !c.everLoggedIn) return false;
+    if (fv('login') === 'no' && c.everLoggedIn) return false;
+    const ends = fv('ends');
+    if (ends === 'ended' ? c.daysLeft > 0 : ends && !(c.daysLeft > 0 && c.daysLeft <= Number(ends))) return false;
+    if (fv('mmin') && c.months < Number(fv('mmin'))) return false;
+    if (fv('mmax') && c.months > Number(fv('mmax'))) return false;
+    if (fv('tier') && !c.areas.some((a: any) => String(a.price) === fv('tier'))) return false;
+    if (fv('miss') && c.profile[fv('miss')]) return false;
+    if (fv('keep') === 'yes' && !c.keepRequested) return false;
+    if (fv('keep') === 'no' && c.keepRequested) return false;
+    return true;
+  });
+  const recipBox = document.querySelector<HTMLElement>('[data-recips]')!;
+  const count = () => { const n = matches().filter((c) => ticked.has(c.email)).length; document.querySelector('[data-rcount]')!.textContent = String(n); document.querySelector('[data-rcount2]')!.textContent = String(n); return n; };
+  const drawRecips = () => {
+    const m = matches();
+    recipBox.innerHTML = m.map((c) => `<label><input type="checkbox" data-r="${h(c.email)}" ${ticked.has(c.email) ? 'checked' : ''}/> ${h(c.business)} <span class="muted">${h(c.email)} · ${h(c.areas.map((a: any) => a.name).join(', '))}</span></label>`).join('') || '<p class="muted">Nobody matches these filters.</p>';
+    count();
+  };
+  const filterText = () => [...document.querySelectorAll<HTMLInputElement>('[data-f]')].filter((i) => i.value).map((i) => `${i.dataset.f}=${i.value}`).join('&') || 'all';
+  document.querySelectorAll('[data-f]').forEach((i) => i.addEventListener('input', drawRecips));
+  recipBox.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; if (!i.dataset.r) return; i.checked ? ticked.add(i.dataset.r) : ticked.delete(i.dataset.r); count(); });
+  document.querySelector('[data-all]')!.addEventListener('click', () => { matches().forEach((c) => ticked.add(c.email)); drawRecips(); });
+  document.querySelector('[data-none]')!.addEventListener('click', () => { matches().forEach((c) => ticked.delete(c.email)); drawRecips(); });
+  const mstatus = document.querySelector<HTMLElement>('[data-mstatus]')!;
+  const sendMail = async (test: boolean) => {
+    const to = matches().filter((c) => ticked.has(c.email)).map((c) => c.email);
+    if (!test && !to.length) { mstatus.textContent = 'Tick at least one person.'; return; }
+    if (!test && !confirm(`Send "${mv('subject')}" to ${to.length} ${to.length === 1 ? 'person' : 'people'}?`)) return;
+    mstatus.textContent = test ? 'Sending you a test…' : 'Sending…';
+    const r = await api('/api/admin/email', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ test, to, subject: mv('subject'), body: document.querySelector<HTMLTextAreaElement>('[data-m="body"]')!.value, cta_url: mv('cta_url'), cta_label: mv('cta_label'), filter: filterText() }) });
+    mstatus.textContent = r.ok ? (test ? 'Test sent to you.' : `Sent to ${r.sent}${r.failed ? `, ${r.failed} failed` : ''}.`) : (r.error ?? 'Failed.');
+    if (r.ok && !test) loadPortal();
+  };
+  document.querySelector('[data-test]')!.addEventListener('click', () => sendMail(true));
+  document.querySelector('[data-send]')!.addEventListener('click', () => sendMail(false));
+
+  // ---- Portal posts and feature requests ----
+  const label: Record<string, string> = { media: 'Media slot', added: 'Added', coming: 'Coming up' };
+  async function loadPortal() {
+    const d = await api('/api/admin/portal');
+    if (!d.ok) return;
+    if (d.note) document.querySelector('[data-pnote]')!.textContent = d.note;
+    document.querySelector<HTMLElement>('[data-posts]')!.innerHTML = (d.posts ?? []).map((p: any) => `
+      <div class="app" data-pid="${h(p.id)}"><span class="st ${h(p.kind)}">${label[p.kind]}</span> <span class="muted">${new Date(p.created_at).toLocaleDateString('en-GB')}</span>
+        <h3 style="margin-top:8px">${h(p.title)}</h3>${p.body ? `<p style="margin:0">${h(p.body)}</p>` : ''}${p.media_url ? `<p class="muted" style="margin:4px 0 0">${h(p.media_url)}</p>` : ''}
+        <div class="row">${p.kind === 'coming' ? '<button class="btn small" data-pact="added">Mark as added</button>' : ''}<button class="btn small ghost-dark" data-pact="delete">Delete</button></div></div>`).join('') || '<p class="muted" style="text-align:center">Nothing posted yet.</p>';
+    document.querySelector<HTMLElement>('[data-requests]')!.innerHTML = (d.requests ?? []).map((r: any) => `
+      <div class="app"><b>${h(r.business_name ?? '')}</b> <a href="mailto:${h(r.email)}">${h(r.email)}</a> <span class="muted">${new Date(r.created_at).toLocaleDateString('en-GB')}</span><p style="margin:6px 0 0">${h(r.body)}</p></div>`).join('') || '<p class="muted" style="text-align:center">No requests yet.</p>';
+    document.querySelector<HTMLElement>('[data-sent]')!.innerHTML = (d.broadcasts ?? []).length ? '<b>Sent before:</b><br>' + d.broadcasts.map((b: any) => `${new Date(b.sent_at).toLocaleDateString('en-GB')}: "${h(b.subject)}" to ${b.recipients}`).join('<br>') : '';
+  }
+  document.querySelector('[data-posts]')!.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pact]'); if (!b) return;
+    const id = b.closest<HTMLElement>('[data-pid]')!.dataset.pid;
+    if (b.dataset.pact === 'delete' && !confirm('Delete this post?')) return;
+    await api('/api/admin/portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b.dataset.pact === 'delete' ? { action: 'delete', id } : { action: 'move', id, kind: 'added' }) });
+    loadPortal();
+  });
+  document.querySelector('[data-post]')!.addEventListener('click', async () => {
+    const pv = (k: string) => document.querySelector<HTMLInputElement>(`[data-p="${k}"]`)!.value;
+    const st = document.querySelector<HTMLElement>('[data-pstatus]')!;
+    const r = await api('/api/admin/portal', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'create', kind: pv('kind'), title: pv('title'), body: pv('body'), media_url: pv('media_url'), link_url: pv('link_url') }) });
+    st.textContent = r.ok ? 'Published.' : (r.error ?? 'Failed.');
+    if (r.ok) { document.querySelectorAll<HTMLInputElement>('[data-p]:not(select)').forEach((i) => (i.value = '')); loadPortal(); }
+  });
+
   await loadClerks();
   await load();
   await loadReviews();
+  await loadPortal();
 </script>

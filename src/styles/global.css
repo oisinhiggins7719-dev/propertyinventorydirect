@@ -403,3 +403,18 @@ section, section.alt, .clerk-cta { background: transparent; }
 
 .duo .map-wrap { flex: 1; display: flex; flex-direction: column; }
 .duo .map { flex: 1; min-height: 440px; height: auto; }
+
+/* Hero art sits in its own layer with the hero's curve, so the clerk is cut off by the edge
+   while the search dropdown can still hang below the hero. */
+.hero { position: relative; --art-w: min(470px, 36vw); }
+.hero > .wrap { position: relative; z-index: 1; }
+.hero-art-space { width: var(--art-w); aspect-ratio: 436 / 400; justify-self: end; }
+.hero-art-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  border-bottom-left-radius: 50% clamp(22px, 4vw, 64px); border-bottom-right-radius: 50% clamp(22px, 4vw, 64px); }
+.hero-art-layer .wrap { position: relative; height: 100%; }
+.hero-art-layer .house-art { position: absolute; bottom: 0; right: clamp(18px, 3vw, 40px); width: var(--art-w); max-width: none; margin: 0; }
+@media (max-width: 860px) {
+  .hero { --art-w: min(340px, 86vw); }
+  .hero-art-space { justify-self: center; margin-bottom: calc(-1 * clamp(64px, 8vw, 112px)); }
+  .hero-art-layer .house-art { right: auto; left: 50%; transform: translateX(-50%); }
+}

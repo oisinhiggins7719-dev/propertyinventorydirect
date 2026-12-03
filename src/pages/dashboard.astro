@@ -26,6 +26,21 @@ const services = SERVICE_LIST;
         <a class="dash-tab-link" data-profile-link target="_blank">View my profile ↗</a>
       </nav>
       <div data-view="activity">
+      <div class="portal" data-portal hidden>
+        <div class="card p-media" data-pmedia hidden></div>
+        <div class="card p-news">
+          <div class="p-head">
+            <h3>What's new</h3>
+            <div class="p-tabs" role="tablist"><button type="button" class="on" data-ptab="added">Added</button><button type="button" data-ptab="coming">Coming up</button></div>
+            <button type="button" class="btn small ghost-dark" data-req-open>Request a feature</button>
+          </div>
+          <ul class="p-list" data-plist></ul>
+          <form class="p-req" data-req hidden>
+            <label>What would make the platform more useful to you?<textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+            <div class="row"><button class="btn small">Send request</button><button type="button" class="btn small ghost-dark" data-req-close>Cancel</button><span class="muted" data-req-msg></span></div>
+          </form>
+        </div>
+      </div>
       <div class="card checklist" data-checklist hidden>
         <h3>Get the most from your listing</h3>
         <ul data-check-items></ul>
@@ -228,6 +243,28 @@ const services = SERVICE_LIST;
   </section>
 </Base>
 <style>
+  .portal { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 18px; margin-bottom: 22px; }
+  .portal:has(.p-media[hidden]) { grid-template-columns: 1fr; }
+  @media (max-width: 860px) { .portal { grid-template-columns: 1fr; } }
+  .p-media { padding: 16px; display: grid; gap: 8px; align-content: start; }
+  .p-media .frame { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #0f1a26; }
+  .p-media .frame iframe, .p-media .frame img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+  .p-media h3 { margin: 4px 0 0; } .p-media p { margin: 0; color: var(--muted); }
+  .p-new { justify-self: start; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: #dff2e8; color: #1d6b47; }
+  .p-news { padding: 18px 20px; }
+  .p-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .p-head h3 { margin: 0; } .p-head .btn { margin-left: auto; }
+  .p-tabs { display: flex; gap: 6px; }
+  .p-tabs button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 5px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .p-tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .p-list { list-style: none; margin: 12px 0 0; padding: 0; }
+  .p-list li { border-top: 1px solid var(--line); padding: 10px 0; }
+  .p-list li summary { display: flex; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 600; list-style: none; }
+  .p-list li summary::-webkit-details-marker { display: none; }
+  .p-list li small { color: var(--muted); font-weight: 400; white-space: nowrap; }
+  .p-list li p { margin: 6px 0 0; color: var(--muted); }
+  .p-req { margin-top: 12px; display: grid; gap: 8px; } .p-req textarea { width: 100%; }
+
   .big { font-size: 40px; font-weight: 800; color: var(--navy); margin: 4px 0 0; }
   .enq-list { display: grid; gap: 10px; max-width: 760px; margin: 0 auto; }
   .enq { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
@@ -349,6 +386,55 @@ const services = SERVICE_LIST;
   const { data: sess } = await supabase.auth.getSession();
   if (!sess.session) location.href = '/login/';
 
+  // Portal: media slot and "What's new", posted from admin.
+  (async () => {
+    const pd = await api('/api/portal');
+    const posts: any[] = pd.ok ? pd.posts : [];
+    const box = document.querySelector<HTMLElement>('[data-portal]')!;
+    if (!posts.length) return;
+    box.hidden = false;
+    const media = posts.find((p) => p.kind === 'media');
+    const fresh = (d: string) => Date.now() - Date.parse(d) < 21 * 864e5;
+    const embed = (u: string) => {
+      const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+      if (yt) return `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="Video" allow="encrypted-media; picture-in-picture; fullscreen" loading="lazy"></iframe>`;
+      const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vm) return `<iframe src="https://player.vimeo.com/video/${vm[1]}" title="Video" allow="fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+      if (/\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u)) return `<img src="${escapeHtml(u)}" alt="" loading="lazy">`;
+      return '';
+    };
+    if (media) {
+      const m = document.querySelector<HTMLElement>('[data-pmedia]')!;
+      const frame = media.media_url ? embed(media.media_url) : '';
+      m.innerHTML = `${frame ? `<div class="frame">${frame}</div>` : ''}${fresh(media.created_at) ? '<span class="p-new">New</span>' : ''}
+        <h3>${escapeHtml(media.title)}</h3>${media.body ? `<p>${escapeHtml(media.body)}</p>` : ''}
+        ${media.link_url ? `<a href="${escapeHtml(media.link_url)}" target="_blank" rel="noopener">Read more</a>` : ''}`;
+      m.hidden = false;
+    }
+    const list = document.querySelector<HTMLElement>('[data-plist]')!;
+    const show = (kind: string) => {
+      document.querySelectorAll<HTMLElement>('[data-ptab]').forEach((b) => b.classList.toggle('on', b.dataset.ptab === kind));
+      const items = posts.filter((p) => p.kind === kind);
+      list.innerHTML = items.map((p) => `<li><details><summary>${escapeHtml(p.title)} <small>${new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small></summary>
+        ${p.body ? `<p>${escapeHtml(p.body)}</p>` : ''}${p.link_url ? `<p><a href="${escapeHtml(p.link_url)}" target="_blank" rel="noopener">More</a></p>` : ''}</details></li>`).join('')
+        || `<li class="muted">${kind === 'added' ? 'Nothing new yet.' : 'Nothing announced yet.'}</li>`;
+    };
+    document.querySelectorAll<HTMLElement>('[data-ptab]').forEach((b) => b.addEventListener('click', () => show(b.dataset.ptab!)));
+    show('added');
+  })();
+  {
+    const form = document.querySelector<HTMLFormElement>('[data-req]')!;
+    const msg = document.querySelector<HTMLElement>('[data-req-msg]')!;
+    document.querySelector('[data-req-open]')!.addEventListener('click', () => { form.hidden = false; form.querySelector('textarea')!.focus(); });
+    document.querySelector('[data-req-close]')!.addEventListener('click', () => { form.hidden = true; });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = 'Sending…';
+      const r = await api('/api/portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: form.querySelector('textarea')!.value }) });
+      msg.textContent = r.ok ? 'Thanks, that\'s with us.' : (r.error ?? 'Failed.');
+      if (r.ok) { form.querySelector('textarea')!.value = ''; setTimeout(() => (form.hidden = true), 1500); }
+    });
+  }
   const d = await api('/api/me');
   if (!d.ok) {
     who.textContent = d.error ?? 'Something went wrong.';
