@@ -156,18 +156,29 @@ const services = SERVICE_LIST;
       </form>
       <aside class="preview-col">
         <p class="preview-label">Live preview <span class="muted">· how landlords see you</span></p>
-        <div class="pv" data-pv>
-          <div class="pv-head">
-            <img class="pv-face" data-pv-photo alt="" hidden />
-            <div><b class="pv-name" data-pv-name></b><span class="pv-who" data-pv-who></span></div>
-            <img class="pv-logo" data-pv-logo alt="" hidden />
+        <div class="pv-toggle" role="group" aria-label="Preview size"><button type="button" class="on" data-pv-size="desktop">Desktop</button><button type="button" data-pv-size="mobile">Mobile</button></div>
+        <div class="pv-frame" data-pv-frame>
+          <div class="pv-scale" data-pv-scale>
+            <article class="pvc">
+              <div class="pvc-logo"><img data-pv-logo alt="" hidden /><span data-pv-initial></span></div>
+              <div class="pvc-info">
+                <p class="pvc-kicker">Your local inventory clerk</p>
+                <div class="pvc-name"><img class="pvc-face" data-pv-photo alt="" hidden /><div><h2 data-pv-name></h2><span class="pvc-who" data-pv-who></span></div></div>
+                <p class="pvc-stars">★★★★★ <span>No reviews yet</span></p>
+                <ul class="pvc-meta"><li data-pv-meta></li><li data-pv-acc hidden></li></ul>
+                <div class="pvc-prices" data-pv-chips></div>
+                <p class="pvc-bio" data-pv-bio></p>
+              </div>
+              <div class="pvc-actions">
+                <span class="btn" data-pv-book>Book online</span>
+                <span class="btn ghost-dark" data-pv-phone></span>
+                <div class="pvc-row"><span class="btn ghost-dark small">Email</span><span class="btn ghost-dark small" data-pv-web>Website</span></div>
+                <span class="pvc-profile">View full profile →</span>
+              </div>
+            </article>
           </div>
-          <p class="pv-stars">★★★★★ <span class="muted">Reviews show here</span></p>
-          <p class="pv-meta" data-pv-meta></p>
-          <div class="pv-chips" data-pv-chips></div>
-          <p class="pv-bio" data-pv-bio></p>
-          <div class="pv-btns"><span class="btn small" data-pv-book>Book online</span><span class="btn small ghost-dark" data-pv-phone></span></div>
         </div>
+        <p class="muted" style="font-size:13px;margin:6px 0 0">The card shown at the top of each town page in your area. Your bio shows in full on your profile.</p>
         <p class="preview-label" style="margin-top:14px">In Google <span class="muted">· roughly</span></p>
         <div class="pv-google">
           <span class="g-url">propertyinventorydirect.co.uk › clerks</span>
@@ -249,19 +260,6 @@ const services = SERVICE_LIST;
   .edit-grid > form { margin: 0; max-width: none; }
   .preview-col { position: sticky; top: 16px; text-align: left; }
   .preview-label { font-weight: 700; margin: 0 0 8px; }
-  .pv { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 14px 40px rgba(20, 50, 79, .14); }
-  .pv-head { display: flex; align-items: center; gap: 12px; }
-  .pv-head > div { flex: 1; min-width: 0; }
-  .pv-face { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
-  .pv-logo { width: 56px; height: 56px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
-  .pv-name { display: block; font-family: var(--display); font-size: 20px; color: var(--navy); line-height: 1.2; }
-  .pv-who { color: var(--muted); font-size: 13px; }
-  .pv-stars { color: #d3dae2; margin: 8px 0 4px; }
-  .pv-meta { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
-  .pv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pv-chips span { background: #f3f7fb; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
-  .pv-bio { font-size: 14px; margin: 10px 0; white-space: pre-line; max-height: 9.5em; overflow: hidden; }
-  .pv-btns { display: flex; gap: 8px; flex-wrap: wrap; }
   .pv-google { background: #fff; border-radius: 14px; padding: 14px 16px; display: grid; gap: 2px; font-family: Arial, sans-serif; border: 1px solid var(--line); }
   .g-url { font-size: 12px; color: #4d5156; }
   .g-title { color: #1a0dab; font-size: 18px; line-height: 1.3; }
@@ -287,6 +285,38 @@ const services = SERVICE_LIST;
   .dash-tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
   .checklist { max-width: 760px; margin: 0 auto 28px; text-align: left; border-color: var(--tag-amber); }
   .checklist h3 { margin-top: 0; }
+</style>
+<style is:global>
+  /* Live preview: the same card as on town pages, drawn at real size and scaled into the column. */
+  .pv-toggle { display: inline-flex; background: #e6edf5; border-radius: 999px; padding: 3px; margin-bottom: 8px; }
+  .pv-toggle button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 13px; color: var(--navy); cursor: pointer; }
+  .pv-toggle button.on { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .pv-frame { position: relative; overflow: hidden; border-radius: 18px; background: var(--page, #eaf1f8); padding: 0; }
+  .pv-scale { transform-origin: top left; padding: 16px; }
+  .pvc { display: grid; grid-template-columns: 132px 1fr 260px; gap: 26px; align-items: center; background: #fff; border-radius: 22px; padding: 24px 28px; box-shadow: 0 18px 50px rgba(20,50,79,.16); text-align: left; }
+  .pv-frame.mobile .pvc { grid-template-columns: 1fr; padding: 20px; text-align: center; }
+  .pvc-logo { width: 132px; height: 132px; border-radius: 18px; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; background: #fff; }
+  .pv-frame.mobile .pvc-logo { margin: 0 auto; }
+  .pvc-logo img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+  .pvc-logo span { font-family: var(--display); font-size: 56px; font-weight: 800; color: var(--tag-blue); }
+  .pvc-kicker { margin: 0; color: var(--tag-blue); font-weight: 700; font-size: 14px; }
+  .pvc-name { display: flex; align-items: center; gap: 12px; }
+  .pv-frame.mobile .pvc-name { justify-content: center; }
+  .pvc-name h2 { margin: 2px 0 0; font-size: 30px; color: var(--navy); text-align: left; }
+  .pvc-face { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(20,50,79,.2); }
+  .pvc-who { color: var(--muted); font-size: 14px; }
+  .pvc-stars { color: #d3dae2; margin: 6px 0 0; font-size: 18px; } .pvc-stars span { color: var(--muted); font-size: 14px; }
+  .pvc-meta { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; color: var(--muted); font-size: 15px; }
+  .pvc-prices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pv-frame.mobile .pvc-prices { justify-content: center; }
+  .pvc-prices span { background: #f3f7fb; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+  .pvc-prices b { color: var(--navy); }
+  .pvc-bio { display: none; }
+  .pvc-actions { display: grid; gap: 8px; }
+  .pv-frame.mobile .pvc-actions { grid-column: 1; }
+  .pvc-actions .btn { text-align: center; }
+  .pvc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pvc-profile { text-align: center; font-weight: 600; font-size: 15px; color: var(--navy-2); text-decoration: underline; }
 </style>
 <script>
   import { supabase, api, escapeHtml } from '../lib/client/auth';
@@ -617,27 +647,46 @@ const services = SERVICE_LIST;
       $('[data-seo-count]').textContent = `${t.length.toLocaleString('en-GB')} characters · aim for 600 to 1,200`;
       $('[data-seo-list]').innerHTML = checks.map(([ok, , tip]) => `<li class="${ok ? 'ok' : ''}">${ok ? tip.replace(/^(Write a bit more|Write at least).*/, 'Good length') : tip}</li>`).join('');
     };
+    const frame = $('[data-pv-frame]'), scaler = $('[data-pv-scale]');
+    let pvSize = 'desktop';
+    const fit = () => {
+      const w = pvSize === 'desktop' ? 1100 : 400;
+      scaler.style.width = `${w}px`;
+      const k = Math.min(1, frame.clientWidth / w);
+      scaler.style.transform = `scale(${k})`;
+      frame.style.height = `${scaler.scrollHeight * k}px`;
+      frame.classList.toggle('mobile', pvSize === 'mobile');
+    };
+    document.querySelectorAll<HTMLElement>('[data-pv-size]').forEach((b) => b.addEventListener('click', () => {
+      pvSize = b.dataset.pvSize!; document.querySelectorAll('[data-pv-size]').forEach((x) => x.classList.toggle('on', x === b)); fit();
+    }));
+    window.addEventListener('resize', fit);
     const preview = () => {
       const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null)?.value?.trim() ?? '';
-      $('[data-pv-name]').textContent = val('business_name') || 'Your business name';
-      $('[data-pv-who]').textContent = val('contact_name');
-      const ph = $<HTMLImageElement>('[data-pv-photo]'); ph.hidden = !photo.src || photo.src === location.href; if (!ph.hidden) ph.src = photo.src;
-      const lg = $<HTMLImageElement>('[data-pv-logo]'); lg.hidden = !logo.src || logo.src === location.href; if (!lg.hidden) lg.src = logo.src;
+      const name = val('business_name') || 'Your business name';
+      $('[data-pv-name]').textContent = name;
+      $('[data-pv-who]').textContent = photo.getAttribute('src') ? val('contact_name') : '';
+      const ph = $<HTMLImageElement>('[data-pv-photo]'); ph.hidden = !photo.getAttribute('src'); if (!ph.hidden) ph.src = photo.src;
+      const lg = $<HTMLImageElement>('[data-pv-logo]'); lg.hidden = !logo.getAttribute('src'); if (!lg.hidden) lg.src = logo.src;
+      $('[data-pv-initial]').textContent = lg.hidden ? name.slice(0, 1) : '';
       const svc = [...form.querySelectorAll<HTMLInputElement>('input[name=services]:checked')].map((b) => b.value);
       const pr = readPricing();
-      $('[data-pv-chips]').innerHTML = svc.map((s) => { const p = pr.services[s] as any; return `<span>${escapeHtml(s)}${p?.from ? ` · from £${p.from}` : ''}</span>`; }).join('');
+      const priced = svc.filter((s) => (pr.services[s] as any)?.from).slice(0, 3);
+      $('[data-pv-chips]').innerHTML = priced.map((s) => `<span>${escapeHtml(s)} <b>£${(pr.services[s] as any).from}</b></span>`).join('') + (priced.length ? '<span style="background:none;border:0;text-decoration:underline">All prices</span>' : '');
       const sa = $<HTMLInputElement>('[data-sa-pc]').value.trim();
-      $('[data-pv-meta]').textContent = [myAreas.slice(0, 2).join(', ') && `Covers ${myAreas.slice(0, 2).join(', ')}${myAreas.length > 2 ? ` and ${myAreas.length - 2} more` : ''}`, sa && `based ${sa}, up to ${$<HTMLInputElement>('[data-sa-miles]').value} miles`].filter(Boolean).join(' · ');
-      const text = bio.value.trim();
-      $('[data-pv-bio]').textContent = text || 'Your "About your business" text shows here.';
+      const first = myAreas[0] ?? 'your area';
+      $('[data-pv-meta]').textContent = `📍 Covers ${first}${sa ? `, based in ${sa} (up to ${$<HTMLInputElement>('[data-sa-miles]').value} miles)` : ''}`;
+      const acc = l.accreditation_body; const accEl = $('[data-pv-acc]'); accEl.hidden = !acc; accEl.textContent = acc ? `✓ ${acc}` : '';
       $('[data-pv-phone]').textContent = val('phone') || 'Phone';
+      $('[data-pv-web]').hidden = !val('website');
       const mode = (form.querySelector<HTMLInputElement>('input[name=booking_mode]:checked')?.value) ?? 'site';
-      $('[data-pv-book]').hidden = mode === 'own' && !val('booking_url');
+      $('[data-pv-book]').textContent = mode === 'own' ? 'Book online ↗' : 'Book online';
+      const text = bio.value.trim();
       const town = myAreas[0]?.replace(/^Rural /, '').replace(/ (North|South|East|West|Central)( (East|West))?$/, '') ?? '';
-      const biz = val('business_name') || 'Your business';
-      const long = `${biz} | Inventory Clerk in ${town} | Property Inventory Direct`;
-      $('[data-g-title]').textContent = long.length <= 62 ? long : `${biz}: Inventory Clerk in ${town}`;
-      $('[data-g-desc]').textContent = (text || `${val('business_name')}: independent inventory clerk.`).slice(0, 155) + (text.length > 155 ? '…' : '');
+      const long = `${name} | Inventory Clerk in ${town} | Property Inventory Direct`;
+      $('[data-g-title]').textContent = long.length <= 62 ? long : `${name}: Inventory Clerk in ${town}`;
+      $('[data-g-desc]').textContent = (text || `${name}: independent inventory clerk.`).slice(0, 155) + (text.length > 155 ? '…' : '');
+      requestAnimationFrame(fit);
     };
     form.addEventListener('input', () => { scoreBio(); preview(); });
     form.addEventListener('change', preview);
