@@ -13,6 +13,7 @@ import VettedBadge from '../components/art/VettedBadge.astro';
 import { ShieldCheck, Star, BadgePoundSterling } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
 import NoCatch from '../components/NoCatch.astro';
+import { NEWS, INDUSTRY_LINKS } from '../lib/news';
 const { counties, places, territories } = loadData();
 const prs = territories.reduce((s, t) => s + t.privateRented, 0);
 const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glasgow', 'Bristol', 'Belfast']
@@ -83,6 +84,27 @@ const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glas
           <a class="btn white" href="/for-clerks/">Claim your area</a>
         </div>
         <Keys />
+      </div>
+    </div>
+  </section>
+
+  <section class="news-sec">
+    <div class="wrap">
+      <h2>Renting news</h2>
+      <p class="lead">What's changing for landlords, agents and deposits, and why the inventory matters.</p>
+      <div class="news-grid">
+        {NEWS.map((n) => (
+          <a class="news-card" href={n.url} target="_blank" rel="noopener">
+            <span class="news-tag">{n.tag}</span>
+            <h3>{n.title}</h3>
+            <p>{n.summary}</p>
+            <span class="news-src">{new Date(n.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · {n.source} ↗</span>
+          </a>
+        ))}
+      </div>
+      <div class="industry">
+        <b>Useful organisations</b>
+        <ul>{INDUSTRY_LINKS.map((i) => <li><a href={i.url} target="_blank" rel="noopener" title={i.note}>{i.name}<span>{i.note}</span></a></li>)}</ul>
       </div>
     </div>
   </section>

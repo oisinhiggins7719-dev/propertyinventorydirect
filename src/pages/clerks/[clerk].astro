@@ -29,6 +29,10 @@ const onSite = mode !== 'own';
 const ownLink = mode !== 'site' && l.booking_url;
 const bookId = `book-${l.id}`;
 const servicesLine = (l.services ?? []).join(', ');
+// Title leads with the area people search for: "Inventory Clerk in York".
+const town = sa?.place && places.some((p) => p.name === sa.place) ? sa.place : (places[0]?.name ?? areas[0]?.name ?? '');
+const pageTitle = [`${c.name}: Inventory Clerk in ${town}`, `${c.name} | Inventory Clerk in ${town} | Property Inventory Direct`]
+  .reverse().find((t) => t.length <= 62) ?? `${c.name}: Inventory Clerk in ${town}`;
 const insured = l.insurance_expiry && Date.parse(l.insurance_expiry) > Date.now();
 const schema = {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.name, telephone: l.phone,
@@ -42,7 +46,7 @@ const schema = {
   } : {}),
 };
 ---
-<Base schema={schema} title={`${c.name} | Independent Inventory Clerk | Property Inventory Direct`}
+<Base schema={schema} title={pageTitle}
   description={l.bio && l.bio.length > 80 ? (l.bio.length > 155 ? `${l.bio.slice(0, 152).replace(/\s+\S*$/, '')}…` : l.bio) : `${c.name}: independent inventory clerk${sa ? ` based in ${sa.place || sa.postcode}` : ''} covering ${areas.map((a) => a!.name).slice(0, 4).join(', ')}. ${r.count ? `Rated ${r.avg}/5 from ${r.count} reviews. ` : ''}Book direct.`}>
   <div class="pf-head">
     <div class="wrap">

@@ -18,9 +18,16 @@ const services = SERVICE_LIST;
   <section>
     <div class="wrap" data-pending hidden style="max-width:680px;display:grid;gap:16px"></div>
     <div class="wrap dash" data-dash hidden>
+      <nav class="dash-tabs" role="tablist">
+        <button type="button" class="on" data-view-btn="activity">Bookings and enquiries</button>
+        <button type="button" data-view-btn="edit">Edit listing</button>
+        <a class="dash-tab-link" data-profile-link target="_blank">View my profile ↗</a>
+      </nav>
+      <div data-view="activity">
       <div class="card checklist" data-checklist hidden>
         <h3>Get the most from your listing</h3>
         <ul data-check-items></ul>
+        <a class="btn small" href="#edit" data-edit-listing>Edit listing</a>
       </div>
       <div class="grid three">
         <div class="card"><h3>Enquiries</h3><p class="big" data-enq30>0</p><p class="muted">last 30 days (<span data-enq90>0</span> in 90)</p></div>
@@ -28,6 +35,18 @@ const services = SERVICE_LIST;
         <div class="card"><h3>Your areas</h3><p class="big" data-areas>0</p><p class="muted" data-expiry></p></div>
       </div>
 
+      <h2 style="margin-top:36px" id="bookings">Bookings</h2>
+      <div data-bookings class="enq-list"></div>
+
+      <h2 style="margin-top:36px">Recent enquiries</h2>
+      <div data-enquiries class="enq-list"></div>
+      <h2 style="margin-top:36px">Reviews</h2>
+      <p class="lead" style="margin-bottom:6px">Send this link to landlords and agents after a job. Reviews go live once we've checked them.</p>
+      <p style="text-align:center"><input data-review-link readonly style="width:min(100%,520px);text-align:center" /> <button class="btn small ghost-dark" type="button" data-copy>Copy link</button></p>
+      <div data-reviews class="enq-list"></div>
+
+      </div>
+      <div data-view="edit" hidden>
       <h2 style="margin-top:36px">Your listing</h2>
       <p class="lead">Changes go live on all your area pages within a few minutes.</p>
       <div class="edit-grid">
@@ -156,9 +175,6 @@ const services = SERVICE_LIST;
       </aside>
       </div>
 
-      <h2 style="margin-top:36px" id="bookings">Bookings</h2>
-      <div data-bookings class="enq-list"></div>
-
       <h2 style="margin-top:36px">Sample reports</h2>
       <p class="lead" style="margin-bottom:6px">Up to four PDFs landlords and agents can flick through on your profile. Take out tenant names, addresses and anything personal first.</p>
       <div class="card samples-card">
@@ -170,17 +186,11 @@ const services = SERVICE_LIST;
         <p class="muted" data-sample-msg style="margin:8px 0 0"></p>
       </div>
 
-      <h2 style="margin-top:36px">Reviews</h2>
-      <p class="lead" style="margin-bottom:6px">Send this link to landlords and agents after a job. Reviews go live once we've checked them.</p>
-      <p style="text-align:center"><input data-review-link readonly style="width:min(100%,520px);text-align:center" /> <button class="btn small ghost-dark" type="button" data-copy>Copy link</button></p>
-      <div data-reviews class="enq-list"></div>
-
-      <h2 style="margin-top:36px">Recent enquiries</h2>
-      <div data-enquiries class="enq-list"></div>
       <h2 style="margin-top:36px" id="areas">Your areas</h2>
       <p class="lead" style="margin-bottom:6px">Free for 12 months, no card details. Take an area down whenever you like and it reopens to other clerks.</p>
       <div data-areas-list class="enq-list"></div>
 
+      </div>
       <p style="text-align:center;margin-top:28px"><button class="btn ghost-dark small" data-logout>Log out</button> <a data-admin hidden class="btn small" href="/admin/">Admin</a></p>
     </div>
   </section>
@@ -270,6 +280,9 @@ const services = SERVICE_LIST;
   .seo-explain summary { cursor: pointer; font-weight: 700; color: var(--tag-blue); }
   .seo-explain p { margin: 8px 0 0; }
   @media (max-width: 1080px) { .edit-grid { grid-template-columns: 1fr; } .preview-col { position: static; } }
+  .dash-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 0 0 24px; }
+  .dash-tabs button, .dash-tab-link { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 700; color: var(--navy); cursor: pointer; text-decoration: none; }
+  .dash-tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
   .checklist { max-width: 760px; margin: 0 auto 28px; text-align: left; border-color: var(--tag-amber); }
   .checklist h3 { margin-top: 0; }
 </style>
@@ -394,6 +407,7 @@ const services = SERVICE_LIST;
     setTimeout(() => { saMap.invalidateSize(); draw(); }, 50);
     saPc.addEventListener('change', locate);
     saMiles.addEventListener('input', draw);
+    (window as any).__saRedraw = () => { saMap.invalidateSize(); draw(); };
     const readPricing = () => ({
       services: Object.fromEntries(rows.filter((r) => !r.hidden).map((r) => {
         const type = r.querySelector<HTMLSelectElement>('[data-ptype]')!.value;
@@ -449,6 +463,7 @@ const services = SERVICE_LIST;
     const reviewLink = `https://propertyinventorydirect.co.uk/clerks/${slug}/#review`;
     const linkBox = $<HTMLInputElement>('[data-review-link]');
     linkBox.value = reviewLink;
+    const prof = document.querySelector<HTMLAnchorElement>('[data-profile-link]'); if (prof) prof.href = reviewLink.replace('#review', '');
     $('[data-copy]').addEventListener('click', async (e) => {
       await navigator.clipboard?.writeText(reviewLink);
       (e.target as HTMLElement).textContent = 'Copied';
@@ -616,7 +631,10 @@ const services = SERVICE_LIST;
       $('[data-pv-phone]').textContent = val('phone') || 'Phone';
       const mode = (form.querySelector<HTMLInputElement>('input[name=booking_mode]:checked')?.value) ?? 'site';
       $('[data-pv-book]').hidden = mode === 'own' && !val('booking_url');
-      $('[data-g-title]').textContent = `${val('business_name') || 'Your business'} | Independent Inventory Clerk | Property Inventory Direct`.slice(0, 70);
+      const town = myAreas[0]?.replace(/^Rural /, '').replace(/ (North|South|East|West|Central)( (East|West))?$/, '') ?? '';
+      const biz = val('business_name') || 'Your business';
+      const long = `${biz} | Inventory Clerk in ${town} | Property Inventory Direct`;
+      $('[data-g-title]').textContent = long.length <= 62 ? long : `${biz}: Inventory Clerk in ${town}`;
       $('[data-g-desc]').textContent = (text || `${val('business_name')}: independent inventory clerk.`).slice(0, 155) + (text.length > 155 ? '…' : '');
     };
     form.addEventListener('input', () => { scoreBio(); preview(); });
@@ -628,5 +646,14 @@ const services = SERVICE_LIST;
       <a href="mailto:${escapeHtml(e.email)}">${escapeHtml(e.email)}</a>${e.phone ? ` · <a href="tel:${escapeHtml(e.phone)}">${escapeHtml(e.phone)}</a>` : ''}${e.message ? `<br><span class="muted">${escapeHtml(e.message)}</span>` : ''}</div>`).join('')
       : '<p class="muted" style="text-align:center">No enquiries yet. They also arrive by email.</p>';
   }
+  // Two views: day-to-day activity, and the listing editor (with its live preview).
+  const showView = (v: string) => {
+    document.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== v));
+    document.querySelectorAll<HTMLElement>('[data-view-btn]').forEach((b) => b.classList.toggle('on', b.dataset.viewBtn === v));
+    if (v === 'edit') setTimeout(() => { window.dispatchEvent(new Event('resize')); (window as any).__saRedraw?.(); }, 30);
+  };
+  document.querySelectorAll<HTMLElement>('[data-view-btn]').forEach((b) => b.addEventListener('click', () => { showView(b.dataset.viewBtn!); history.replaceState(null, '', b.dataset.viewBtn === 'edit' ? '#edit' : '#'); }));
+  document.querySelectorAll<HTMLAnchorElement>('[data-edit-listing]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showView('edit'); }));
+  if (['#edit', '#areas'].includes(location.hash)) showView('edit');
   document.querySelector('[data-logout]')?.addEventListener('click', async () => { await supabase.auth.signOut(); location.href = '/'; });
 </script>
