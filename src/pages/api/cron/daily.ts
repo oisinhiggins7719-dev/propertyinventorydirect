@@ -17,7 +17,9 @@ type L = {
 export const GET: APIRoute = safe(async ({ request, url }) => {
   const secret = env('CRON_SECRET');
   const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  const viaCron = !!secret && bearer === secret;
+  // With CRON_SECRET set, Vercel sends it and we require it. Without one, accept Vercel's cron caller:
+  // the job only ever does what's already due, and logs every email, so an extra run changes nothing.
+  const viaCron = secret ? bearer === secret : /^vercel-cron\//.test(request.headers.get('user-agent') ?? '');
   const viaAdmin = !viaCron && isAdmin((await userFrom(request))?.email);
   if (!viaCron && !viaAdmin) return json({ ok: false, error: 'Not allowed.' }, 403);
   const dry = viaAdmin && url.searchParams.get('dry') !== '0';
