@@ -98,11 +98,13 @@ export const emails = {
         p(`As a founding clerk your free 12 months start today and run to <b>${o.expires}</b>. No card or bank details, nothing renews on its own, and you can take your listing down any time.`) +
         p('<b>New for you:</b>') +
         ul([
-          'Your own dashboard: edit your details, logo and prices, and see every enquiry and click.',
-          'Reviews: send your review link to landlords and agents, and stars show on your listing.',
-          `A profile page: <a href="${o.profile}">see it here</a>.`,
+          `Your own profile page: <a href="${o.profile}">see it here</a>.`,
+          'Online booking: landlords and agents can book you from your page (or through your own booking link), and you accept, decline or suggest another date straight from the email.',
+          'Your prices, service area map, headshot, sample reports and insurance, all shown on your profile.',
+          'Reviews: send your review link to landlords and agents, and the stars show on every page in your area.',
+          'A dashboard with every booking, enquiry and click.',
         ]) +
-        p("To log in, enter this email address on the login page. There's no password: we email you a one-click link."),
+        p(`To log in, enter <b>${esc(o.email)}</b> on the login page. There's no password: we email you a one-click link. Five minutes adding a headshot, your prices and a sample report makes a real difference to who books you.`),
       cta: { label: 'Log in to my dashboard', url: `${o.site}/login/?email=${encodeURIComponent(o.email)}` },
     }),
   }),
