@@ -436,3 +436,10 @@ section, section.alt, .clerk-cta { background: transparent; }
 @media (max-width: 760px) { .nav .login span { display: none; } .nav .login { padding: 7px; } .nav .btn.small { padding: 8px 14px; white-space: nowrap; } }
 @media (max-width: 400px) { .site-head .logo-name { font-size: 15px; } }
 @media (max-width: 440px) { .nav .btn.small { display: none; } .site-head .logo-name { font-size: 15.5px; } }
+
+/* Deep navy header that fades down into the brand blue through the hero / page head. */
+:root { --head-navy: #123459; }
+.site-head { background: var(--head-navy); }
+.hero, .page-head { background: linear-gradient(180deg, var(--head-navy) 0%, #1d4f8a 30%, var(--tag-blue) 78%); }
+.nav-group { background: rgba(255, 255, 255, .1); }
+.nav-group a:hover, .nav-group a[aria-current] { background: rgba(255, 255, 255, .16); }
