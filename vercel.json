@@ -1,0 +1,5548 @@
+{
+ "redirects": [
+  {
+   "source": "/zz-redirect-test{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?propertyinventorydirect\\.vercel\\.app"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/torfaen/cwmbran/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/york{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/york/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/yeovil{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/yeovil/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wrexham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/wrexham/wrexham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/worthing{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-sussex/worthing/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/worksop{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/nottinghamshire/worksop/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/workington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cumbria/workington/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/worcester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/worcestershire/worcester/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wolverhampton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-midlands/wolverhampton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wokingham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/berkshire/wokingham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/woking{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/woking/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/witney{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/oxfordshire/witney/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/witham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/witham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wisbech{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cambridgeshire/wisbech/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/winsford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/winsford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/windsor{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/berkshire/windsor/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/winchester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/winchester/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wilmslow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/wilmslow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wigan{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-manchester/wigan/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/widnes{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/widnes/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/whitstable{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/whitstable/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/whitley-bay{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/tyne-and-wear/whitley-bay/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/whitehaven{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cumbria/whitehaven/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/whitchurch{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/shropshire/whitchurch-shropshire/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/whitby{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/whitby/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/weymouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dorset/weymouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/weybridge{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/weybridge/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/weston-super-mare{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/weston-super-mare/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/westminster{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/city-of-westminster/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/west-bromwich{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-midlands/west-bromwich/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/welwyn-garden-city{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/welwyn-garden-city/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wells{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/wells/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wellingborough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northamptonshire/wellingborough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/watford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/watford-watford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/warwick{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/warwickshire/warwick/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/warrington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/warrington/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/warminster{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/wiltshire/warminster/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wantage{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/oxfordshire/wantage/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wandsworth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/wandsworth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/walton-upon-thames{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/walton-on-thames/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/waltham-forest{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/waltham-forest/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/walsall{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-midlands/walsall/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wallsend{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/tyne-and-wear/wallsend/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wallasey{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/merseyside/wallasey/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/wakefield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-yorkshire/wakefield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ulverston{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cumbria/ulverston/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/uckfield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/uckfield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/tynemouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/tyne-and-wear/tynemouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/truro{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/truro/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/trowbridge{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/wiltshire/trowbridge/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/tring{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/tring/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/tredegar{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/blaenau-gwent/tredegar/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/tower-hamlets{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/tower-hamlets/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/torquay{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/torquay/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/tonbridge{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/tonbridge/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/tiverton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/tiverton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/tewkesbury{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/gloucestershire/tewkesbury/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/telford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/shropshire/telford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/teignmouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/teignmouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/tavistock{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/tavistock/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/taunton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/taunton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/tamworth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/staffordshire/tamworth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/swindon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/wiltshire/swindon-swindon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/swansea{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/swansea/swansea/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sutton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/sutton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sunderland{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/tyne-and-wear/sunderland/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sudbury{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/suffolk/sudbury/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stroud{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/gloucestershire/stroud/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stratford-upon-avon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/warwickshire/stratford-upon-avon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stranraer{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/wigtownshire/stranraer/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stowmarket{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/suffolk/stowmarket/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stonehaven{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kincardineshire/stonehaven/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stoke-on-trent{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/staffordshire/stoke-on-trent/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stockton-on-tees{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-durham/stockton-on-tees/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stockport{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-manchester/stockport/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stirling{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/stirlingshire/stirling/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stevenage{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/stevenage/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stamford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/stamford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/staines-upon-thames{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/staines-upon-thames/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/stafford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/staffordshire/stafford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/spalding{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/spalding/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/southwark{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/southwark/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/southport{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/merseyside/southport/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/southend{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/southend-on-sea/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/southampton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/southampton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/south-shields{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/tyne-and-wear/south-shields/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/solihull{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-midlands/solihull/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/slough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/berkshire/slough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sleaford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/sleaford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/skipton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/skipton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/skelmersdale{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/skelmersdale/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/skegness{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/skegness/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sittingbourne{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/sittingbourne/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sidmouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/sidmouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/shrewsbury{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/shropshire/shrewsbury/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/shepton-mallet{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/shepton-mallet/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sheffield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/south-yorkshire/sheffield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sheerness{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/sheerness/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sevenoaks{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/sevenoaks/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/selby{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/selby/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/seaford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/seaford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/scunthorpe{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/scunthorpe/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/scarborough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/scarborough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sandhurst{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/berkshire/sandhurst-bracknell-forest/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sandbach{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/sandbach/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/saltash{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/saltash/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/salisbury{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/wiltshire/salisbury/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/salford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-manchester/salford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/sale{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-manchester/sale/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/saint-neots{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cambridgeshire/st-neots/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/saint-ives{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/st-ives-cornwall/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/saint-helens{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/merseyside/st-helens-st-helens/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/saint-austell{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/st-austell/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/saint-annes-on-the-sea{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/lytham-st-annes/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/saint-andrews{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/fife/st-andrews/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/saint-albans{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/st-albans/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/saffron-walden{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/saffron-walden/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ryde{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/isle-of-wight/ryde/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rushden{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northamptonshire/rushden/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/runcorn{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/runcorn/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rugby{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/warwickshire/rugby/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/royal-wootton-bassett{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/wiltshire/royal-wootton-bassett/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/royal-tunbridge-wells{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/royal-tunbridge-wells/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/royal-leamington-spa{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/warwickshire/royal-leamington-spa/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rotherham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/south-yorkshire/rotherham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ross-on-wye{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/herefordshire/ross-on-wye/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rochester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/rochester/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rochdale{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-manchester/rochdale/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ripon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/ripon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ringwood{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/ringwood/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rickmansworth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/rickmansworth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/richmond-upon-thames{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/richmond-upon-thames/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rhyl{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/denbighshire/rhyl/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rhondda{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/rhondda-cynon-taf/rhondda/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/retford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/nottinghamshire/retford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/reigate{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/reigate/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/redruth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/redruth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/redhill{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/redhill-reigate-and-banstead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/redditch{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/worcestershire/redditch/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/redcar{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/redcar/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/redbridge{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/redbridge/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/reading{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/berkshire/reading/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rayleigh{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/rayleigh/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/rawtenstall{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/rawtenstall/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ramsgate{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/ramsgate/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/prestwick{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/ayrshire/prestwick/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/preston{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/preston-preston/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/prestatyn{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/denbighshire/prestatyn/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/portsmouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/portsmouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/portishead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/portishead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/port-talbot{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/neath-port-talbot/port-talbot/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/poole{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dorset/poole/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/pontypridd{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/rhondda-cynon-taf/pontypridd/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/pocklington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-riding-of-yorkshire/pocklington/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/plymouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/plymouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/petersfield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/petersfield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/peterhead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/aberdeenshire/peterhead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/peterborough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cambridgeshire/peterborough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/perth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/perth-and-kinross/perth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/penzance{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/penzance/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/penrith{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cumbria/penrith/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/penarth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/vale-of-glamorgan/penarth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/paisley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/renfrewshire/paisley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/paignton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/paignton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/oxford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/oxfordshire/oxford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/oswestry{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/shropshire/oswestry/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ormskirk{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/ormskirk/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/omagh{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-tyrone/omagh/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/oldham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-manchester/oldham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/oakham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/rutland/oakham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/nuneaton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/warwickshire/nuneaton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/nottingham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/nottinghamshire/nottingham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/norwich{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/norfolk/norwich/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/northwich{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/northwich/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/northampton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northamptonshire/northampton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/northallerton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/northallerton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/north-shields{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/tyne-and-wear/tynemouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newtownards{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-down/newtownards/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newtown{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/powys/newtown-powys/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newton-abbot{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/newton-abbot/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newry{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-down/newry/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newquay{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/newquay/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newport{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/newport/newport-newport/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newmarket{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/suffolk/newmarket/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newhaven{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/newhaven/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/newham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newcastle-under-lyme{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/staffordshire/newcastle-under-lyme/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newcastle{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-down/newcastle/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newbury{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/berkshire/newbury/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/newark-upon-trent{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/nottinghamshire/newark-on-trent/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/neath{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/neath-port-talbot/neath/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/nantwich{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/nantwich/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/motherwell{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lanarkshire/motherwell/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/morpeth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northumberland/morpeth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/morecambe{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/morecambe/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/monmouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/monmouthshire/monmouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/mold{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/flintshire/mold/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/minehead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/minehead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/milton-keynes{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/buckinghamshire/milton-keynes/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/milford-haven{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/pembrokeshire/milford-haven/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/middlesbrough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/middlesbrough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/merton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/merton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/merthyr-tydfil{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/merthyr-tydfil/merthyr-tydfil/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/melton-mowbray{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/leicestershire/melton-mowbray/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/matlock{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/derbyshire/matlock/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/marlow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/buckinghamshire/marlow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/market-harborough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/leicestershire/market-harborough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/market-drayton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/shropshire/market-drayton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/margate{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/margate/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/mansfield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/nottinghamshire/mansfield-mansfield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/malton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/malton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/maldon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/maldon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/maidstone{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/maidstone/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/maidenhead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/berkshire/maidenhead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/macclesfield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/macclesfield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/lymington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/lymington/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/luton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/bedfordshire/luton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ludlow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/shropshire/ludlow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/lowestoft{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/suffolk/lowestoft/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/louth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/louth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/loughton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/loughton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/loughborough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/leicestershire/loughborough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/long-eaton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/derbyshire/long-eaton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/llanelli{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/carmarthenshire/llanelli/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/livingston{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-lothian/livingston/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/liverpool{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/merseyside/liverpool/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/lisburn{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-antrim/lisburn/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/linlithgow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-lothian/linlithgow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/lincoln{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/lincoln/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/lichfield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/staffordshire/lichfield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/leyland{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/leyland/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/lewisham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/lewisham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/lewes{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/lewes/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/letchworth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/letchworth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/leominster{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/herefordshire/leominster/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/leighton-buzzard{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/bedfordshire/leighton-buzzard/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/leicester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/leicestershire/leicester/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/leek{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/staffordshire/leek/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/leeds{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-yorkshire/leeds/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/leatherhead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/leatherhead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/launceston{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/launceston/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/larne{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-antrim/larne/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/lancaster{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/lancaster/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/knutsford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/knutsford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/knaresborough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/knaresborough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/kirkcaldy{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/fife/kirkcaldy/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/kingston-upon-thames{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/kingston-upon-thames/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/kingston-upon-hull{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-riding-of-yorkshire/kingston-upon-hull/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/kilmarnock{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/ayrshire/kilmarnock/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/kidderminster{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/worcestershire/kidderminster/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/kettering{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northamptonshire/kettering/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/kensington-and-chelsea{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/kensington-and-chelsea/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/kenilworth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/warwickshire/kenilworth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/kendal{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cumbria/kendal/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/jarrow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/tyne-and-wear/jarrow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/islington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/islington/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/irvine{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/ayrshire/irvine/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ipswich{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/suffolk/ipswich/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/inverness{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/inverness-shire/inverness/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ilkeston{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/derbyshire/ilkeston/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ilfracombe{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/ilfracombe/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hythe{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/hythe-folkestone-and-hythe/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/huntingdon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cambridgeshire/huntingdon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/huddersfield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-yorkshire/huddersfield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hove{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/hove/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hounslow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/hounslow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/horley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/horley-reigate-and-banstead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/holyhead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/isle-of-anglesey/holyhead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hitchin{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/hitchin/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hinckley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/leicestershire/hinckley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hillingdon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/hillingdon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/high-wycombe{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/buckinghamshire/high-wycombe/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hexham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northumberland/hexham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hertford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/hertford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/herne-bay{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/herne-bay/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hereford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/herefordshire/hereford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/henley-on-thames{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/oxfordshire/henley-on-thames/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hemel-hempstead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/hemel-hempstead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/helensburgh{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dunbartonshire/helensburgh/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hawick{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/roxburghshire/hawick/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/havering{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/havering/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/haverhill{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/suffolk/haverhill/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/haverfordwest{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/pembrokeshire/haverfordwest/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hatfield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/hatfield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hastings{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/hastings/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/harwich{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/harwich/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hartlepool{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-durham/hartlepool/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/harrow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/harrow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/harrogate{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/harrogate/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/harpenden{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/harpenden/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/harlow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/harlow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/haringey{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/haringey/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hammersmith-and-fulham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/hammersmith-and-fulham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hamilton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lanarkshire/hamilton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/halifax{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-yorkshire/halifax/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/hackney{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/hackney/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/guildford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/guildford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/grimsby{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/grimsby/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/greenwich{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/greenwich/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/greenock{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/renfrewshire/greenock/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/great-malvern{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/worcestershire/great-malvern/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/great-driffield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-riding-of-yorkshire/driffield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/grays{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/grays/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/gravesend{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/gravesend/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/grantham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/grantham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/goole{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-riding-of-yorkshire/goole/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/godalming{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/godalming/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/gloucester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/gloucestershire/gloucester/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/glossop{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/derbyshire/glossop/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/glenrothes{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/fife/glenrothes/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/glasgow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/glasgow/glasgow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/gillingham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/gillingham-medway/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/gateshead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/tyne-and-wear/gateshead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/galashiels{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/roxburghshire/galashiels/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/gainsborough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/gainsborough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/frome{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/frome/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/fort-william{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/inverness-shire/fort-william/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/formby{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/merseyside/formby/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/folkestone{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/folkestone/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/fleetwood{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/fleetwood/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/fleet{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/fleet/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/felixstowe{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/suffolk/felixstowe/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/faversham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/faversham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/farnham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/farnham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/farnborough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/farnborough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/falmouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/falmouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/falkirk{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/stirlingshire/falkirk/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/exmouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/exmouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/exeter{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/exeter/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/evesham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/worcestershire/evesham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/esher{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/esher/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/epsom{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/epsom/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/epping{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/epping/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/enniskillen{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-fermanagh/enniskillen/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/enfield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/enfield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ely{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cambridgeshire/ely/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ellesmere-port{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/ellesmere-port/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/elgin{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/moray/elgin/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/edinburgh{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/edinburgh/edinburgh/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ebbw-vale{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/blaenau-gwent/ebbw-vale/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/eastbourne{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/eastbourne/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/east-kilbride{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lanarkshire/east-kilbride/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/easingwold{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/north-yorkshire/easingwold/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ealing{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/ealing/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/durham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-durham/durham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dunstable{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/bedfordshire/dunstable/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dungannon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-tyrone/dungannon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dunfermline{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/fife/dunfermline/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dundee{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dundee/dundee/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dumfries{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dumfriesshire/dumfries/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dumbarton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dunbartonshire/dumbarton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dudley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-midlands/dudley-dudley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/downpatrick{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-down/downpatrick/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dover{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/dover/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dorking{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/dorking/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dorchester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dorset/dorchester-dorset/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/doncaster{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/south-yorkshire/doncaster/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/didcot{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/oxfordshire/didcot/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/devizes{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/wiltshire/devizes/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/derry{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-londonderry/derry/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/derby{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/derbyshire/derby/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/deal{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/deal/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/daventry{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northamptonshire/daventry/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/dartford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/dartford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/darlington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-durham/darlington/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/cwmbran{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/torfaen/cwmbran/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/cumbernauld{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dunbartonshire/cumbernauld/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/croydon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/croydon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/crowborough{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/crowborough/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/crewe{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/crewe/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/cowes{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/isle-of-wight/cowes/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/coventry{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-midlands/coventry/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/corby{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northamptonshire/corby/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/conwy{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/conwy/conwy/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/congleton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/congleton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/coleraine{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-londonderry/coleraine/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/colchester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/colchester/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/coalville{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/leicestershire/coalville/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/clydebank{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dunbartonshire/clydebank/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/clitheroe{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/clitheroe/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/clevedon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/clevedon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/cleethorpes{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/cleethorpes/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/clacton-on-sea{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/clacton-on-sea/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/cirencester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/gloucestershire/cirencester/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/christchurch{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dorset/christchurch-bournemouth-christchurch-and-poole/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/chorley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/chorley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/chippenham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/wiltshire/chippenham-wiltshire/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/chesterfield{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/derbyshire/chesterfield/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/chester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cheshire/chester/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/chesham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/buckinghamshire/chesham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/chertsey{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/chertsey/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/chepstow{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/monmouthshire/chepstow/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/cheltenham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/gloucestershire/cheltenham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/chelmsford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/chelmsford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/chatham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/chatham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/caterham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/caterham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/carrickfergus{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-antrim/carrickfergus/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/carlisle{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cumbria/carlisle/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/cardiff{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cardiff/cardiff/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/canvey-island{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/canvey-island/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/canterbury{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/canterbury/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/cannock{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/staffordshire/cannock/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/camden{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/camden/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/cambridge{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cambridgeshire/cambridge-cambridge/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/camborne{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/camborne/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/camberley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/surrey/camberley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/caerphilly{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/caerphilly/caerphilly/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/buxton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/derbyshire/buxton-high-peak/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bury-saint-edmunds{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/suffolk/bury-st-edmunds/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bury{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-manchester/bury-bury/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/burton-upon-trent{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/staffordshire/burton-upon-trent/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/burnley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/burnley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/burnham-on-sea{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/burnham-on-sea/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/buckingham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/buckinghamshire/buckingham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bromsgrove{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/worcestershire/bromsgrove/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bromley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/bromley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/broadstairs{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/kent/broadstairs/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/brixham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/brixham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bristol{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/bristol/bristol/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/brighton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/brighton-and-hove/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bridlington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-riding-of-yorkshire/bridlington/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bridgwater{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/bridgwater/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bridgnorth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/shropshire/bridgnorth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bridgend{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/bridgend/bridgend/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/brentwood{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/brentwood/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/brent{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/brent/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/braintree{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/braintree/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bradford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/west-yorkshire/bradford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bracknell{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/berkshire/bracknell/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bournemouth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dorset/bournemouth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/boston{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lincolnshire/boston/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/borehamwood{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/borehamwood/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bolton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-manchester/bolton-bolton/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bodmin{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cornwall/bodmin/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/blyth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northumberland/blyth-northumberland/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/blandford-forum{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/dorset/blandford-forum/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/blackpool{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/blackpool/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/blackburn{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/blackburn-blackburn-with-darwen/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bishops-stortford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/bishops-stortford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/birkenhead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/merseyside/birkenhead/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/billericay{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/billericay/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bideford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/bideford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bicester{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/oxfordshire/bicester/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bexley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/bexley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bexhill-on-sea{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-sussex/bexhill-on-sea/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/beverley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/east-riding-of-yorkshire/beverley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/berwick-upon-tweed{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northumberland/berwick-upon-tweed/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/berkhampstead{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hertfordshire/berkhamsted/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/belfast{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/belfast/belfast/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bedford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/bedfordshire/bedford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bath{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/somerset/bath/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/basingstoke{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/basingstoke/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/basildon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/essex/basildon/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/barry{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/vale-of-glamorgan/barry-vale-of-glamorgan/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/barrow-in-furness{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/cumbria/barrow-in-furness/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/barnstaple{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/devon/barnstaple/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/barnsley{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/south-yorkshire/barnsley/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/barnet{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/barnet/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/barking-and-dagenham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/barking-and-dagenham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/bangor{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-down/bangor/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/banbury{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/oxfordshire/banbury/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ballymena{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-antrim/ballymena/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ayr{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/ayrshire/ayr/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/aylesbury{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/buckinghamshire/aylesbury/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ashington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/northumberland/ashington-northumberland/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/ashford{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/greater-london/ashford/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/armagh{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-armagh/armagh/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/arbroath{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/angus/arbroath/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/antrim{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/county-antrim/antrim/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/andover{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/andover/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/amersham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/buckinghamshire/amersham/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/alton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/alton-east-hampshire/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/alloa{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/clackmannanshire/alloa/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/aldershot{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/hampshire/aldershot/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/airdrie{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lanarkshire/airdrie/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/accrington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/lancashire/accrington/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/abingdon{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/oxfordshire/abingdon-on-thames/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/aberystwyth{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/ceredigion/aberystwyth/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/abergavenny{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/monmouthshire/abergavenny/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/aberdeen{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/aberdeen/aberdeen/",
+   "permanent": true
+  },
+  {
+   "source": "/location/united-kingdom/uk/aberdare{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/rhondda-cynon-taf/aberdare/",
+   "permanent": true
+  },
+  {
+   "source": "/places/property-inventory-services-guildford-inventory-to-go{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/inventory-to-go/",
+   "permanent": true
+  },
+  {
+   "source": "/places/ebor-property-co{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/ebor-property-co/",
+   "permanent": true
+  },
+  {
+   "source": "/places/ebor-property-co-selby{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/ebor-property-co/",
+   "permanent": true
+  },
+  {
+   "source": "/places/ebor-property-co-easingwold{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/ebor-property-co/",
+   "permanent": true
+  },
+  {
+   "source": "/places/pocklington{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/ebor-property-co/",
+   "permanent": true
+  },
+  {
+   "source": "/places/property_inventory_malton{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/ebor-property-co/",
+   "permanent": true
+  },
+  {
+   "source": "/places/london-primeview-property-services{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/primeview-property-services/",
+   "permanent": true
+  },
+  {
+   "source": "/places/primeview-property-services-kensington-chelsea{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/primeview-property-services/",
+   "permanent": true
+  },
+  {
+   "source": "/places/primeview-property-services-hammersmith-fulham{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/primeview-property-services/",
+   "permanent": true
+  },
+  {
+   "source": "/places/primeview-property-services-westminister{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/primeview-property-services/",
+   "permanent": true
+  },
+  {
+   "source": "/places/cornwall-lockwood-property-management{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/lockwood-property-management/",
+   "permanent": true
+  },
+  {
+   "source": "/places/property-inventory-liverpool-north-west-inventory{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/clerks/north-west-inventory/",
+   "permanent": true
+  },
+  {
+   "source": "/add-listing{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/for-clerks/claim/",
+   "permanent": true
+  },
+  {
+   "source": "/supplier{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/for-clerks/",
+   "permanent": true
+  },
+  {
+   "source": "/about{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/how-it-works/",
+   "permanent": true
+  },
+  {
+   "source": "/contact{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/contact/",
+   "permanent": true
+  },
+  {
+   "source": "/privacy-policy{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/privacy/",
+   "permanent": true
+  },
+  {
+   "source": "/terms-and-conditions{/}?",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/terms/",
+   "permanent": true
+  },
+  {
+   "source": "/location/:p*",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/",
+   "permanent": true
+  },
+  {
+   "source": "/places/:p*",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/property-inventory/",
+   "permanent": true
+  },
+  {
+   "source": "/product/:p*",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/for-clerks/",
+   "permanent": true
+  },
+  {
+   "source": "/product-category/:p*",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/for-clerks/",
+   "permanent": true
+  },
+  {
+   "source": "/:p*",
+   "has": [
+    {
+     "type": "host",
+     "value": "(www\\.)?inventoryclerkdirect\\.co\\.uk"
+    }
+   ],
+   "destination": "https://propertyinventorydirect.co.uk/",
+   "permanent": true
+  }
+ ]
+}

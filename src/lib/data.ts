@@ -10,7 +10,7 @@ function read<T = Record<string, string>>(file: string): T[] {
 }
 
 export const slugify = (s: string) =>
-  s.toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export type TerritoryType = 'city or town' | 'metro district' | 'rural zone';
 
