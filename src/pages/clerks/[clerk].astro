@@ -18,7 +18,21 @@ const l = c.main;
 const { territories } = loadData();
 const r = c.rating;
 const areas = c.listings.map((x) => territories.find((t) => t.id === x.territory_id)).filter(Boolean);
-const places = areas.flatMap((a) => a!.places);
+const allPlaces = areas.flatMap((a) => a!.places);
+// Only list towns inside the clerk's own travel radius, nearest first. Areas can be large (whole rural
+// zones), so a clerk based in Strensall shouldn't appear to cover Whitby. No radius set: list them all.
+const saFor = c.main.service_area;
+const milesTo = (lat: number, lng: number) => {
+  const R = 3958.8, rad = Math.PI / 180;
+  const dLat = (lat - saFor!.lat!) * rad, dLng = (lng - saFor!.lng!) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(saFor!.lat! * rad) * Math.cos(lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+const hasRadius = !!(saFor?.lat && saFor?.lng && saFor?.miles);
+const byDistance = hasRadius ? allPlaces.map((p) => ({ p, d: milesTo(p.lat, p.long) })).sort((a, b) => a.d - b.d) : [];
+const inRadius = byDistance.filter((x) => x.d <= saFor!.miles!).map((x) => x.p);
+// If the radius misses every town page (a tiny radius, or a base outside their areas), show the nearest few.
+const places = !hasRadius ? [...allPlaces].sort((a, b) => b.privateRented - a.privateRented) : inRadius.length ? inRadius : byDistance.slice(0, 5).map((x) => x.p);
 const since = Math.min(...c.listings.map((x) => Date.parse(x.starts_at ?? new Date().toISOString())));
 const months = Math.max(0, Math.floor((Date.now() - since) / (30.44 * 864e5)));
 const monthYear = (d: string | number) => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
@@ -214,6 +228,7 @@ const schema = {
 
         <div class="card pf-card">
           <h3>Areas covered</h3>
+          {hasRadius && <p class="muted" style="margin:-4px 0 10px;font-size:14px">Within {saFor!.miles} miles of {saFor!.place ?? saFor!.postcode}</p>}
           <ul class="pf-places">{places.slice(0, 24).map((p) => <li><a href={p.url}>{p.name}</a></li>)}</ul>
           {places.length > 24 && <p class="muted">and {places.length - 24} more</p>}
         </div>
