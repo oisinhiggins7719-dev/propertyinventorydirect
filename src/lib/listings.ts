@@ -20,34 +20,50 @@ export interface Listing {
   logo_url: string | null;
 }
 
+export interface Review {
+  id: string;
+  listing_id: string;
+  rating: number;
+  body: string;
+  reviewer_name: string;
+  reviewer_type: string;
+  town: string | null;
+  clerk_reply: string | null;
+  created_at: string;
+}
+
 export interface Clerk {
   key: string;
   url: string;
   name: string;
   listings: Listing[];
   main: Listing;
+  reviews: Review[];
+  rating: { avg: number; count: number };
 }
 
 let cache: Promise<{ byTerritory: Map<string, Listing>; clerks: Clerk[]; clerkOf: (l: Listing) => Clerk }> | null = null;
 
-async function fetchListings(): Promise<Listing[]> {
+async function fetchRest<T>(path: string): Promise<T[]> {
   const url = import.meta.env.PUBLIC_SUPABASE_URL ?? process.env.PUBLIC_SUPABASE_URL;
   const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? process.env.PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return [];
-  const cols = 'id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,accreditation_body,logo_url';
-  const res = await fetch(`${url}/rest/v1/listings?status=eq.live&select=${cols}`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  });
+  const res = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
   if (!res.ok) {
-    console.warn('[listings] could not load from Supabase:', res.status, await res.text());
+    console.warn(`[listings] could not load ${path.split('?')[0]} from Supabase:`, res.status, await res.text());
     return [];
   }
   return res.json();
 }
 
+const fetchListings = () => fetchRest<Listing>(
+  'listings?status=eq.live&select=id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,accreditation_body,logo_url');
+// Approved reviews only; returns nothing until the reviews migration has been run.
+const fetchReviews = () => fetchRest<Review>('public_reviews?select=*&order=created_at.desc');
+
 export function getListings() {
   cache ??= (async () => {
-    const rows = await fetchListings();
+    const [rows, reviews] = await Promise.all([fetchListings(), fetchReviews()]);
     const byTerritory = new Map(rows.map((l) => [l.territory_id, l]));
     // One clerk profile per business (grouped by email), covering every area they hold.
     const groups = new Map<string, Listing[]>();
@@ -62,7 +78,10 @@ export function getListings() {
       let key = slugify(ls[0].business_name);
       if (used.has(key)) key = `${key}-${clerks.length + 1}`;
       used.add(key);
-      const c: Clerk = { key, url: `/clerks/${key}/`, name: ls[0].business_name, listings: ls, main: ls[0] };
+      const ids = new Set(ls.map((l) => l.id));
+      const rs = reviews.filter((r) => ids.has(r.listing_id));
+      const avg = rs.length ? Math.round((rs.reduce((a, r) => a + r.rating, 0) / rs.length) * 10) / 10 : 0;
+      const c: Clerk = { key, url: `/clerks/${key}/`, name: ls[0].business_name, listings: ls, main: ls[0], reviews: rs, rating: { avg, count: rs.length } };
       clerks.push(c);
       byEmail.set(email, c);
     }

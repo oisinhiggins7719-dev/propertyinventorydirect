@@ -2,6 +2,7 @@
 // The listed clerk for an area: shown at the top of every town page in their territory.
 import { Phone, Mail, Globe, CalendarCheck, BadgeCheck, PoundSterling } from '@lucide/astro';
 import { telHref, type Listing, type Clerk } from '../lib/listings';
+import Stars from './Stars.astro';
 interface Props { listing: Listing; clerk: Clerk; place: string; areaName: string }
 const { listing: l, clerk, place, areaName } = Astro.props;
 ---
@@ -12,6 +13,7 @@ const { listing: l, clerk, place, areaName } = Astro.props;
       {l.logo_url && <img class="clerk-logo" src={l.logo_url} alt={`${l.business_name} logo`} width="120" height="120" loading="eager" />}
       <div class="clerk-body">
         <h2>{l.business_name}</h2>
+        <p style="margin:2px 0 6px"><Stars avg={clerk.rating.avg} count={clerk.rating.count} light link={`${clerk.url}#reviews`} /></p>
         <p class="clerk-meta">
           Covers {areaName}
           {l.accreditation_body && <span><BadgeCheck size={16} /> {l.accreditation_body}</span>}

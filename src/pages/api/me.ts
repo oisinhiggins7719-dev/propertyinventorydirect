@@ -15,10 +15,10 @@ export const GET: APIRoute = safe(async ({ request }) => {
   // Carried-over and newly approved listings are matched to the clerk's login by email.
   await db.from('listings').update({ user_id: user.id }).is('user_id', null).ilike('email', user.email);
 
-  const { data: listings } = await db.from('listings').select(LISTING_COLS).eq('user_id', user.id).order('territory_id');
+  const { data: listings } = await db.from('listings').select(LISTING_COLS).eq('user_id', user.id).eq('status', 'live').order('territory_id');
   const ids = (listings ?? []).map((l) => l.id);
   const since = new Date(Date.now() - 90 * 864e5).toISOString();
-  const [{ data: enquiries }, { data: clicks }] = await Promise.all([
+  const [{ data: enquiries }, { data: clicks }, { data: reviews }] = await Promise.all([
     ids.length
       ? db.from('enquiries').select('id,listing_id,place_url,postcode,visit_type,bedrooms,email,phone,message,created_at')
           .in('listing_id', ids).gte('created_at', since).order('created_at', { ascending: false }).limit(200)
@@ -26,8 +26,12 @@ export const GET: APIRoute = safe(async ({ request }) => {
     ids.length
       ? db.from('clicks').select('listing_id,kind,created_at').in('listing_id', ids).gte('created_at', since).limit(5000)
       : Promise.resolve({ data: [] }),
+    ids.length
+      ? db.from('reviews').select('id,listing_id,rating,body,reviewer_name,reviewer_type,town,status,clerk_reply,created_at')
+          .in('listing_id', ids).eq('status', 'approved').order('created_at', { ascending: false }).limit(200)
+      : Promise.resolve({ data: [] }),
   ]);
-  return json({ ok: true, email: user.email, admin: isAdmin(user.email), listings, enquiries, clicks });
+  return json({ ok: true, email: user.email, admin: isAdmin(user.email), listings, enquiries, clicks, reviews: reviews ?? [] });
 });
 
 const EDITABLE = ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from',

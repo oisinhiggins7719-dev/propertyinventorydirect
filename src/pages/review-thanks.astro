@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Review confirmed | Property Inventory Direct" description="Thanks for reviewing your inventory clerk.">
+  <div class="page-head">
+    <div class="wrap">
+      <h1 data-h>Thanks, your review is confirmed</h1>
+      <p data-p>We check every review before it goes live, usually within a couple of working days.</p>
+    </div>
+  </div>
+  <section>
+    <div class="wrap" style="text-align:center">
+      <a class="btn" href="/property-inventory/">Find a clerk</a>
+    </div>
+  </section>
+</Base>
+<script>
+  const s = new URLSearchParams(location.search).get('s');
+  const h = document.querySelector('[data-h]')!, p = document.querySelector('[data-p]')!;
+  if (s === 'invalid') { h.textContent = 'That link has expired'; p.textContent = 'The confirmation link is not valid. If you wrote a review, try the link in your email again.'; }
+  if (s === 'error') { h.textContent = 'Something went wrong'; p.textContent = 'We could not confirm your review just now. Please try the link again in a few minutes.'; }
+</script>

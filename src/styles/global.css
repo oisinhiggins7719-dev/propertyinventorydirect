@@ -34,7 +34,7 @@ img { max-width: 100%; }
 .btn:hover { background: var(--amber-dark); color: #fff; }
 .btn.ghost { background: transparent; color: #fff; border: 1.5px solid #8fb0d0; }
 .btn.small { padding: 8px 14px; font-size: 14px; }
-@media (max-width: 760px) { .nav a:not(.btn) { display: none; } .brand { font-size: 16px; } }
+@media (max-width: 760px) { .nav a:not(.btn):not(.login) { display: none; } .nav { gap: 12px; } .brand { font-size: 16px; } }
 
 /* hero */
 .hero { background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; padding: 56px 0 64px; }

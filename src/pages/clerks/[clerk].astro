@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import { Phone, Mail, Globe, CalendarCheck, BadgeCheck, PoundSterling, MapPin, ClipboardList } from '@lucide/astro';
 import { loadData } from '../../lib/data';
 import { getListings, telHref, type Clerk } from '../../lib/listings';
+import Stars from '../../components/Stars.astro';
 
 export async function getStaticPaths() {
   const { clerks } = await getListings();
@@ -12,9 +13,20 @@ export async function getStaticPaths() {
 const { c } = Astro.props as { c: Clerk };
 const l = c.main;
 const { territories } = loadData();
+const r = c.rating;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.name, telephone: l.phone,
+  url: `https://propertyinventorydirect.co.uk${c.url}`, ...(l.logo_url ? { image: l.logo_url } : {}),
+  ...(r.count ? {
+    aggregateRating: { '@type': 'AggregateRating', ratingValue: r.avg, reviewCount: r.count, bestRating: 5, worstRating: 1 },
+    review: c.reviews.slice(0, 10).map((x) => ({ '@type': 'Review', reviewRating: { '@type': 'Rating', ratingValue: x.rating, bestRating: 5 },
+      author: { '@type': 'Person', name: x.reviewer_name }, datePublished: x.created_at.slice(0, 10), reviewBody: x.body })),
+  } : {}),
+};
+const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 const areas = c.listings.map((x) => territories.find((t) => t.id === x.territory_id)).filter(Boolean);
 ---
-<Base title={`${c.name} | Independent Inventory Clerk | Property Inventory Direct`}
+<Base schema={schema} title={`${c.name} | Independent Inventory Clerk | Property Inventory Direct`}
   description={`${c.name}: independent inventory clerk covering ${areas.map((a) => a!.name).slice(0, 4).join(', ')}. Check-ins, check-outs and inventories booked direct.`}>
   <div class="page-head">
     <div class="wrap">
@@ -22,6 +34,7 @@ const areas = c.listings.map((x) => territories.find((t) => t.id === x.territory
       {l.logo_url && <img src={l.logo_url} alt={`${c.name} logo`} width="110" height="110" style="background:#fff;border-radius:14px;padding:8px;object-fit:contain;margin-bottom:12px" />}
       <h1>{c.name}</h1>
       <p>Independent inventory clerk{l.accreditation_body ? ` · ${l.accreditation_body}` : ''}</p>
+      <p style="margin-top:8px"><Stars avg={r.avg} count={r.count} light link="#reviews" /></p>
     </div>
   </div>
   <section>
@@ -38,6 +51,41 @@ const areas = c.listings.map((x) => territories.find((t) => t.id === x.territory
         <div class="card"><div class="icon"><PoundSterling size={26} /></div><h3>Prices</h3><p>{l.price_from ? `Inventories from £${l.price_from}. ` : ''}{l.pricing_url ? <a href={l.pricing_url} rel="nofollow noopener" target="_blank">See full prices</a> : 'Ask for a quote.'}</p></div>
         <div class="card"><div class="icon"><BadgeCheck size={26} /></div><h3>Checked by us</h3><p>Sample report reviewed{l.accreditation_body ? `; ${l.accreditation_body}` : ''}.</p></div>
       </div>
+      <h2 id="reviews">Reviews</h2>
+      {r.count
+        ? <p style="text-align:center"><Stars avg={r.avg} count={r.count} size={24} /></p>
+        : <p style="text-align:center" class="muted">No reviews yet. Used {c.name}? Be the first to say how it went.</p>}
+      <div class="reviews">
+        {c.reviews.map((x) => (
+          <article class="review">
+            <Stars avg={x.rating} size={16} />
+            <p class="review-body">{x.body}</p>
+            <p class="review-by">{x.reviewer_name}, {x.reviewer_type}{x.town && `, ${x.town}`} · {fmt(x.created_at)}</p>
+            {x.clerk_reply && <p class="review-reply"><b>Reply from {c.name}:</b> {x.clerk_reply}</p>}
+          </article>
+        ))}
+      </div>
+
+      <form class="enquiry card review-form" id="review" data-review>
+        <h3>Review {c.name}</h3>
+        <p class="muted" style="margin:0">Landlords, agents and tenants who've used them. We email you a link to confirm, then check it before it goes live.</p>
+        <fieldset class="rate">
+          <legend>Your rating</legend>
+          {[5, 4, 3, 2, 1].map((n) => <><input type="radio" name="rating" value={n} id={`r${n}`} required /><label for={`r${n}`} title={`${n} star${n > 1 ? 's' : ''}`}>★</label></>)}
+        </fieldset>
+        <label>How did it go?<textarea name="body" rows="5" required minlength="20" placeholder="The report, the timing, how they handled the tenant or agent…"></textarea></label>
+        <label>Your name (shown)<input name="name" required maxlength="80" placeholder="e.g. Sarah T." /></label>
+        <label>You are a
+          <select name="type"><option>landlord</option><option>letting agent</option><option>tenant</option><option>other</option></select>
+        </label>
+        <label>Town (optional, shown)<input name="town" maxlength="80" /></label>
+        <label>Email (never shown)<input name="email" type="email" required /></label>
+        <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+        <input type="hidden" name="listing" value={l.id} />
+        <button class="btn" type="submit">Send review</button>
+        <p data-msg hidden style="margin:0"></p>
+      </form>
+
       <h2>Areas covered</h2>
       <ul class="place-list">
         {areas.flatMap((a) => a!.places).map((p) => <li><MapPin size={14} class="icon-inline" /><a href={p.url}>{p.name}</a></li>)}
@@ -45,3 +93,33 @@ const areas = c.listings.map((x) => territories.find((t) => t.id === x.territory
     </div>
   </section>
 </Base>
+
+<style>
+  .reviews { display: grid; gap: 14px; max-width: 760px; margin: 18px auto 28px; }
+  .review { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; text-align: left; }
+  .review-body { margin: 8px 0; }
+  .review-by { margin: 0; color: var(--muted); font-size: 14px; }
+  .review-reply { margin: 10px 0 0; padding: 10px 12px; background: #f3f7fb; border-radius: 10px; font-size: 15px; }
+  .review-form { max-width: 760px; margin: 0 auto 36px; text-align: left; }
+  .rate { border: 0; padding: 0; margin: 4px 0; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+  .rate legend { font-weight: 600; margin-bottom: 4px; width: 100%; }
+  .rate input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .rate label { font-size: 34px; line-height: 1; color: #d3dae2; cursor: pointer; margin: 0; }
+  .rate label:hover, .rate label:hover ~ label, .rate input:checked ~ label { color: #f2a11f; }
+  .rate input:focus-visible + label { outline: 2px solid var(--tag-blue); border-radius: 4px; }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-review]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    const btn = form.querySelector<HTMLButtonElement>('button')!;
+    msg.hidden = false; msg.textContent = 'Sending…'; btn.disabled = true;
+    try {
+      const res = await fetch('/api/review', { method: 'POST', body: new FormData(form) });
+      const out = await res.json();
+      if (out.ok) form.innerHTML = '<h3>Nearly done: check your email</h3><p>Click the link we\'ve sent you to confirm your review. We check every review before it goes live.</p>';
+      else { msg.textContent = out.error ?? 'Could not send your review.'; btn.disabled = false; }
+    } catch { msg.textContent = 'Could not send your review. Please try again.'; btn.disabled = false; }
+  });
+</script>

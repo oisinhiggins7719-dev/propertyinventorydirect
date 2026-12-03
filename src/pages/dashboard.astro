@@ -46,8 +46,17 @@ const services = SERVICES;
         <p data-msg hidden style="margin:0"></p>
       </form>
 
+      <h2 style="margin-top:36px">Reviews</h2>
+      <p class="lead" style="margin-bottom:6px">Send this link to landlords and agents after a job. Reviews go live once we've checked them.</p>
+      <p style="text-align:center"><input data-review-link readonly style="width:min(100%,520px);text-align:center" /> <button class="btn small ghost-dark" type="button" data-copy>Copy link</button></p>
+      <div data-reviews class="enq-list"></div>
+
       <h2 style="margin-top:36px">Recent enquiries</h2>
       <div data-enquiries class="enq-list"></div>
+      <h2 style="margin-top:36px">Your areas</h2>
+      <p class="lead" style="margin-bottom:6px">Free for 12 months, no card details. Take an area down whenever you like and it reopens to other clerks.</p>
+      <div data-areas-list class="enq-list"></div>
+
       <p style="text-align:center;margin-top:28px"><button class="btn ghost-dark small" data-logout>Log out</button> <a data-admin hidden class="btn small" href="/admin/">Admin</a></p>
     </div>
   </section>
@@ -113,6 +122,48 @@ const services = SERVICES;
       msg.hidden = false; msg.textContent = 'Uploading logo…';
       const r = await api('/api/logo', { method: 'POST', body: fd });
       if (r.ok) { logo.src = r.url; msg.textContent = 'Logo updated.'; } else msg.textContent = r.error ?? 'Upload failed.';
+    });
+
+    const slug = l.business_name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const reviewLink = `https://propertyinventorydirect.co.uk/clerks/${slug}/#review`;
+    const linkBox = $<HTMLInputElement>('[data-review-link]');
+    linkBox.value = reviewLink;
+    $('[data-copy]').addEventListener('click', async (e) => {
+      await navigator.clipboard?.writeText(reviewLink);
+      (e.target as HTMLElement).textContent = 'Copied';
+    });
+    const revs = d.reviews ?? [];
+    const revList = $('[data-reviews]');
+    revList.innerHTML = revs.length ? revs.map((r: any) => `<div class="enq" data-rid="${escapeHtml(r.id)}">
+        <b>${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</b> ${escapeHtml(r.reviewer_name)} · ${escapeHtml(r.reviewer_type)} · ${new Date(r.created_at).toLocaleDateString('en-GB')}
+        <p style="margin:6px 0">${escapeHtml(r.body)}</p>
+        <textarea rows="2" placeholder="Public reply (optional)" style="width:100%">${escapeHtml(r.clerk_reply ?? '')}</textarea>
+        <button class="btn small ghost-dark" type="button" data-reply>Save reply</button> <span class="muted" data-rmsg></span></div>`).join('')
+      : '<p class="muted" style="text-align:center">No reviews yet.</p>';
+    revList.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest('[data-reply]');
+      if (!b) return;
+      const card = b.closest<HTMLElement>('[data-rid]')!;
+      const out = card.querySelector<HTMLElement>('[data-rmsg]')!;
+      out.textContent = 'Saving…';
+      const r = await api('/api/review-reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: card.dataset.rid, reply: card.querySelector('textarea')!.value }) });
+      out.textContent = r.ok ? 'Saved. It shows on your profile within a few minutes.' : r.error ?? 'Could not save.';
+    });
+
+    const names = JSON.parse(document.getElementById('area-names')?.textContent || '{}');
+    const areasList = $('[data-areas-list]');
+    areasList.innerHTML = ls.map((x: any) => `<div class="enq" data-lid="${escapeHtml(x.id)}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <span><b>${escapeHtml(names[x.territory_id] ?? x.territory_id)}</b> · free until ${new Date(x.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      <button class="btn small ghost-dark" type="button" data-withdraw>Take this area down</button></div>`).join('');
+    areasList.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-withdraw]');
+      if (!b) return;
+      const row = b.closest<HTMLElement>('[data-lid]')!;
+      if (!confirm('Take this area down? Your listing comes off its pages and another clerk can claim it.')) return;
+      b.disabled = true;
+      const r = await api('/api/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ listing_id: row.dataset.lid }) });
+      if (r.ok) row.innerHTML = '<span>Taken down. It disappears from the site within a few minutes.</span>';
+      else { alert(r.error ?? 'Could not take it down.'); b.disabled = false; }
     });
 
     const list = $('[data-enquiries]');

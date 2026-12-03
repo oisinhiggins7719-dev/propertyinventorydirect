@@ -1,0 +1,21 @@
+---
+// Star rating with optional count. Partial stars are drawn by clipping a filled row over an empty one.
+interface Props { avg: number; count?: number; size?: number; link?: string; light?: boolean }
+const { avg, count, size = 18, link, light = false } = Astro.props;
+const pct = Math.max(0, Math.min(100, (avg / 5) * 100));
+const label = count ? `Rated ${avg.toFixed(1)} out of 5 from ${count} review${count === 1 ? '' : 's'}` : 'No reviews yet';
+const row = '★★★★★';
+---
+<span class:list={['stars', { light }]} style={`--s:${size}px`} aria-label={label} title={label}>
+  <span class="stars-row" aria-hidden="true">{row}<span class="stars-fill" style={`width:${pct}%`}>{row}</span></span>
+  {count !== undefined && (link
+    ? <a class="stars-count" href={link}>{count ? `${avg.toFixed(1)} · ${count} review${count === 1 ? '' : 's'}` : 'No reviews yet'}</a>
+    : <span class="stars-count">{count ? `${avg.toFixed(1)} · ${count} review${count === 1 ? '' : 's'}` : 'No reviews yet'}</span>)}
+</span>
+<style>
+  .stars { display: inline-flex; align-items: center; gap: 8px; font-size: var(--s); line-height: 1; }
+  .stars-row { position: relative; display: inline-block; color: #d3dae2; letter-spacing: 1px; }
+  .stars-fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; white-space: nowrap; color: #f2a11f; }
+  .stars-count { font-size: 14px; font-weight: 600; color: inherit; }
+  .stars.light .stars-row { color: rgba(255, 255, 255, 0.35); }
+</style>

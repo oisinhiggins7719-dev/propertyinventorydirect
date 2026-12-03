@@ -15,7 +15,13 @@ export async function GET() {
     k: `/claim/${t.id}/`,
     p: t.places.slice(0, 6).map((p) => [p.name, p.url]),
     m: Math.max(0, t.places.length - 6),
-    clerk: (() => { const l = byTerritory.get(t.id); return l ? { name: l.business_name, phone: l.phone, url: clerkOf(l).url } : null; })(),
+    clerk: (() => {
+      const l = byTerritory.get(t.id);
+      if (!l) return null;
+      const c = clerkOf(l);
+      return { name: l.business_name, phone: l.phone, email: l.email, web: l.website, logo: l.logo_url, acc: l.accreditation_body,
+        from: l.price_from, url: c.url, avg: c.rating.avg, n: c.rating.count };
+    })(),
   }));
   return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } });
 }

@@ -24,12 +24,28 @@
   .leaflet-popup-content .pop-btn { display: inline-block; background: #f2a11f; color: #1b1300; font-weight: 700;
     text-decoration: none; padding: 6px 12px; border-radius: 6px; margin-right: 6px; }
   .leaflet-popup-content .pop-link { font-weight: 600; }
+  .leaflet-popup-content-wrapper { border-radius: 16px; }
+  .qc { text-align: center; }
+  .qc h4 { font-size: 18px; margin-bottom: 10px; }
+  .qc h4 a { color: var(--tag-blue); text-decoration: none; }
+  .qc-logo { display: block; background: #fff; border: 1px solid #e3e9f0; border-radius: 10px; padding: 8px; margin: 0 0 10px; }
+  .qc-logo img { display: block; width: 100%; height: 110px; object-fit: contain; }
+  .qc-rev { text-decoration: none; color: #14324f; display: inline-block; margin-bottom: 8px; }
+  .qc-stars { display: inline-flex; align-items: center; gap: 6px; }
+  .qc-row { position: relative; font-size: 17px; letter-spacing: 1px; color: #d3dae2; line-height: 1; }
+  .qc-fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; white-space: nowrap; color: #f2a11f; }
+  .qc-n { font-size: 13px; font-weight: 600; }
+  .qc-list { list-style: none; padding: 0; margin: 0 0 8px; text-align: left; display: grid; gap: 4px; }
+  .qc-list li { display: flex; align-items: center; gap: 7px; color: #5b6776; overflow-wrap: anywhere; }
+  .qc-list svg { flex: none; color: #14324f; }
+  .qc-area { font-size: 13px; color: #5b6776; margin: 0 0 10px; text-align: left; }
 </style>
 <script>
   import L from 'leaflet';
   type Area = {
     n: string; c: string; la: number; lo: number; r: number; u: string; k: string;
-    p: [string, string][]; m: number; clerk: null | { name: string; phone?: string; url: string };
+    p: [string, string][]; m: number;
+    clerk: null | { name: string; phone: string; email: string; web: string | null; logo: string | null; acc: string | null; from: number | null; url: string; avg: number; n: number };
   };
   const el = document.getElementById('coverage-map')!;
   const map = L.map(el, { scrollWheelZoom: false, minZoom: 5, maxZoom: 13 }).setView([53.2, -2.4], 6);
@@ -40,21 +56,44 @@
   map.on('focus', () => map.scrollWheelZoom.enable());
   map.on('blur', () => map.scrollWheelZoom.disable());
 
+  const I = {
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    web: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+    badge: '<path d="M12 2 15 5h4v4l3 3-3 3v4h-4l-3 3-3-3H5v-4l-3-3 3-3V5h4z"/><path d="m9 12 2 2 4-4"/>',
+    pound: '<path d="M18 7c0-5.3-8-5.3-8 0v12M6 13h8M6 19h12"/>',
+  };
+  const icon = (k: keyof typeof I) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+  const stars = (avg: number, n: number) => `<span class="qc-stars" title="${n ? `${avg.toFixed(1)} out of 5` : 'No reviews yet'}"><span class="qc-row">★★★★★<span class="qc-fill" style="width:${(avg / 5) * 100}%">★★★★★</span></span>
+    <span class="qc-n">${n ? `${avg.toFixed(1)} · ${n} review${n === 1 ? '' : 's'}` : 'No reviews yet'}</span></span>`;
   const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
   const areas: Area[] = await (await fetch('/map-data.json')).json();
   for (const a of areas) {
     const taken = !!a.clerk;
     const radius = Math.max(4, Math.min(10, Math.sqrt(a.r) / 14));
     const towns = a.p.map(([n, u]) => `<a href="${esc(u)}">${esc(n)}</a>`).join(', ') + (a.m ? ` and ${a.m} more` : '');
-    const body = taken
-      ? `<p class="meta">${esc(a.c)} · Clerk: <b>${esc(a.clerk!.name)}</b></p>
-         <p class="towns">${towns}</p>
-         <a class="pop-btn" href="${esc(a.clerk!.url)}">View clerk</a>${a.clerk!.phone ? `<a class="pop-link" href="tel:${esc(a.clerk!.phone)}">${esc(a.clerk!.phone)}</a>` : ''}`
-      : `<p class="meta">${esc(a.c)} · ${a.r.toLocaleString('en-GB')} rented homes · <b>available</b></p>
+    const k = a.clerk;
+    const html = k
+      ? `<div class="qc">
+          <h4><a href="${esc(k.url)}">${esc(k.name)}</a></h4>
+          ${k.logo ? `<a class="qc-logo" href="${esc(k.url)}"><img src="${esc(k.logo)}" alt="${esc(k.name)} logo" loading="lazy"></a>` : ''}
+          <a class="qc-rev" href="${esc(k.url)}#reviews">${stars(k.avg, k.n)}</a>
+          <ul class="qc-list">
+            <li>${icon('phone')} <a href="tel:${esc(k.phone.replace(/[^\d+]/g, ''))}">${esc(k.phone)}</a></li>
+            <li>${icon('mail')} <a href="mailto:${esc(k.email)}">${esc(k.email)}</a></li>
+            ${k.web ? `<li>${icon('web')} <a href="${esc(k.web)}" target="_blank" rel="nofollow noopener">Website</a></li>` : ''}
+            ${k.acc ? `<li>${icon('badge')} ${esc(k.acc)}</li>` : ''}
+            ${k.from ? `<li>${icon('pound')} Inventories from £${k.from}</li>` : ''}
+          </ul>
+          <p class="qc-area">Covers ${esc(a.n)}: ${towns}</p>
+          <a class="pop-btn" href="${esc(k.url)}">View profile</a>
+        </div>`
+      : `<h4>${esc(a.n)}</h4><p class="meta">${esc(a.c)} · ${a.r.toLocaleString('en-GB')} rented homes · <b>available</b></p>
          <p class="towns">${towns}</p>
          <a class="pop-btn" href="${esc(a.u)}">Request an inventory</a><a class="pop-link" href="${esc(a.k)}">Claim this area</a>`;
+    const body = html;
     L.circleMarker([a.la, a.lo], {
       radius, weight: 1.5, color: '#fff', fillColor: taken ? '#0f7c80' : '#f2a11f', fillOpacity: 0.9,
-    }).bindPopup(`<h4>${esc(a.n)}</h4>${body}`, { maxWidth: 280 }).addTo(map);
+    }).bindPopup(body, { maxWidth: 290, minWidth: taken ? 260 : 220 }).addTo(map);
   }
 </script>

@@ -11,6 +11,9 @@ import Base from '../layouts/Base.astro';
   <section>
     <div class="wrap" style="max-width:900px">
       <div data-list class="apps"></div>
+      <h2 style="margin-top:40px">Reviews</h2>
+      <p class="muted" data-rnote style="text-align:center"></p>
+      <div data-reviews class="apps"></div>
     </div>
   </section>
 </Base>
@@ -21,7 +24,7 @@ import Base from '../layouts/Base.astro';
   .app .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .app textarea { width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #c8d3df; border-radius: 8px; font: inherit; }
   .st { font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: #eef2f6; }
-  .st.pending { background: #fff1d6; color: #8a5a00; } .st.approved { background: #dff2f2; color: #0b5c5f; }
+  .st.pending { background: #fff1d6; color: #8a5a00; } .st.rejected { background: #fde3de; color: #8a2b1a; } .st.approved { background: #dff2f2; color: #0b5c5f; }
 </style>
 <script>
   import { supabase, api, escapeHtml as h } from '../lib/client/auth';
@@ -68,5 +71,30 @@ import Base from '../layouts/Base.astro';
     if (!r.ok) alert(r.error ?? 'Failed.');
     await load();
   });
+  const revs = document.querySelector<HTMLElement>('[data-reviews]')!;
+  async function loadReviews() {
+    const d = await api('/api/admin/reviews');
+    if (!d.ok) return;
+    document.querySelector('[data-rnote]')!.textContent = d.note ?? 'Only confirmed reviews can be approved. Unconfirmed ones are waiting on the reviewer to click their email link.';
+    revs.innerHTML = (d.reviews ?? []).map((r: any) => `
+      <div class="app" data-id="${h(r.id)}">
+        <span class="st ${h(r.status)}">${h(r.status)}</span> ${r.email_confirmed ? '<span class="st approved">email confirmed</span>' : '<span class="st">email not confirmed</span>'}
+        <h3 style="margin-top:8px">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} for ${h(r.listings?.business_name ?? '?')}</h3>
+        <p style="margin:0">${h(r.reviewer_name)} · ${h(r.reviewer_type)}${r.town ? ` · ${h(r.town)}` : ''} · <a href="mailto:${h(r.reviewer_email)}">${h(r.reviewer_email)}</a> · ${new Date(r.created_at).toLocaleDateString('en-GB')}</p>
+        <p style="margin:8px 0 0">${h(r.body)}</p>
+        ${r.status === 'pending' ? `<div class="row">
+          <button class="btn small" data-ract="approve" ${r.email_confirmed ? '' : 'disabled'}>Approve and publish</button>
+          <button class="btn small ghost-dark" data-ract="reject">Reject</button></div>` : ''}
+      </div>`).join('') || '<p class="muted" style="text-align:center">No reviews yet.</p>';
+  }
+  revs.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ract]');
+    if (!b) return;
+    b.disabled = true;
+    const r = await api('/api/admin/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.closest<HTMLElement>('.app')!.dataset.id, action: b.dataset.ract }) });
+    if (!r.ok) alert(r.error ?? 'Failed.');
+    await loadReviews();
+  });
   await load();
+  await loadReviews();
 </script>
