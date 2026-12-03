@@ -6,16 +6,23 @@ import Base from '../layouts/Base.astro';
     <div class="wrap">
       <h1>Admin</h1>
       <p data-who>Loading…</p>
-      <nav class="admin-tabs"><a href="#clerks">Clerks</a><a href="#email">Email clerks</a><a href="#portal">Portal</a><a href="#reviews">Reviews</a><a href="#applications">Applications</a></nav>
+      <nav class="admin-tabs"><a href="#clerks" data-tab="clerks">Clerks</a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#applications" data-tab="applications">Old applications</a></nav>
     </div>
   </div>
-  <section>
-    <div class="wrap" style="max-width:900px">
-      <h2 id="clerks">Clerks</h2>
+  <section class="admin">
+    <div class="wrap" style="max-width:1100px">
+      <div data-sec="clerks">
       <div class="totals" data-totals></div>
-      <div data-clerks class="apps"></div>
+      <div class="toolbar">
+        <input type="search" data-cq placeholder="Search clerks by business, name, email, area or county" />
+        <select data-cf><option value="">All clerks</option><option value="nologin">Never logged in</option><option value="incomplete">Profile incomplete</option><option value="ending">Free year ends within 60 days</option><option value="keep">Asked to keep</option></select>
+        <span class="muted" data-ccount></span>
+      </div>
+      <div class="chead"><span>Clerk</span><span>Areas</span><span>On for</span><span>Enquiries 30d</span><span>Taps 30d</span><span>Reviews</span><span>Status</span></div>
+      <div data-clerks class="clist"></div>
+      </div>
 
-      <h2 id="email" style="margin-top:40px">Email clerks</h2>
+      <div data-sec="email" hidden>
       <div class="app mail">
         <div class="filters">
           <label>Search<input data-f="q" placeholder="Name, email, area or county" /></label>
@@ -35,7 +42,8 @@ import Base from '../layouts/Base.astro';
         <div data-sent class="sent"></div>
       </div>
 
-      <h2 id="portal" style="margin-top:40px">Portal</h2>
+      </div>
+      <div data-sec="portal" hidden>
       <p class="muted" style="text-align:center" data-pnote>What clerks see at the top of their dashboard: a video or article on the left, "What's new" on the right.</p>
       <div class="app">
         <div class="pair2">
@@ -47,21 +55,34 @@ import Base from '../layouts/Base.astro';
         <div class="row"><button type="button" class="btn small" data-post>Publish</button><span class="muted" data-pstatus></span></div>
       </div>
       <div data-posts class="apps" style="margin-top:12px"></div>
-      <h3 style="margin-top:24px">Feature requests</h3>
+      </div>
+      <div data-sec="requests" hidden>
+      <p class="muted">Sent from the "Request a feature" button on clerks' dashboards. Each one is also emailed to you.</p>
       <div data-requests class="apps"></div>
 
-      <h2 id="applications" style="margin-top:40px">Applications</h2>
+      </div>
+      <div data-sec="applications" hidden>
+      <p class="muted">Claims now go live straight away. These are applications from before that change.</p>
       <div data-list class="apps"></div>
-      <h2 id="reviews" style="margin-top:40px">Reviews</h2>
-      <p class="muted" data-rnote style="text-align:center"></p>
-      <div data-reviews class="apps"></div>
+      </div>
+      <div data-sec="reviews" hidden>
+      <p class="muted" data-rnote></p>
+      <div class="toolbar">
+        <input type="search" data-rq placeholder="Search by clerk, reviewer, email or words in the review" />
+        <select data-rf><option value="">All reviews</option><option value="approved">Live</option><option value="rejected">Removed</option><option value="pending">Waiting for email confirmation</option></select>
+        <span class="muted" data-rcount3></span>
+      </div>
+      <div data-reviews class="rlist"></div>
+      </div>
     </div>
   </section>
 </Base>
-<style>
+<style is:global>
+  .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  .admin-tabs a { color: #fff; background: rgba(255,255,255,.14); padding: 7px 16px; border-radius: 999px; text-decoration: none; font-weight: 600; }
+  .admin-tabs a.on { background: #fff; color: var(--navy); }
+.admin {
   .apps { display: grid; gap: 16px; }
-  .admin-tabs { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
-  .admin-tabs a { color: #fff; background: rgba(255,255,255,.14); padding: 6px 14px; border-radius: 999px; text-decoration: none; font-weight: 600; }
   .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; }
   .totals div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
   .totals b { display: block; font-size: 28px; color: var(--navy); }
@@ -89,6 +110,25 @@ import Base from '../layouts/Base.astro';
   .sent { margin-top: 12px; font-size: 14px; color: var(--muted); }
   .st.media { background: #e7defa; color: #4b2a8a; } .st.added { background: #dff2e8; color: #1d6b47; } .st.coming { background: #fff1d6; color: #8a5a00; }
   .st.pending { background: #fff1d6; color: #8a5a00; } .st.rejected { background: #fde3de; color: #8a2b1a; } .st.approved { background: #dff2f2; color: #0b5c5f; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+  .toolbar input { flex: 1 1 320px; padding: 10px 14px; border: 1px solid #c8d3df; border-radius: 10px; font: inherit; }
+  .toolbar select { padding: 10px 12px; border: 1px solid #c8d3df; border-radius: 10px; font: inherit; background: #fff; }
+  .chead, .crow > summary { display: grid; grid-template-columns: 2.2fr .8fr .8fr .8fr .8fr .8fr 1.2fr; gap: 10px; align-items: center; }
+  .chead { padding: 0 16px 6px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .clist, .rlist { display: grid; gap: 6px; }
+  .crow, .rrow { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .crow > summary, .rrow > summary { padding: 12px 16px; cursor: pointer; list-style: none; }
+  .crow > summary::-webkit-details-marker, .rrow > summary::-webkit-details-marker { display: none; }
+  .crow[open], .rrow[open] { box-shadow: 0 6px 18px rgba(20,50,79,.08); }
+  .crow > summary b { color: var(--navy); } .crow > summary small, .rrow > summary small { display: block; color: var(--muted); font-size: 13px; }
+  .cbody, .rbody { padding: 0 16px 16px; border-top: 1px solid var(--line); }
+  .rrow > summary { display: grid; grid-template-columns: 90px 1.4fr 1.4fr 100px auto; gap: 10px; align-items: center; }
+  .stars { color: #f2a11f; letter-spacing: 1px; }
+  @media (max-width: 760px) {
+    .chead { display: none; } .crow > summary { grid-template-columns: 1fr 1fr 1fr; } .crow > summary > :first-child { grid-column: 1 / -1; }
+    .rrow > summary { grid-template-columns: 1fr auto; }
+  }
+}
 </style>
 <script>
   import { supabase, api, escapeHtml as h } from '../lib/client/auth';
@@ -135,10 +175,44 @@ import Base from '../layouts/Base.astro';
     if (!r.ok) alert(r.error ?? 'Failed.');
     await load();
   });
+  const slug = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // Tabs: one section at a time, following the URL hash.
+  const showTab = (t: string) => {
+    if (!document.querySelector(`[data-sec="${t}"]`)) t = 'clerks';
+    document.querySelectorAll<HTMLElement>('[data-sec]').forEach((x) => (x.hidden = x.dataset.sec !== t));
+    document.querySelectorAll<HTMLElement>('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === t));
+  };
+  addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+  showTab(location.hash.slice(1));
+
   const revs = document.querySelector<HTMLElement>('[data-reviews]')!;
+  let allReviews: any[] = [];
+  const drawReviews = () => {
+    const q = document.querySelector<HTMLInputElement>('[data-rq]')!.value.trim().toLowerCase();
+    const f = document.querySelector<HTMLSelectElement>('[data-rf]')!.value;
+    const list = allReviews.filter((r) => (!f || r.status === f) && (!q || [r.listings?.business_name, r.reviewer_name, r.reviewer_email, r.body, r.town].join(' ').toLowerCase().includes(q)));
+    document.querySelector('[data-rcount3]')!.textContent = `${list.length} of ${allReviews.length}`;
+    revs.innerHTML = list.map((r: any) => `
+      <details class="rrow" data-id="${h(r.id)}"><summary>
+        <span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+        <span><b>${h(r.listings?.business_name ?? '?')}</b><small>${h(r.body).slice(0, 80)}${r.body.length > 80 ? '…' : ''}</small></span>
+        <span>${h(r.reviewer_name)}<small>${h(r.reviewer_type)}${r.town ? `, ${h(r.town)}` : ''}</small></span>
+        <span>${new Date(r.created_at).toLocaleDateString('en-GB')}<small><span class="st ${h(r.status)}">${r.status === 'approved' ? 'live' : r.status === 'rejected' ? 'removed' : 'unconfirmed'}</span></small></span>
+        <span>${r.status === 'rejected' ? '<button class="btn small" data-ract="restore">Restore</button>' : '<button class="btn small ghost-dark" data-ract="remove">Remove</button>'}</span>
+      </summary><div class="rbody">
+        <p style="margin:12px 0 0">${h(r.body)}</p>
+        <p class="muted" style="margin:8px 0 0"><a href="mailto:${h(r.reviewer_email)}">${h(r.reviewer_email)}</a> · ${r.email_confirmed ? 'email confirmed' : 'email not confirmed yet'}${r.status === 'pending' ? ' · <button class="linkish" data-ract="approve">publish now</button>' : ''}</p>
+      </div></details>`).join('') || '<p class="muted" style="text-align:center">No reviews match.</p>';
+  };
+  document.querySelector('[data-rq]')!.addEventListener('input', drawReviews);
+  document.querySelector('[data-rf]')!.addEventListener('change', drawReviews);
   async function loadReviews() {
     const d = await api('/api/admin/reviews');
     if (!d.ok) return;
+    allReviews = d.reviews ?? [];
+    document.querySelector('[data-rnote]')!.textContent = d.note ?? 'Reviews go live as soon as the reviewer confirms their email. Search for a clerk to see their reviews, and remove anything abusive or fake.';
+    drawReviews();
+    return;
     document.querySelector('[data-rnote]')!.textContent = d.note ?? 'Reviews go live as soon as the reviewer confirms their email. Remove anything abusive or fake.';
     revs.innerHTML = (d.reviews ?? []).map((r: any) => `
       <div class="app" data-id="${h(r.id)}">
@@ -155,8 +229,10 @@ import Base from '../layouts/Base.astro';
   revs.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ract]');
     if (!b) return;
+    e.preventDefault();
+    if (b.dataset.ract === 'remove' && !confirm('Remove this review from the site?')) return;
     b.disabled = true;
-    const r = await api('/api/admin/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.closest<HTMLElement>('.app')!.dataset.id, action: b.dataset.ract }) });
+    const r = await api('/api/admin/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.closest<HTMLElement>('[data-id]')!.dataset.id, action: b.dataset.ract }) });
     if (!r.ok) alert(r.error ?? 'Failed.');
     await loadReviews();
   });
@@ -175,25 +251,51 @@ import Base from '../layouts/Base.astro';
     ].map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('');
     const date = (s: string | null) => (s ? new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'never');
     const flag = (ok: boolean, t: string) => `<span class="flag ${ok ? '' : 'no'}">${ok ? '✓' : '✗'} ${t}</span>`;
-    box.innerHTML = cs.map((c) => `
-      <div class="app">
-        <span class="st approved">${c.months} month${c.months === 1 ? '' : 's'} on (${c.days} days)</span>
-        ${c.keepRequested ? '<span class="st pending">asked to keep</span>' : ''}
-        <span class="st">${c.daysLeft > 0 ? `free year ends in ${c.daysLeft} days` : 'free year ended'}</span>
-        <h3 style="margin-top:8px">${h(c.business)}</h3>
-        <p style="margin:0">${h(c.contact)} · <a href="mailto:${h(c.email)}">${h(c.email)}</a> · ${h(c.phone)}</p>
+    const incomplete = (c: any) => ['photo', 'bio', 'prices', 'samples', 'insurance'].some((k) => !c.profile[k]);
+    const drawClerks = () => {
+      const q = document.querySelector<HTMLInputElement>('[data-cq]')!.value.trim().toLowerCase();
+      const f = document.querySelector<HTMLSelectElement>('[data-cf]')!.value;
+      const list = cs.filter((c) => {
+        if (q && ![c.business, c.contact, c.email, c.phone, ...c.areas.map((a: any) => `${a.name} ${a.county}`)].join(' ').toLowerCase().includes(q)) return false;
+        if (f === 'nologin') return !c.everLoggedIn;
+        if (f === 'incomplete') return incomplete(c);
+        if (f === 'ending') return c.daysLeft > 0 && c.daysLeft <= 60;
+        if (f === 'keep') return c.keepRequested;
+        return true;
+      });
+      document.querySelector('[data-ccount]')!.textContent = `${list.length} of ${cs.length}`;
+      box.innerHTML = list.map((c) => `
+      <details class="crow"><summary>
+        <span><b>${h(c.business)}</b><small>${h(c.contact)} · ${h(c.email)}</small></span>
+        <span>${c.areas.length}<small>${h(c.areas[0]?.county ?? '')}</small></span>
+        <span>${c.months} mo<small>${c.daysLeft > 0 ? `${c.daysLeft} days left` : 'year ended'}</small></span>
+        <span>${c.enquiries.last30}<small>${c.enquiries.total} total</small></span>
+        <span>${taps(c.clicks.last30)}<small>${taps(c.clicks.total)} total</small></span>
+        <span>${c.reviews.approved}${c.reviews.avg ? ` <span class="stars">★</span>${c.reviews.avg}` : ''}</span>
+        <span>${c.everLoggedIn ? '<span class="st approved">logged in</span>' : '<span class="st pending">never logged in</span>'}${incomplete(c) ? ' <span class="st rejected">incomplete</span>' : ''}</span>
+      </summary><div class="cbody">
+        <p style="margin:12px 0 0">${h(c.contact)} · <a href="mailto:${h(c.email)}">${h(c.email)}</a> · ${h(c.phone)} · <a href="/clerks/${h(slug(c.business))}/" target="_blank">profile ↗</a></p>
         <p style="margin:6px 0 0">${c.areas.map((a: any) => `${h(a.name)}${a.price ? ` (£${a.price})` : ''}`).join(', ')}</p>
-        <p class="muted" style="margin:6px 0 0">Joined ${date(c.startedAt)} · ends ${date(c.endsAt)} · last login ${date(c.lastLogin)}${c.insuranceExpiry ? ` · insurance to ${date(c.insuranceExpiry)}` : ''}</p>
+        <p class="muted" style="margin:6px 0 0">Joined ${date(c.startedAt)} · ends ${date(c.endsAt)} · last login ${date(c.lastLogin)}${c.insuranceExpiry ? ` · insurance to ${date(c.insuranceExpiry)}` : ''}${c.keepRequested ? ' · <b>asked to keep</b>' : ''}</p>
         <div class="metrics">
-          <div><b>${c.enquiries.last30}</b>enquiries 30d<br><small>${c.enquiries.total} in total</small></div>
           <div><b>${c.clicks.last30.phone}</b>phone taps 30d<br><small>${c.clicks.total.phone} in total</small></div>
           <div><b>${c.clicks.last30.email}</b>email taps 30d<br><small>${c.clicks.total.email} in total</small></div>
           <div><b>${c.clicks.last30.website}</b>website 30d<br><small>${c.clicks.total.website} in total</small></div>
           <div><b>${c.clicks.last30.booking}</b>booking 30d<br><small>${c.clicks.total.booking} in total</small></div>
-          <div><b>${c.reviews.avg ?? '–'}</b>${c.reviews.approved} review${c.reviews.approved === 1 ? '' : 's'}<br><small>${c.reviews.pending} pending</small></div>
         </div>
-        <div class="flags">${flag(c.everLoggedIn, 'logged in')}${flag(c.profile.photo, 'headshot')}${flag(c.profile.logo, 'logo')}${flag(c.profile.samples, 'samples')}${flag(c.profile.insurance, 'insurance')}${flag(c.profile.bio, 'bio')}${flag(c.profile.prices, 'prices')}${flag(c.profile.booking, 'booking link')}${flag(c.profile.area, 'service area')}</div>
-      </div>`).join('') || '<p class="muted" style="text-align:center">No live clerks yet.</p>';
+        <div class="flags">${flag(c.profile.photo, 'headshot')}${flag(c.profile.logo, 'logo')}${flag(c.profile.bio, 'bio')}${flag(c.profile.prices, 'prices')}${flag(c.profile.samples, 'samples')}${flag(c.profile.insurance, 'insurance')}${flag(c.profile.booking, 'booking link')}${flag(c.profile.area, 'service area')}</div>
+        <div class="row"><a class="btn small ghost-dark" href="#reviews" data-see-reviews="${h(c.business)}">See their reviews</a><a class="btn small ghost-dark" href="#email" data-email-one="${h(c.email)}">Email them</a></div>
+      </div></details>`).join('') || '<p class="muted" style="text-align:center">No clerks match.</p>';
+    };
+    document.querySelector('[data-cq]')!.addEventListener('input', drawClerks);
+    document.querySelector('[data-cf]')!.addEventListener('change', drawClerks);
+    box.addEventListener('click', (e) => {
+      const r = (e.target as HTMLElement).closest<HTMLElement>('[data-see-reviews]');
+      if (r) { document.querySelector<HTMLInputElement>('[data-rq]')!.value = r.dataset.seeReviews!; drawReviews(); }
+      const m = (e.target as HTMLElement).closest<HTMLElement>('[data-email-one]');
+      if (m) { ticked.clear(); ticked.add(m.dataset.emailOne!); document.querySelector<HTMLInputElement>('[data-f="q"]')!.value = m.dataset.emailOne!; drawRecips(); }
+    });
+    drawClerks();
   }
   // ---- Email clerks: filter, tick, write, test, send ----
   let everyone: any[] = [];

@@ -418,3 +418,4 @@ section, section.alt, .clerk-cta { background: transparent; }
   .hero-art-space { justify-self: center; margin-bottom: calc(-1 * clamp(64px, 8vw, 112px)); }
   .hero-art-layer .house-art { right: auto; left: 50%; transform: translateX(-50%); }
 }
+.foot-mail a { color: #fff; font-weight: 600; }

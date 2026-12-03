@@ -1,10 +1,11 @@
 import type { APIRoute } from 'astro';
+import { findPlace, googleEnabled, isGoogleLink } from '../../lib/google';
 import { supabaseAdmin, userFrom, isAdmin, json, safe, rebuildSite } from '../../lib/server';
 
 export const prerender = false;
 
 const LISTING_COLS =
-  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,insurance_url,accreditation_url,starts_at,expires_at';
+  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,insurance_url,accreditation_url,google_url,google_place_label,starts_at,expires_at';
 
 // Clerk dashboard data: their listings (linked by email on first login), enquiries and clicks.
 export const GET: APIRoute = safe(async ({ request }) => {
@@ -43,7 +44,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
 });
 
 const EDITABLE = ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from',
-  'turnaround_days', 'services', 'bio', 'report_software', 'logo_url', 'pricing', 'booking_mode', 'terms_url'] as const;
+  'turnaround_days', 'services', 'bio', 'report_software', 'logo_url', 'pricing', 'booking_mode', 'terms_url', 'google_url'] as const;
 
 // Save edits. The same details apply to every area the clerk holds.
 export const PATCH: APIRoute = safe(async ({ request }) => {
@@ -59,6 +60,7 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
     else if (k === 'pricing') v = cleanPricing(v);
     else if (k === 'booking_mode') v = ['site', 'own', 'both'].includes(v) ? v : 'site';
     else v = typeof v === 'string' ? v.trim().slice(0, k === 'bio' ? 3000 : 300) || null : null;
+    if (k === 'google_url' && v && !isGoogleLink(String(v))) return json({ ok: false, error: 'That doesn\'t look like a Google Business Profile link. In Google Maps, open your business, tap Share and copy the link.' }, 400);
     if ((k === 'website' || k === 'booking_url' || k === 'pricing_url' || k === 'logo_url' || k === 'terms_url') && v && !/^https:\/\//.test(String(v))) {
       return json({ ok: false, error: 'Links must start with https://' }, 400);
     }
@@ -74,6 +76,16 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
     const sa = await geocodeArea(body.service_area);
     if (sa && 'error' in sa) return json({ ok: false, error: sa.error }, 400);
     patch.service_area = sa;
+  }
+  // Match the Google link to a Google place, so the profile can show their Google rating and reviews.
+  if ('google_url' in patch) {
+    patch.google_place_id = null; patch.google_place_label = null;
+    if (patch.google_url && googleEnabled()) {
+      const { data: cur } = await supabaseAdmin().from('listings').select('business_name,service_area').eq('user_id', user.id).limit(1).maybeSingle();
+      const sa = (patch.service_area ?? cur?.service_area) as { postcode?: string } | null;
+      const place = await findPlace({ url: String(patch.google_url), name: String(patch.business_name ?? cur?.business_name ?? ''), near: sa?.postcode });
+      if (place) { patch.google_place_id = place.id; patch.google_place_label = place.label; }
+    }
   }
   const { error } = await supabaseAdmin().from('listings').update(patch).eq('user_id', user.id);
   if (error) throw error;

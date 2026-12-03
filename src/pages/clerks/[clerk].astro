@@ -141,6 +141,16 @@ const schema = {
 
         <section class="pf-sec" id="reviews">
           <h2>Reviews {r.count > 0 && <span class="muted">({r.count})</span>}</h2>
+          {l.google_url && (
+            <div class="g-rev" data-greviews={l.google_place_id ? l.id : ''}>
+              <div class="g-head">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>
+                <b data-g-summary>Google reviews</b>
+                <a class="btn small ghost-dark" href={l.google_url} target="_blank" rel="noopener">See all on Google</a>
+              </div>
+              <div class="g-list" data-g-list></div>
+            </div>
+          )}
           {!r.count && <div class="pf-empty"><b>No reviews yet</b><span>Used {c.name}? Be the first to say how it went.</span></div>}
           <div class="reviews">
             {c.reviews.map((x) => (
@@ -245,6 +255,17 @@ const schema = {
   .pf-strip svg { color: var(--tag-amber); }
   .pf-strip b { color: #fff; }
   .pf-body { padding-top: 28px; padding-bottom: 60px; }
+  .g-rev { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 14px 16px; margin: 0 0 18px; }
+  .g-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .g-head .btn { margin-left: auto; }
+  .g-list { display: grid; gap: 12px; margin-top: 12px; }
+  .g-list:empty { display: none; }
+  .g-item { border-top: 1px solid var(--line); padding-top: 12px; }
+  .g-item p { margin: 6px 0 0; }
+  .g-by { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .g-by img { width: 26px; height: 26px; border-radius: 50%; }
+  .g-stars { color: #fbbc05; letter-spacing: 1px; }
+  .g-attr { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
   .pf-rating { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 28px; padding: 24px 28px; margin-bottom: 28px; text-align: left; }
   .pf-score { display: flex; align-items: center; gap: 16px; }
   .pf-big { font-family: var(--display); font-size: 64px; font-weight: 800; line-height: 1; color: var(--navy); }
@@ -356,4 +377,15 @@ const schema = {
       else { msg.textContent = out.error ?? 'Could not send your review.'; btn.disabled = false; }
     } catch { msg.textContent = 'Could not send your review. Please try again.'; btn.disabled = false; }
   });
+  // Google rating and latest reviews, live from Google (cached for a week).
+  for (const box of document.querySelectorAll<HTMLElement>('[data-greviews]')) {
+    if (!box.dataset.greviews) continue;
+    fetch(`/api/google-reviews/?l=${box.dataset.greviews}`).then((r) => r.json()).then((d) => {
+      if (!d.ok || !d.count) return;
+      const esc = (t: string) => t.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+      const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+      box.querySelector('[data-g-summary]')!.innerHTML = `${Number(d.rating).toFixed(1)} <span class="g-stars">${stars(d.rating)}</span> <span class="muted">${d.count} Google review${d.count === 1 ? '' : 's'}</span>`;
+      box.querySelector('[data-g-list]')!.innerHTML = d.reviews.map((r: any) => `<div class="g-item"><div class="g-by">${r.photo ? `<img src="${esc(r.photo)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : ''}<b>${esc(r.author)}</b> <span class="g-stars">${stars(r.rating)}</span> ${esc(r.when)}</div><p>${esc(r.text)}</p></div>`).join('') + '<p class="g-attr">Reviews from Google</p>';
+    }).catch(() => {});
+  }
 </script>

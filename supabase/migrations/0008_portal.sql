@@ -29,3 +29,8 @@ alter table public.portal_posts enable row level security;
 alter table public.feature_requests enable row level security;
 alter table public.broadcasts enable row level security;
 grant all on public.portal_posts, public.feature_requests, public.broadcasts to service_role;
+
+-- Google Business Profile: the clerk's link, and the matched Google place (filled in when a Places API key is set).
+alter table public.listings add column if not exists google_url text;
+alter table public.listings add column if not exists google_place_id text;
+alter table public.listings add column if not exists google_place_label text;

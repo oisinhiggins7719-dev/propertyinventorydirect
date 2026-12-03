@@ -4,36 +4,100 @@
 ---
 <svg class="house-art" viewBox="-56 0 436 400" aria-hidden="true">
   <ellipse cx="150" cy="282" rx="200" ry="11" fill="#1d5fae" opacity=".55"/>
-  <!-- tree -->
-  <rect x="-24" y="200" width="12" height="80" rx="4" fill="#8a5a33"/>
-  <circle cx="-18" cy="178" r="30" fill="#2e9e6b"/><circle cx="-38" cy="200" r="20" fill="#2e9e6b"/><circle cx="2" cy="202" r="20" fill="#2e9e6b"/>
-  <circle cx="-26" cy="168" r="10" fill="#4cbb84"/>
-  <!-- chimney: drawn first so the house and roof sit over its base -->
-  <rect x="198" y="66" width="24" height="56" fill="#14324f"/>
-  <rect x="193" y="60" width="34" height="10" rx="3" fill="#14324f"/>
-  <path d="M40 140 L150 60 L260 140 V280 H40 Z" fill="#fff"/>
+  <!-- tree: round canopy with drawn branches -->
+  <line x1="-18" y1="282" x2="-18" y2="206" stroke="#7a4f2e" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="-18" cy="188" r="36" fill="#2e9e6b"/>
+  <circle cx="-30" cy="174" r="11" fill="#4cbb84" opacity=".7"/>
+  <path d="M-18 246 V178 M-18 226 L-36 208 M-18 212 L-2 196 M-18 196 L-30 184" stroke="#1d6b47" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- chimney with pots -->
+  <rect x="196" y="70" width="28" height="56" fill="#c9725a"/>
+  <path d="M196 84 h28 M196 98 h28 M196 112 h28" stroke="#b05f49" stroke-width="2"/>
+  <rect x="192" y="64" width="36" height="9" rx="2" fill="#14324f"/>
+  <rect x="199" y="52" width="9" height="13" rx="2" fill="#d98b5f"/><rect x="212" y="54" width="9" height="11" rx="2" fill="#d98b5f"/>
+  <!-- house -->
+  <path d="M40 140 L150 60 L260 140 V280 H40 Z" fill="#fbf7f0"/>
+  <path d="M58 248 h14 M76 256 h12 M220 238 h14 M228 250 h12 M100 150 h12 M196 158 h14 M54 168 h10 M236 196 h12" stroke="#ece1d0" stroke-width="5" stroke-linecap="round"/>
   <path d="M28 146 L150 54 L272 146" fill="none" stroke="#14324f" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="122" y="196" width="56" height="84" rx="4" fill="#e2553b"/>
-  <!-- path and bushes -->
-  <path d="M124 280 C120 304 176 316 170 344 C165 368 126 380 112 400 H262 C264 372 248 344 238 330 C222 306 180 300 176 280 Z" fill="#e8d9bd"/>
-  <path d="M146 292 h12 M172 308 h14 M196 326 h12 M200 346 h14 M182 366 h16 M160 386 h18" stroke="#d2bf9c" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="98" cy="268" r="14" fill="#2e9e6b"/><circle cx="112" cy="272" r="11" fill="#4cbb84"/><circle cx="84" cy="273" r="10" fill="#2e9e6b"/>
-  <circle cx="200" cy="268" r="14" fill="#2e9e6b"/><circle cx="188" cy="273" r="10" fill="#4cbb84"/><circle cx="214" cy="273" r="11" fill="#2e9e6b"/><circle cx="168" cy="240" r="4" fill="#fff"/>
-  <path d="M122 196 a28 28 0 0 1 56 0" fill="#f2a11f"/>
-  <rect x="62" y="170" width="44" height="44" rx="4" fill="#cfe2f5" stroke="#14324f" stroke-width="4"/><path d="M84 170 V214 M62 192 H106" stroke="#14324f" stroke-width="4"/>
-  <rect x="194" y="170" width="44" height="44" rx="4" fill="#cfe2f5" stroke="#14324f" stroke-width="4"/><path d="M216 170 V214 M194 192 H238" stroke="#14324f" stroke-width="4"/>
-  <circle cx="150" cy="120" r="14" fill="#cfe2f5" stroke="#14324f" stroke-width="4"/>
+  <!-- gable window -->
+  <circle cx="150" cy="118" r="15" fill="#fff" stroke="#14324f" stroke-width="3.5"/>
+  <circle cx="150" cy="118" r="10" fill="#cfe2f5"/><path d="M150 108 V128 M140 118 H160" stroke="#fff" stroke-width="2.5"/>
+  <!-- sash windows: lintel, frame, glazing bars, sill -->
+  <g>
+    <rect x="58" y="160" width="50" height="7" rx="1.5" fill="#e6dccb"/>
+    <rect x="62" y="167" width="42" height="56" rx="2" fill="#fff" stroke="#14324f" stroke-width="3"/>
+    <rect x="66" y="171" width="34" height="22" fill="#cfe2f5"/><rect x="66" y="197" width="34" height="22" fill="#cfe2f5"/>
+    <path d="M77.3 171 V193 M88.6 171 V193 M77.3 197 V219 M88.6 197 V219 M66 182 H100 M66 208 H100" stroke="#fff" stroke-width="2"/>
+    <rect x="56" y="223" width="54" height="6" rx="1.5" fill="#d6dde6"/>
+  </g>
+  <g>
+    <rect x="192" y="160" width="50" height="7" rx="1.5" fill="#e6dccb"/>
+    <rect x="196" y="167" width="42" height="56" rx="2" fill="#fff" stroke="#14324f" stroke-width="3"/>
+    <rect x="200" y="171" width="34" height="22" fill="#cfe2f5"/><rect x="200" y="197" width="34" height="22" fill="#cfe2f5"/>
+    <path d="M211.3 171 V193 M222.6 171 V193 M211.3 197 V219 M222.6 197 V219 M200 182 H234 M200 208 H234" stroke="#fff" stroke-width="2"/>
+    <rect x="190" y="223" width="54" height="6" rx="1.5" fill="#d6dde6"/>
+  </g>
+  <!-- Georgian front door: fanlight, panels, brass, step -->
+  <path d="M124 280 V196 A26 26 0 0 1 176 196 V280 Z" fill="#fff" stroke="#d6dde6" stroke-width="2"/>
+  <path d="M131 196 A19 19 0 0 1 169 196 Z" fill="#f2a11f"/>
+  <path d="M150 196 L150 177 M150 196 L136.6 182.6 M150 196 L163.4 182.6 M150 196 L131 196" stroke="#fff" stroke-width="2"/>
+  <rect x="146" y="167" width="8" height="8" rx="1" fill="#e6dccb"/>
+  <rect x="131" y="198" width="38" height="80" rx="1.5" fill="#1f6b5c"/>
+  <rect x="135" y="203" width="13" height="30" rx="1.5" fill="none" stroke="#2c8a77" stroke-width="2"/><rect x="152" y="203" width="13" height="30" rx="1.5" fill="none" stroke="#2c8a77" stroke-width="2"/>
+  <rect x="135" y="242" width="13" height="30" rx="1.5" fill="none" stroke="#2c8a77" stroke-width="2"/><rect x="152" y="242" width="13" height="30" rx="1.5" fill="none" stroke="#2c8a77" stroke-width="2"/>
+  <circle cx="150" cy="214" r="3" fill="#f2c14e"/><circle cx="162" cy="238" r="2.4" fill="#f2c14e"/><rect x="143" y="236" width="14" height="3.5" rx="1.5" fill="#f2c14e"/>
+  <rect x="122" y="278" width="56" height="6" rx="1.5" fill="#c9d2dc"/>
+  <!-- house number and lanterns -->
+  <rect x="181" y="206" width="13" height="10" rx="2" fill="#14324f"/><text x="187.5" y="213.8" font-size="7" font-weight="700" fill="#fff" text-anchor="middle" font-family="Inter, Arial, sans-serif">12</text>
+  <path d="M117 206 v-4 h-3" stroke="#14324f" stroke-width="2" fill="none"/><rect x="110" y="206" width="9" height="13" rx="2" fill="#14324f"/><rect x="112" y="208.5" width="5" height="8" rx="1" fill="#ffd98a"/>
+  <!-- topiary in pots either side of the door -->
+  <g>
+    <line x1="108" y1="262" x2="108" y2="248" stroke="#7a4f2e" stroke-width="2.5"/>
+    <circle cx="108" cy="242" r="11" fill="#2e9e6b"/><circle cx="104" cy="238" r="4" fill="#4cbb84"/>
+    <path d="M99 262 h18 l-3 18 h-12 z" fill="#c9725a"/>
+    <line x1="192" y1="262" x2="192" y2="248" stroke="#7a4f2e" stroke-width="2.5"/>
+    <circle cx="192" cy="242" r="11" fill="#2e9e6b"/><circle cx="188" cy="238" r="4" fill="#4cbb84"/>
+    <path d="M183 262 h18 l-3 18 h-12 z" fill="#c9725a"/>
+  </g>
+  <!-- low hedge at the corners -->
+  <path d="M40 280 v-12 q8 -10 16 0 q8 -10 16 0 v12 Z M228 280 v-12 q8 -10 16 0 q8 -10 16 0 v12 Z" fill="#2e9e6b"/>
+  <!-- path winds down from the step, behind the clerk -->
+  <path d="M126 284 C120 306 176 316 170 344 C165 368 126 380 112 400 H262 C264 372 248 344 238 330 C222 306 180 302 174 284 Z" fill="#e8d9bd"/>
+  <path d="M146 294 h12 M172 308 h14 M196 326 h12 M200 346 h14 M182 366 h16 M160 386 h18" stroke="#d2bf9c" stroke-width="3" stroke-linecap="round"/>
   <!-- the clerk: head and shoulders only, the rest is below the hero's edge -->
   <g>
-    <path d="M168 402 Q166 364 200 353 L250 345 L300 353 Q334 364 332 402 V440 H168 Z" fill="#14324f"/>
-    <path d="M234 347 L250 386 L266 347 Z" fill="#fff"/>
-    <path d="M246.5 356 h7 l3 36 l-6.5 8 l-6.5 -8 z" fill="#2d7dd2"/>
-    <path d="M224 350 L244 404 M276 350 L256 404" stroke="#1f4a72" stroke-width="2.5" fill="none"/>
-    <rect x="239" y="330" width="22" height="22" rx="6" fill="#e3a77f"/>
-    <circle cx="250" cy="312" r="30" fill="#efbf9b"/>
-    <circle cx="220.5" cy="315" r="6" fill="#e3a77f"/><circle cx="279.5" cy="315" r="6" fill="#e3a77f"/>
-    <path d="M220 310 Q217 279 250 278 Q284 278 280 310 Q275 292 250 293 Q228 293 220 310 Z" fill="#3b2a20"/>
-    <circle cx="239" cy="315" r="3" fill="#1f2d3d"/><circle cx="261" cy="315" r="3" fill="#1f2d3d"/>
-    <path d="M239 327 q11 9 22 0" fill="none" stroke="#a5583b" stroke-width="3" stroke-linecap="round"/>
+    <!-- jacket, shoulders rounded, far edges a shade darker -->
+    <path d="M164 412 C164 374 182 360 212 354 L238 347 L262 347 L288 354 C318 360 336 374 336 412 Z" fill="#14324f"/>
+    <path d="M164 412 C164 384 172 370 186 362 C178 376 176 392 178 412 Z M336 412 C336 384 328 370 314 362 C322 376 324 392 322 412 Z" fill="#0d2338"/>
+    <!-- shirt, collar and tie -->
+    <path d="M237 346 L250 406 L263 346 Z" fill="#f4f7fb"/>
+    <path d="M246.5 356 h7 l-1 7 h-5 z" fill="#c4432c"/>
+    <path d="M247.5 362 h5 l4.5 36 l-7 8 l-7 -8 z" fill="#e2553b"/>
+    <path d="M249 366 l2 0 l3 24" stroke="#c4432c" stroke-width="1.4" fill="none"/>
+    <path d="M237 344 L246 364 L251 352 Z M263 344 L254 364 L249 352 Z" fill="#fff" stroke="#d3dde8" stroke-width="1"/>
+    <!-- notched lapels -->
+    <path d="M212 355 L237 347 L250 406 H237 L223 376 L231 368 Z" fill="#1d4570"/>
+    <path d="M288 355 L263 347 L250 406 H263 L277 376 L269 368 Z" fill="#1d4570"/>
+    <path d="M231 368 L223 376 M269 368 L277 376" stroke="#0d2338" stroke-width="1.6"/>
+    <!-- neck -->
+    <path d="M238 326 H262 V348 Q250 356 238 348 Z" fill="#e7ad86"/>
+    <path d="M238 332 Q250 344 262 332 V340 Q250 350 238 340 Z" fill="#d4936a"/>
+    <!-- ears -->
+    <ellipse cx="221.5" cy="302" rx="5.5" ry="9" fill="#e7ad86"/><ellipse cx="278.5" cy="302" rx="5.5" ry="9" fill="#e7ad86"/>
+    <path d="M220 298 q2 4 0 8 M280 298 q-2 4 0 8" stroke="#c98a62" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <!-- face: a jaw, not a ball -->
+    <path d="M223 296 C223 272 236 262 250 262 C265 262 277 272 277 296 C277 318 266 337 250 338 C234 337 223 318 223 296 Z" fill="#f2c4a0"/>
+    <path d="M266 270 C276 280 278 300 274 316 C270 328 262 336 250 338 C262 330 270 316 270 298 C270 286 268 276 266 270 Z" fill="#e7ad86" opacity=".7"/>
+    <!-- hair: short, side part, a little lift at the front -->
+    <path d="M221 300 C216 274 226 252 250 249 C272 247 287 260 282 290 L279 300 C278 288 276 280 272 276 C262 282 242 281 233 274 C228 281 225 290 224 302 Z" fill="#3f2a1d"/>
+    <path d="M233 274 C240 262 258 258 272 266 C262 262 246 264 236 272 Z" fill="#5a3d2a"/>
+    <path d="M240 262 C246 256 258 255 266 258" stroke="#6b4a33" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- brows, eyes, nose, smile -->
+    <path d="M232 290 q6 -4 12 -1 M256 289 q6 -3 12 1" stroke="#3f2a1d" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="238.5" cy="299" rx="2.6" ry="3.2" fill="#1f2d3d"/><ellipse cx="261.5" cy="299" rx="2.6" ry="3.2" fill="#1f2d3d"/>
+    <circle cx="239.3" cy="298" r=".9" fill="#fff"/><circle cx="262.3" cy="298" r=".9" fill="#fff"/>
+    <path d="M250 301 q-3 8 0 11 q2 1 4 -1" stroke="#c98a62" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M239 319 Q250 331 261 319 Q250 323 239 319 Z" fill="#fff" stroke="#9c4b32" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M241 320 q9 4 18 0" stroke="#e8e8e8" stroke-width="1" fill="none"/>
+    <circle cx="232" cy="314" r="4" fill="#ef9f88" opacity=".35"/><circle cx="268" cy="314" r="4" fill="#ef9f88" opacity=".35"/>
   </g>
 </svg>

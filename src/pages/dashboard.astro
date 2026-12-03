@@ -26,7 +26,7 @@ const services = SERVICE_LIST;
         <a class="dash-tab-link" data-profile-link target="_blank">View my profile ↗</a>
       </nav>
       <div data-view="activity">
-      <div class="portal" data-portal hidden>
+      <div class="portal" data-portal>
         <div class="card p-media" data-pmedia hidden></div>
         <div class="card p-news">
           <div class="p-head">
@@ -112,6 +112,7 @@ const services = SERVICE_LIST;
           <label class="radio-row"><input type="radio" name="booking_mode" value="both" /> <span><b>Both</b>: the booking form, plus a link to your own system.</span></label>
           <label>Your own booking link<input name="booking_url" placeholder="https://" /></label>
           <label>Your terms and conditions / SLA link (optional)<input name="terms_url" placeholder="https://" /></label>
+          <label>Google Business Profile link (optional)<input name="google_url" placeholder="https://maps.app.goo.gl/…" /><small class="muted">In Google Maps, open your business, tap <b>Share</b> and paste the link here. Your Google rating and latest Google reviews then show on your profile.</small><small class="muted" data-gplace></small></label>
           <p class="muted" style="margin:0;font-size:14px">Customers accept these when they book. If you leave it blank, bookings use our <a href="/standard-terms/" target="_blank">standard service terms</a>: 24 hours' free cancellation, failed visits up to 50%, payment within 14 days, reports within your turnaround.</p>
         </fieldset>
         <label>Usual report turnaround (working days)<input name="turnaround_days" type="number" min="0" max="30" placeholder="e.g. 2" /></label>
@@ -390,9 +391,6 @@ const services = SERVICE_LIST;
   (async () => {
     const pd = await api('/api/portal');
     const posts: any[] = pd.ok ? pd.posts : [];
-    const box = document.querySelector<HTMLElement>('[data-portal]')!;
-    if (!posts.length) return;
-    box.hidden = false;
     const media = posts.find((p) => p.kind === 'media');
     const fresh = (d: string) => Date.now() - Date.parse(d) < 21 * 864e5;
     const embed = (u: string) => {
@@ -473,10 +471,11 @@ const services = SERVICE_LIST;
     $('[data-expiry]').textContent = `${ls.map((x: any) => (JSON.parse(document.getElementById('area-names')?.textContent || '{}')[x.territory_id]) ?? x.territory_id.replace(/-/g, ' ')).join(', ')}. Free until ${exp.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
 
     const form = $<HTMLFormElement>('[data-edit]');
-    for (const k of ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'terms_url', 'pricing_url', 'turnaround_days', 'report_software', 'bio']) {
+    for (const k of ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'terms_url', 'google_url', 'pricing_url', 'turnaround_days', 'report_software', 'bio']) {
       const el = form.elements.namedItem(k) as HTMLInputElement | null;
       if (el) el.value = l[k] ?? '';
     }
+    if (l.google_place_label) $('[data-gplace]').textContent = `Matched to: ${l.google_place_label}. Not you? Check the link.`;
     const mode = form.querySelector<HTMLInputElement>(`input[name=booking_mode][value=${l.booking_mode ?? 'site'}]`);
     if (mode) mode.checked = true;
     for (const box of form.querySelectorAll<HTMLInputElement>('input[name=services]')) box.checked = (l.services ?? []).includes(box.value);
@@ -605,7 +604,7 @@ const services = SERVICE_LIST;
     });
 
     const slug = l.business_name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const reviewLink = `https://propertyinventorydirect.co.uk/clerks/${slug}/#review`;
+    const reviewLink = `${location.origin}/clerks/${slug}/#review`;
     const linkBox = $<HTMLInputElement>('[data-review-link]');
     linkBox.value = reviewLink;
     const prof = document.querySelector<HTMLAnchorElement>('[data-profile-link]'); if (prof) prof.href = reviewLink.replace('#review', '');
