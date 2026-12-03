@@ -1,17 +1,6 @@
 {
  "redirects": [
   {
-   "source": "/zz-redirect-test{/}?",
-   "has": [
-    {
-     "type": "host",
-     "value": "(www\\.)?propertyinventorydirect\\.vercel\\.app"
-    }
-   ],
-   "destination": "https://propertyinventorydirect.co.uk/property-inventory/torfaen/cwmbran/",
-   "permanent": true
-  },
-  {
    "source": "/location/united-kingdom/uk/york{/}?",
    "has": [
     {
