@@ -59,7 +59,7 @@ const services = SERVICE_LIST;
       <div data-enquiries class="enq-list"></div>
       <h2 style="margin-top:36px">Reviews</h2>
       <p class="lead" style="margin-bottom:6px">Send this link to landlords and agents after a job. Reviews go live as soon as the reviewer confirms their email.</p>
-      <p style="text-align:center"><input data-review-link readonly style="width:min(100%,520px);text-align:center" /> <button class="btn small ghost-dark" type="button" data-copy>Copy link</button></p>
+      <p style="text-align:center"><input data-review-link readonly style="width:min(100%,520px);text-align:center;padding:10px 14px;border:1px solid #c8d3df;border-radius:999px;font:inherit;font-size:14px;background:#fff;margin-bottom:8px" /> <button class="btn small ghost-dark" type="button" data-copy>Copy link</button></p>
       <div data-reviews class="enq-list"></div>
 
       </div>
@@ -69,7 +69,7 @@ const services = SERVICE_LIST;
       <div class="edit-grid">
       <form class="enquiry card" data-edit>
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-          <img data-logo alt="Your logo" width="96" height="96" style="width:96px;height:96px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff" />
+          <img data-logo alt="Your logo" width="96" height="96" style="width:96px;height:96px;object-fit:contain;border:1px solid var(--line);border-radius:12px" />
           <label style="flex:1">Logo (PNG, JPG, WebP or SVG, under 2 MB)<input type="file" accept="image/*" data-logo-file /></label>
         </div>
         <div class="photo-ask">
@@ -265,7 +265,7 @@ const services = SERVICE_LIST;
     </div>
   </section>
 </Base>
-<style>
+<style is:global>
   .portal { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 18px; margin-bottom: 22px; }
   .portal:has(.p-media[hidden]) { grid-template-columns: 1fr; }
   @media (max-width: 860px) { .portal { grid-template-columns: 1fr; } }
@@ -320,13 +320,13 @@ const services = SERVICE_LIST;
   .svc-beds { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
   .svc-beds label { display: grid; gap: 4px; font-weight: 600; font-size: 13px; margin: 0; }
   .svc-beds span { display: flex; align-items: center; gap: 4px; }
-  .price-row, :global(.addon-row) { display: grid; grid-template-columns: 1.3fr 0.8fr 1.6fr; gap: 8px; align-items: center; }
-  :global(.addon-row) { grid-template-columns: 1.6fr 0.8fr auto; margin-bottom: 8px; }
-  :global(.addon-row input) { margin: 0; }
+  .price-row, .addon-row { display: grid; grid-template-columns: 1.3fr 0.8fr 1.6fr; gap: 8px; align-items: center; }
+  .addon-row { grid-template-columns: 1.6fr 0.8fr auto; margin-bottom: 8px; }
+  .addon-row input { margin: 0; }
   .price-row[hidden] { display: none; }
   .pr-name { font-weight: 600; font-size: 15px; }
   .pr-from { display: flex; align-items: center; gap: 4px; font-weight: 400; margin: 0; }
-  :global(.addon-row button) { background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--muted); }
+  .addon-row button { background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--muted); }
   @media (max-width: 640px) { .price-row { grid-template-columns: 1fr 1fr; } .pr-note { grid-column: 1 / -1; } }
   .sa-map { height: 280px; border-radius: 12px; border: 1px solid var(--line); z-index: 0; }
   .save-float { position: fixed; right: clamp(14px, 3vw, 32px); bottom: clamp(14px, 3vw, 28px); z-index: 60; display: grid; justify-items: end; gap: 8px; }
@@ -337,7 +337,11 @@ const services = SERVICE_LIST;
   .sample-add { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .sample-add input { flex: 1; min-width: 200px; }
   .radio-row { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 400 !important; }
-  .radio-row input { width: auto; margin-top: 4px; }
+  .radio-row input { width: 18px !important; height: 18px; flex: none; margin: 3px 0 0 !important; padding: 0 !important; }
+  .radio-row span { flex: 1; }
+  img[data-logo]:not([src]), img[data-photo]:not([src]) { font-size: 0; color: transparent; background: #f3f7fb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' stroke='%239fb6cc' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 28px no-repeat; }
+  @media (max-width: 600px) { .photo-ask { flex-direction: column !important; align-items: flex-start !important; } }
+  .samples-card input:not([type=file]):not([type=checkbox]), .evidence input[type=date] { padding: 9px 12px; border: 1px solid #c8d3df; border-radius: 10px; font: inherit; width: 100%; box-sizing: border-box; }
   .bk-row summary { cursor: pointer; }
   .bk-row summary span { font-size: 12px; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: #eef2f6; }
   .bk-row .st-requested { background: #fff1d6; color: #8a5a00; } .bk-row .st-confirmed { background: #dff2e8; color: #1d6b47; } .bk-row .st-declined { background: #fde3de; color: #8a2b1a; }
@@ -372,7 +376,8 @@ const services = SERVICE_LIST;
   .seo-explain { margin-top: 10px; font-size: 14px; }
   .seo-explain summary { cursor: pointer; font-weight: 700; color: var(--tag-blue); }
   .seo-explain p { margin: 8px 0 0; }
-  @media (max-width: 1080px) { .edit-grid { grid-template-columns: 1fr; } .preview-col { position: static; } }
+  .edit-grid > * { min-width: 0; }
+  @media (max-width: 1080px) { .edit-grid { grid-template-columns: minmax(0, 1fr); } .preview-col { position: static; } }
   .dash-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 0 0 24px; }
   .dash-tabs button, .dash-tab-link { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 700; color: var(--navy); cursor: pointer; text-decoration: none; }
   .dash-tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -387,12 +392,12 @@ const services = SERVICE_LIST;
   .ev-row label:not(.btn) { display: grid; font-size: 13px; font-weight: 600; margin: 0; }
   @media (max-width: 600px) { .ev-row { grid-template-columns: 1fr; } }
   .checklist { margin: 0 0 28px; text-align: left; border-color: var(--tag-amber); }
-  .checklist :global(.ck-count) { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 8px; }
+  .checklist .ck-count { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 8px; }
   .checklist ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px 24px; }
-  .checklist :global(li) { position: relative; padding-left: 30px; }
-  .checklist :global(li)::before { content: ''; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border: 2px solid #c8d3df; border-radius: 50%; }
-  .checklist :global(li.done) { color: var(--muted); text-decoration: line-through; }
-  .checklist :global(li.done)::before { background: var(--tag-green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; border-color: var(--tag-green); }
+  .checklist li { position: relative; padding-left: 30px; }
+  .checklist li::before { content: ''; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border: 2px solid #c8d3df; border-radius: 50%; }
+  .checklist li.done { color: var(--muted); text-decoration: line-through; }
+  .checklist li.done::before { background: var(--tag-green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; border-color: var(--tag-green); }
   .checklist h3 { margin-top: 0; }
 </style>
 <style is:global>

@@ -99,7 +99,8 @@ form.enquiry input, form.enquiry select, form.enquiry textarea { width: 100%; pa
   .mobile-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 8px; padding: 10px;
     background: #fff; box-shadow: 0 -4px 16px rgba(0,0,0,.12); }
   .mobile-bar .btn { flex: 1; text-align: center; }
-  body { padding-bottom: 72px; }
+  body:has(.mobile-bar) { padding-bottom: 72px; }
+  body:has(.mobile-bar) .site-foot { padding-bottom: 8px; }
 }
 
 /* footer */
@@ -443,3 +444,14 @@ section, section.alt, .clerk-cta { background: transparent; }
 .hero, .page-head { background: linear-gradient(180deg, var(--head-navy) 0%, #1d4f8a 30%, var(--tag-blue) 78%); }
 .nav-group { background: rgba(255, 255, 255, .1); }
 .nav-group a:hover, .nav-group a[aria-current] { background: rgba(255, 255, 255, .16); }
+.band-link { white-space: nowrap; display: inline-block; }
+@media (max-width: 520px) { .band-link { display: block; margin: 12px 0 0; } }
+.nav-group a, .nav .login, .nav .btn.small { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 980px) {
+  .nav { gap: 6px; }
+  .nav-group a { padding: 7px 11px; font-size: 14px; }
+  .nav .login span { display: none; }
+  .nav .login { padding: 7px; }
+  .site-head .logo-name { font-size: 18px; }
+}
+textarea { font: inherit; }

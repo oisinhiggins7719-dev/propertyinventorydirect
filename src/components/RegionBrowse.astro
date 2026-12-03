@@ -5,18 +5,36 @@ const regions = countiesByRegion();
 ---
 <div class="regions">
   {regions.map(({ region, counties }) => (
-    <div class="region-card">
-      <h3>{region}</h3>
+    <details class="region-card" open>
+      <summary><h3>{region}</h3><span class="rc-n">{counties.length}</span><svg class="rc-chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
       <div class="chips">
         {counties.map((c) => <a class="chip" href={`/property-inventory/${c.slug}/`}>{c.name}</a>)}
       </div>
-    </div>
+    </details>
   ))}
 </div>
+<script>
+  // On phones the regions start closed, so the list is a short accordion rather than a long scroll.
+  if (matchMedia('(max-width: 700px)').matches) document.querySelectorAll<HTMLDetailsElement>('details.region-card').forEach((d) => (d.open = false));
+</script>
 <style>
   .regions { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 20px; }
   .region-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; text-align: center; }
-  .region-card h3 { margin: 0 0 12px; font-size: 18px; }
+  .region-card summary { list-style: none; display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .region-card summary::-webkit-details-marker { display: none; }
+  .region-card h3 { margin: 0; font-size: 18px; }
+  .rc-n, .rc-chev { display: none; }
+  @media (max-width: 700px) {
+    .regions { gap: 8px; }
+    .region-card { padding: 0 16px; text-align: left; }
+    .region-card summary { justify-content: flex-start; margin: 0; padding: 14px 0; cursor: pointer; }
+    .region-card[open] summary { padding-bottom: 10px; }
+    .region-card[open] .chips { padding-bottom: 14px; }
+    .rc-n { display: inline; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .rc-chev { display: block; margin-left: auto; color: var(--tag-blue); transition: transform .2s; }
+    .region-card[open] .rc-chev { transform: rotate(180deg); }
+    .chips { justify-content: flex-start; }
+  }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .chip { display: inline-block; padding: 6px 12px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line);
     color: var(--navy); text-decoration: none; font-size: 14px; font-weight: 600; }

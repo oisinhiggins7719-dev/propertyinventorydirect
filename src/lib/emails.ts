@@ -90,22 +90,26 @@ export const emails = {
   }),
 
   welcomeMigrated: (o: { site: string; name: string; email: string; areas: string[]; expires: string; profile: string }) => ({
-    subject: 'InventoryClerkDirect is now Property Inventory Direct',
+    subject: 'Your InventoryClerkDirect listing has moved to Property Inventory Direct',
+    replyTo: 'help@propertyinventorydirect.co.uk',
     html: layout({
-      site: o.site, heading: 'Welcome to the new site',
-      body: p(`Hi ${esc(o.name)},`) +
-        p(`InventoryClerkDirect has moved to <b>Property Inventory Direct</b>. Your listing has come with you, for <b>${o.areas.map(esc).join(', ')}</b>, and it now shows on every town and neighbourhood page in your area${o.areas.length > 1 ? 's' : ''} and on the map.`) +
-        p(`As a founding clerk your free 12 months start today and run to <b>${o.expires}</b>. No card or bank details, nothing renews on its own, and you can take your listing down any time.`) +
-        p('<b>New for you:</b>') +
+      site: o.site, heading: 'Your listing has moved',
+      body: p(`Hi ${esc((o.name || '').split(' ')[0] || 'there')},`) +
+        p(`I've moved InventoryClerkDirect over to a new site, <b>Property Inventory Direct</b>. Your listing has come with it, so you don't need to do anything to stay listed.`) +
+        p(`You're the clerk for <b>${o.areas.map(esc).join(', ')}</b>. Your details now show on every town and neighbourhood page in ${o.areas.length > 1 ? 'those areas' : 'that area'}, on the coverage map, and on your own profile page: <a href="${o.profile}">see it here</a>.`) +
+        p(`Your free 12 months start today and run to <b>${o.expires}</b>. No card or bank details, nothing renews on its own, and you can take your listing down from your dashboard whenever you like. Around month 11 I'll send you how it's done, and you can decide then whether to keep your area.`) +
+        p(`<b>The big change: you can now edit your own listing.</b> Log in with this email address, <b>${esc(o.email)}</b>. There's no password: enter your email on the login page and we send you a one-click link.`),
+      after: p('Ten minutes when you first log in makes a real difference to who books you:') +
         ul([
-          `Your own profile page: <a href="${o.profile}">see it here</a>.`,
-          'Online booking: landlords and agents can book you from your page (or through your own booking link), and you accept, decline or suggest another date straight from the email.',
-          'Your prices, service area map, headshot, sample reports and insurance, all shown on your profile.',
-          'Reviews: send your review link to landlords and agents, and the stars show on every page in your area.',
-          'A dashboard with every booking, enquiry and click.',
+          'Add a headshot. People are letting you into their homes, so they want to see who\'s coming.',
+          'Add your prices: fixed, by bedrooms or on request, plus any add-ons and travel charges.',
+          'Upload a sample report and your insurance certificate. Listings aren\'t vetted, so your profile is what landlords and agents go on.',
+          'Switch on online booking if you want it: requests land in your inbox, and you accept, decline or suggest another date straight from the email.',
+          'Send your review link to a few landlords or agents you work with.',
         ]) +
-        p(`To log in, enter <b>${esc(o.email)}</b> on the login page. There's no password: we email you a one-click link. Five minutes adding a headshot, your prices and a sample report makes a real difference to who books you.`),
-      cta: { label: 'Log in to my dashboard', url: `${o.site}/login/?email=${encodeURIComponent(o.email)}` },
+        p("If anything on your listing is wrong, or you've any questions, just reply to this email.") +
+        p('Thanks,<br>Oisín<br>Property Inventory Direct'),
+      cta: { label: 'Log in to my listing', url: `${o.site}/login/?email=${encodeURIComponent(o.email)}` },
     }),
   }),
 

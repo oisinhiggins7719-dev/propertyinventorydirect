@@ -7,6 +7,8 @@ const { placeholder = 'Enter a town, area or postcode, e.g. York or YO24' } = As
   <ul hidden></ul>
 </div>
 <script>
+  // Shorter hint on phones, where the full one gets cut off.
+  if (matchMedia('(max-width: 520px)').matches) document.querySelectorAll<HTMLInputElement>('[data-search] input').forEach((i) => { if (i.placeholder.startsWith('Enter a town')) i.placeholder = 'Town or postcode, e.g. York'; });
   type Index = { p: [string, string, string][]; d: Record<string, string> };
   let index: Index | null = null;
   async function load() {

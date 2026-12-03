@@ -318,7 +318,8 @@ const schema = {
   .review-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .rate { border: 0; padding: 0; margin: 0; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
   .rate legend { font-weight: 600; margin-bottom: 4px; width: 100%; }
-  .rate input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .rate { position: relative; }
+  .rate input { position: absolute; left: 0; top: 0; opacity: 0; width: 1px !important; height: 1px !important; margin: 0; padding: 0; }
   .rate label { font-size: 34px; line-height: 1; color: #d3dae2; cursor: pointer; margin: 0; }
   .rate label:hover, .rate label:hover ~ label, .rate input:checked ~ label { color: #f2a11f; }
   .rate input:focus-visible + label { outline: 2px solid var(--tag-blue); border-radius: 4px; }

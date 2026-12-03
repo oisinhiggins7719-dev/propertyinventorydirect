@@ -163,6 +163,9 @@ const nextDay = l.pricing?.next_day ?? null;
   .bk-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   .bk-tile { position: relative; cursor: pointer; }
   .bk-tile input { position: absolute; opacity: 0; }
+  .bk-step { align-content: start; }
+  .bk-tile span small { display: none !important; }
+  .bk-tile input:checked + span small { display: block !important; }
   .bk-tile span small { display: block; margin-top: 4px; font-weight: 400; font-size: 13px; line-height: 1.4; color: var(--muted); }
   .bk-tile span { height: 100%; box-sizing: border-box; display: block; padding: 14px; border: 2px solid var(--line); border-radius: 14px; font-weight: 700; color: var(--navy); background: #fff; }
   .bk-tile input:checked + span { border-color: var(--tag-blue); background: #f0f6fd; box-shadow: 0 0 0 3px rgba(45, 125, 210, .15); }
@@ -247,10 +250,11 @@ const nextDay = l.pricing?.next_day ?? null;
       const furn = fval('furnishing').toLowerCase();
       for (const a of P.addons ?? []) {
         const n = String(a.name).toLowerCase();
-        const auto = (furn.startsWith('part') && /part/.test(n) && /furnish/.test(n)) || (furn.startsWith('fully') && /fully|full/.test(n) && /furnish/.test(n));
+        // Part furnished picks up a "part furnished" add-on; fully furnished picks up any other furnished add-on (not unfurnished).
+        const auto = /furnish/.test(n) && !/unfurnish|non[- ]?furnish/.test(n) && (furn.startsWith('part') ? /part/.test(n) : furn.startsWith('fully') ? !/part/.test(n) : false);
         const ticked = [...form.querySelectorAll<HTMLInputElement>('[name=addons]:checked')].some((x) => x.value.startsWith(a.name));
-        if ((auto || ticked) && !form.querySelector('[name=addons]')?.closest('[data-hide]') ) lines.push([a.name, money(a.price)]);
-        else if (auto) lines.push([a.name, money(a.price)]);
+        const addonsOn = !form.querySelector('[name=addons]')?.closest('[data-hide]');
+        if (auto || (ticked && addonsOn)) lines.push([a.name, money(a.price)]);
       }
       const comp = form.querySelector<HTMLInputElement>('[name=compliance]');
       if (comp?.checked && !comp.disabled) lines.push(['Compliance checks', money(P.compliance)]);
