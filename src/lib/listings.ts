@@ -21,7 +21,7 @@ export interface Listing {
   booking_url: string | null;
   pricing_url: string | null;
   price_from: number | null;
-  turnaround_hours: number | null;
+  turnaround_days: number | null;
   services: string[];
   bio: string | null;
   accreditation_body: string | null;
@@ -73,7 +73,7 @@ async function fetchRest<T>(path: string): Promise<T[]> {
 }
 
 const fetchListings = () => fetchRest<Listing>(
-  'listings?status=eq.live&select=id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,accreditation_body,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,starts_at,insurance_expiry');
+  'listings?status=eq.live&select=id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,accreditation_body,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,starts_at,insurance_expiry');
 // Approved reviews only; returns nothing until the reviews migration has been run.
 const fetchReviews = () => fetchRest<Review>('public_reviews?select=*&order=created_at.desc');
 

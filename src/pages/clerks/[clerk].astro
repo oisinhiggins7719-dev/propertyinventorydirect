@@ -186,6 +186,7 @@ const schema = {
           <ul>
             <li>Sample report reviewed by us</li>
             <li>Pricing published</li>
+            {l.turnaround_days ? <li>Reports usually within {l.turnaround_days} working day{l.turnaround_days === 1 ? '' : 's'}</li> : null}
             <li>{insured ? `Insurance checked, valid to ${dayMonthYear(l.insurance_expiry!)}` : 'Insurance certificate on file'}</li>
             {l.accreditation_body && <li>Accreditation: {l.accreditation_body}</li>}
             <li>Independent: not an agency or franchise</li>

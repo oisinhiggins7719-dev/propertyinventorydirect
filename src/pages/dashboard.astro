@@ -94,10 +94,12 @@ const services = SERVICE_LIST;
           <label class="radio-row"><input type="radio" name="booking_mode" value="own" /> <span><b>Through my own booking system</b>: the Book button goes to your link below.</span></label>
           <label class="radio-row"><input type="radio" name="booking_mode" value="both" /> <span><b>Both</b>: the booking form, plus a link to your own system.</span></label>
           <label>Your own booking link<input name="booking_url" placeholder="https://" /></label>
-          <label>Your terms and conditions link (optional, shown on the booking form)<input name="terms_url" placeholder="https://" /></label>
+          <label>Your terms and conditions / SLA link (optional)<input name="terms_url" placeholder="https://" /></label>
+          <p class="muted" style="margin:0;font-size:14px">Customers accept these when they book. If you leave it blank, bookings use our <a href="/standard-terms/" target="_blank">standard service terms</a>: 24 hours' free cancellation, failed visits up to 50%, payment within 14 days, reports within your turnaround.</p>
         </fieldset>
-        <label>Usual report turnaround (hours)<input name="turnaround_hours" type="number" min="0" /></label>
-        <label>Report software<input name="report_software" placeholder="e.g. InventoryHive, Inventory Base" /></label>
+        <label>Usual report turnaround (working days)<input name="turnaround_days" type="number" min="0" max="30" placeholder="e.g. 2" /></label>
+        <label>Report software<input name="report_software" list="report-software" placeholder="e.g. Dwellingo, TouchRight, InventoryHive, Inventory Base" />
+          <datalist id="report-software"><option>Dwellingo</option><option>TouchRight</option><option>InventoryHive</option><option>Inventory Base</option><option>No Letting Go</option><option>Imfuna</option></datalist></label>
         <label>Services</label>
         <div style="display:grid;gap:4px">
           {services.map((s) => <label style="font-weight:400"><input type="checkbox" name="services" value={s.name} style="width:auto" /> {s.name} <span class="muted">({s.note})</span></label>)}
@@ -331,7 +333,7 @@ const services = SERVICE_LIST;
     $('[data-expiry]').textContent = `${ls.map((x: any) => (JSON.parse(document.getElementById('area-names')?.textContent || '{}')[x.territory_id]) ?? x.territory_id.replace(/-/g, ' ')).join(', ')}. Free until ${exp.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
 
     const form = $<HTMLFormElement>('[data-edit]');
-    for (const k of ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'terms_url', 'pricing_url', 'turnaround_hours', 'report_software', 'bio']) {
+    for (const k of ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'terms_url', 'pricing_url', 'turnaround_days', 'report_software', 'bio']) {
       const el = form.elements.namedItem(k) as HTMLInputElement | null;
       if (el) el.value = l[k] ?? '';
     }

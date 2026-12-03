@@ -113,7 +113,9 @@ const nextDay = l.pricing?.next_day ?? null;
         {PRICING.map((p) => <label class="bk-choice"><input type="radio" name="pricing" value={p} required /> {p}</label>)}
         <small>By sending this request you accept {l.business_name}'s listed pricing, unless you ask for a bespoke quote. <a href={`${profileUrl}#prices`} target="_blank">Check their prices</a> (opens in a new tab).</small>
       </fieldset>
-      <label class="bk-choice bk-terms"><input type="checkbox" name="terms" required /> I accept the <a href="/terms/" target="_blank">terms</a>{l.terms_url && <> and {l.business_name}'s <a href={l.terms_url} target="_blank" rel="nofollow noopener">terms and conditions</a></>}.</label>
+      <label class="bk-choice bk-terms"><input type="checkbox" name="terms" required /> <span>I accept {l.business_name}'s {l.terms_url
+        ? <a href={l.terms_url} target="_blank" rel="nofollow noopener">terms and conditions (SLA)</a>
+        : <a href="/standard-terms/" target="_blank">service terms (SLA)</a>} (opens in a new tab) and the site's <a href="/terms/" target="_blank">terms of use</a>.</span></label>
     </section>
 
     <p class="bk-msg" data-msg role="alert" hidden></p>

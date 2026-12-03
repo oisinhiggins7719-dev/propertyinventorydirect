@@ -4,7 +4,7 @@ import { supabaseAdmin, userFrom, isAdmin, json, safe, rebuildSite } from '../..
 export const prerender = false;
 
 const LISTING_COLS =
-  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,starts_at,expires_at';
+  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,starts_at,expires_at';
 
 // Clerk dashboard data: their listings (linked by email on first login), enquiries and clicks.
 export const GET: APIRoute = safe(async ({ request }) => {
@@ -43,7 +43,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
 });
 
 const EDITABLE = ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from',
-  'turnaround_hours', 'services', 'bio', 'report_software', 'logo_url', 'pricing', 'booking_mode', 'terms_url'] as const;
+  'turnaround_days', 'services', 'bio', 'report_software', 'logo_url', 'pricing', 'booking_mode', 'terms_url'] as const;
 
 // Save edits. The same details apply to every area the clerk holds.
 export const PATCH: APIRoute = safe(async ({ request }) => {
@@ -54,7 +54,7 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
   for (const k of EDITABLE) {
     if (!(k in body)) continue;
     let v = body[k];
-    if (k === 'price_from' || k === 'turnaround_hours') v = v === '' || v == null ? null : Math.max(0, Math.min(5000, Number(v) || 0));
+    if (k === 'price_from' || k === 'turnaround_days') v = v === '' || v == null ? null : Math.max(0, Math.min(k === 'turnaround_days' ? 30 : 5000, Number(v) || 0));
     else if (k === 'services') v = Array.isArray(v) ? v.map(String).slice(0, 10) : [];
     else if (k === 'pricing') v = cleanPricing(v);
     else if (k === 'booking_mode') v = ['site', 'own', 'both'].includes(v) ? v : 'site';
