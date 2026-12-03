@@ -14,7 +14,12 @@ const services = SERVICES;
     </div>
   </div>
   <section>
+    <div class="wrap" data-pending hidden style="max-width:680px;display:grid;gap:16px"></div>
     <div class="wrap dash" data-dash hidden>
+      <div class="card checklist" data-checklist hidden>
+        <h3>Get the most from your listing</h3>
+        <ul data-check-items></ul>
+      </div>
       <div class="grid three">
         <div class="card"><h3>Enquiries</h3><p class="big" data-enq30>0</p><p class="muted">last 30 days (<span data-enq90>0</span> in 90)</p></div>
         <div class="card"><h3>Profile clicks</h3><p class="big" data-clk30>0</p><p class="muted">calls, emails, website and booking taps, last 30 days</p></div>
@@ -53,7 +58,7 @@ const services = SERVICES;
 
       <h2 style="margin-top:36px">Recent enquiries</h2>
       <div data-enquiries class="enq-list"></div>
-      <h2 style="margin-top:36px">Your areas</h2>
+      <h2 style="margin-top:36px" id="areas">Your areas</h2>
       <p class="lead" style="margin-bottom:6px">Free for 12 months, no card details. Take an area down whenever you like and it reopens to other clerks.</p>
       <div data-areas-list class="enq-list"></div>
 
@@ -66,6 +71,15 @@ const services = SERVICES;
   .enq-list { display: grid; gap: 10px; max-width: 760px; margin: 0 auto; }
   .enq { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
   .enq b { color: var(--navy); }
+  .status-card { text-align: center; }
+  .status-card h3 { margin: 10px 0 6px; }
+  .status-card .note { background: #fff6e3; border-radius: 10px; padding: 10px 12px; text-align: left; }
+  .steps-mini { list-style: none; display: flex; justify-content: center; gap: 8px; padding: 0; margin: 14px 0 0; flex-wrap: wrap; font-size: 13px; }
+  .steps-mini li { padding: 5px 10px; border-radius: 999px; background: #eef2f6; color: var(--muted); }
+  .steps-mini li.done { background: #dff2e8; color: #1d6b47; }
+  .steps-mini li.now { background: var(--tag-blue); color: #fff; }
+  .checklist { max-width: 760px; margin: 0 auto 28px; text-align: left; border-color: var(--tag-amber); }
+  .checklist h3 { margin-top: 0; }
 </style>
 <script>
   import { supabase, api, escapeHtml } from '../lib/client/auth';
@@ -78,8 +92,23 @@ const services = SERVICES;
   if (!d.ok) {
     who.textContent = d.error ?? 'Something went wrong.';
   } else if (!d.listings?.length) {
-    who.innerHTML = `Logged in as ${escapeHtml(d.email)}, but there's no listing on this email yet. <a href="/for-clerks/" style="color:#fff">Claim an area</a>.`;
-    if (d.admin) who.innerHTML += ' <a href="/admin/" style="color:#fff">Go to admin</a>.';
+    const apps = d.applications ?? [];
+    const label: Record<string, [string, string]> = {
+      pending: ['We\'re checking your claim', 'We\'re reading your sample report and checking your insurance, usually within two working days. The area is held for you meanwhile, and we\'ll email you the moment you\'re live.'],
+      needs_fixing: ['One thing to sort', 'We emailed you about something we need before you go live. Reply to that email and we\'ll carry on. The area is still held for you.'],
+      rejected: ['Not approved this time', 'We weren\'t able to list you for this area. You\'re welcome to apply again.'],
+    };
+    who.textContent = `Logged in as ${d.email}`;
+    const box = document.querySelector<HTMLElement>('[data-pending]')!;
+    box.hidden = false;
+    box.innerHTML = apps.length ? apps.map((a: any) => `<div class="card status-card ${escapeHtml(a.status)}">
+        <span class="tag ${a.status === 'rejected' ? '' : 'amber'}">${escapeHtml(a.territories?.name ?? a.territory_id)}</span>
+        <h3>${label[a.status]?.[0] ?? escapeHtml(a.status)}</h3><p>${label[a.status]?.[1] ?? ''}</p>
+        ${a.status === 'needs_fixing' && a.admin_note ? `<p class="note"><b>What we need:</b> ${escapeHtml(a.admin_note)}</p>` : ''}
+        <ol class="steps-mini"><li class="done">Account created</li><li class="${a.status === 'pending' || a.status === 'needs_fixing' ? 'now' : ''}">Checking your work</li><li>Live, free for 12 months</li></ol>
+      </div>`).join('')
+      : `<div class="card status-card"><h3>No area yet</h3><p>Your account is set up. Claim your area and it's free for 12 months.</p><a class="btn" href="/for-clerks/claim/">Claim an area</a></div>`;
+    if (d.admin) box.innerHTML += '<p style="text-align:center"><a class="btn small" href="/admin/">Go to admin</a></p>';
   } else {
     const ls = d.listings;
     const l = ls[0];
@@ -153,8 +182,21 @@ const services = SERVICES;
     const names = JSON.parse(document.getElementById('area-names')?.textContent || '{}');
     const areasList = $('[data-areas-list]');
     areasList.innerHTML = ls.map((x: any) => `<div class="enq" data-lid="${escapeHtml(x.id)}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <span><b>${escapeHtml(names[x.territory_id] ?? x.territory_id)}</b> · free until ${new Date(x.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      <span><b>${escapeHtml(names[x.territory_id] ?? x.territory_id)}</b> · free until ${new Date(x.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}${x.keep_requested_at ? ' · <b>you\'ve asked to keep it</b>' : ''}</span>
       <button class="btn small ghost-dark" type="button" data-withdraw>Take this area down</button></div>`).join('');
+    const ending = ls.some((x: any) => !x.keep_requested_at && Date.parse(x.expires_at) - Date.now() < 45 * 864e5);
+    if (ending) {
+      const k = document.createElement('div');
+      k.className = 'card'; k.style.textAlign = 'center';
+      k.innerHTML = `<h3>Your free 12 months end soon</h3><p>If it's been worth it, tell us you'd like to keep your area and we'll be in touch to set up the next year. Nothing is charged until you've agreed. If you'd rather not, do nothing and it simply ends.</p><button class="btn" type="button" data-keep>Keep my area</button>`;
+      areasList.before(k);
+      k.querySelector('[data-keep]')!.addEventListener('click', async (e) => {
+        const b = e.target as HTMLButtonElement; b.disabled = true;
+        const r = await api('/api/keep', { method: 'POST' });
+        k.innerHTML = r.ok ? '<h3>Thanks, we\'ll keep it for you</h3><p>Your listing stays live and we\'ll email you shortly to set up the next year.</p>' : `<p>${escapeHtml(r.error ?? 'Could not save that.')}</p>`;
+      });
+    }
+    if (location.hash === '#areas') document.getElementById('areas')?.scrollIntoView();
     areasList.addEventListener('click', async (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-withdraw]');
       if (!b) return;
@@ -165,6 +207,18 @@ const services = SERVICES;
       if (r.ok) row.innerHTML = '<span>Taken down. It disappears from the site within a few minutes.</span>';
       else { alert(r.error ?? 'Could not take it down.'); b.disabled = false; }
     });
+
+    const todo = [
+      [!l.logo_url, 'Add your logo (top of the form below)'],
+      [!l.bio, 'Write a few lines about you'],
+      [!l.booking_url, 'Add an online booking link'],
+      [!l.pricing_url && !l.price_from, 'Add your prices'],
+      [!revs.length, 'Send your review link to two or three landlords or agents'],
+    ].filter(([need]) => need);
+    if (todo.length) {
+      $('[data-checklist]').hidden = false;
+      $('[data-check-items]').innerHTML = todo.map(([, t]) => `<li>${escapeHtml(String(t))}</li>`).join('');
+    }
 
     const list = $('[data-enquiries]');
     list.innerHTML = enq.length ? enq.slice(0, 30).map((e: any) => `<div class="enq"><b>${escapeHtml(e.postcode)}</b> · ${escapeHtml(e.visit_type ?? '')} · ${escapeHtml(e.bedrooms ?? '')} bed · ${new Date(e.created_at).toLocaleDateString('en-GB')}<br>

@@ -5533,5 +5533,11 @@
    "destination": "https://propertyinventorydirect.co.uk/",
    "permanent": true
   }
+ ],
+ "crons": [
+  {
+   "path": "/api/cron/daily/",
+   "schedule": "0 7 * * *"
+  }
  ]
 }

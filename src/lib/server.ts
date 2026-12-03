@@ -97,3 +97,14 @@ export async function rebuildSite(reason: string) {
 
 export const slugifyServer = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** The site address to put in emails: the real domain once launched, otherwise wherever the request came in (vercel.app). */
+export function siteFrom(request: Request) {
+  if (env('PUBLIC_LAUNCHED') === 'true') return SITE;
+  try {
+    const o = new URL(request.url).origin;
+    return /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(o) || o === SITE ? o : SITE;
+  } catch {
+    return SITE;
+  }
+}

@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
   <div class="page-head">
     <div class="wrap">
       <h1>Clerk login</h1>
-      <p>Enter the email address on your listing and we'll send you a one-click login link. No password needed.</p>
+      <p>Enter the email address you claimed your area with and we'll send you a one-click login link. No password needed.</p>
     </div>
   </div>
   <section>
@@ -15,6 +15,7 @@ import Base from '../layouts/Base.astro';
         <button class="btn" type="submit">Send my login link</button>
         <p data-msg hidden style="margin:0"></p>
       </form>
+      <p style="text-align:center;margin-top:18px">New here? Your account is made when you <a href="/for-clerks/claim/">claim your area</a>.</p>
     </div>
   </section>
 </Base>
@@ -22,6 +23,8 @@ import Base from '../layouts/Base.astro';
   import { supabase } from '../lib/client/auth';
   const form = document.querySelector<HTMLFormElement>('[data-login]')!;
   const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+  const pre = new URLSearchParams(location.search).get('email');
+  if (pre) (form.elements.namedItem('email') as HTMLInputElement).value = pre;
   const next = new URLSearchParams(location.search).get('next') === 'admin' ? '/admin/' : '/dashboard/';
   supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = next; });
   form.addEventListener('submit', async (e) => {

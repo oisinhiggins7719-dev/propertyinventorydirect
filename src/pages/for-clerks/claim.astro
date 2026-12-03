@@ -11,15 +11,26 @@ const services = SERVICES;
   <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › Claim your area</div>
-      <h1>Claim your area</h1>
-      <p>Takes about five minutes. Have a sample report, your prices and your insurance certificate ready. Your first 12 months are free.</p>
+      <h1>Create your account and claim your area</h1>
+      <p>Takes about five minutes. Have a sample report, your prices and your insurance certificate ready. Free for 12 months, no card details.</p>
     </div>
   </div>
   <section>
     <div class="wrap" style="max-width:760px">
+      <ol class="journey" aria-label="How claiming works">
+        <li class="on"><b>Create your account</b><span>This form. No password: you log in with an emailed link.</span></li>
+        <li><b>We check your work</b><span>Sample report and insurance, usually within two working days.</span></li>
+        <li><b>You go live</b><span>On every town page in your area, free for 12 months.</span></li>
+      </ol>
+      <p class="muted" style="text-align:center" data-have-account>Already have an account? <a href="/login/">Log in</a> first and we'll fill in your details.</p>
       <form class="enquiry card" data-claim enctype="multipart/form-data">
         <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
-        <h3>Your area</h3>
+        <h3>Your account</h3>
+        <label>Your name<input name="contact_name" required autocomplete="name" /></label>
+        <label>Email (this is your login)<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Phone<input type="tel" name="phone" required autocomplete="tel" /></label>
+
+        <h3 style="margin-top:12px">Your area</h3>
         <label>Area
           <select name="territory" required data-area>
             <option value="">Choose your area</option>
@@ -27,11 +38,8 @@ const services = SERVICES;
           </select>
         </label>
 
-        <h3 style="margin-top:12px">You and your business</h3>
-        <label>Your name<input name="contact_name" required autocomplete="name" /></label>
+        <h3 style="margin-top:12px">Your business</h3>
         <label>Business name (as it should appear on your listing)<input name="business_name" required /></label>
-        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
-        <label>Phone<input type="tel" name="phone" required autocomplete="tel" /></label>
         <label>Website (optional)<input type="url" name="website" placeholder="https://" /></label>
         <label>Services you offer</label>
         <div style="display:grid;gap:4px">
@@ -58,7 +66,7 @@ const services = SERVICES;
         <label>Price list (optional, if you don't have a link)<input type="file" name="doc_price_list" accept=".pdf,image/*" /></label>
 
         <label style="font-weight:400;margin-top:8px"><input type="checkbox" name="terms" required style="width:auto" /> I accept the <a href="/clerk-terms/" target="_blank">clerk terms</a>, including the free 12 months. No card or bank details needed.</label>
-        <button class="btn" type="submit">Claim this area</button>
+        <button class="btn" type="submit">Create my account and claim</button>
         <p data-msg hidden style="margin:0"></p>
       </form>
     </div>
@@ -68,6 +76,19 @@ const services = SERVICES;
   const form = document.querySelector<HTMLFormElement>('[data-claim]')!;
   const area = new URLSearchParams(location.search).get('area');
   if (area) form.querySelector<HTMLSelectElement>('[data-area]')!.value = area;
+
+  // Already a clerk claiming another area: fill in what we know.
+  import('../../lib/client/auth').then(async ({ supabase, api }) => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return;
+    document.querySelector<HTMLElement>('[data-have-account]')!.textContent = `Logged in as ${data.session.user.email}.`;
+    const set = (k: string, v?: string | null) => { const el = form.elements.namedItem(k) as HTMLInputElement | null; if (el && v && !el.value) el.value = v; };
+    set('email', data.session.user.email);
+    (form.elements.namedItem('email') as HTMLInputElement).readOnly = true;
+    const me = await api('/api/me');
+    const l = me.listings?.[0];
+    if (l) { set('contact_name', l.contact_name); set('business_name', l.business_name); set('phone', l.phone); set('website', l.website); set('pricing_url', l.pricing_url); set('price_from', l.price_from && String(l.price_from)); }
+  });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = form.querySelector<HTMLElement>('[data-msg]')!;
@@ -79,7 +100,9 @@ const services = SERVICES;
       const res = await fetch('/api/claim', { method: 'POST', body: new FormData(form) });
       const out = await res.json();
       if (out.ok) {
-        form.innerHTML = `<h3>Thanks: ${out.territory ?? 'your area'} is held for you</h3><p>We'll check your documents, usually within two working days, and email your login link once your listing is live.</p>`;
+        form.innerHTML = `<h3>Your account is ready, and ${out.territory ?? 'your area'} is held for you</h3>
+          <p>We've emailed you a link to log in. Your dashboard shows where your claim is up to. We'll check your documents, usually within two working days, and email you the moment you're live.</p>
+          <p><a class="btn" href="/login/">Log in</a></p>`;
         return;
       }
       msg.textContent = out.error ?? 'Something went wrong. Please try again.';
@@ -89,3 +112,13 @@ const services = SERVICES;
     btn.disabled = false;
   });
 </script>
+<style>
+  .journey { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; counter-reset: j; }
+  .journey li { counter-increment: j; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; font-size: 14px; }
+  .journey li::before { content: counter(j); display: grid; place-items: center; width: 28px; height: 28px; margin: 0 auto 6px; border-radius: 50%; background: #e6eef7; color: var(--navy); font-weight: 800; }
+  .journey li.on { border-color: var(--tag-blue); }
+  .journey li.on::before { background: var(--tag-blue); color: #fff; }
+  .journey b { display: block; color: var(--navy); }
+  .journey span { color: var(--muted); }
+  @media (max-width: 640px) { .journey { grid-template-columns: 1fr; } }
+</style>

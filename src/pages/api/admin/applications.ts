@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import {
-  supabaseAdmin, userFrom, isAdmin, json, safe, sendEmail, esc, rebuildSite, slugifyServer, SITE,
+  supabaseAdmin, userFrom, isAdmin, json, safe, sendEmail, rebuildSite, slugifyServer, siteFrom,
 } from '../../../lib/server';
+import { emails, ensureUser, loginLink, dateLong } from '../../../lib/emails';
 
 export const prerender = false;
 
@@ -39,10 +40,15 @@ export const POST: APIRoute = safe(async ({ request }) => {
   if (!a) return json({ ok: false, error: 'Application not found.' }, 404);
   const { data: terr } = await db.from('territories').select('id,name').eq('id', a.territory_id).single();
   const now = new Date().toISOString();
+  const site = siteFrom(request);
+  const area = terr?.name ?? a.territory_id;
 
   if (action === 'approve') {
     const slug = `${slugifyServer(a.business_name)}-${a.territory_id}`;
+    const userId = a.user_id ?? (await ensureUser(a.email).catch(() => null));
+    const expires = new Date(Date.now() + 365 * 864e5);
     const { error } = await db.from('listings').insert({
+      user_id: userId, starts_at: now, expires_at: expires.toISOString(),
       territory_id: a.territory_id, application_id: a.id, slug, status: 'live', package: 'founding',
       business_name: a.business_name, contact_name: a.contact_name, email: a.email, phone: a.phone,
       website: a.website, pricing_url: a.pricing_url, price_from: a.price_from, services: a.services, bio: a.bio,
@@ -53,16 +59,11 @@ export const POST: APIRoute = safe(async ({ request }) => {
     await db.from('territories').update({ status: 'taken', held_until: null, updated_at: now }).eq('id', a.territory_id);
     await db.from('applications').update({ status: 'approved', decided_at: now, admin_note: note ?? null }).eq('id', a.id);
 
-    // Login invite: a one-click magic link straight into their dashboard.
-    const invite = await db.auth.admin.inviteUserByEmail(a.email, { redirectTo: `${SITE}/dashboard/` });
-    if (invite.error && !/already/i.test(invite.error.message)) console.error('[invite]', invite.error);
-    await sendEmail({
-      to: a.email,
-      subject: `You're live: ${terr?.name} on Property Inventory Direct`,
-      html: `<p>Hi ${esc(a.contact_name)},</p><p>Your listing for <b>${esc(terr?.name)}</b> is approved and live. Your free year starts today.</p>
-        <p>Log in at <a href="${SITE}/login/">${SITE}/login/</a> with this email address to add your logo, edit your details and see your enquiries.</p>
-        <p>Property Inventory Direct</p>`,
-    });
+    const link = await loginLink(a.email, site).catch(() => `${site}/login/`);
+    await sendEmail({ to: a.email, ...emails.welcome({
+      site, name: a.contact_name, area, email: a.email, link,
+      profile: `${site}/clerks/${slugifyServer(a.business_name)}/`, expires: dateLong(expires),
+    }) });
     await rebuildSite(`approved ${a.business_name} for ${a.territory_id}`);
     return json({ ok: true });
   }
@@ -71,24 +72,14 @@ export const POST: APIRoute = safe(async ({ request }) => {
     await db.from('applications').update({ status: 'needs_fixing', admin_note: note ?? null }).eq('id', a.id);
     // Keep holding the area for another week while they sort it.
     await db.from('territories').update({ held_until: new Date(Date.now() + 7 * 864e5).toISOString(), updated_at: now }).eq('id', a.territory_id);
-    await sendEmail({
-      to: a.email,
-      subject: `Your claim for ${terr?.name}: one thing to sort`,
-      html: `<p>Hi ${esc(a.contact_name)},</p><p>Thanks for claiming <b>${esc(terr?.name)}</b>. Before we can put your listing live:</p>
-        <blockquote>${esc(note ?? '')}</blockquote><p>Just reply to this email with what's needed. We're holding the area for you for another 7 days.</p>`,
-    });
+    await sendEmail({ to: a.email, ...emails.needsFixing({ site, name: a.contact_name, area, note: note ?? '' }) });
     return json({ ok: true });
   }
 
   if (action === 'reject') {
     await db.from('applications').update({ status: 'rejected', decided_at: now, admin_note: note ?? null }).eq('id', a.id);
     await db.from('territories').update({ status: 'available', held_until: null, updated_at: now }).eq('id', a.territory_id).eq('status', 'pending');
-    await sendEmail({
-      to: a.email,
-      subject: `Your claim for ${terr?.name}`,
-      html: `<p>Hi ${esc(a.contact_name)},</p><p>Thanks for applying for <b>${esc(terr?.name)}</b>. We're not able to list you at the moment.</p>
-        ${note ? `<p>${esc(note)}</p>` : ''}<p>Property Inventory Direct</p>`,
-    });
+    await sendEmail({ to: a.email, ...emails.rejected({ site, name: a.contact_name, area, note }) });
     return json({ ok: true });
   }
   return json({ ok: false, error: 'Unknown action.' }, 400);

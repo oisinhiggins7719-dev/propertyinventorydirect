@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, esc, json, clean, isEmail, SITE, safe } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, esc, json, clean, isEmail, safe, siteFrom } from '../../lib/server';
+import { emails, ensureUser, loginLink } from '../../lib/emails';
 
 export const prerender = false;
 
@@ -62,7 +63,11 @@ export const POST: APIRoute = safe(async ({ request }) => {
     .eq('id', territoryId).eq('status', terr.status).select('id');
   if (!held?.length) return json({ ok: false, taken: true, error: `${terr.name} was just claimed by someone else.` }, 409);
 
-  const { data: row, error } = await db.from('applications').insert(app).select('id').single();
+  // The claim creates the clerk's login account (passwordless: they log in with an emailed link).
+  const userId = await ensureUser(app.email).catch((e) => { console.error('[ensureUser]', e); return null; });
+  let { data: row, error } = await db.from('applications').insert({ ...app, user_id: userId }).select('id').single();
+  // Before the clerk-journey migration the user_id column doesn't exist yet.
+  if (error && /user_id/.test(error.message)) ({ data: row, error } = await db.from('applications').insert(app).select('id').single());
   if (error || !row) {
     console.error('[application insert]', error);
     await db.from('territories').update({ status: terr.status, held_until: terr.held_until }).eq('id', territoryId);
@@ -80,11 +85,9 @@ export const POST: APIRoute = safe(async ({ request }) => {
   }
   await db.from('applications').update(paths).eq('id', row.id);
 
-  await sendEmail({
-    to: app.email,
-    subject: `We've received your claim for ${terr.name}`,
-    html: `<p>Hi ${esc(app.contact_name)},</p><p>Thanks for claiming <b>${esc(terr.name)}</b>. We're holding the area for you while we check your documents, usually within two working days. You'll get an email with your login link once your listing is live.</p><p>Property Inventory Direct</p>`,
-  });
+  const site = siteFrom(request);
+  const link = await loginLink(app.email, site).catch(() => `${site}/login/`);
+  await sendEmail({ to: app.email, ...emails.claimReceived({ site, name: app.contact_name, area: terr.name, email: app.email, link }) });
   const admin = adminEmail();
   if (admin) {
     await sendEmail({
@@ -92,7 +95,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
       subject: `New claim: ${terr.name} (${app.business_name})`,
       html: `<p><b>${esc(app.business_name)}</b> (${esc(app.contact_name)}) has claimed <b>${esc(terr.name)}</b>.</p>
         <p>Prices from: £${esc(app.price_from)} ${app.pricing_url ? `(<a href="${esc(app.pricing_url)}">price list</a>)` : ''}<br>Accreditation: ${esc(app.accreditation_body ?? 'none')} ${esc(app.accreditation_number ?? '')}<br>Insurance expires: ${esc(app.insurance_expiry)}<br>
-        Email: ${esc(app.email)}<br>Phone: ${esc(app.phone)}</p><p><a href="${SITE}/admin/">Review it in the admin screen</a></p>`,
+        Email: ${esc(app.email)}<br>Phone: ${esc(app.phone)}</p><p><a href="${site}/admin/">Review it in the admin screen</a></p>`,
     });
   }
   return json({ ok: true, territory: terr.name });

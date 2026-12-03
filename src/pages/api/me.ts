@@ -4,7 +4,7 @@ import { supabaseAdmin, userFrom, isAdmin, json, safe, rebuildSite } from '../..
 export const prerender = false;
 
 const LISTING_COLS =
-  'id,territory_id,slug,status,package,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,starts_at,expires_at';
+  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,starts_at,expires_at';
 
 // Clerk dashboard data: their listings (linked by email on first login), enquiries and clicks.
 export const GET: APIRoute = safe(async ({ request }) => {
@@ -31,7 +31,11 @@ export const GET: APIRoute = safe(async ({ request }) => {
           .in('listing_id', ids).eq('status', 'approved').order('created_at', { ascending: false }).limit(200)
       : Promise.resolve({ data: [] }),
   ]);
-  return json({ ok: true, email: user.email, admin: isAdmin(user.email), listings, enquiries, clicks, reviews: reviews ?? [] });
+  const { data: applications } = await db.from('applications')
+    .select('id,territory_id,status,admin_note,created_at,territories(name)')
+    .or(`user_id.eq.${user.id},email.eq.${user.email.toLowerCase()}`)
+    .in('status', ['pending', 'needs_fixing', 'rejected']).order('created_at', { ascending: false }).limit(10);
+  return json({ ok: true, applications: applications ?? [], email: user.email, admin: isAdmin(user.email), listings, enquiries, clicks, reviews: reviews ?? [] });
 });
 
 const EDITABLE = ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from',

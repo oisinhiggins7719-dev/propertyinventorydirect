@@ -77,6 +77,6 @@ for h in OLD:
         {'source': '/product-category/:p*', 'has': [{'type': 'host', 'value': h}], 'destination': NEW + '/for-clerks/', 'permanent': True},
         {'source': '/:p*', 'has': [{'type': 'host', 'value': h}], 'destination': NEW + '/', 'permanent': True},
     ]
-cfg = {'redirects': rules}
+cfg = {'crons': [{'path': '/api/cron/daily/', 'schedule': '0 7 * * *'}], 'redirects': rules}
 json.dump(cfg, open('vercel.json', 'w'), indent=1)
 print(len(rules), 'rules')

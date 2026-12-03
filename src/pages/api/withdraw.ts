@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, userFrom, json, safe, sendEmail, adminEmail, esc, rebuildSite } from '../../lib/server';
+import { supabaseAdmin, userFrom, json, safe, sendEmail, adminEmail, esc, rebuildSite, siteFrom } from '../../lib/server';
+import { emails } from '../../lib/emails';
 
 export const prerender = false;
 
@@ -9,7 +10,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
   if (!user) return json({ ok: false, error: 'Please log in.' }, 401);
   const { listing_id } = await request.json();
   const db = supabaseAdmin();
-  const { data: l } = await db.from('listings').select('id, territory_id, business_name, user_id, status')
+  const { data: l } = await db.from('listings').select('id, territory_id, business_name, contact_name, email, user_id, status, territories(name)')
     .eq('id', listing_id).maybeSingle();
   if (!l || l.user_id !== user.id || l.status !== 'live') return json({ ok: false, error: 'Listing not found.' }, 404);
   const now = new Date().toISOString();
@@ -18,6 +19,8 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const to = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (to.length) await sendEmail({ to, subject: `${l.business_name} took down ${l.territory_id}`,
     html: `<p><b>${esc(l.business_name)}</b> took their listing for <b>${esc(l.territory_id)}</b> down from their dashboard. The area is open again.</p>` });
+  const area = (l.territories as unknown as { name: string } | null)?.name ?? l.territory_id;
+  await sendEmail({ to: l.email, ...emails.withdrawn({ site: siteFrom(request), name: l.contact_name, area }) });
   await rebuildSite(`${l.business_name} withdrew ${l.territory_id}`);
   return json({ ok: true });
 });
