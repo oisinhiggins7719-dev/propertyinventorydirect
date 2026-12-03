@@ -3,7 +3,7 @@
 // Full version for the profile; compact chips for the clerk band on town pages.
 import { MapPin, Plus, ExternalLink } from '@lucide/astro';
 import type { Listing } from '../lib/listings';
-import { SERVICES } from '../lib/services';
+import { SERVICES, SERVICE_INFO } from '../lib/services';
 interface Props { listing: Listing; compact?: boolean; profileUrl?: string }
 const { listing: l, compact = false, profileUrl } = Astro.props;
 const p = l.pricing ?? {};
@@ -26,21 +26,24 @@ const has = priced.length || addons.length || p.travel || l.price_from;
 ) : (
   <div class="pl" id="prices">
     {rows.length > 0 && (
-      <table class="pl-table">
-        <tbody>
-          {rows.map((r) => (
-            <>
-            <tr>
-              <th scope="row">{r.name}{r.note && <span class="pl-note">{r.note}</span>}</th>
-              <td>{r.rate ? <>{sq(r)}{r.from && <span class="pl-from"> (min £{r.from})</span>}</> : r.from ? <><span class="pl-from">from</span> £{r.from}</> : <span class="pl-ask">Price on request</span>}</td>
-            </tr>
-            {r.type === 'bedrooms' && r.beds && Object.keys(r.beds).length > 0 && (
-              <tr class="pl-beds-row"><td colspan="2"><div class="pl-beds">{Object.entries(r.beds).map(([b, v]) => <span><small>{b === 'Studio' ? 'Studio' : `${b} bed`}</small>£{v}</span>)}</div></td></tr>
-            )}
-            </>
-          ))}
-        </tbody>
-      </table>
+      <div class="pl-list">
+        {rows.map((r) => (
+          <details class="pl-row">
+            <summary>
+              <span class="pl-name">{r.name}</span>
+              <span class="pl-price">{r.rate ? <>{sq(r)}{r.from && <span class="pl-from"> (min £{r.from})</span>}</> : r.from ? <><span class="pl-from">from</span> £{r.from}</> : <span class="pl-ask">Price on request</span>}</span>
+              <svg class="pl-chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="pl-detail">
+              {SERVICE_INFO[r.name] && <p class="pl-what">{SERVICE_INFO[r.name]}</p>}
+              {r.type === 'bedrooms' && r.beds && Object.keys(r.beds).length > 0 && (
+                <div class="pl-beds">{Object.entries(r.beds).sort(([a], [b]) => (a === 'Studio' ? -1 : b === 'Studio' ? 1 : a.localeCompare(b))).map(([b, v]) => <span><small>{b === 'Studio' ? 'Studio' : `${b} bed`}</small>£{v}</span>)}</div>
+              )}
+              {r.note && <p class="pl-note">{r.note}</p>}
+            </div>
+          </details>
+        ))}
+      </div>
     )}
     {addons.length > 0 && (
       <div class="pl-block">
@@ -66,6 +69,19 @@ const has = priced.length || addons.length || p.travel || l.price_from;
   .pl-table td { text-align: right; white-space: nowrap; font-weight: 800; font-size: 18px; color: var(--navy); }
   .pl-from { font-size: 13px; font-weight: 600; color: var(--muted); }
   .pl-ask { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .pl-list { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .pl-row + .pl-row { border-top: 1px solid var(--line); }
+  .pl-row > summary { display: grid; grid-template-columns: 1fr auto 28px; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
+  .pl-row > summary::-webkit-details-marker { display: none; }
+  .pl-row > summary:hover { background: #f7fafd; }
+  .pl-name { font-weight: 600; color: var(--navy); }
+  .pl-price { text-align: right; white-space: nowrap; font-weight: 800; font-size: 18px; color: var(--navy); }
+  .pl-chev { justify-self: center; color: var(--tag-blue); background: #eaf2fb; border-radius: 50%; padding: 4px; box-sizing: content-box; transition: transform .2s; }
+  .pl-row[open] .pl-chev { transform: rotate(180deg); }
+  .pl-detail { padding: 0 16px 14px; display: grid; gap: 10px; }
+  .pl-detail p { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .pl-chev { transition: none; } }
+  .pl-what { display: block; font-weight: 400; font-size: 14px; line-height: 1.45; color: var(--muted); margin-top: 3px; max-width: 60ch; }
   .pl-note { display: block; font-weight: 400; font-size: 14px; color: var(--muted); margin-top: 2px; }
   .pl-beds-row td { border-top: 0 !important; padding-top: 0 !important; text-align: left !important; }
   .pl-beds { display: flex; flex-wrap: wrap; gap: 6px; }

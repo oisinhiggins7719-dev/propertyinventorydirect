@@ -53,7 +53,8 @@ export const POST: APIRoute = safe(async ({ request }) => {
 
   // Evidence files clerks publish themselves: insurance certificate and accreditation certificate.
   if (body.action === 'evidence_start') {
-    const kind = body.kind === 'accreditation' ? 'accreditation' : 'insurance';
+    const kind = ['accreditation', 'terms'].includes(body.kind) ? body.kind : 'insurance';
+    if (kind === 'terms' && !String(body.type ?? '').includes('pdf')) return json({ ok: false, error: 'Your terms need to be a PDF.' }, 400);
     if (Number(body.size) > MAX_BYTES) return json({ ok: false, error: 'Files must be under 20 MB.' }, 400);
     const ext = String(body.type ?? '').includes('pdf') ? 'pdf' : String(body.type ?? '').split('/')[1]?.replace('jpeg', 'jpg') || 'pdf';
     const path = `${user.id}/${kind}-${Date.now()}.${ext}`;
@@ -62,11 +63,12 @@ export const POST: APIRoute = safe(async ({ request }) => {
     return json({ ok: true, path, token: data.token });
   }
   if (body.action === 'evidence_set') {
-    const kind = body.kind === 'accreditation' ? 'accreditation' : 'insurance';
+    const kind = ['accreditation', 'terms'].includes(body.kind) ? body.kind : 'insurance';
     const path = String(body.path ?? '');
     if (path && !path.startsWith(`${user.id}/${kind}-`)) return json({ ok: false, error: 'Not your file.' }, 403);
     const url = path ? db.storage.from('samples').getPublicUrl(path).data.publicUrl : null;
-    const patch: Record<string, unknown> = !path ? {} : kind === 'insurance' ? { insurance_url: url } : { accreditation_url: url };
+    const col = kind === 'insurance' ? 'insurance_url' : kind === 'terms' ? 'terms_url' : 'accreditation_url';
+    const patch: Record<string, unknown> = path ? { [col]: url } : body.clear ? { [col]: null } : {};
     if (kind === 'insurance' && body.expiry !== undefined) patch.insurance_expiry = /^\d{4}-\d{2}-\d{2}$/.test(String(body.expiry)) ? body.expiry : null;
     await db.from('listings').update(patch).eq('user_id', user.id).eq('status', 'live');
     await rebuildSite(`${kind} evidence updated by ${user.email}`);

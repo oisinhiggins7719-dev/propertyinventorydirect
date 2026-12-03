@@ -79,6 +79,7 @@ export const LABELS: Record<string, string> = {
   addons: 'Add-ons',
   next_day: 'Next-day booking',
   notes: 'Additional details',
+  estimate: 'Estimated price',
   pricing: 'Pricing',
 };
 

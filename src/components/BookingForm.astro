@@ -6,7 +6,7 @@ import {
   CUSTOMER_TYPES, COMPANY_TYPES, ACCESS, BEDROOMS, FURNISHING, FURNISHING_HELP, TENANCY_TYPES, SIGNED, SIGNED_HELP,
   READY_HELP, CHECKOUT_HELP, INTERIM_HELP, PRICING, PREMISES_TYPES, LEASE_STAGES, FLOOR_AREA_HELP, SERVICE_FIELDS, COMPLIANCE_LABEL, COMPLIANCE_HELP, COMPLIANCE_FOR,
 } from '../lib/booking';
-import { SERVICES } from '../lib/services';
+import { SERVICES, SERVICE_INFO } from '../lib/services';
 interface Props { listing: Listing; profileUrl: string; page: string }
 const { listing: l, profileUrl, page } = Astro.props;
 const services = SERVICES.filter((s) => (l.services ?? []).includes(s));
@@ -18,7 +18,7 @@ const compliancePrice = l.pricing?.compliance || '';
 const nextDay = l.pricing?.next_day ?? null;
 ---
 <dialog class="bk" id={id} aria-labelledby={`${id}-h`}>
-  <form class="bk-form" novalidate data-booking>
+  <form class="bk-form" novalidate data-booking data-pricing={JSON.stringify({ services: l.pricing?.services ?? {}, addons, compliance: compliancePrice, next_day: nextDay, travel: l.pricing?.travel ?? "", name: l.business_name })}>
     <header class="bk-head">
       <div>
         <p class="bk-kicker">Booking request</p>
@@ -56,7 +56,7 @@ const nextDay = l.pricing?.next_day ?? null;
 
     <section class="bk-step" data-step="2" hidden>
       <fieldset><legend>Which service do you need?</legend>
-        <div class="bk-services">{offered.map((s) => <label class="bk-tile"><input type="radio" name="service" value={s} required /><span>{s}</span></label>)}</div>
+        <div class="bk-services">{offered.map((s) => <label class="bk-tile"><input type="radio" name="service" value={s} required /><span>{s}{SERVICE_INFO[s] && <small>{SERVICE_INFO[s]}</small>}</span></label>)}</div>
       </fieldset>
 
       <div class="bk-grid">
@@ -113,6 +113,8 @@ const nextDay = l.pricing?.next_day ?? null;
 
     <section class="bk-step" data-step="3" hidden>
       <label>Additional details or requests (optional)<textarea name="notes" rows="3" data-optional></textarea><small>Include anything about outbuildings, unusual utility access, garages and so on.</small></label>
+      <div class="bk-quote" data-quote aria-live="polite"></div>
+      <input type="hidden" name="estimate" data-estimate />
       <fieldset><legend>Pricing confirmation</legend>
         {PRICING.map((p) => <label class="bk-choice"><input type="radio" name="pricing" value={p} required /> {p}</label>)}
         <small>By sending this request you accept {l.business_name}'s listed pricing, unless you ask for a bespoke quote. <a href={`${profileUrl}#prices`} target="_blank">Check their prices</a> (opens in a new tab).</small>
@@ -161,10 +163,17 @@ const nextDay = l.pricing?.next_day ?? null;
   .bk-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   .bk-tile { position: relative; cursor: pointer; }
   .bk-tile input { position: absolute; opacity: 0; }
-  .bk-tile span { display: block; padding: 14px; border: 2px solid var(--line); border-radius: 14px; font-weight: 700; color: var(--navy); background: #fff; }
+  .bk-tile span small { display: block; margin-top: 4px; font-weight: 400; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .bk-tile span { height: 100%; box-sizing: border-box; display: block; padding: 14px; border: 2px solid var(--line); border-radius: 14px; font-weight: 700; color: var(--navy); background: #fff; }
   .bk-tile input:checked + span { border-color: var(--tag-blue); background: #f0f6fd; box-shadow: 0 0 0 3px rgba(45, 125, 210, .15); }
   .bk-tile input:focus-visible + span { outline: 3px solid var(--tag-blue); }
   .bk-terms { font-weight: 600 !important; }
+  .bk-quote { background: #f3f7fb; border: 1px solid #d8e4f0; border-radius: 14px; padding: 14px 16px; }
+  .bk-quote :global(h4) { margin: 0 0 8px; color: var(--navy); font-size: 16px; }
+  .bk-quote :global(ul) { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .bk-quote :global(li), .bk-quote :global(.bk-q-total) { display: flex; justify-content: space-between; gap: 12px; }
+  .bk-quote :global(.bk-q-total) { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid #d8e4f0; font-weight: 800; font-size: 18px; color: var(--navy); }
+  .bk-quote :global(.bk-q-note) { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
   .bk-more summary { cursor: pointer; font-size: 14px; color: var(--tag-blue); font-weight: 600; }
   .bk-urgent { background: #fff4e0; border: 1px solid #f6d49a; border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
   .bk-urgent p { margin: 0; font-size: 14px; }
@@ -220,8 +229,48 @@ const nextDay = l.pricing?.next_day ?? null;
         input.disabled = !!input.closest('[data-hide]');
       }
     };
+    // Price estimate from the clerk's own price list, shown on the last step.
+    const P = JSON.parse(form.dataset.pricing || '{}');
+    const money = (t: unknown) => { const m = String(t ?? '').match(/£\s*(\d+(?:\.\d+)?)/) ?? String(t ?? '').match(/(\d+(?:\.\d+)?)/); return m ? Number(m[1]) : null; };
+    const fval = (n: string) => (form.querySelector<HTMLInputElement>(`[name=${n}]:checked`) ?? form.querySelector<HTMLInputElement>(`[name=${n}]:not([type=radio]):not([type=checkbox])`))?.value ?? '';
+    const quote = () => {
+      const box = form.querySelector<HTMLElement>('[data-quote]')!;
+      const service = fval('service');
+      const sp = P.services?.[service];
+      const lines: [string, number | null][] = [];
+      let base: number | null = null;
+      if (sp?.type === 'bedrooms') base = sp.beds?.[fval('bedrooms')] ?? null;
+      else if (sp?.type === 'sqft' && sp.rate) { const a = Number(fval('floor_area')) || 0; base = Math.max(Math.round(sp.rate * a * 100) / 100, sp.from || 0) || null; }
+      else if (sp?.type !== 'request') base = sp?.from ?? null;
+      const label = service + (sp?.type === 'bedrooms' && fval('bedrooms') ? ` (${fval('bedrooms') === 'Studio' ? 'studio' : fval('bedrooms') + ' bed'})` : '') + (sp?.type === 'sqft' && fval('floor_area') ? ` (${fval('floor_area')} sq ft)` : '');
+      lines.push([label, base]);
+      const furn = fval('furnishing').toLowerCase();
+      for (const a of P.addons ?? []) {
+        const n = String(a.name).toLowerCase();
+        const auto = (furn.startsWith('part') && /part/.test(n) && /furnish/.test(n)) || (furn.startsWith('fully') && /fully|full/.test(n) && /furnish/.test(n));
+        const ticked = [...form.querySelectorAll<HTMLInputElement>('[name=addons]:checked')].some((x) => x.value.startsWith(a.name));
+        if ((auto || ticked) && !form.querySelector('[name=addons]')?.closest('[data-hide]') ) lines.push([a.name, money(a.price)]);
+        else if (auto) lines.push([a.name, money(a.price)]);
+      }
+      const comp = form.querySelector<HTMLInputElement>('[name=compliance]');
+      if (comp?.checked && !comp.disabled) lines.push(['Compliance checks', money(P.compliance)]);
+      const nd = form.querySelector<HTMLInputElement>('[name=next_day]');
+      if (nd?.checked && !nd.disabled) lines.push(['Next-day surcharge', P.next_day ?? null]);
+      const known = lines.every(([, v]) => v != null);
+      const total = lines.reduce((t, [, v]) => t + (v ?? 0), 0);
+      const fmt = (v: number) => `£${Number.isInteger(v) ? v : v.toFixed(2)}`;
+      const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+      box.innerHTML = `<h4>Your price</h4><ul>${lines.map(([n, v]) => `<li><span>${esc(n)}</span><b>${v != null ? fmt(v) : 'on request'}</b></li>`).join('')}</ul>
+        ${base == null ? `<p class="bk-q-note">${esc(P.name)} prices this on request, so they'll confirm the price when they reply.</p>`
+          : `<p class="bk-q-total"><span>${known ? 'Estimated total' : 'Estimated total, plus items on request'}</span><b>${fmt(total)}</b></p>`}
+        <p class="bk-q-note">Worked out from ${esc(P.name)}'s listed prices.${P.travel ? ` Travel: ${esc(String(P.travel).replace(/[.\s]+$/, ''))}.` : ''} The clerk confirms the final price when they accept.</p>`;
+      const est = form.querySelector<HTMLInputElement>('[data-estimate]')!;
+      est.value = base == null ? 'Price on request' : `${known ? '' : 'From '}${fmt(total)} (${lines.map(([n, v]) => `${n} ${v != null ? fmt(v) : 'on request'}`).join(', ')})`;
+    };
+    form.addEventListener('change', () => { if (at === steps.length - 1) quote(); });
     const go = (n: number) => {
       at = n;
+      if (n === steps.length - 1) quote();
       steps.forEach((s, i) => (s.hidden = i !== n));
       dots.forEach((d, i) => { d.classList.toggle('on', i === n); d.classList.toggle('done', i < n); });
       btnBack.hidden = n === 0; btnNext.hidden = n === steps.length - 1; btnSend.hidden = n !== steps.length - 1;
