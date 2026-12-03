@@ -2,6 +2,12 @@
 // Without Supabase settings the site still builds, with every area shown as available.
 import { slugify } from './data';
 
+export interface Pricing {
+  services?: Record<string, { from?: number | null; note?: string }>;
+  addons?: { name: string; price: string }[];
+  travel?: string;
+}
+
 export interface Listing {
   id: string;
   territory_id: string;
@@ -18,6 +24,7 @@ export interface Listing {
   bio: string | null;
   accreditation_body: string | null;
   logo_url: string | null;
+  pricing: Pricing | null;
 }
 
 export interface Review {
@@ -57,7 +64,7 @@ async function fetchRest<T>(path: string): Promise<T[]> {
 }
 
 const fetchListings = () => fetchRest<Listing>(
-  'listings?status=eq.live&select=id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,accreditation_body,logo_url');
+  'listings?status=eq.live&select=id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,accreditation_body,logo_url,pricing');
 // Approved reviews only; returns nothing until the reviews migration has been run.
 const fetchReviews = () => fetchRest<Review>('public_reviews?select=*&order=created_at.desc');
 

@@ -4,7 +4,7 @@ import { supabaseAdmin, userFrom, isAdmin, json, safe, rebuildSite } from '../..
 export const prerender = false;
 
 const LISTING_COLS =
-  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,starts_at,expires_at';
+  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,starts_at,expires_at';
 
 // Clerk dashboard data: their listings (linked by email on first login), enquiries and clicks.
 export const GET: APIRoute = safe(async ({ request }) => {
@@ -39,7 +39,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
 });
 
 const EDITABLE = ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from',
-  'turnaround_hours', 'services', 'bio', 'report_software', 'logo_url'] as const;
+  'turnaround_hours', 'services', 'bio', 'report_software', 'logo_url', 'pricing'] as const;
 
 // Save edits. The same details apply to every area the clerk holds.
 export const PATCH: APIRoute = safe(async ({ request }) => {
@@ -52,12 +52,17 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
     let v = body[k];
     if (k === 'price_from' || k === 'turnaround_hours') v = v === '' || v == null ? null : Math.max(0, Math.min(5000, Number(v) || 0));
     else if (k === 'services') v = Array.isArray(v) ? v.map(String).slice(0, 10) : [];
+    else if (k === 'pricing') v = cleanPricing(v);
     else v = typeof v === 'string' ? v.trim().slice(0, k === 'bio' ? 3000 : 300) || null : null;
     if ((k === 'website' || k === 'booking_url' || k === 'pricing_url' || k === 'logo_url') && v && !/^https:\/\//.test(String(v))) {
       return json({ ok: false, error: 'Links must start with https://' }, 400);
     }
     patch[k] = v;
   }
+  // The headline "from" price follows the cheapest service price, when any are given.
+  const froms = Object.values((patch.pricing as { services?: Record<string, { from?: number | null }> } | undefined)?.services ?? {})
+    .map((s) => s.from).filter((n): n is number => typeof n === 'number' && n > 0);
+  if (froms.length) patch.price_from = Math.min(...froms);
   if (!patch.business_name && 'business_name' in patch) return json({ ok: false, error: 'Business name is required.' }, 400);
   if (!patch.phone && 'phone' in patch) return json({ ok: false, error: 'Phone is required.' }, 400);
   const { error } = await supabaseAdmin().from('listings').update(patch).eq('user_id', user.id);
@@ -65,3 +70,21 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
   await rebuildSite(`listing edited by ${user.email}`);
   return json({ ok: true });
 });
+
+const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+/** Keep only the shape the site displays: per-service prices, up to 12 add-ons and a travel note. */
+function cleanPricing(v: any) {
+  const out: { services: Record<string, { from: number | null; note: string }>; addons: { name: string; price: string }[]; travel: string } =
+    { services: {}, addons: [], travel: txt(v?.travel, 300) };
+  for (const [name, s] of Object.entries(v?.services ?? {}).slice(0, 10)) {
+    const from = Number((s as any)?.from);
+    const note = txt((s as any)?.note, 120);
+    if ((from > 0 && from < 5000) || note) out.services[txt(name, 60)] = { from: from > 0 && from < 5000 ? Math.round(from) : null, note };
+  }
+  for (const a of (Array.isArray(v?.addons) ? v.addons : []).slice(0, 12)) {
+    const name = txt(a?.name, 80);
+    if (name) out.addons.push({ name, price: txt(a?.price, 40) });
+  }
+  return out;
+}

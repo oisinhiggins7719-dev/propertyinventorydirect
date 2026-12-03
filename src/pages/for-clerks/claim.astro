@@ -3,8 +3,8 @@ import Base from '../../layouts/Base.astro';
 import { loadData } from '../../lib/data';
 const territories = [...loadData().territories].sort((a, b) => a.name.localeCompare(b.name));
 const bodies = ['AIIC', 'TDS Academy', 'Propertymark (ARLA)', 'Other'];
-import { SERVICES } from '../../lib/services';
-const services = SERVICES;
+import { SERVICE_LIST } from '../../lib/services';
+const services = SERVICE_LIST;
 ---
 <Base title="Claim Your Area | Property Inventory Direct"
   description="Apply to become the listed inventory clerk for your area. First 12 months free.">
@@ -43,7 +43,7 @@ const services = SERVICES;
         <label>Website (optional)<input type="url" name="website" placeholder="https://" /></label>
         <label>Services you offer</label>
         <div style="display:grid;gap:4px">
-          {services.map((s) => <label style="font-weight:400"><input type="checkbox" name="services" value={s} checked style="width:auto" /> {s}</label>)}
+          {services.map((s) => <label style="font-weight:400"><input type="checkbox" name="services" value={s.name} checked style="width:auto" /> {s.name} <span class="muted">({s.note})</span></label>)}
         </div>
         <label>About you (optional: experience, areas you know, report software)<textarea name="bio" rows="4"></textarea></label>
 

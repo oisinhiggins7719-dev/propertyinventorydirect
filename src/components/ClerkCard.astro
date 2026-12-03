@@ -3,6 +3,7 @@
 import { Phone, Mail, Globe, CalendarCheck, BadgeCheck, PoundSterling } from '@lucide/astro';
 import { telHref, type Listing, type Clerk } from '../lib/listings';
 import Stars from './Stars.astro';
+import PriceList from './PriceList.astro';
 interface Props { listing: Listing; clerk: Clerk; place: string; areaName: string }
 const { listing: l, clerk, place, areaName } = Astro.props;
 ---
@@ -17,8 +18,8 @@ const { listing: l, clerk, place, areaName } = Astro.props;
         <p class="clerk-meta">
           Covers {areaName}
           {l.accreditation_body && <span><BadgeCheck size={16} /> {l.accreditation_body}</span>}
-          {l.price_from && <span><PoundSterling size={16} /> Inventories from £{l.price_from}</span>}
         </p>
+        <PriceList listing={l} compact profileUrl={clerk.url} />
         <div class="clerk-actions">
           <a class="btn" href={telHref(l.phone)} data-click="phone"><Phone size={18} /> {l.phone}</a>
           <a class="btn ghost" href={`mailto:${l.email}`} data-click="email"><Mail size={18} /> Email</a>

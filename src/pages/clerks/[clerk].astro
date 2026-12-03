@@ -5,6 +5,7 @@ import { Phone, Mail, Globe, CalendarCheck, BadgeCheck, PoundSterling, MapPin, C
 import { loadData } from '../../lib/data';
 import { getListings, telHref, type Clerk } from '../../lib/listings';
 import Stars from '../../components/Stars.astro';
+import PriceList from '../../components/PriceList.astro';
 
 export async function getStaticPaths() {
   const { clerks } = await getListings();
@@ -48,10 +49,14 @@ const areas = c.listings.map((x) => territories.find((t) => t.id === x.territory
       {l.bio && <><h2>About {c.name}</h2><p style="text-align:center">{l.bio}</p></>}
       <div class="grid three" style="margin:24px 0">
         <div class="card"><div class="icon"><ClipboardList size={26} /></div><h3>Services</h3><p>{l.services.join(' · ')}</p></div>
-        <div class="card"><div class="icon"><PoundSterling size={26} /></div><h3>Prices</h3><p>{l.price_from ? `Inventories from £${l.price_from}. ` : ''}{l.pricing_url ? <a href={l.pricing_url} rel="nofollow noopener" target="_blank">See full prices</a> : 'Ask for a quote.'}</p></div>
+        <div class="card"><div class="icon"><PoundSterling size={26} /></div><h3>Prices</h3><p>{l.price_from ? <>From £{l.price_from}. <a href="#prices">See the price list</a></> : 'Ask for a quote.'}</p></div>
         <div class="card"><div class="icon"><BadgeCheck size={26} /></div><h3>Checked by us</h3><p>Sample report reviewed{l.accreditation_body ? `; ${l.accreditation_body}` : ''}.</p></div>
       </div>
-      <h2 id="reviews">Reviews</h2>
+      <h2>Prices</h2>
+      <PriceList listing={l} />
+      {!l.pricing?.services && !l.price_from && <p class="muted" style="text-align:center">Ask {c.name} for a quote.</p>}
+
+      <h2 id="reviews" style="margin-top:40px">Reviews</h2>
       {r.count
         ? <p style="text-align:center"><Stars avg={r.avg} count={r.count} size={24} /></p>
         : <p style="text-align:center" class="muted">No reviews yet. Used {c.name}? Be the first to say how it went.</p>}

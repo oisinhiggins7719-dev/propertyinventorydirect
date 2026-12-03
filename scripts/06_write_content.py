@@ -475,7 +475,7 @@ class Page:
         titles = [
             self.h("Inventory and check-in", "Check-in and inventory", "The inventory", "Inventory at the start", "Inventory in {N}", "{N} check-ins"),
             self.h("Check-out", "Check-out report", "End-of-tenancy check-out", "The check-out", "{N} check-outs", "Leaving {N} lets"),
-            self.h("Mid-term inspection", "Interim inspection", "Mid-tenancy visit", "Periodic inspection", "Inspections in {N}"),
+            self.h("Interim inspection", "Interim (mid-term) inspection", "Mid-tenancy visit", "Periodic inspection", "Inspections in {N}"),
         ]
         return [{"h": titles[0], "p": check}, {"h": titles[1], "p": out}, {"h": titles[2], "p": mid}]
 

@@ -53,7 +53,7 @@ const schema = {
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › <a href={`/property-inventory/${p.countySlug}/`}>{p.county}</a> › {p.name}</div>
       <h1>{written?.h1 ?? `Property inventory clerk in ${p.name}`}</h1>
-      <p>{written?.lead ?? `Inventories, check-ins, check-outs and mid-term inspections across ${typeLine}.`}</p>
+      <p>{written?.lead ?? `Inventory reports, check-ins, interim inspections and check-out reports across ${typeLine}.`}</p>
     </div>
   </div>
 
@@ -143,7 +143,7 @@ const schema = {
             <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
             <label>Property postcode<input name="postcode" required autocomplete="postal-code" /></label>
             <label>Type of visit
-              <select name="visit"><option>Inventory and check-in</option><option>Check-out</option><option>Mid-term inspection</option><option>Not sure yet</option></select>
+              <select name="visit"><option>Property inventory report</option><option selected>Check-in inventory</option><option>Interim inspection</option><option>Check-out report</option><option>Schedule of condition</option><option>Not sure yet</option></select>
             </label>
             <label>Bedrooms<select name="beds"><option>Studio</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></label>
             <label>Your email<input type="email" name="email" required autocomplete="email" /></label>

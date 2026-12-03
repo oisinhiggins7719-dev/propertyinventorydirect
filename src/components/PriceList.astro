@@ -1,0 +1,76 @@
+---
+// A clerk's prices: per-service "from" prices, add-ons and travel charges.
+// Full version for the profile; compact chips for the clerk band on town pages.
+import { MapPin, Plus, ExternalLink } from '@lucide/astro';
+import type { Listing } from '../lib/listings';
+import { SERVICES } from '../lib/services';
+interface Props { listing: Listing; compact?: boolean; profileUrl?: string }
+const { listing: l, compact = false, profileUrl } = Astro.props;
+const p = l.pricing ?? {};
+const order = (n: string) => { const i = SERVICES.indexOf(n); return i < 0 ? 99 : i; };
+const rows = (l.services ?? [])
+  .map((name) => ({ name, ...(p.services?.[name] ?? {}) }))
+  .sort((a, b) => order(a.name) - order(b.name));
+const priced = rows.filter((r) => r.from);
+const addons = p.addons ?? [];
+const has = priced.length || addons.length || p.travel || l.price_from;
+---
+{has && (compact ? (
+  <div class="pl-chips">
+    {priced.length
+      ? priced.slice(0, 3).map((r) => <span class="pl-chip">{r.name} <b>from £{r.from}</b></span>)
+      : l.price_from && <span class="pl-chip">Inventories <b>from £{l.price_from}</b></span>}
+    {profileUrl && (priced.length > 3 || addons.length || p.travel) && <a class="pl-more" href={`${profileUrl}#prices`}>Full prices{addons.length ? ' and add-ons' : ''}</a>}
+  </div>
+) : (
+  <div class="pl" id="prices">
+    {rows.length > 0 && (
+      <table class="pl-table">
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <th scope="row">{r.name}{r.note && <span class="pl-note">{r.note}</span>}</th>
+              <td>{r.from ? <><span class="pl-from">from</span> £{r.from}</> : <span class="pl-ask">Ask for a quote</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+    {addons.length > 0 && (
+      <div class="pl-block">
+        <h3>Add-ons</h3>
+        <ul class="pl-addons">{addons.map((a) => <li><Plus size={14} /> {a.name}{a.price && <b>{a.price}</b>}</li>)}</ul>
+      </div>
+    )}
+    {p.travel && (
+      <div class="pl-block">
+        <h3>Travel and extended area</h3>
+        <p class="pl-travel"><MapPin size={16} /> {p.travel}</p>
+      </div>
+    )}
+    {l.pricing_url && <p class="pl-link"><a href={l.pricing_url} rel="nofollow noopener" target="_blank">Full price list <ExternalLink size={14} /></a></p>}
+  </div>
+))}
+<style>
+  .pl { max-width: 680px; margin: 0 auto; text-align: left; }
+  .pl-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .pl-table th, .pl-table td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+  .pl-table tr:first-child th, .pl-table tr:first-child td { border-top: 0; }
+  .pl-table th { font-weight: 600; color: var(--navy); }
+  .pl-table td { text-align: right; white-space: nowrap; font-weight: 800; font-size: 18px; color: var(--navy); }
+  .pl-from { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .pl-ask { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .pl-note { display: block; font-weight: 400; font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .pl-block { margin-top: 18px; }
+  .pl-block h3 { font-size: 16px; margin: 0 0 8px; }
+  .pl-addons { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pl-addons li { display: inline-flex; align-items: center; gap: 6px; background: #f3f7fb; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+  .pl-addons b { color: var(--navy); }
+  .pl-travel { display: flex; gap: 8px; align-items: flex-start; margin: 0; background: #fff6e3; border-radius: 12px; padding: 10px 14px; }
+  .pl-travel :global(svg) { flex: none; margin-top: 3px; color: var(--tag-amber); }
+  .pl-link { margin: 14px 0 0; }
+  .pl-link a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+  .pl-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 14px; }
+  .pl-chip { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+  .pl-more { color: #fff; font-size: 14px; font-weight: 600; align-self: center; }
+</style>
