@@ -1,4 +1,4 @@
-import { loadData } from '../lib/data';
+import { loadData, placesLabel } from '../lib/data';
 import { getListings } from '../lib/listings';
 
 // One marker per clerk area. "clerk" is filled in once listings are live.
@@ -6,7 +6,7 @@ export async function GET() {
   const { territories } = loadData();
   const { byTerritory, clerkOf } = await getListings();
   const out = territories.map((t) => ({
-    n: t.name,
+    n: placesLabel(t),
     c: t.county,
     la: +t.lat.toFixed(4),
     lo: +t.long.toFixed(4),

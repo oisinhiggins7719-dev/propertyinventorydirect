@@ -15,6 +15,23 @@ from collections import defaultdict
 B = "data/build"
 pages = json.load(open(f"{B}/pages.json"))
 prof_all = json.load(open(f"{B}/page_profiles.json"))
+
+# What landlords read as "the area": city and town areas keep their real name ("York"); city districts and
+# rural zones are named after their two biggest places ("Putney and Roehampton"), never "Wandsworth West 1".
+import re as _re
+_by_t = {}
+for _p in pages: _by_t.setdefault(_p["territory"], []).append(_p)
+def _clean(n): return _re.sub(r"\s*\([^)]*\)$", "", n)
+PUBLIC_AREA = {}
+for _t, _ps in _by_t.items():
+    if _ps[0]["ttype"] == "city or town":
+        PUBLIC_AREA[_t] = _ps[0]["territoryName"]; continue
+    _names = []
+    for _q in sorted(_ps, key=lambda q: -(q["privateRented"] or 0)):
+        _n = _clean(_q["name"])
+        if _n not in _names: _names.append(_n)
+    PUBLIC_AREA[_t] = " and ".join(_names[:2]) if _names else _ps[0]["territoryName"]
+
 PROF = prof_all["pages"]
 NAT_AGE = prof_all["national"]["age"]
 
@@ -169,7 +186,7 @@ class Page:
         types = sorted([("semi-detached houses", f["semi"], "semi-detached house"), ("terraced houses", f["terraced"], "terraced house"),
                         ("flats", f["flats"], "flat"), ("detached houses", f["detached"], "detached house")], key=lambda x: -x[1])
         return {
-            "N": self.n, "NS": self.n + ("'" if self.n.endswith("s") else "'s"), "COUNTY": p["county"], "REGION": p["region"], "AREA": p["territoryName"], "COUNCIL": (p["council"] or "").split(",")[0],
+            "N": self.n, "NS": self.n + ("'" if self.n.endswith("s") else "'s"), "COUNTY": p["county"], "REGION": p["region"], "AREA": PUBLIC_AREA[p["territory"]], "COUNCIL": (p["council"] or "").split(",")[0],
             "HH": fmt(hh or 0), "PRSN": fmt(prs_n or p["privateRented"]), "PRS": pct(f["prs"]), "PRSF": frac(f["prs"]),
             "PRSVS": vs(f["prs"], NAT["private_rented"]), "SOC": pct(f["social"]), "OUT": pct(f["outright"]), "MORT": pct(self.c.get("owned_mortgage_pct", 0)),
             "STU": pct(f["students"]), "STUVS": vs(max(f["students"], .1), NAT["students"]),
@@ -535,9 +552,9 @@ PAGE = {p["key"]: p for p in pages}
 def tag_for(k, group):
     """A short label that tells same-named pages apart: territory if those differ, else postcode districts, else county."""
     p = PAGE[k]
-    terrs = {PAGE[g]["territoryName"] for g in group}
+    terrs = {PUBLIC_AREA[PAGE[g]["territory"]] for g in group}
     if len(terrs) == len(group):
-        return p["territoryName"]
+        return PUBLIC_AREA[p["territory"]]
     if p["districts"]:
         return " ".join(p["districts"][:2])
     return p["county"]

@@ -258,3 +258,18 @@ export function countiesByRegion() {
   for (const c of loadData().counties) groups.set(c.region, [...(groups.get(c.region) ?? []), c]);
   return REGION_ORDER.filter((r) => groups.has(r)).map((r) => ({ region: r === 'Yorkshire and The Humber' ? 'Yorkshire' : r, counties: groups.get(r)! }));
 }
+
+/**
+ * How landlords see a clerk area: by the places in it, never by its internal name
+ * ("Putney, Roehampton and West Hill", not "Wandsworth West 1"). `first` leads if given;
+ * the rest are the biggest rental markets. Postcode tags like "(SW15)" are dropped for prose.
+ */
+export function placesLabel(t: Territory, first?: Place, max = 3): string {
+  const clean = (n: string) => n.replace(/\s*\([^)]*\)$/, '');
+  const rest = t.places.filter((p) => p.code !== first?.code).sort((a, b) => b.privateRented - a.privateRented);
+  const names = [...new Set([...(first ? [first] : []), ...rest].map((p) => clean(p.name)))];
+  if (!names.length) return t.name;
+  const shown = names.slice(0, max);
+  const more = names.length > max;
+  return shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(', ')}${more ? ', ' : ' and '}${shown.at(-1)}${more ? ' and nearby' : ''}`;
+}

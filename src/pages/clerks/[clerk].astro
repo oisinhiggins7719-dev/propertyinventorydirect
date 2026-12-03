@@ -48,7 +48,7 @@ const samples = l.samples ?? [];
 // "Property Inventory Clerk in York | Ebor Property Co | Property Inventory Direct": the base town if it's one of
 // their pages, otherwise the biggest rental town they cover.
 const biggest = [...places].sort((a, b) => b.privateRented - a.privateRented)[0]?.name;
-const town = sa?.place && places.some((p) => p.name === sa.place) ? sa.place : (biggest ?? areas[0]?.name ?? '');
+const town = sa?.place && places.some((p) => p.name === sa.place) ? sa.place : (biggest ?? places[0]?.name ?? '');
 const pageTitle = `Property Inventory Clerk in ${town} | ${c.name} | Property Inventory Direct`;
 const insured = l.insurance_expiry && Date.parse(l.insurance_expiry) > Date.now();
 const schema = {
@@ -64,7 +64,7 @@ const schema = {
 };
 ---
 <Base schema={schema} title={pageTitle}
-  description={l.bio && l.bio.length > 80 ? (l.bio.length > 155 ? `${l.bio.slice(0, 152).replace(/\s+\S*$/, '')}…` : l.bio) : `${c.name}: independent inventory clerk${sa ? ` based in ${sa.place || sa.postcode}` : ''} covering ${areas.map((a) => a!.name).slice(0, 4).join(', ')}. ${r.count ? `Rated ${r.avg}/5 from ${r.count} reviews. ` : ''}Book direct.`}>
+  description={l.bio && l.bio.length > 80 ? (l.bio.length > 155 ? `${l.bio.slice(0, 152).replace(/\s+\S*$/, '')}…` : l.bio) : `${c.name}: independent inventory clerk${sa ? ` based in ${sa.place || sa.postcode}` : ''} covering ${places.slice(0, 4).map((p) => p.name.replace(/\s*\([^)]*\)$/, '')).join(', ')}. ${r.count ? `Rated ${r.avg}/5 from ${r.count} reviews. ` : ''}Book direct.`}>
   <div class="pf-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › {c.name}</div>
@@ -79,7 +79,7 @@ const schema = {
           </div>
           <p class="pf-sub">
             <b>Independent property inventory clerk.</b>
-            {sa ? <> Based in {sa.place || sa.postcode}, covering surrounding areas within a <b>{sa.miles} mile</b> radius.</> : <> Covering {areas.map((a) => a!.name).join(', ')}.</>}
+            {sa ? <> Based in {sa.place || sa.postcode}, covering surrounding areas within a <b>{sa.miles} mile</b> radius.</> : <> Covering {places.slice(0, 6).map((p) => p.name.replace(/\s*\([^)]*\)$/, '')).join(', ')}{places.length > 6 && ' and nearby'}.</>}
           </p>
           {servicesLine && <p class="pf-services">{servicesLine}</p>}
         </div>
