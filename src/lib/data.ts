@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'csv-parse/sync';
+import { renewalPrice } from './pricing';
 
 const DIR = path.resolve(process.cwd(), 'data/build');
 
@@ -29,6 +30,8 @@ export interface Territory {
   lat: number;
   long: number;
   places: Place[];
+  /** Yearly price after the free 12 months, in pounds. */
+  price: number;
 }
 
 export interface Place {
@@ -91,6 +94,7 @@ export function loadData() {
       lat: num(r.lat),
       long: num(r.long),
       places: [],
+      price: renewalPrice(num(r.private_rented)),
     });
   }
 

@@ -9,7 +9,7 @@ const DAY = 864e5;
 type L = {
   id: string; user_id: string | null; email: string; contact_name: string; business_name: string; territory_id: string;
   starts_at: string; expires_at: string; keep_requested_at: string | null; insurance_expiry: string | null;
-  application_id: string | null; logo_url: string | null; bio: string | null; booking_url: string | null; territories: { name: string } | null;
+  application_id: string | null; logo_url: string | null; bio: string | null; booking_url: string | null; territories: { name: string; renewal_price: number | null } | null;
 };
 
 // Runs once a day (Vercel cron). Sends the clerk lifecycle emails and ends listings whose free year is over.
@@ -37,7 +37,7 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
     .eq('status', 'pending').lt('held_until', new Date().toISOString());
 
   const { data } = await db.from('listings')
-    .select('id,application_id,user_id,email,contact_name,business_name,territory_id,starts_at,expires_at,keep_requested_at,insurance_expiry,logo_url,bio,booking_url,territories(name)')
+    .select('id,application_id,user_id,email,contact_name,business_name,territory_id,starts_at,expires_at,keep_requested_at,insurance_expiry,logo_url,bio,booking_url,territories(name,renewal_price)')
     .eq('status', 'live');
   const live = (data ?? []) as unknown as L[];
   const { data: logRows } = await db.from('email_log').select('listing_id,kind').in('listing_id', live.map((l) => l.id).concat(['00000000-0000-0000-0000-000000000000']));
@@ -101,8 +101,8 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
       const myIds = new Set(ls.map((l) => l.id));
       await send('year_review', due30, emails.yearReview({
         site, name: first.contact_name, expires: dateLong(Math.min(...due30.map((l) => Date.parse(l.expires_at)))),
-        areas: due30.map((l) => ({ name: areaName(l), enquiries: enq.get(l.id) ?? 0, clicks: clk.get(l.id) ?? 0 })),
-        reviews: (revRows ?? []).filter((r) => myIds.has(r.listing_id)).length, price: env('RENEWAL_PRICE') || undefined,
+        areas: due30.map((l) => ({ name: areaName(l), enquiries: enq.get(l.id) ?? 0, clicks: clk.get(l.id) ?? 0, price: l.territories?.renewal_price ?? null })),
+        reviews: (revRows ?? []).filter((r) => myIds.has(r.listing_id)).length,
       }));
     }
     // A week before the end.

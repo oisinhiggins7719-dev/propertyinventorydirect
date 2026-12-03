@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { loadData } from '../lib/data';
 const areaNames = Object.fromEntries(loadData().territories.map((t) => [t.id, t.name]));
+const areaPrices = Object.fromEntries(loadData().territories.map((t) => [t.id, t.price]));
 import { SERVICES } from '../lib/services';
 const services = SERVICES;
 ---
@@ -11,6 +12,7 @@ const services = SERVICES;
       <h1>Your dashboard</h1>
       <p data-who>Loading…</p>
       <script type="application/json" id="area-names" set:html={JSON.stringify(areaNames)} />
+      <script type="application/json" id="area-prices" set:html={JSON.stringify(areaPrices)} />
     </div>
   </div>
   <section>
@@ -181,8 +183,9 @@ const services = SERVICES;
 
     const names = JSON.parse(document.getElementById('area-names')?.textContent || '{}');
     const areasList = $('[data-areas-list]');
+    const prices = JSON.parse(document.getElementById('area-prices')?.textContent || '{}');
     areasList.innerHTML = ls.map((x: any) => `<div class="enq" data-lid="${escapeHtml(x.id)}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <span><b>${escapeHtml(names[x.territory_id] ?? x.territory_id)}</b> · free until ${new Date(x.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}${x.keep_requested_at ? ' · <b>you\'ve asked to keep it</b>' : ''}</span>
+      <span><b>${escapeHtml(names[x.territory_id] ?? x.territory_id)}</b> · free until ${new Date(x.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}${prices[x.territory_id] ? `, then £${prices[x.territory_id]} a year if you stay` : ''}${x.keep_requested_at ? ' · <b>you\'ve asked to keep it</b>' : ''}</span>
       <button class="btn small ghost-dark" type="button" data-withdraw>Take this area down</button></div>`).join('');
     const ending = ls.some((x: any) => !x.keep_requested_at && Date.parse(x.expires_at) - Date.now() < 45 * 864e5);
     if (ending) {

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { loadData, fmt } from '../lib/data';
 import { getListings } from '../lib/listings';
 import { MapPin, BadgeCheck, Users } from '@lucide/astro';
+import { PRICE_TIERS } from '../lib/pricing';
 const { territories } = loadData();
 const { byTerritory } = await getListings();
 const available = territories.filter((t) => !byTerritory.has(t.id)).length;
@@ -30,6 +31,10 @@ const available = territories.filter((t) => !byTerritory.has(t.id)).length;
     <div class="wrap">
       <h2>12 months free. No card, no contract.</h2>
       <p class="lead">Claim your area and it's yours for 12 months. We don't take card or bank details, and you can take your listing down from your dashboard whenever you like. Near the end of the year we'll show you the enquiries and clicks it brought in, and you decide whether it's worth carrying on.</p>
+      <div class="grid three price-tiers">
+        {PRICE_TIERS.map((p) => <div class="card"><h3>{p.label}</h3><p class="big-price">£{p.price}<span> a year</span></p><p class="muted">{p.range}</p></div>)}
+      </div>
+      <p class="muted" style="text-align:center">Only after your free 12 months, and only if you choose to stay. No commission, ever.</p>
     </div>
   </section>
   <section class="alt">
@@ -49,7 +54,7 @@ const available = territories.filter((t) => !byTerritory.has(t.id)).length;
       <h2>All areas</h2>
       <p class="lead">{fmt(available)} of {fmt(territories.length)} areas still available.</p>
       <ul class="place-list">
-        {[...territories].sort((a, b) => a.name.localeCompare(b.name)).map((t) => <li><a href={`/claim/${t.id}/`}>{t.name}</a> {byTerritory.has(t.id) ? <span class="tag teal">Taken</span> : <span class="muted">{fmt(t.privateRented)}</span>}</li>)}
+        {[...territories].sort((a, b) => a.name.localeCompare(b.name)).map((t) => <li><a href={`/claim/${t.id}/`}>{t.name}</a> {byTerritory.has(t.id) ? <span class="tag teal">Taken</span> : <span class="muted">{fmt(t.privateRented)} · £{t.price}</span>}</li>)}
       </ul>
     </div>
   </section>

@@ -135,7 +135,7 @@ export const emails = {
     }),
   }),
 
-  yearReview: (o: { site: string; name: string; areas: { name: string; enquiries: number; clicks: number }[]; reviews: number; expires: string; price?: string }) => {
+  yearReview: (o: { site: string; name: string; areas: { name: string; enquiries: number; clicks: number; price: number | null }[]; reviews: number; expires: string }) => {
     const tot = o.areas.reduce((a, x) => ({ e: a.e + x.enquiries, c: a.c + x.clicks }), { e: 0, c: 0 });
     return {
       subject: `Your 12 months: ${tot.e} enquir${tot.e === 1 ? 'y' : 'ies'} and ${tot.c} profile clicks`,
@@ -144,11 +144,11 @@ export const emails = {
         body: p(`Hi ${esc(o.name)},`) +
           p(`Your free 12 months end on <b>${o.expires}</b>. Here's what your listing brought in so far:`) +
           `<table role="presentation" cellpadding="8" style="border-collapse:collapse;margin:0 0 14px;font-size:15px;width:100%">
-            <tr style="background:#f3f7fb"><th align="left">Area</th><th align="right">Enquiries</th><th align="right">Calls, emails and clicks</th></tr>
-            ${o.areas.map((a) => `<tr><td style="border-top:1px solid #e6ebf1">${esc(a.name)}</td><td align="right" style="border-top:1px solid #e6ebf1">${a.enquiries}</td><td align="right" style="border-top:1px solid #e6ebf1">${a.clicks}</td></tr>`).join('')}
+            <tr style="background:#f3f7fb"><th align="left">Area</th><th align="right">Enquiries</th><th align="right">Calls, emails and clicks</th><th align="right">To keep it</th></tr>
+            ${o.areas.map((a) => `<tr><td style="border-top:1px solid #e6ebf1">${esc(a.name)}</td><td align="right" style="border-top:1px solid #e6ebf1">${a.enquiries}</td><td align="right" style="border-top:1px solid #e6ebf1">${a.clicks}</td><td align="right" style="border-top:1px solid #e6ebf1">${a.price ? `£${a.price} a year` : 'ask us'}</td></tr>`).join('')}
           </table>` +
           (o.reviews ? p(`You also picked up ${o.reviews} review${o.reviews === 1 ? '' : 's'}.`) : '') +
-          p(`If it's been worth it, you can keep your area${o.price ? ` for <b>${esc(o.price)}</b> a year` : ''}. Tap the button and we'll be in touch to set it up. If you'd rather not, do nothing: your listing ends on ${o.expires} and the area opens to other clerks. No card details, no automatic charge.`),
+          p(`If it's been worth it, you can keep your area for the yearly price shown. Tap the button and we'll be in touch to set it up. If you'd rather not, do nothing: your listing ends on ${o.expires} and the area opens to other clerks. No card details, no automatic charge.`),
         cta: { label: 'Keep my area', url: `${o.site}/dashboard/#areas` },
       }),
     };

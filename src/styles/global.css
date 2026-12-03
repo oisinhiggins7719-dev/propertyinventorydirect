@@ -341,3 +341,8 @@ section.alt { background: var(--blueprint); }
 .legal h2 { margin-top: 32px; font-size: 24px; }
 .legal ul { padding-left: 0; list-style: none; }
 .legal li { margin: 0 0 10px; }
+
+.price-tiers { max-width: 860px; margin: 22px auto 10px; text-align: center; }
+.big-price { font-family: var(--display); font-size: 40px; font-weight: 800; color: var(--navy); margin: 4px 0; }
+.big-price span { font-size: 16px; font-weight: 600; color: var(--muted); }
+.price-line { margin: 0 0 8px; }
