@@ -212,7 +212,7 @@ form.card { text-align: left; }
 /* ---------- Colour and illustration layer ---------- */
 :root {
   --tag-red: #e2553b; --tag-amber: #f2a11f; --tag-blue: #2d7dd2; --tag-green: #2e9e6b;
-  --blueprint: #eaf2f8; --display: "Bricolage Grotesque", Inter, system-ui, sans-serif;
+  --blueprint: #eaf2f8; --display: "Bricolage Grotesque Variable", "Bricolage Grotesque", Inter, system-ui, sans-serif;
 }
 h1, h2, h3, .brand { font-family: var(--display); letter-spacing: -0.01em; }
 h1 { font-weight: 800; }

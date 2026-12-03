@@ -1,4 +1,8 @@
 ---
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import '../styles/global.css';
 import { loadData } from '../lib/data';
 
@@ -10,8 +14,8 @@ interface Props {
 }
 const { title, description, canonical, schema } = Astro.props;
 const url = canonical ?? new URL(Astro.url.pathname, Astro.site).toString();
-// Pre-launch: every page stays out of search engines until the unique town content is in.
-const PRE_LAUNCH = true;
+// Preview mode (banner, noindex, robots.txt blocking everything) until PUBLIC_LAUNCHED=true is set in Vercel.
+const PRE_LAUNCH = import.meta.env.PUBLIC_LAUNCHED !== 'true';
 const { counties } = loadData();
 const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRented).slice(0, 11).sort((a, b) => a.name.localeCompare(b.name));
 ---
@@ -23,7 +27,7 @@ const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRent
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
-    {PRE_LAUNCH && <meta name="robots" content="noindex, nofollow" />}
+    {(PRE_LAUNCH || /^\/(dashboard|admin|login)\//.test(Astro.url.pathname)) && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content="Property Inventory Direct" />
     <meta property="og:title" content={title} />
@@ -31,9 +35,6 @@ const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRent
     <meta property="og:url" content={url} />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;600;700&display=swap" />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
   <body>
@@ -89,7 +90,7 @@ const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRent
       <div class="foot-bottom">
         <div class="wrap">
           <span>© {new Date().getFullYear()} Property Inventory Direct</span>
-          <span><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/how-it-works/">Contact</a></span>
+          <span><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></span>
         </div>
       </div>
     </footer>
