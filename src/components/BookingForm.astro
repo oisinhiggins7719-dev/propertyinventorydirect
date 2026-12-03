@@ -4,7 +4,7 @@
 import type { Listing } from '../lib/listings';
 import {
   CUSTOMER_TYPES, COMPANY_TYPES, ACCESS, BEDROOMS, FURNISHING, FURNISHING_HELP, TENANCY_TYPES, SIGNED, SIGNED_HELP,
-  READY_HELP, CHECKOUT_HELP, INTERIM_HELP, PRICING, SERVICE_FIELDS, COMPLIANCE_LABEL, COMPLIANCE_HELP, COMPLIANCE_FOR,
+  READY_HELP, CHECKOUT_HELP, INTERIM_HELP, PRICING, PREMISES_TYPES, LEASE_STAGES, FLOOR_AREA_HELP, SERVICE_FIELDS, COMPLIANCE_LABEL, COMPLIANCE_HELP, COMPLIANCE_FOR,
 } from '../lib/booking';
 import { SERVICES } from '../lib/services';
 interface Props { listing: Listing; profileUrl: string; page: string }
@@ -66,11 +66,15 @@ const nextDay = l.pricing?.next_day ?? null;
         <label data-when={showFor('end_date')}>Tenancy end date<input type="date" name="end_date" required /></label>
         <label data-when={showFor('vacant_time')}>Vacant / keys returned by (optional)<input type="time" name="vacant_time" data-optional /><small>Only if it's been arranged and confirmed with the tenant.</small></label>
         <label data-when={showFor('checkout_by')}>Check-out report needed by<input type="date" name="checkout_by" required /><small>{CHECKOUT_HELP}</small></label>
+        <label data-when={showFor('lease_stage')}>Where are you in the lease?<select name="lease_stage" required><option value="">Choose</option>{LEASE_STAGES.map((b) => <option>{b}</option>)}</select></label>
+        <label data-when={showFor('premises_type')}>Type of premises<select name="premises_type" required><option value="">Choose</option>{PREMISES_TYPES.map((b) => <option>{b}</option>)}</select></label>
+        <label data-when={showFor('floor_area')}>Floor area (sq ft)<input type="number" name="floor_area" min="1" max="1000000" inputmode="numeric" required /><small>{FLOOR_AREA_HELP}</small></label>
         <label data-when={showFor('needed_by')}>When do you need it completed by?<input type="date" name="needed_by" required /></label>
         <label data-when={showFor('bedrooms')}>How many bedrooms?<select name="bedrooms" required><option value="">Choose</option>{BEDROOMS.map((b) => <option>{b}</option>)}</select></label>
         <label data-when={showFor('furnishing')}>Furnishing<select name="furnishing" required><option value="">Choose</option>{FURNISHING.map((b) => <option>{b}</option>)}</select><small>{FURNISHING_HELP}</small></label>
       </div>
       <label data-when={showFor('interim_details')}>Interim inspection details<textarea name="interim_details" rows="3" required></textarea><small>{INTERIM_HELP}</small></label>
+      <label data-when={showFor('commercial_details')}>About the premises<textarea name="commercial_details" rows="3" required placeholder="e.g. ground-floor shop with rear store, fitted out; tenant leaving end of March"></textarea><small>Floors, fit-out, anything the clerk should know (asbestos register, alarm, out-of-hours access).</small></label>
       <label data-when={showFor('works_details')}>What works have been done?<textarea name="works_details" rows="3" required placeholder="e.g. new kitchen and redecoration throughout"></textarea></label>
 
       <div data-when={showFor('tenancy_type')}>

@@ -44,7 +44,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
     html: `<p>Hi ${esc(review.reviewer_name)},</p>
       <p>Thanks for reviewing <b>${esc(l.business_name)}</b>. Please confirm it's you:</p>
       <p><a href="${link}" style="display:inline-block;background:#2d7dd2;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700">Confirm my review</a></p>
-      <p>We check every review before it goes live. If you didn't write this, ignore this email and nothing will be published.</p>
+      <p>Your review goes live as soon as you confirm. If you didn't write this, ignore this email and nothing will be published.</p>
       <p>Property Inventory Direct</p>`,
   });
   return json({ ok: true, mail: (mail as { ok?: boolean }).ok !== false });

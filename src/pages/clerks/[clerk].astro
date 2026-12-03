@@ -29,10 +29,13 @@ const onSite = mode !== 'own';
 const ownLink = mode !== 'site' && l.booking_url;
 const bookId = `book-${l.id}`;
 const servicesLine = (l.services ?? []).join(', ');
+const samples = l.samples ?? [];
 // Title leads with the area people search for: "Inventory Clerk in York".
-const town = sa?.place && places.some((p) => p.name === sa.place) ? sa.place : (places[0]?.name ?? areas[0]?.name ?? '');
-const pageTitle = [`${c.name}: Inventory Clerk in ${town}`, `${c.name} | Inventory Clerk in ${town} | Property Inventory Direct`]
-  .reverse().find((t) => t.length <= 62) ?? `${c.name}: Inventory Clerk in ${town}`;
+// "Property Inventory Clerk in York | Ebor Property Co | Property Inventory Direct": the base town if it's one of
+// their pages, otherwise the biggest rental town they cover.
+const biggest = [...places].sort((a, b) => b.privateRented - a.privateRented)[0]?.name;
+const town = sa?.place && places.some((p) => p.name === sa.place) ? sa.place : (biggest ?? areas[0]?.name ?? '');
+const pageTitle = `Property Inventory Clerk in ${town} | ${c.name} | Property Inventory Direct`;
 const insured = l.insurance_expiry && Date.parse(l.insurance_expiry) > Date.now();
 const schema = {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.name, telephone: l.phone,
@@ -61,7 +64,7 @@ const schema = {
             </div>
           </div>
           <p class="pf-sub">
-            <b>Independent inventory clerk.</b> {c.name} has been checked and approved by Property Inventory Direct.
+            <b>Independent property inventory clerk.</b>
             {sa ? <> Based in {sa.place || sa.postcode}, covering surrounding areas within a <b>{sa.miles} mile</b> radius.</> : <> Covering {areas.map((a) => a!.name).join(', ')}.</>}
           </p>
           {servicesLine && <p class="pf-services">{servicesLine}</p>}
@@ -81,9 +84,15 @@ const schema = {
   <div class="pf-strip">
     <div class="wrap">
       <span><Award size={20} /> Listed since <b>{monthYear(since)}</b></span>
-      <span><FileCheck2 size={20} /> Sample report <b>reviewed</b></span>
-      <span><ShieldCheck size={20} /> Insurance <b>{insured ? 'checked' : 'on file'}</b></span>
-      {l.accreditation_body && <span><BadgeCheck size={20} /> <b>{l.accreditation_body}</b></span>}
+      {samples.length > 0
+        ? <a href="#samples"><FileCheck2 size={20} /> <b>{samples.length} sample report{samples.length === 1 ? '' : 's'}</b></a>
+        : <span class="off"><FileCheck2 size={20} /> No sample reports yet</span>}
+      {l.insurance_url
+        ? <a href={l.insurance_url} target="_blank" rel="noopener"><ShieldCheck size={20} /> <b>Insurance certificate</b>{insured && <> · to {monthYear(l.insurance_expiry!)}</>}</a>
+        : <span class="off"><ShieldCheck size={20} /> Insurance not uploaded</span>}
+      {l.accreditation_body && (l.accreditation_url
+        ? <a href={l.accreditation_url} target="_blank" rel="noopener"><BadgeCheck size={20} /> <b>{l.accreditation_body}</b> certificate</a>
+        : <span><BadgeCheck size={20} /> <b>{l.accreditation_body}</b></span>)}
     </div>
   </div>
 
@@ -117,7 +126,7 @@ const schema = {
         )}
 
         {(l.samples ?? []).length > 0 && (
-          <section class="pf-sec">
+          <section class="pf-sec" id="samples">
             <div class="pf-sec-head"><h2>Sample reports</h2><span class="muted">Click to preview</span></div>
             <SampleReports samples={l.samples!} clerk={c.name} />
           </section>
@@ -146,7 +155,7 @@ const schema = {
 
           <form class="card review-form" id="review" data-review>
             <h3>Review {c.name}</h3>
-            <p class="muted" style="margin:0">For landlords, agents and tenants who've used them. We email you a link to confirm, then check it before it goes live.</p>
+            <p class="muted" style="margin:0">For landlords, agents and tenants who've used them. We email you a link to confirm, and it goes live when you do.</p>
             <fieldset class="rate">
               <legend>Your rating</legend>
               {[5, 4, 3, 2, 1].map((n) => <><input type="radio" name="rating" value={n} id={`r${n}`} required /><label for={`r${n}`} title={`${n} star${n > 1 ? 's' : ''}`}>★</label></>)}
@@ -182,14 +191,14 @@ const schema = {
 
         <div class="card pf-card pf-checks">
           <h3>{c.name}</h3>
-          <p class="muted">Listed since {monthYear(since)}</p>
+          <p class="muted">Listed since {monthYear(since)}. Evidence published by the clerk.</p>
           <ul>
-            <li>Sample report reviewed by us</li>
-            <li>Pricing published</li>
+            <li class={samples.length ? '' : 'no'}>{samples.length ? <a href="#samples">{samples.length} sample report{samples.length === 1 ? '' : 's'}</a> : 'No sample reports yet'}</li>
+            <li class={l.pricing?.services || l.price_from ? '' : 'no'}>{l.pricing?.services || l.price_from ? <a href="#prices">Prices published</a> : 'Prices on request'}</li>
+            <li class={l.insurance_url ? '' : 'no'}>{l.insurance_url ? <a href={l.insurance_url} target="_blank" rel="noopener">Insurance certificate{insured ? `, valid to ${dayMonthYear(l.insurance_expiry!)}` : ''}</a> : 'Insurance certificate not uploaded'}</li>
+            {l.accreditation_body && <li>{l.accreditation_url ? <a href={l.accreditation_url} target="_blank" rel="noopener">{l.accreditation_body} certificate</a> : `Accreditation: ${l.accreditation_body}`}</li>}
             {l.turnaround_days ? <li>Reports usually within {l.turnaround_days} working day{l.turnaround_days === 1 ? '' : 's'}</li> : null}
-            <li>{insured ? `Insurance checked, valid to ${dayMonthYear(l.insurance_expiry!)}` : 'Insurance certificate on file'}</li>
-            {l.accreditation_body && <li>Accreditation: {l.accreditation_body}</li>}
-            <li>Independent: not an agency or franchise</li>
+            <li class={r.count ? '' : 'no'}>{r.count ? <a href="#reviews">{r.count} verified review{r.count === 1 ? '' : 's'}</a> : 'No reviews yet'}</li>
           </ul>
         </div>
 
@@ -263,6 +272,11 @@ const schema = {
   .pf-card-body b { display: inline-flex; gap: 6px; align-items: center; color: var(--navy); }
   .pf-checks ul { list-style: none; padding: 0; margin: 10px 0 0; }
   .pf-checks li { padding: 9px 0 9px 28px; border-top: 1px solid var(--line); position: relative; }
+  .pf-checks li.no { color: var(--muted); }
+  .pf-checks li.no::before { content: "–"; color: #a3afbd; }
+  .pf-strip a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .pf-strip a:hover b { text-decoration: underline; }
+  .pf-strip .off { opacity: .6; }
   .pf-checks li::before { content: "✓"; position: absolute; left: 4px; color: var(--tag-amber); font-weight: 900; }
   .pf-places { list-style: none; padding: 0; margin: 8px 0 0; columns: 2; font-size: 15px; }
   .pf-places li { margin-bottom: 4px; }
@@ -274,6 +288,12 @@ const schema = {
   .review-by { margin: 0; color: var(--muted); font-size: 14px; }
   .review-reply { margin: 10px 0 0; padding: 10px 12px; background: #f3f7fb; border-radius: 10px; font-size: 15px; }
   .review-form { text-align: left; display: grid; gap: 12px; }
+  .review-form label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+  .review-form input, .review-form select, .review-form textarea { font: inherit; font-weight: 400; width: 100%; padding: 12px 14px; border: 1px solid #c8d3df; border-radius: 12px; background: #fff; }
+  .review-form textarea { min-height: 130px; resize: vertical; }
+  .review-form input:focus, .review-form select:focus, .review-form textarea:focus { outline: 3px solid rgba(45, 125, 210, .25); border-color: var(--tag-blue); }
+  .review-form .btn { justify-self: start; padding-left: 32px; padding-right: 32px; }
+  .review-form { background: #f8fafc; border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
   .review-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .rate { border: 0; padding: 0; margin: 0; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
   .rate legend { font-weight: 600; margin-bottom: 4px; width: 100%; }
@@ -292,7 +312,13 @@ const schema = {
     .pf-logo { order: -1; width: max-content; }
     .pf-logo img { width: 96px; height: 96px; }
     .pf-btn { flex: 1 1 calc(50% - 10px); justify-content: center; padding: 12px; }
-    .review-form .two { grid-template-columns: 1fr; }
+    .review-form label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+  .review-form input, .review-form select, .review-form textarea { font: inherit; font-weight: 400; width: 100%; padding: 12px 14px; border: 1px solid #c8d3df; border-radius: 12px; background: #fff; }
+  .review-form textarea { min-height: 130px; resize: vertical; }
+  .review-form input:focus, .review-form select:focus, .review-form textarea:focus { outline: 3px solid rgba(45, 125, 210, .25); border-color: var(--tag-blue); }
+  .review-form .btn { justify-self: start; padding-left: 32px; padding-right: 32px; }
+  .review-form { background: #f8fafc; border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+  .review-form .two { grid-template-columns: 1fr; }
     .pf-sec { padding: 20px 18px; }
   }
 </style>
@@ -326,7 +352,7 @@ const schema = {
     try {
       const res = await fetch('/api/review', { method: 'POST', body: new FormData(form) });
       const out = await res.json();
-      if (out.ok) form.innerHTML = '<h3>Nearly done: check your email</h3><p>Click the link we\'ve sent you to confirm your review. We check every review before it goes live.</p>';
+      if (out.ok) form.innerHTML = '<h3>Nearly done: check your email</h3><p>Click the link we\'ve sent you to confirm your review. It goes live as soon as you do.</p>';
       else { msg.textContent = out.error ?? 'Could not send your review.'; btn.disabled = false; }
     } catch { msg.textContent = 'Could not send your review. Please try again.'; btn.disabled = false; }
   });

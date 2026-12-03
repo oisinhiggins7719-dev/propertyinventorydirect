@@ -9,7 +9,6 @@ import StepContact from '../components/art/StepContact.astro';
 import StepReport from '../components/art/StepReport.astro';
 import Compare from '../components/art/Compare.astro';
 import Keys from '../components/art/Keys.astro';
-import VettedBadge from '../components/art/VettedBadge.astro';
 import { ShieldCheck, Star, BadgePoundSterling } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
 import NoCatch from '../components/NoCatch.astro';
@@ -21,22 +20,17 @@ const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glas
 ---
 <Base
   title="Property Inventory Direct | Find a Local Inventory Clerk"
-  description="Find independent, vetted property inventory clerks across the UK and book them directly. No agency fees, no commission: the clerk keeps 100% of the fee."
+  description="Find independent property inventory clerks across the UK and book them directly. No agency fees, no commission: the clerk keeps 100% of the fee."
 >
   <div class="hero">
     <div class="wrap">
       <div class="hero-panel">
         <div class="hero-text">
           <h1>Find a property inventory clerk near you</h1>
-          <p>Inventory reports, check-ins, interim inspections and check-out reports by independent local clerks. Contact them directly: no agency in the middle, no booking fees.</p>
+          <p>Inventory reports, check-ins, interim inspections, check-out reports and commercial inventories by independent local clerks. Contact them directly: no agency in the middle, no booking fees.</p>
           <Search />
-          <ul class="trust-chips">
-            <li><ShieldCheck size={18} /> Checked &amp; vetted clerks</li>
-            <li><Star size={18} /> Real reviews</li>
-            <li><BadgePoundSterling size={18} /> Book direct, no fees</li>
-          </ul>
         </div>
-        <div class="hero-art"><HouseReport /><VettedBadge /></div>
+        <div class="hero-art"><HouseReport /></div>
       </div>
     </div>
   </div>
@@ -45,34 +39,32 @@ const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glas
     <div class="wrap">
       <h2>How it works</h2>
       <ol class="steps">
-        <li><StepFind /><h3>Find your area</h3><p>Search by town or postcode. Every area is covered by one vetted local clerk.</p></li>
+        <li><StepFind /><h3>Find your area</h3><p>Search by town or postcode. Every area is covered by one independent local clerk.</p></li>
         <li><StepContact /><h3>Contact the clerk</h3><p>Call, email or send a request. You agree the date and price with them directly.</p></li>
         <li><StepReport /><h3>Get your report</h3><p>A detailed, photographic report: the evidence deposit schemes rely on if there is a dispute.</p></li>
       </ol>
     </div>
   </section>
 
-  <section id="map" class="alt">
-    <div class="wrap">
-      <h2>Find your local clerk on the map</h2>
-      <p class="lead">{fmt(places.length)} towns and neighbourhoods across the UK, covering {fmt(prs)} privately rented homes. Click an area to see who covers it.</p>
-      <div style="margin:20px 0 0"><CoverageMap /></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <h2>Why use an independent clerk?</h2>
-      <p class="lead">An inventory by an independent clerk carries far more weight at a deposit dispute than one done by the landlord or agent. TDS, DPS and mydeposits all rely on the check-in report as the starting evidence.</p>
-      <Compare />
-      <div class="why">
-        <div><h3><span class="dot green"></span>Impartial</h3><p>The clerk works for neither side, so the report stands up when the deposit is contested.</p></div>
-        <div><h3><span class="dot blue"></span>Vetted</h3><p>We check every clerk's sample report, pricing and insurance before their listing goes live.</p></div>
-        <div><h3><span class="dot amber"></span>Local</h3><p>Clerks know the housing in their patch, from period terraces to new-build flats.</p></div>
+  <section id="map" class="duo-sec">
+    <div class="wrap duo">
+      <div class="panel">
+        <h2>Find your local clerk on the map</h2>
+        <p class="lead">{fmt(places.length)} towns and neighbourhoods across the UK, covering {fmt(prs)} privately rented homes. Click an area to see who covers it.</p>
+        <CoverageMap />
+      </div>
+      <div class="panel">
+        <h2>Why use an independent clerk?</h2>
+        <p class="lead">An inventory by an independent clerk carries far more weight at a deposit dispute than one done by the landlord or agent. TDS, DPS and mydeposits all rely on the check-in report as the starting evidence.</p>
+        <Compare />
+        <div class="why">
+          <div><h3><span class="dot green"></span>Impartial</h3><p>The clerk works for neither side, so the report stands up when the deposit is contested.</p></div>
+          <div><h3><span class="dot blue"></span>Transparent</h3><p>Every profile shows the clerk's sample reports, prices, insurance and reviews, so you can judge for yourself.</p></div>
+          <div><h3><span class="dot amber"></span>Local</h3><p>Clerks know the housing in their patch, from period terraces to new-build flats.</p></div>
+        </div>
       </div>
     </div>
   </section>
-
 
   <section class="clerk-cta">
     <div class="wrap">

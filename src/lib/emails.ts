@@ -75,10 +75,11 @@ export const emails = {
     html: layout({
       site: o.site, heading: `You're live in ${esc(o.area)}`,
       body: p(`Hi ${esc(o.name)},`) +
-        p(`Your listing is approved and now shows on every town and neighbourhood page in <b>${esc(o.area)}</b>, and on the map. It's free until <b>${o.expires}</b>. We don't hold any card or bank details, and nothing renews on its own.`) +
-        p('<b>Three things worth doing this week:</b>') +
+        p(`Your listing is live on every town and neighbourhood page in <b>${esc(o.area)}</b>, and on the map. It's free until <b>${o.expires}</b>. We don't hold any card or bank details, and nothing renews on its own.`) +
+        p('<b>Four things worth doing this week:</b>') +
         ul([
-          'Add your logo, a short bio and your booking link in your dashboard. Complete listings get more calls.',
+          'Upload your insurance certificate and a sample report or two. We don\'t vet clerks, so landlords and agents judge you on what your profile shows.',
+          'Add your prices, a headshot and a few lines about your business. Complete listings get far more calls.',
           'Send your review link to two or three landlords or agents you\'ve worked for. Stars show on your listing and on the map.',
           `Have a look at <a href="${o.profile}">your profile</a> as a landlord sees it.`,
         ]) +

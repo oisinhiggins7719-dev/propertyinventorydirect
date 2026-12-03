@@ -1,26 +1,31 @@
 ---
-// "Checked & vetted" shield: the site's promise that every clerk's work and insurance have been checked.
+// What "listed here" means, under the hero picture: a small seal and the checks behind it.
 ---
-<div class="vbadge" role="img" aria-label="Every clerk checked and vetted: sample report reviewed, insurance checked">
+<div class="trustcard">
   <svg viewBox="0 0 160 190" aria-hidden="true">
-    <path d="M80 6 L150 30 V92 C150 140 118 168 80 184 C42 168 10 140 10 92 V30 Z" fill="#fff"/>
-    <path d="M80 16 L140 36 V92 C140 133 113 157 80 172 C47 157 20 133 20 92 V36 Z" fill="#14324f"/>
-    <text x="80" y="47" text-anchor="middle" font-family="Bricolage Grotesque Variable, Inter, sans-serif" font-size="17" font-weight="800" fill="#fff" letter-spacing="2">CHECKED</text>
-    <circle cx="80" cy="96" r="34" fill="#f2a11f"/>
-    <path d="M63 97 l12 12 l23 -26" fill="none" stroke="#14324f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="80" y="153" text-anchor="middle" font-family="Bricolage Grotesque Variable, Inter, sans-serif" font-size="17" font-weight="800" fill="#fff" letter-spacing="2">VETTED</text>
+    <path d="M80 6 L150 30 V92 C150 140 118 168 80 184 C42 168 10 140 10 92 V30 Z" fill="#14324f"/>
+    <circle cx="80" cy="92" r="40" fill="#f2a11f"/>
+    <path d="M60 93 l14 14 l27 -30" fill="none" stroke="#14324f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
-  <ul>
-    <li>Sample report reviewed</li>
-    <li>Insurance checked</li>
-    <li>Prices published</li>
-  </ul>
+  <div>
+    <b>See it all before you book</b>
+    <ul>
+      <li>Sample reports</li>
+      <li>Transparent pricing</li>
+      <li>Insurance certificates</li>
+      <li>Verified reviews</li>
+      <li>Independent and local</li>
+      <li>Book direct, no fees</li>
+    </ul>
+  </div>
 </div>
 <style>
-  .vbadge { position: absolute; right: -2%; top: -4%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .vbadge svg { width: clamp(110px, 11vw, 150px); height: auto; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .3)); }
-  .vbadge ul { list-style: none; margin: 0; padding: 8px 12px; background: #fff; border-radius: 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, .18); }
-  .vbadge li { color: var(--navy); font-weight: 700; font-size: 13px; line-height: 1.7; white-space: nowrap; }
-  .vbadge li::before { content: "✓ "; color: var(--tag-green); font-weight: 900; }
-  @media (max-width: 860px) { .vbadge { position: static; flex-direction: row; justify-content: center; margin-top: 14px; } .vbadge svg { width: 96px; } }
+  .trustcard { display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 18px; padding: 16px 20px; margin: 18px auto 0; max-width: 520px;
+    box-shadow: 0 14px 34px rgba(10, 30, 60, .25); text-align: left; }
+  .trustcard svg { width: 58px; height: auto; flex: none; }
+  .trustcard b { color: var(--navy); font-family: var(--display); font-size: 18px; }
+  .trustcard ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 16px; }
+  .trustcard li { color: var(--navy); font-weight: 600; font-size: 14px; }
+  .trustcard li::before { content: "✓ "; color: var(--tag-green); font-weight: 900; }
+  @media (max-width: 480px) { .trustcard ul { grid-template-columns: 1fr; } }
 </style>

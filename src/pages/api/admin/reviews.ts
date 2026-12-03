@@ -17,15 +17,16 @@ export const GET: APIRoute = safe(async ({ request }) => {
   return json({ ok: true, reviews: data });
 });
 
-// Approve or reject. Approving tells the clerk and rebuilds the site so the stars update.
+// Reviews publish themselves once the reviewer confirms their email. Admin can remove one
+// (abuse, fake) or restore it; either way the site rebuilds so the stars update.
 export const POST: APIRoute = safe(async ({ request }) => {
   if (!(await requireAdmin(request))) return json({ ok: false, error: 'Admins only.' }, 403);
   const { id, action } = await request.json();
-  if (!['approve', 'reject'].includes(action)) return json({ ok: false, error: 'Unknown action.' }, 400);
+  if (!['approve', 'reject', 'remove', 'restore'].includes(action)) return json({ ok: false, error: 'Unknown action.' }, 400);
   const db = supabaseAdmin();
   const { data: r } = await db.from('reviews').select('id, rating, body, reviewer_name, listing_id, listings(business_name, contact_name, email)').eq('id', id).maybeSingle();
   if (!r) return json({ ok: false, error: 'Review not found.' }, 404);
-  await db.from('reviews').update({ status: action === 'approve' ? 'approved' : 'rejected', decided_at: new Date().toISOString() }).eq('id', id);
+  await db.from('reviews').update({ status: ['approve', 'restore'].includes(action) ? 'approved' : 'rejected', decided_at: new Date().toISOString() }).eq('id', id);
   if (action === 'approve') {
     const l = r.listings as unknown as { business_name: string; contact_name: string; email: string } | null;
     if (l) await sendEmail({
@@ -36,5 +37,6 @@ export const POST: APIRoute = safe(async ({ request }) => {
     });
     await rebuildSite(`review approved for ${l?.business_name}`);
   }
+  if (action === 'remove' || action === 'restore') await rebuildSite(`review ${action}d`);
   return json({ ok: true });
 });

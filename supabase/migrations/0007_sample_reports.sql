@@ -60,3 +60,9 @@ on conflict (id) do update set public = false, file_size_limit = 52428800, allow
 
 -- A photo of the clerk themselves: people are letting them into their homes, so a face builds trust.
 alter table public.listings add column if not exists photo_url text;
+
+-- No vetting: clerks publish their own evidence for landlords and agents to judge.
+alter table public.listings add column if not exists insurance_url text;
+alter table public.listings add column if not exists accreditation_url text;
+update storage.buckets set allowed_mime_types = array['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] where id = 'samples';
+-- Reviews publish once the reviewer confirms their email (admin can still remove them).

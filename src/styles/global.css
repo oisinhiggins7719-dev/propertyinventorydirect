@@ -389,3 +389,17 @@ section, section.alt, .clerk-cta { background: transparent; }
 .industry a { display: grid; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; text-decoration: none; font-weight: 800; color: var(--navy); }
 .industry a span { font-size: 12px; font-weight: 500; color: var(--muted); }
 [hidden] { display: none !important; }
+/* Panels: white, soft-edged and bordered, so key blocks stand out from the page. */
+.panel { background: #fff; border: 1px solid #d9e4ef; border-radius: 24px; padding: clamp(20px, 2.4vw, 34px); box-shadow: 0 10px 30px rgba(20, 50, 79, .07); }
+.panel > h2 { margin-top: 0; }
+.duo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: stretch; }
+.duo .panel { display: flex; flex-direction: column; }
+.duo .map { height: 520px; }
+.duo .why { grid-template-columns: 1fr; gap: 10px; text-align: left; }
+.duo .why h3 { margin: 6px 0 2px; }
+.duo .why p { margin: 0; }
+@media (max-width: 1000px) { .duo { grid-template-columns: 1fr; } .duo .map { height: 440px; } }
+.news-sec .wrap, .steps-sec .wrap { }
+
+.duo .map-wrap { flex: 1; display: flex; flex-direction: column; }
+.duo .map { flex: 1; min-height: 440px; height: auto; }

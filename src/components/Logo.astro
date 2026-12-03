@@ -1,30 +1,28 @@
 ---
-// House with a tick, and a path that leaves the front door and runs under the name.
-// The same path device as Dwellingo's mark, in this site's colours.
+// House (with chimney and a tick) and a path that leaves the front door at the door's full width,
+// curves under the name and fades out exactly at the end of "Direct". Same device as Dwellingo's mark.
 interface Props { size?: 'header' | 'footer' }
 const { size = 'header' } = Astro.props;
 ---
 <span class:list={['logo', size]}>
-  <svg class="logo-house" viewBox="0 0 40 40" aria-hidden="true">
+  <svg class="logo-mark" viewBox="0 0 40 44" aria-hidden="true">
+    <rect x="26.5" y="4" width="5" height="10" rx="0.8" fill="#f2a11f" />
     <path d="M20 3 L37 17.5 V37 H25.5 V28 H14.5 V37 H3 V17.5 Z" fill="#f2a11f" />
     <path d="M13 19.5 l4.6 4.6 l9.2 -9.2" fill="none" stroke="#14324f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- the path: as wide as the door where it starts, then sweeping right -->
+    <path d="M14.5 37 H25.5 C25.5 39.2 27.5 40 31 40 H40 V44 H31 C19 44 14.5 41.5 14.5 37 Z" fill="#f2a11f" />
   </svg>
   <span class="logo-name">Property Inventory Direct</span>
-  <svg class="logo-path" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M3 0 C3 9 9 13 24 13.6 L300 15.2 L24 17.4 C5 17.4 -1.5 10 -1.5 0 Z" fill="#f2a11f" />
-  </svg>
+  <span class="logo-tail" aria-hidden="true"></span>
 </span>
 <style>
-  .logo { position: relative; display: inline-flex; align-items: center; gap: 10px; padding-bottom: 9px; font-family: var(--display); font-weight: 800; letter-spacing: -0.01em; color: #fff; white-space: nowrap; }
-  .logo-house { width: 34px; height: 34px; flex: none; }
-  .logo-name { font-size: 20px; line-height: 1; }
-  /* starts under the door (centre of the house, 17px in) and tapers away under the name */
-  .logo-path { position: absolute; left: 13px; right: -4px; bottom: 0; height: 13px; }
-  .logo.footer .logo-name { font-size: 18px; }
-  @media (max-width: 760px) {
-    .logo { gap: 8px; }
-    .logo-house { width: 28px; height: 28px; }
-    .logo-name { font-size: 16px; }
-    .logo-path { left: 10px; height: 11px; }
-  }
+  .logo { position: relative; display: inline-flex; align-items: flex-start; gap: 6px; font-family: var(--display); font-weight: 800; letter-spacing: -0.01em; color: #fff; white-space: nowrap; height: 44px; }
+  .logo-mark { width: 40px; height: 44px; flex: none; }
+  .logo-name { font-size: 21px; line-height: 1; margin-top: 12px; }
+  /* Continues from the end of the curve (x=40, y=40..44) to the last letter, thinning and fading to nothing. */
+  .logo-tail { position: absolute; left: 39.5px; right: 0; top: 40px; height: 4px;
+    background: linear-gradient(90deg, #f2a11f 0%, #f2a11f 30%, rgba(242, 161, 31, 0) 100%);
+    clip-path: polygon(0 0, 100% 45%, 100% 55%, 0 100%); }
+  .logo.footer .logo-name { font-size: 19px; }
+  @media (max-width: 760px) { .logo-name { font-size: 16.5px; margin-top: 14px; } }
 </style>

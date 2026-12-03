@@ -11,7 +11,7 @@ const { byTerritory } = await getListings();
 const pct = ((100 * c.privateRented) / c.households).toFixed(1);
 ---
 <Base title={`Property Inventory Clerks in ${c.name} | Property Inventory Direct`}
-  description={`Independent, vetted inventory clerks covering ${c.name}: ${c.places.length} towns and areas, ${fmt(c.privateRented)} privately rented homes.`}>
+  description={`Independent inventory clerks covering ${c.name}: ${c.places.length} towns and areas, ${fmt(c.privateRented)} privately rented homes.`}>
   <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › {c.name}</div>

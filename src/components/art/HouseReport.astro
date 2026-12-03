@@ -1,15 +1,17 @@
 ---
-// A house front with an inventory clipboard. Decorative.
+// A house front with an inventory clerk holding a tablet. Decorative.
 ---
-<svg class="house-art" viewBox="-56 0 416 312" aria-hidden="true">
+<svg class="house-art" viewBox="-56 0 436 312" aria-hidden="true">
   <ellipse cx="150" cy="282" rx="200" ry="11" fill="#1d5fae" opacity=".55"/>
   <!-- tree -->
   <rect x="-24" y="200" width="12" height="80" rx="4" fill="#8a5a33"/>
   <circle cx="-18" cy="178" r="30" fill="#2e9e6b"/><circle cx="-38" cy="200" r="20" fill="#2e9e6b"/><circle cx="2" cy="202" r="20" fill="#2e9e6b"/>
   <circle cx="-26" cy="168" r="10" fill="#4cbb84"/>
+  <!-- chimney: drawn first so the house and roof sit over its base -->
+  <rect x="198" y="66" width="24" height="56" fill="#14324f"/>
+  <rect x="193" y="60" width="34" height="10" rx="3" fill="#14324f"/>
   <path d="M40 140 L150 60 L260 140 V280 H40 Z" fill="#fff"/>
   <path d="M28 146 L150 54 L272 146" fill="none" stroke="#14324f" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="212" y="70" width="22" height="46" fill="#14324f"/>
   <rect x="122" y="196" width="56" height="84" rx="4" fill="#e2553b"/>
   <!-- path and bushes -->
   <path d="M124 280 H176 L196 312 H104 Z" fill="#e8d9bd"/>
@@ -20,12 +22,31 @@
   <rect x="62" y="170" width="44" height="44" rx="4" fill="#cfe2f5" stroke="#14324f" stroke-width="4"/><path d="M84 170 V214 M62 192 H106" stroke="#14324f" stroke-width="4"/>
   <rect x="194" y="170" width="44" height="44" rx="4" fill="#cfe2f5" stroke="#14324f" stroke-width="4"/><path d="M216 170 V214 M194 192 H238" stroke="#14324f" stroke-width="4"/>
   <circle cx="150" cy="120" r="14" fill="#cfe2f5" stroke="#14324f" stroke-width="4"/>
-  <g transform="rotate(8 290 190)">
-    <rect x="236" y="120" width="104" height="136" rx="10" fill="#fff" stroke="#14324f" stroke-width="5"/>
-    <rect x="266" y="110" width="44" height="20" rx="6" fill="#14324f"/>
-    <rect x="252" y="146" width="16" height="16" rx="3" fill="#2e9e6b"/><path d="M255 154 l4 4 l7 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="276" y="150" width="50" height="8" rx="4" fill="#c9d9e7"/>
-    <rect x="252" y="174" width="16" height="16" rx="3" fill="#2e9e6b"/><path d="M255 182 l4 4 l7 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="276" y="178" width="40" height="8" rx="4" fill="#c9d9e7"/>
-    <rect x="252" y="202" width="16" height="16" rx="3" fill="#f2a11f"/><rect x="276" y="206" width="46" height="8" rx="4" fill="#c9d9e7"/>
-    <rect x="252" y="228" width="34" height="18" rx="3" fill="#9fc6e6"/><rect x="292" y="228" width="34" height="18" rx="3" fill="#bfe3cf"/>
+  <!-- the clerk: smart, tablet in hand -->
+  <g>
+    <ellipse cx="322" cy="283" rx="34" ry="6" fill="#1d5fae" opacity=".55"/>
+    <rect x="305" y="216" width="14" height="64" rx="5" fill="#1f2d3d"/>
+    <rect x="325" y="216" width="14" height="64" rx="5" fill="#1f2d3d"/>
+    <path d="M300 283 q0 -7 11 -7 h9 v8 h-20 z M324 283 q0 -7 11 -7 h9 v8 h-20 z" fill="#0f1a26"/>
+    <path d="M282 172 Q282 154 300 151 L322 148 L344 151 Q362 154 362 172 L360 186 L347 184 L346 226 H298 L297 184 L284 186 Z" fill="#14324f"/>
+    <path d="M312 150 L322 172 L332 150 Z" fill="#fff"/>
+    <path d="M320 156 h4 l2 22 l-4 5 l-4 -5 z" fill="#2d7dd2"/>
+    <path d="M306 152 L316 188 M338 152 L328 188 M297 170 L297 200 M347 170 L347 200" stroke="#1f4a72" stroke-width="2" fill="none"/>
+    <rect x="316" y="136" width="12" height="16" rx="4" fill="#e3a77f"/>
+    <circle cx="322" cy="122" r="18" fill="#efbf9b"/>
+    <circle cx="304.5" cy="124" r="4" fill="#e3a77f"/><circle cx="339.5" cy="124" r="4" fill="#e3a77f"/>
+    <path d="M304 121 Q303 102 322 101 Q342 101 340 121 Q337 110 322 111 Q309 111 304 121 Z" fill="#3b2a20"/>
+    <circle cx="315" cy="124" r="2" fill="#1f2d3d"/><circle cx="329" cy="124" r="2" fill="#1f2d3d"/>
+    <path d="M315 131 q7 6 14 0" fill="none" stroke="#a5583b" stroke-width="2.2" stroke-linecap="round"/>
+    <polyline points="289,166 291,198 309,204" fill="none" stroke="#14324f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="355,166 353,198 335,204" fill="none" stroke="#14324f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="rotate(-6 322 200)">
+      <rect x="300" y="184" width="44" height="32" rx="4" fill="#1b2430"/>
+      <rect x="303" y="187" width="38" height="26" rx="2" fill="#eaf2fb"/>
+      <rect x="306" y="190" width="6" height="6" rx="1.5" fill="#2e9e6b"/><rect x="315" y="191.5" width="22" height="3" rx="1.5" fill="#9fb6cc"/>
+      <rect x="306" y="199" width="6" height="6" rx="1.5" fill="#2e9e6b"/><rect x="315" y="200.5" width="18" height="3" rx="1.5" fill="#9fb6cc"/>
+      <rect x="306" y="208" width="6" height="3" rx="1.5" fill="#f2a11f"/><rect x="315" y="208" width="20" height="3" rx="1.5" fill="#9fb6cc"/>
+    </g>
+    <circle cx="305" cy="205" r="5.5" fill="#efbf9b"/><circle cx="339" cy="205" r="5.5" fill="#efbf9b"/>
   </g>
 </svg>

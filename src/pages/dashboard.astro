@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import { loadData } from '../lib/data';
 const areaNames = Object.fromEntries(loadData().territories.map((t) => [t.id, t.name]));
+const areaTowns = Object.fromEntries(loadData().territories.map((t) => { const p = [...t.places].sort((a, b) => b.privateRented - a.privateRented)[0]; return [t.id, [p?.name ?? t.name, p?.privateRented ?? 0, t.places.map((x) => x.name)]]; }));
 const areaPrices = Object.fromEntries(loadData().territories.map((t) => [t.id, t.price]));
-import { SERVICE_LIST } from '../lib/services';
+import { SERVICE_LIST, COMMERCIAL } from '../lib/services';
 const services = SERVICE_LIST;
 ---
 <Base title="Your Dashboard | Property Inventory Direct" description="Manage your Property Inventory Direct listing.">
@@ -13,6 +14,7 @@ const services = SERVICE_LIST;
       <p data-who>Loading…</p>
       <script type="application/json" id="area-names" set:html={JSON.stringify(areaNames)} />
       <script type="application/json" id="area-prices" set:html={JSON.stringify(areaPrices)} />
+      <script type="application/json" id="area-towns" set:html={JSON.stringify(areaTowns)} />
     </div>
   </div>
   <section>
@@ -41,7 +43,7 @@ const services = SERVICE_LIST;
       <h2 style="margin-top:36px">Recent enquiries</h2>
       <div data-enquiries class="enq-list"></div>
       <h2 style="margin-top:36px">Reviews</h2>
-      <p class="lead" style="margin-bottom:6px">Send this link to landlords and agents after a job. Reviews go live once we've checked them.</p>
+      <p class="lead" style="margin-bottom:6px">Send this link to landlords and agents after a job. Reviews go live as soon as the reviewer confirms their email.</p>
       <p style="text-align:center"><input data-review-link readonly style="width:min(100%,520px);text-align:center" /> <button class="btn small ghost-dark" type="button" data-copy>Copy link</button></p>
       <div data-reviews class="enq-list"></div>
 
@@ -107,18 +109,19 @@ const services = SERVICE_LIST;
 
         <fieldset class="prices">
           <legend>Your prices</legend>
-          <p class="muted">Shown as a price list on your profile and town pages. For each service, choose a fixed starting price, a price by number of bedrooms, or price on request.</p>
+          <p class="muted">Shown as a price list on your profile and town pages. For each service, choose a fixed starting price, a price by number of bedrooms (or per square foot for commercial), or price on request.</p>
           {services.map((s) => (
             <div class="svc-price" data-price-row={s.name}>
               <div class="svc-top">
                 <span class="pr-name">{s.name}</span>
                 <select data-ptype aria-label={`How you price ${s.name}`}>
                   <option value="fixed">Fixed price</option>
-                  <option value="bedrooms">By bedrooms</option>
+                  {COMMERCIAL.includes(s.name) ? <option value="sqft">Per sq ft</option> : <option value="bedrooms">By bedrooms</option>}
                   <option value="request">On request</option>
                 </select>
               </div>
               <div class="svc-fixed"><label class="pr-from">From £<input type="number" min="0" max="4999" inputmode="numeric" data-from /></label></div>
+              <div class="svc-sqft"><label class="pr-from">£<input type="number" min="0" max="50" step="0.01" inputmode="decimal" data-rate /> per sq ft</label><label class="pr-from">Minimum £<input type="number" min="0" max="4999" inputmode="numeric" data-min /></label></div>
               <div class="svc-beds">{['Studio', '1', '2', '3', '4', '5', '6+'].map((b) => <label>{b === 'Studio' ? 'Studio' : `${b} bed`}<span>£<input type="number" min="0" max="4999" inputmode="numeric" data-bed={b} /></span></label>)}</div>
               <input class="pr-note" placeholder="Note (optional), e.g. unfurnished; furnished +£20" maxlength="120" data-note />
             </div>
@@ -188,6 +191,22 @@ const services = SERVICE_LIST;
       </aside>
       </div>
 
+      <h2 style="margin-top:36px">Your evidence</h2>
+      <p class="lead" style="margin-bottom:6px">We don't vet clerks: landlords and agents judge you on what your profile shows. Upload your insurance certificate and accreditation so they can see them for themselves.</p>
+      <div class="card samples-card evidence">
+        <div class="ev-row" data-ev="insurance">
+          <div><b>Insurance certificate</b><span class="muted" data-ev-status>Not uploaded</span></div>
+          <label>Valid until<input type="date" data-ev-expiry /></label>
+          <label class="btn small" style="margin:0;cursor:pointer">Upload<input type="file" accept="application/pdf,image/*" data-ev-file hidden /></label>
+        </div>
+        <div class="ev-row" data-ev="accreditation">
+          <div><b>Accreditation certificate</b><span class="muted" data-ev-status>Not uploaded</span></div>
+          <span></span>
+          <label class="btn small" style="margin:0;cursor:pointer">Upload<input type="file" accept="application/pdf,image/*" data-ev-file hidden /></label>
+        </div>
+        <p class="muted" data-ev-msg style="margin:6px 0 0"></p>
+      </div>
+
       <h2 style="margin-top:36px">Sample reports</h2>
       <p class="lead" style="margin-bottom:6px">Up to four PDFs landlords and agents can flick through on your profile. Take out tenant names, addresses and anything personal first.</p>
       <div class="card samples-card">
@@ -228,7 +247,8 @@ const services = SERVICE_LIST;
   .svc-price[hidden] { display: none; }
   .svc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .svc-top select { width: auto; }
-  .svc-price:not([data-type=fixed]) .svc-fixed, .svc-price:not([data-type=bedrooms]) .svc-beds { display: none; }
+  .svc-price:not([data-type=fixed]) .svc-fixed, .svc-price:not([data-type=bedrooms]) .svc-beds, .svc-price:not([data-type=sqft]) .svc-sqft { display: none; }
+  .svc-sqft { display: flex; gap: 14px; flex-wrap: wrap; }
   .svc-beds { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
   .svc-beds label { display: grid; gap: 4px; font-weight: 600; font-size: 13px; margin: 0; }
   .svc-beds span { display: flex; align-items: center; gap: 4px; }
@@ -283,6 +303,10 @@ const services = SERVICE_LIST;
   .dash-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 0 0 24px; }
   .dash-tabs button, .dash-tab-link { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 700; color: var(--navy); cursor: pointer; text-decoration: none; }
   .dash-tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .ev-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ev-row > div { display: grid; }
+  .ev-row label:not(.btn) { display: grid; font-size: 13px; font-weight: 600; margin: 0; }
+  @media (max-width: 600px) { .ev-row { grid-template-columns: 1fr; } }
   .checklist { max-width: 760px; margin: 0 auto 28px; text-align: left; border-color: var(--tag-amber); }
   .checklist h3 { margin-top: 0; }
 </style>
@@ -384,6 +408,8 @@ const services = SERVICE_LIST;
       r.querySelector<HTMLSelectElement>('[data-ptype]')!.value = p?.type ?? (p && !p.from ? 'request' : 'fixed');
       if (p?.from) r.querySelector<HTMLInputElement>('[data-from]')!.value = String(p.from);
       for (const [b, v] of Object.entries(p?.beds ?? {})) { const i = r.querySelector<HTMLInputElement>(`[data-bed="${b}"]`); if (i) i.value = String(v); }
+      if (p?.rate) r.querySelector<HTMLInputElement>('[data-rate]')!.value = String(p.rate);
+      if (p?.type === 'sqft' && p?.from) r.querySelector<HTMLInputElement>('[data-min]')!.value = String(p.from);
       if (p?.note) r.querySelector<HTMLInputElement>('[data-note]')!.value = p.note;
       showType(r);
       r.querySelector('[data-ptype]')!.addEventListener('change', () => showType(r));
@@ -446,7 +472,8 @@ const services = SERVICE_LIST;
         const beds = Object.fromEntries([...r.querySelectorAll<HTMLInputElement>('[data-bed]')].filter((i) => Number(i.value) > 0).map((i) => [i.dataset.bed, Number(i.value)]));
         return [r.dataset.priceRow, {
           type, beds: type === 'bedrooms' ? beds : {},
-          from: type === 'fixed' ? Number(r.querySelector<HTMLInputElement>('[data-from]')!.value) || null : type === 'bedrooms' && Object.keys(beds).length ? Math.min(...Object.values(beds) as number[]) : null,
+          rate: type === 'sqft' ? Number(r.querySelector<HTMLInputElement>('[data-rate]')!.value) || null : null,
+          from: type === 'fixed' ? Number(r.querySelector<HTMLInputElement>('[data-from]')!.value) || null : type === 'sqft' ? Number(r.querySelector<HTMLInputElement>('[data-min]')!.value) || null : type === 'bedrooms' && Object.keys(beds).length ? Math.min(...Object.values(beds) as number[]) : null,
           note: r.querySelector<HTMLInputElement>('[data-note]')!.value.trim(),
         }];
       })),
@@ -556,6 +583,7 @@ const services = SERVICE_LIST;
       [!l.pricing?.services || !Object.keys(l.pricing.services).length, 'Add your prices, any add-ons and travel charges'],
       [!l.service_area, 'Set your base postcode and how far you travel'],
       [!(l.samples ?? []).length, 'Upload a sample report or two'],
+      [!l.insurance_url, 'Upload your insurance certificate'],
       [!revs.length, 'Send your review link to two or three landlords or agents'],
     ].filter(([need]) => need);
     if (todo.length) {
@@ -565,7 +593,7 @@ const services = SERVICE_LIST;
 
     // Bookings made on the site: confirm or decline, and the customer is emailed.
     const bkBox = $('[data-bookings]');
-    const LBL: Record<string, string> = { customer_type: 'Booking as', company: 'Company', access: 'Access', access_notes: 'Access notes', ready_date: 'Ready from', start_date: 'Tenancy start', handover_time: 'Handover', tenancy_type: 'Tenancy', signed: 'Signed/open', tenant1_name: 'Tenant 1', tenant1_email: 'Tenant 1 email', tenant1_phone: 'Tenant 1 phone', tenant2_name: 'Tenant 2', tenant2_email: 'Tenant 2 email', tenant2_phone: 'Tenant 2 phone', other_tenants: 'Tenants', interim_details: 'Interim details', end_date: 'Tenancy end', vacant_time: 'Vacant by', checkout_by: 'Report needed by', needed_by: 'Needed by', works_details: 'Works', bedrooms: 'Bedrooms', furnishing: 'Furnishing', addons: 'Add-ons', notes: 'Notes', pricing: 'Pricing' };
+    const LBL: Record<string, string> = { customer_type: 'Booking as', company: 'Company', access: 'Access', access_notes: 'Access notes', ready_date: 'Ready from', start_date: 'Tenancy start', handover_time: 'Handover', tenancy_type: 'Tenancy', signed: 'Signed/open', tenant1_name: 'Tenant 1', tenant1_email: 'Tenant 1 email', tenant1_phone: 'Tenant 1 phone', tenant2_name: 'Tenant 2', tenant2_email: 'Tenant 2 email', tenant2_phone: 'Tenant 2 phone', other_tenants: 'Tenants', interim_details: 'Interim details', end_date: 'Tenancy end', vacant_time: 'Vacant by', checkout_by: 'Report needed by', needed_by: 'Needed by', works_details: 'Works', lease_stage: 'Lease stage', premises_type: 'Premises', floor_area: 'Floor area (sq ft)', commercial_details: 'Premises details', bedrooms: 'Bedrooms', furnishing: 'Furnishing', addons: 'Add-ons', notes: 'Notes', pricing: 'Pricing' };
     const bks = d.bookings ?? [];
     bkBox.innerHTML = bks.length ? bks.map((b: any) => `<details class="enq bk-row" data-bid="${escapeHtml(b.id)}" ${b.status === 'requested' ? 'open' : ''}>
         <summary><span class="st-${escapeHtml(b.status)}">${escapeHtml(b.status)}</span> <b>${escapeHtml(b.service)}</b>${b.key_date ? ` · ${new Date(b.key_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''} · ${escapeHtml(b.postcode || '')} · ${escapeHtml(b.company || b.name)}</summary>
@@ -623,7 +651,7 @@ const services = SERVICE_LIST;
     const bio = $<HTMLTextAreaElement>('[data-bio]');
     const myAreas: string[] = ls.map((x: any) => names[x.territory_id] ?? '').filter(Boolean);
     const placeWords = [...new Set(myAreas.flatMap((a) => a.replace(/^Rural /, '').replace(/ (North|South|East|West|Central)( (East|West))?$/, '').split(/,| and /)).map((s) => s.trim()).filter((s) => s.length > 2))];
-    const SERVICE_WORDS: [string, RegExp][] = [['inventory report', /inventor(y|ies)( report)?/i], ['check-in', /check[- ]?ins?/i], ['interim / mid-term inspection', /interim|mid[- ]?term|periodic/i], ['check-out', /check[- ]?outs?/i], ['schedule of condition', /schedules? of condition/i]];
+    const SERVICE_WORDS: [string, RegExp][] = [['inventory report', /inventor(y|ies)( report)?/i], ['check-in', /check[- ]?ins?/i], ['interim / mid-term inspection', /interim|mid[- ]?term|periodic/i], ['check-out', /check[- ]?outs?/i], ['schedule of condition', /schedules? of condition/i], ['commercial inventory', /commercial|dilapidation/i]];
     const scoreBio = () => {
       const t = bio.value.trim();
       const base = l.service_area?.place ?? '';
@@ -634,7 +662,7 @@ const services = SERVICE_LIST;
         [t.length >= 600, 25, t.length >= 300 ? `Write a bit more: ${600 - t.length} more characters gets you to 600` : 'Write at least 600 characters (about 100 words)'],
         [/inventory clerk|property inventor/i.test(t), 15, 'Say what you are: "property inventory clerk" or "inventory clerk"'],
         [places.some((p) => t.toLowerCase().includes(p.toLowerCase())), 20, `Name the places you cover${places.length ? `, e.g. ${places.slice(0, 3).join(', ')}` : ''}`],
-        [servicesHit.length >= 3, 15, `Mention your services (${servicesHit.length} of 5 so far): inventories, check-ins, interims, check-outs, schedules of condition`],
+        [servicesHit.length >= 3, 15, `Mention your services (${servicesHit.length} so far): inventories, check-ins, interims, check-outs, schedules of condition, commercial`],
         [/accredit|aiic|tds|propertymark|insured|dbs|qualif|years|experience/i.test(t), 10, 'Add proof: accreditation, insurance, years of experience'],
         [/turnaround|within \d|24 ?h|48 ?h|same[- ]day|next[- ]day|photo|video|software|signed|deposit/i.test(t), 10, 'Say what makes you different: turnaround, photos, signed inventories, software'],
         [inventoryCount <= 6 && !/(.)\1{4,}/.test(t), 5, 'Write naturally: avoid repeating keywords or lists of towns'],
@@ -682,15 +710,47 @@ const services = SERVICE_LIST;
       const mode = (form.querySelector<HTMLInputElement>('input[name=booking_mode]:checked')?.value) ?? 'site';
       $('[data-pv-book]').textContent = mode === 'own' ? 'Book online ↗' : 'Book online';
       const text = bio.value.trim();
-      const town = myAreas[0]?.replace(/^Rural /, '').replace(/ (North|South|East|West|Central)( (East|West))?$/, '') ?? '';
-      const long = `${name} | Inventory Clerk in ${town} | Property Inventory Direct`;
-      $('[data-g-title]').textContent = long.length <= 62 ? long : `${name}: Inventory Clerk in ${town}`;
+      const towns = JSON.parse(document.getElementById('area-towns')?.textContent || '{}');
+      const mine = ls.map((x: any) => towns[x.territory_id]).filter(Boolean) as [string, number, string[]][];
+      const base = l.service_area?.place;
+      const town = base && mine.some((t) => t[2].includes(base)) ? base : ([...mine].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '');
+      $('[data-g-title]').textContent = `Property Inventory Clerk in ${town} | ${name} | Property Inventory Direct`;
       $('[data-g-desc]').textContent = (text || `${name}: independent inventory clerk.`).slice(0, 155) + (text.length > 155 ? '…' : '');
       requestAnimationFrame(fit);
     };
     form.addEventListener('input', () => { scoreBio(); preview(); });
     form.addEventListener('change', preview);
     scoreBio(); preview();
+
+    // Evidence: insurance and accreditation certificates, published on the profile.
+    const evMsg = $('[data-ev-msg]');
+    const evShow = (row: HTMLElement, url: string | null) => {
+      row.querySelector<HTMLElement>('[data-ev-status]')!.innerHTML = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">View uploaded file</a>` : 'Not uploaded';
+    };
+    for (const row of document.querySelectorAll<HTMLElement>('[data-ev]')) {
+      const kind = row.dataset.ev!;
+      evShow(row, kind === 'insurance' ? l.insurance_url : l.accreditation_url);
+      const exp = row.querySelector<HTMLInputElement>('[data-ev-expiry]');
+      if (exp) {
+        exp.value = l.insurance_expiry ?? '';
+        exp.addEventListener('change', async () => {
+          const r = await api('/api/samples', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'evidence_set', kind, path: '', expiry: exp.value }) });
+          evMsg.textContent = r.ok ? 'Insurance date saved.' : r.error ?? 'Could not save.';
+        });
+      }
+      row.querySelector<HTMLInputElement>('[data-ev-file]')!.addEventListener('change', async (e) => {
+        const input = e.target as HTMLInputElement; const file = input.files?.[0];
+        if (!file) return;
+        evMsg.textContent = 'Uploading…';
+        const s = await api('/api/samples', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'evidence_start', kind, size: file.size, type: file.type }) });
+        if (!s.ok) { evMsg.textContent = s.error ?? 'Could not upload.'; return; }
+        const up = await supabase.storage.from('samples').uploadToSignedUrl(s.path, s.token, file, { contentType: file.type });
+        if (up.error) { evMsg.textContent = `Upload failed: ${up.error.message}`; return; }
+        const r = await api('/api/samples', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'evidence_set', kind, path: s.path, ...(exp ? { expiry: exp.value } : {}) }) });
+        if (r.ok) { evShow(row, r.url); if (kind === 'insurance') l.insurance_url = r.url; evMsg.textContent = 'Uploaded. It shows on your profile within a few minutes.'; } else evMsg.textContent = r.error ?? 'Could not save.';
+        input.value = '';
+      });
+    }
 
     const list = $('[data-enquiries]');
     list.innerHTML = enq.length ? enq.slice(0, 30).map((e: any) => `<div class="enq"><b>${escapeHtml(e.postcode)}</b> · ${escapeHtml(e.visit_type ?? '')} · ${escapeHtml(e.bedrooms ?? '')} bed · ${new Date(e.created_at).toLocaleDateString('en-GB')}<br>

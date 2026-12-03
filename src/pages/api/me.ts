@@ -4,7 +4,7 @@ import { supabaseAdmin, userFrom, isAdmin, json, safe, rebuildSite } from '../..
 export const prerender = false;
 
 const LISTING_COLS =
-  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,starts_at,expires_at';
+  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,insurance_url,accreditation_url,starts_at,expires_at';
 
 // Clerk dashboard data: their listings (linked by email on first login), enquiries and clicks.
 export const GET: APIRoute = safe(async ({ request }) => {
@@ -89,11 +89,13 @@ function cleanPricing(v: any) {
     { services: {}, addons: [], travel: txt(v?.travel, 300), compliance: txt(v?.compliance, 40), next_day: Number(v?.next_day) > 0 ? Math.min(500, Math.round(Number(v.next_day))) : null };
   const money = (x: unknown) => { const n = Number(x); return n > 0 && n < 5000 ? Math.round(n) : null; };
   for (const [name, s] of Object.entries(v?.services ?? {}).slice(0, 10)) {
-    const type = ['fixed', 'bedrooms', 'request'].includes((s as any)?.type) ? (s as any).type : 'fixed';
+    const type = ['fixed', 'bedrooms', 'sqft', 'request'].includes((s as any)?.type) ? (s as any).type : 'fixed';
     const beds: Record<string, number> = {};
     if (type === 'bedrooms') for (const b of ['Studio', '1', '2', '3', '4', '5', '6+']) { const m = money((s as any)?.beds?.[b]); if (m) beds[b] = m; }
-    const from = type === 'fixed' ? money((s as any)?.from) : type === 'bedrooms' && Object.keys(beds).length ? Math.min(...Object.values(beds)) : null;
-    out.services[txt(name, 60)] = { type, from, beds, note: txt((s as any)?.note, 120) } as any;
+    const r = Number((s as any)?.rate);
+    const rate = type === 'sqft' && r > 0 && r <= 50 ? Math.round(r * 100) / 100 : null;
+    const from = type === 'fixed' || type === 'sqft' ? money((s as any)?.from) : type === 'bedrooms' && Object.keys(beds).length ? Math.min(...Object.values(beds)) : null;
+    out.services[txt(name, 60)] = { type, from, beds, rate, note: txt((s as any)?.note, 120) } as any;
   }
   for (const a of (Array.isArray(v?.addons) ? v.addons : []).slice(0, 12)) {
     const name = txt(a?.name, 80);

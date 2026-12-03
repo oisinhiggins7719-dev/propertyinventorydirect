@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { loadData } from '../../lib/data';
 const territories = [...loadData().territories].sort((a, b) => a.name.localeCompare(b.name));
 const bodies = ['AIIC', 'TDS Academy', 'Propertymark (ARLA)', 'Other'];
-import { SERVICE_LIST } from '../../lib/services';
+import { SERVICE_LIST, COMMERCIAL } from '../../lib/services';
 import NoCatch from '../../components/NoCatch.astro';
 const services = SERVICE_LIST;
 ---
@@ -13,7 +13,7 @@ const services = SERVICE_LIST;
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › Claim your area</div>
       <h1>Create your account and claim your area</h1>
-      <p>Takes about five minutes. Have a sample report, your prices and your insurance certificate ready. Free for 12 months.</p>
+      <p>Takes two minutes. Your listing goes live straight away, free for 12 months.</p>
       <NoCatch light />
     </div>
   </div>
@@ -21,11 +21,11 @@ const services = SERVICE_LIST;
     <div class="wrap" style="max-width:760px">
       <ol class="journey" aria-label="How claiming works">
         <li class="on"><b>Create your account</b><span>This form. No password: you log in with an emailed link.</span></li>
-        <li><b>We check your work</b><span>Sample report and insurance, usually within two working days.</span></li>
-        <li><b>You go live</b><span>On every town page in your area, free for 12 months.</span></li>
+        <li><b>You're live straight away</b><span>On every town page in your area, free for 12 months.</span></li>
+        <li><b>Add your evidence</b><span>Prices, sample reports and insurance, from your dashboard.</span></li>
       </ol>
       <p class="muted" style="text-align:center" data-have-account>Already have an account? <a href="/login/">Log in</a> first and we'll fill in your details.</p>
-      <form class="enquiry card" data-claim enctype="multipart/form-data">
+      <form class="enquiry card" data-claim >
         <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
         <h3>Your account</h3>
         <label>Your name<input name="contact_name" required autocomplete="name" /></label>
@@ -45,27 +45,19 @@ const services = SERVICE_LIST;
         <label>Website (optional)<input type="url" name="website" placeholder="https://" /></label>
         <label>Services you offer</label>
         <div style="display:grid;gap:4px">
-          {services.map((s) => <label style="font-weight:400"><input type="checkbox" name="services" value={s.name} checked style="width:auto" /> {s.name} <span class="muted">({s.note})</span></label>)}
+          {services.map((s) => <label style="font-weight:400"><input type="checkbox" name="services" value={s.name} checked={!COMMERCIAL.includes(s.name)} style="width:auto" /> {s.name} <span class="muted">({s.note})</span></label>)}
         </div>
         <label>About you (optional: experience, areas you know, report software)<textarea name="bio" rows="4"></textarea></label>
 
-        <h3 style="margin-top:12px">Your prices</h3>
-        <label>Inventories from (£, e.g. a 1-bed unfurnished check-in)<input type="number" name="price_from" min="1" max="2000" required /></label>
-        <label>Price list link (or upload one below)<input type="url" name="pricing_url" placeholder="https://" /></label>
-
-        <h3 style="margin-top:12px">Quality and insurance</h3>
-        <label>Accreditation (optional)
+        <h3 style="margin-top:12px">Accreditation (optional)</h3>
+        <label>Accreditation body
           <select name="accreditation_body">
             <option value="">None</option>
             {bodies.map((b) => <option>{b}</option>)}
           </select>
         </label>
-        <label>Membership or accreditation number (optional)<input name="accreditation_number" /></label>
-        <label>Insurance expiry date (professional indemnity and public liability)<input type="date" name="insurance_expiry" required /></label>
-        <label>Insurance certificate (PDF or image, max 10 MB)<input type="file" name="doc_insurance" accept=".pdf,image/*" required /></label>
-        <label>Accreditation certificate (optional)<input type="file" name="doc_accreditation" accept=".pdf,image/*" /></label>
-        <label>Sample check-in report, with tenant details removed (this is what we judge your work on)<input type="file" name="doc_sample_report" accept=".pdf,image/*" required /></label>
-        <label>Price list (optional, if you don't have a link)<input type="file" name="doc_price_list" accept=".pdf,image/*" /></label>
+        <label>Membership or accreditation number<input name="accreditation_number" /></label>
+        <p class="muted" style="margin:4px 0 0">Your listing goes live as soon as you claim. Then add your prices, sample reports and insurance certificate from your dashboard: landlords and agents judge clerks on what their profile shows.</p>
 
         <label style="font-weight:400;margin-top:8px"><input type="checkbox" name="terms" required style="width:auto" /> I accept the <a href="/clerk-terms/" target="_blank">clerk terms</a>, including the free 12 months. No card or bank details needed.</label>
         <button class="btn" type="submit">Create my account and claim</button>
@@ -97,14 +89,14 @@ const services = SERVICE_LIST;
     const btn = form.querySelector<HTMLButtonElement>('button')!;
     btn.disabled = true;
     msg.hidden = false;
-    msg.textContent = 'Uploading your documents…';
+    msg.textContent = 'Setting up your listing…';
     try {
       const res = await fetch('/api/claim', { method: 'POST', body: new FormData(form) });
       const out = await res.json();
       if (out.ok) {
-        form.innerHTML = `<h3>Your account is ready, and ${out.territory ?? 'your area'} is held for you</h3>
-          <p>We've emailed you a link to log in. Your dashboard shows where your claim is up to. We'll check your documents, usually within two working days, and email you the moment you're live.</p>
-          <p><a class="btn" href="/login/">Log in</a></p>`;
+        form.innerHTML = `<h3>You're live in ${out.territory ?? 'your area'}</h3>
+          <p>We've emailed you a link to log in. Add your prices, a headshot, sample reports and your insurance certificate in your dashboard: complete profiles get far more calls.</p>
+          <p><a class="btn" href="/dashboard/">Go to my dashboard</a></p>`;
         return;
       }
       msg.textContent = out.error ?? 'Something went wrong. Please try again.';

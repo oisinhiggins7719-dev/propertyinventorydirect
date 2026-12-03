@@ -11,14 +11,15 @@ const order = (n: string) => { const i = SERVICES.indexOf(n); return i < 0 ? 99 
 const rows = (l.services ?? [])
   .map((name) => ({ name, ...(p.services?.[name] ?? {}) }))
   .sort((a, b) => order(a.name) - order(b.name));
-const priced = rows.filter((r) => r.from);
+const priced = rows.filter((r) => r.from || r.rate);
+const sq = (r: { rate?: number | null }) => `£${Number(r.rate).toFixed(2)}/sq ft`;
 const addons = p.addons ?? [];
 const has = priced.length || addons.length || p.travel || l.price_from;
 ---
 {has && (compact ? (
   <div class="pl-chips">
     {priced.length
-      ? priced.slice(0, 3).map((r) => <span class="pl-chip">{r.name} <b>from £{r.from}</b></span>)
+      ? priced.slice(0, 3).map((r) => <span class="pl-chip">{r.name} <b>{r.rate ? sq(r) : `from £${r.from}`}</b></span>)
       : l.price_from && <span class="pl-chip">Inventories <b>from £{l.price_from}</b></span>}
     {profileUrl && (priced.length > 3 || addons.length || p.travel) && <a class="pl-more" href={`${profileUrl}#prices`}>Full prices{addons.length ? ' and add-ons' : ''}</a>}
   </div>
@@ -31,7 +32,7 @@ const has = priced.length || addons.length || p.travel || l.price_from;
             <>
             <tr>
               <th scope="row">{r.name}{r.note && <span class="pl-note">{r.note}</span>}</th>
-              <td>{r.from ? <><span class="pl-from">from</span> £{r.from}</> : <span class="pl-ask">Price on request</span>}</td>
+              <td>{r.rate ? <>{sq(r)}{r.from && <span class="pl-from"> (min £{r.from})</span>}</> : r.from ? <><span class="pl-from">from</span> £{r.from}</> : <span class="pl-ask">Price on request</span>}</td>
             </tr>
             {r.type === 'bedrooms' && r.beds && Object.keys(r.beds).length > 0 && (
               <tr class="pl-beds-row"><td colspan="2"><div class="pl-beds">{Object.entries(r.beds).map(([b, v]) => <span><small>{b === 'Studio' ? 'Studio' : `${b} bed`}</small>£{v}</span>)}</div></td></tr>

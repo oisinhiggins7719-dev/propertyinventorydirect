@@ -3,7 +3,7 @@
 import { slugify } from './data';
 
 export interface Pricing {
-  services?: Record<string, { type?: 'fixed' | 'bedrooms' | 'request'; from?: number | null; beds?: Record<string, number>; note?: string }>;
+  services?: Record<string, { type?: 'fixed' | 'bedrooms' | 'sqft' | 'request'; from?: number | null; rate?: number | null; beds?: Record<string, number>; note?: string }>;
   addons?: { name: string; price: string }[];
   travel?: string;
   compliance?: string;
@@ -30,6 +30,8 @@ export interface Listing {
   starts_at: string;
   insurance_expiry: string | null;
   photo_url: string | null;
+  insurance_url: string | null;
+  accreditation_url: string | null;
   booking_mode: 'site' | 'own' | 'both' | null;
   terms_url: string | null;
   samples: { path: string; url: string; title: string; bytes: number }[] | null;
@@ -73,7 +75,7 @@ async function fetchRest<T>(path: string): Promise<T[]> {
 }
 
 const fetchListings = () => fetchRest<Listing>(
-  'listings?status=eq.live&select=id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,accreditation_body,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,starts_at,insurance_expiry');
+  'listings?status=eq.live&select=id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,accreditation_body,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,insurance_url,accreditation_url,starts_at,insurance_expiry');
 // Approved reviews only; returns nothing until the reviews migration has been run.
 const fetchReviews = () => fetchRest<Review>('public_reviews?select=*&order=created_at.desc');
 

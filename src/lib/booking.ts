@@ -25,6 +25,9 @@ export const COMPLIANCE_HELP =
 export const COMPLIANCE_FOR = ['Property inventory report', 'Check-in inventory', 'Interim inspection'];
 /** The dates that, if tomorrow or sooner, make it a next-day booking. */
 export const URGENT_DATES = ['ready_date', 'start_date', 'checkout_by', 'needed_by'];
+export const PREMISES_TYPES = ['Office', 'Retail / shop', 'Industrial / warehouse', 'Hospitality / leisure', 'Mixed use', 'Other'] as const;
+export const LEASE_STAGES = ['Start of lease (schedule of condition)', 'During the lease', 'End of lease / dilapidations', 'Other'] as const;
+export const FLOOR_AREA_HELP = 'Net internal area if you know it; a rough figure is fine. It helps the clerk price the job.';
 export const PRICING = ['Yes – I accept the pricing listed on the clerk’s profile', 'No – I need a bespoke quote before booking'] as const;
 
 /** Which questions each service asks (the v.2 form's rules). */
@@ -34,6 +37,7 @@ export const SERVICE_FIELDS: Record<string, string[]> = {
   'Interim inspection': ['interim_details', 'bedrooms', 'furnishing'],
   'Check-out report': ['end_date', 'vacant_time', 'checkout_by', 'bedrooms', 'furnishing', 'addons'],
   'Schedule of condition': ['needed_by', 'bedrooms', 'furnishing', 'works_details'],
+  'Commercial inventory': ['lease_stage', 'needed_by', 'premises_type', 'floor_area', 'commercial_details'],
 };
 
 /** Labels for every answer, in the order they're shown in emails and the dashboard. */
@@ -65,6 +69,10 @@ export const LABELS: Record<string, string> = {
   checkout_by: 'Check-out report needed by',
   needed_by: 'Needed by',
   works_details: 'Works completed',
+  lease_stage: 'Lease stage',
+  premises_type: 'Premises type',
+  floor_area: 'Floor area (sq ft)',
+  commercial_details: 'About the premises',
   bedrooms: 'Bedrooms',
   furnishing: 'Furnishing',
   compliance: 'Compliance checks',
@@ -80,4 +88,5 @@ export const KEY_DATE: Record<string, string> = {
   'Check-in inventory': 'start_date',
   'Check-out report': 'checkout_by',
   'Schedule of condition': 'needed_by',
+  'Commercial inventory': 'needed_by',
 };

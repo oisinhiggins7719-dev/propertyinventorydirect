@@ -37,7 +37,7 @@ const typeLine = p.name === p.county ? p.name : `${p.name}, ${p.county}`;
 const title = written?.title ?? `Property Inventory Clerk in ${p.name} | Check-ins, Check-outs & Inventories`;
 const description = written && !listing ? written.description : listing
   ? `${listing.business_name}: independent inventory clerk covering ${p.name}. Inventories, check-ins and check-outs booked direct, with no agency fees.`
-  : `Independent, vetted inventory clerk covering ${p.name}${isNb ? '' : ` and ${t.districts.slice(0, 4).join(', ')}`}. Inventories, check-ins and check-outs booked direct, with no agency fees.`;
+  : `Independent inventory clerk covering ${p.name}${isNb ? '' : ` and ${t.districts.slice(0, 4).join(', ')}`}. Inventories, check-ins and check-outs booked direct, with no agency fees.`;
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -129,34 +129,58 @@ const schema = {
       </main>
 
       <aside class="side">
-        <div class="status open">
-          {listing ? <span class="tag teal">Clerk listed</span> : <span class="tag amber">Area available</span>}
-          <h3 style="margin-top:8px">Need an inventory in {p.name}?</h3>
-          <p style="margin:0 0 12px">{listing ? `Tell us about the property and your request goes straight to ${listing.business_name}.` : `Tell us about the property and we'll find a clerk for ${p.name}.`}</p>
-        </div>
-        <div class="card" id="request">
-          <h3>Request an inventory</h3>
-          <form class="enquiry" data-enquiry>
-            <input type="hidden" name="place" value={p.url} />
-            <input type="hidden" name="place_name" value={p.name} />
-            <input type="hidden" name="territory" value={t.id} />
-            <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
-            <label>Property postcode<input name="postcode" required autocomplete="postal-code" /></label>
-            <label>Type of visit
-              <select name="visit"><option>Property inventory report</option><option selected>Check-in inventory</option><option>Interim inspection</option><option>Check-out report</option><option>Schedule of condition</option><option>Not sure yet</option></select>
-            </label>
-            <label>Bedrooms<select name="beds"><option>Studio</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></label>
-            <label>Your email<input type="email" name="email" required autocomplete="email" /></label>
-            <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" /></label>
-            <button class="btn" type="submit">Request an inventory</button>
-            <p class="muted" style="font-size:13px;margin:0" data-msg hidden></p>
-          </form>
-        </div>
+        {listing ? (
+          <div class="card book-side" id="request">
+            <span class="tag teal">Clerk listed</span>
+            <h3 style="margin-top:8px">Book an inventory in {p.name}</h3>
+            <p style="margin:0 0 12px">{listing.business_name} covers {p.name}. Pick a service and date, and they'll confirm with you directly.</p>
+            {listing.price_from && <p class="book-from">From <b>£{listing.price_from}</b></p>}
+            {(listing.booking_mode ?? 'site') !== 'own'
+              ? <a class="btn block" href={`#book-${listing.id}`} data-book={`book-${listing.id}`}>Book online</a>
+              : listing.booking_url && <a class="btn block" href={listing.booking_url} target="_blank" rel="nofollow noopener">Book online</a>}
+            <a class="btn ghost-dark block" href={telHref(listing.phone)}>Call {listing.phone}</a>
+            <a class="book-link" href={`${clerk!.url}#prices`}>See prices and sample reports</a>
+          </div>
+        ) : (
+          <>
+            <div class="status open">
+              <span class="tag amber">Area available</span>
+              <h3 style="margin-top:8px">Need an inventory in {p.name}?</h3>
+              <p style="margin:0 0 12px">Tell us about the property and we'll put you in touch with a clerk nearby.</p>
+            </div>
+            <div class="card" id="request">
+              <h3>Request an inventory</h3>
+              <form class="enquiry" data-enquiry>
+                <input type="hidden" name="place" value={p.url} />
+                <input type="hidden" name="place_name" value={p.name} />
+                <input type="hidden" name="territory" value={t.id} />
+                <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+                <label>Property postcode<input name="postcode" required autocomplete="postal-code" /></label>
+                <label>Type of visit
+                  <select name="visit"><option>Property inventory report</option><option selected>Check-in inventory</option><option>Interim inspection</option><option>Check-out report</option><option>Schedule of condition</option><option>Not sure yet</option></select>
+                </label>
+                <label>Bedrooms<select name="beds"><option>Studio</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></label>
+                <label>Your email<input type="email" name="email" required autocomplete="email" /></label>
+                <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" /></label>
+                <button class="btn" type="submit">Request an inventory</button>
+                <p class="muted" style="font-size:13px;margin:0" data-msg hidden></p>
+              </form>
+            </div>
+          </>
+        )}
       </aside>
     </div>
   </section>
-  <div class="mobile-bar">{listing && <a class="btn" href={telHref(listing.phone)}>Call {listing.business_name.split(' ')[0]}</a>}<a class={listing ? 'btn ghost-dark' : 'btn'} href="#request">Request an inventory</a></div>
+  <div class="mobile-bar">{listing
+    ? <>{(listing.booking_mode ?? 'site') !== 'own' ? <a class="btn" href={`#book-${listing.id}`} data-book={`book-${listing.id}`}>Book online</a> : listing.booking_url && <a class="btn" href={listing.booking_url} target="_blank" rel="nofollow noopener">Book online</a>}<a class="btn ghost-dark" href={telHref(listing.phone)}>Call</a></>
+    : <a class="btn" href="#request">Request an inventory</a>}</div>
 </Base>
+<style>
+  .book-side { text-align: center; border: 2px solid var(--tag-blue); }
+  .book-from { font-size: 18px; margin: 0 0 12px; } .book-from b { font-size: 26px; color: var(--navy); }
+  .book-side .btn.block { display: block; margin-top: 8px; }
+  .book-link { display: block; margin-top: 12px; font-weight: 600; font-size: 15px; }
+</style>
 <script>
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry]')) {
     form.addEventListener('submit', async (e) => {
@@ -173,7 +197,7 @@ const schema = {
           form.reset();
           msg.textContent = out.clerk
             ? `Thanks: your request has gone to ${out.clerk}, who will contact you directly.`
-            : "Thanks: we've got your request and will put you in touch with a vetted local clerk.";
+            : "Thanks: we've got your request and will put you in touch with a local clerk.";
         } else {
           msg.textContent = out.error ?? 'Something went wrong. Please try again.';
         }
