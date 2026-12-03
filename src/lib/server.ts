@@ -19,7 +19,7 @@ export const SITE = 'https://propertyinventorydirect.co.uk';
 export const adminEmail = () => env('ADMIN_EMAIL');
 
 /** Send an email through Brevo (or Resend if that key is set instead). Without a key it logs and carries on. */
-export async function sendEmail(opts: { to: string | string[]; subject: string; html: string; replyTo?: string }) {
+export async function sendEmail(opts: { to: string | string[]; subject: string; html: string; replyTo?: string; thread?: string }) {
   const to = Array.isArray(opts.to) ? opts.to : [opts.to];
   const from = { name: 'Property Inventory Direct', email: env('MAIL_FROM') ?? 'hello@propertyinventorydirect.co.uk' };
   const brevo = env('BREVO_API_KEY');
@@ -32,6 +32,8 @@ export async function sendEmail(opts: { to: string | string[]; subject: string; 
       body: JSON.stringify({
         sender: from, to: to.map((email) => ({ email })), subject: opts.subject, htmlContent: opts.html,
         ...(opts.replyTo ? { replyTo: { email: opts.replyTo } } : {}),
+        // One booking, one thread: every email about it references the same id.
+        ...(opts.thread ? { headers: { 'In-Reply-To': `<${opts.thread}@propertyinventorydirect.co.uk>`, References: `<${opts.thread}@propertyinventorydirect.co.uk>` } } : {}),
       }),
     });
   } else if (resend) {

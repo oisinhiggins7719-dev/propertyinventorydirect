@@ -346,3 +346,34 @@ section.alt { background: var(--blueprint); }
 .big-price { font-family: var(--display); font-size: 40px; font-weight: 800; color: var(--navy); margin: 4px 0; }
 .big-price span { font-size: 16px; font-weight: 600; color: var(--muted); }
 .price-line { margin: 0 0 8px; }
+
+/* ---------- One pale-blue page, faint line drawings, curved section breaks, full width ---------- */
+:root { --page: #eaf1f8; --max: 1320px; }
+body { background: var(--page) url('/bg-lines.svg') 0 0 / 560px 560px repeat; }
+section, section.alt, .clerk-cta { background: transparent; }
+.wrap { padding: 0 clamp(18px, 3vw, 40px); }
+@media (min-width: 1700px) { :root { --max: 1440px; } body { font-size: 18px; } }
+
+/* Coloured bands run edge to edge and finish in a gentle curve rather than a straight line. */
+.curve, .hero, .page-head, .clerk-band, .claim-band {
+  border-bottom-left-radius: 50% clamp(22px, 4vw, 64px);
+  border-bottom-right-radius: 50% clamp(22px, 4vw, 64px);
+}
+.hero { background: var(--tag-blue); padding: clamp(36px, 5vw, 72px) 0 clamp(64px, 8vw, 112px); }
+.hero-panel { background: none; border-radius: 0; padding: 0; gap: clamp(20px, 4vw, 64px); grid-template-columns: 1.3fr 1fr; }
+.hero h1 { font-size: clamp(34px, 4.4vw, 68px); }
+.house-art { max-width: 460px; }
+.page-head { padding: 40px 0 clamp(52px, 6vw, 76px); }
+.clerk-band, .claim-band { padding-bottom: clamp(44px, 5vw, 64px); }
+.site-head { border-bottom: 0; }
+.hero + section, .page-head + section { padding-top: 40px; }
+@media (max-width: 860px) { .hero-panel { grid-template-columns: 1fr; padding: 0; } }
+/* One brand blue for page heads (navy stays for the site header and footer). */
+.page-head { background: var(--tag-blue); }
+.page-head p, .page-head .crumbs, .page-head .crumbs a { color: #e3eefb; }
+.page-head:has(+ .cc-wrap) { padding-bottom: clamp(80px, 8vw, 110px); }
+.claim-band { background: var(--navy); }
+.trust-chips { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.trust-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); color: #fff; font-weight: 700; font-size: 15px; }
+.trust-chips svg { color: var(--tag-amber); }
+@media (max-width: 860px) { .trust-chips { justify-content: center; } }

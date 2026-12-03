@@ -1,0 +1,168 @@
+---
+// Where the buttons in booking emails land. The private token decides who's acting (clerk or customer);
+// nothing happens until they press a button here, so email link-checkers can't accept a booking by accident.
+import Base from '../../layouts/Base.astro';
+import { getByToken, dateUk } from '../../lib/bookingFlow';
+import { supabaseAdmin } from '../../lib/server';
+import { LABELS } from '../../lib/booking';
+export const prerender = false;
+
+const token = Astro.url.searchParams.get('t') ?? '';
+const want = Astro.url.searchParams.get('do') ?? '';
+const found = await getByToken(token).catch(() => null);
+const b = found?.booking;
+const role = found?.role;
+const l = b?.listings;
+const closed = b && ['confirmed', 'declined', 'cancelled'].includes(b.status);
+const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+const statusText: Record<string, string> = {
+  requested: role === 'clerk' ? 'Waiting for your answer' : 'Waiting for the clerk',
+  proposed: role === 'clerk' ? 'You suggested another date' : 'The clerk suggested another date',
+  confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled',
+};
+let reportLink: string | null = b?.report_url ?? null;
+if (b?.report_path) {
+  const { data } = await supabaseAdmin().storage.from('reports').createSignedUrl(b.report_path, 7 * 864e5 / 1000);
+  reportLink = data?.signedUrl ?? reportLink;
+}
+const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email', 'phone'].includes(k) || (role === 'clerk' && ['email', 'phone'].includes(k) && b.details?.[k])) : [];
+---
+<Base title="Booking request | Property Inventory Direct" description="Respond to a booking request.">
+  <div class="page-head">
+    <div class="wrap">
+      {b ? <>
+        <h1>{role === 'clerk' ? `Booking from ${b.company || b.name}` : `Your booking with ${l.business_name}`}</h1>
+        <p>{b.service} · {b.postcode || b.address}{b.key_date && ` · ${dateUk(b.key_date)}`}</p>
+      </> : <><h1>This link isn't valid</h1><p>It may have been copied incompletely. Try the button in your email again.</p></>}
+    </div>
+  </div>
+  {b && (
+    <section>
+      <div class="wrap rsp">
+        <div class="card rsp-card">
+          <span class={`rsp-status st-${b.status}`}>{statusText[b.status] ?? b.status}</span>
+          {b.status === 'proposed' && b.proposed_date && <p class="rsp-new">Suggested date: <b>{dateUk(b.proposed_date)}</b></p>}
+
+          {!closed && (
+            <form class="rsp-form" data-rsp>
+              <input type="hidden" name="t" value={token} />
+              <div class="rsp-tabs" role="tablist">
+                {role === 'clerk' && <button type="button" data-act="accept">Accept{b.status === 'proposed' ? ' anyway' : ''}</button>}
+                {role === 'client' && b.status === 'proposed' && <button type="button" data-act="accept">Accept {b.proposed_date ? dateUk(b.proposed_date) : 'new date'}</button>}
+                <button type="button" data-act="propose">Suggest another date</button>
+                <button type="button" data-act="message">Send a message</button>
+                <button type="button" data-act="decline">{role === 'clerk' ? 'Decline' : 'Cancel request'}</button>
+              </div>
+              <input type="hidden" name="action" />
+              <label data-for="propose" hidden>Date<input type="date" name="date" min={tomorrow} /></label>
+              <label>Message <span class="muted">(optional for accept and decline)</span><textarea name="message" rows="4" placeholder={role === 'clerk' ? "e.g. I can't do tomorrow, does Thursday work? I'll be there for 10am." : 'e.g. Thursday is fine, the keys are in the lockbox.'}></textarea></label>
+              <button class="btn" type="submit" data-go disabled>Choose an option above</button>
+              <p data-msg role="alert" hidden></p>
+            </form>
+          )}
+          {reportLink && (
+            <div class="rsp-report">
+              <b>{role === 'client' ? 'Your report is ready' : 'Report sent'}</b>
+              <a class="btn" href={reportLink} target="_blank" rel="noopener">{b.report_path ? 'Download the report (PDF)' : 'Open the report'}</a>
+              {b.report_path && role === 'client' && <span class="muted">This download link lasts 7 days. Open this page again from your email for a fresh one.</span>}
+            </div>
+          )}
+          {role === 'clerk' && b.status === 'confirmed' && (
+            <form class="rsp-form rsp-sendreport" data-report>
+              <h3>{reportLink ? 'Send an updated report' : 'Send the finished report'}</h3>
+              <input type="hidden" name="t" value={token} />
+              <input type="hidden" name="action" value="report" />
+              <input type="hidden" name="report_path" />
+              <label>Upload the PDF<input type="file" accept="application/pdf" data-report-file /></label>
+              <label>Or paste a link to it (e.g. from your inventory software)<input type="url" name="report_url" placeholder="https://" /></label>
+              <label>Message (optional)<textarea name="message" rows="3" placeholder="e.g. Report attached. Tenant has 7 days to add comments."></textarea></label>
+              <button class="btn" type="submit">Send report</button>
+              <p data-msg role="alert" hidden></p>
+            </form>
+          )}
+          {closed && <p>This booking is {b.status}. {role === 'clerk' ? `Reply to the customer's email to reach ${b.name}.` : `Reply to the email from ${l.business_name}, or call ${l.phone}.`}</p>}
+        </div>
+
+        <div class="card rsp-card">
+          <h3>The request</h3>
+          <dl class="rsp-dl">{fields.map((k) => <><dt>{LABELS[k]}</dt><dd>{b.details[k]}</dd></>)}</dl>
+          {(b.thread ?? []).length > 0 && <>
+            <h3 style="margin-top:20px">Messages</h3>
+            <ol class="rsp-thread">{b.thread.map((m: any) => (
+              <li class={m.from}><b>{m.from === 'clerk' ? l.business_name : b.name}</b> · {({ accept: 'accepted', decline: role === 'clerk' && m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested a date', message: 'wrote' } as any)[m.action]}{m.date && ` ${dateUk(m.date)}`}<span class="muted"> · {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>{m.message && <p>{m.message}</p>}</li>
+            ))}</ol>
+          </>}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+<style>
+  .rsp { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .rsp-card { text-align: left; padding: 24px; }
+  .rsp-status { display: inline-block; font-weight: 800; font-size: 13px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #fff1d6; color: #8a5a00; }
+  .st-confirmed { background: #dff2e8; color: #1d6b47; } .st-declined, .st-cancelled { background: #fde3de; color: #8a2b1a; } .st-proposed { background: #e6f0fb; color: #1f5a99; }
+  .rsp-new { font-size: 18px; }
+  .rsp-form { display: grid; gap: 14px; margin-top: 14px; }
+  .rsp-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rsp-tabs button { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; color: var(--navy); }
+  .rsp-tabs button.on { border-color: var(--tag-blue); background: #f0f6fd; }
+  .rsp-tabs button[data-act=accept].on { border-color: var(--tag-green); background: #e9f6ef; }
+  .rsp-tabs button[data-act=decline].on { border-color: #c95a45; background: #fdeeea; }
+  .rsp-form label { display: grid; gap: 6px; font-weight: 600; }
+  .rsp-form textarea, .rsp-form input[type=date] { font: inherit; padding: 11px 13px; border: 1px solid #c8d3df; border-radius: 12px; }
+  .rsp-report { display: grid; gap: 8px; justify-items: start; background: #e9f6ef; border-radius: 14px; padding: 16px; margin: 14px 0; }
+  .rsp-sendreport { border-top: 1px solid var(--line); padding-top: 16px; }
+  .rsp-sendreport input[type=url] { font: inherit; padding: 11px 13px; border: 1px solid #c8d3df; border-radius: 12px; }
+  .rsp-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+  .rsp-dl dt { color: var(--muted); } .rsp-dl dd { margin: 0; font-weight: 600; }
+  .rsp-thread { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .rsp-thread li { background: #f3f7fb; border-radius: 12px; padding: 10px 12px; }
+  .rsp-thread li.clerk { background: #eef6ff; }
+  .rsp-thread p { margin: 6px 0 0; white-space: pre-line; }
+  @media (max-width: 860px) { .rsp { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { supabase } from '../../lib/client/auth';
+  const rep = document.querySelector<HTMLFormElement>('[data-report]');
+  rep?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const out = rep.querySelector<HTMLElement>('[data-msg]')!;
+    const file = rep.querySelector<HTMLInputElement>('[data-report-file]')!.files?.[0];
+    out.hidden = false; out.textContent = file ? 'Uploading…' : 'Sending…';
+    if (file) {
+      const t = (rep.elements.namedItem('t') as HTMLInputElement).value;
+      const s = await fetch('/api/booking-report/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t, size: file.size }) }).then((x) => x.json());
+      if (!s.ok) { out.textContent = s.error ?? 'Could not upload.'; return; }
+      const up = await supabase.storage.from('reports').uploadToSignedUrl(s.path, s.token, file, { contentType: 'application/pdf' });
+      if (up.error) { out.textContent = `Upload failed: ${up.error.message}`; return; }
+      (rep.elements.namedItem('report_path') as HTMLInputElement).value = s.path;
+    }
+    const r = await fetch('/api/booking-respond/', { method: 'POST', body: new FormData(rep) }).then((x) => x.json()).catch(() => ({ ok: false }));
+    out.textContent = r.ok ? 'Sent. The customer has been emailed a link to the report.' : r.error ?? 'Could not send it.';
+    if (r.ok) setTimeout(() => location.reload(), 2000);
+  });
+  const form = document.querySelector<HTMLFormElement>('[data-rsp]');
+  if (form) {
+    const go = form.querySelector<HTMLButtonElement>('[data-go]')!;
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    const labels: Record<string, string> = { accept: 'Confirm', propose: 'Send the new date', message: 'Send message', decline: 'Confirm' };
+    const pick = (act: string) => {
+      form.querySelectorAll<HTMLElement>('[data-act]').forEach((b) => b.classList.toggle('on', b.dataset.act === act));
+      (form.elements.namedItem('action') as HTMLInputElement).value = act;
+      form.querySelector<HTMLElement>('[data-for=propose]')!.hidden = act !== 'propose';
+      (form.elements.namedItem('date') as HTMLInputElement).required = act === 'propose';
+      go.disabled = false; go.textContent = labels[act];
+    };
+    form.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-act]'); if (b) pick(b.dataset.act!); });
+    const want = new URLSearchParams(location.search).get('do');
+    if (want && form.querySelector(`[data-act=${want}]`)) pick(want);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      go.disabled = true; msg.hidden = false; msg.textContent = 'Sending…';
+      const r = await fetch('/api/booking-respond/', { method: 'POST', body: new FormData(form) }).then((x) => x.json()).catch(() => ({ ok: false }));
+      if (r.ok) { form.innerHTML = '<p style="font-size:18px"><b>Done.</b> We\'ve emailed them. You\'ll get an email when they reply.</p>'; setTimeout(() => location.reload(), 2500); }
+      else { msg.textContent = r.error ?? 'Something went wrong. Please try again.'; go.disabled = false; }
+    });
+  }
+</script>

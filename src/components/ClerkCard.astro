@@ -1,38 +1,79 @@
 ---
-// The listed clerk for an area: shown at the top of every town page in their territory.
-import { Phone, Mail, Globe, CalendarCheck, BadgeCheck, PoundSterling } from '@lucide/astro';
+// The listed clerk for an area: a white card at the top of every town page in their territory.
+import { Phone, Mail, Globe, CalendarCheck, BadgeCheck, MapPin, ArrowRight } from '@lucide/astro';
 import { telHref, type Listing, type Clerk } from '../lib/listings';
 import Stars from './Stars.astro';
-import PriceList from './PriceList.astro';
+import BookingForm from './BookingForm.astro';
 interface Props { listing: Listing; clerk: Clerk; place: string; areaName: string }
 const { listing: l, clerk, place, areaName } = Astro.props;
+const mode = l.booking_mode ?? 'site';
+const onSite = mode !== 'own';
+const ownLink = mode !== 'site' && l.booking_url;
+const bookId = `book-${l.id}`;
+const p = l.pricing?.services ?? {};
+const priced = (l.services ?? []).filter((s) => p[s]?.from).slice(0, 3);
 ---
-<div class="clerk-band">
-  <div class="wrap">
-    <span class="tag light">Your local inventory clerk</span>
-    <div class="clerk-card" data-listing={l.id} data-place={place}>
-      {l.logo_url && <img class="clerk-logo" src={l.logo_url} alt={`${l.business_name} logo`} width="120" height="120" loading="eager" />}
-      <div class="clerk-body">
-        <h2>{l.business_name}</h2>
-        <p style="margin:2px 0 6px"><Stars avg={clerk.rating.avg} count={clerk.rating.count} light link={`${clerk.url}#reviews`} /></p>
-        <p class="clerk-meta">
-          Covers {areaName}
-          {l.accreditation_body && <span><BadgeCheck size={16} /> {l.accreditation_body}</span>}
-        </p>
-        <PriceList listing={l} compact profileUrl={clerk.url} />
-        <div class="clerk-actions">
-          <a class="btn" href={telHref(l.phone)} data-click="phone"><Phone size={18} /> {l.phone}</a>
-          <a class="btn ghost" href={`mailto:${l.email}`} data-click="email"><Mail size={18} /> Email</a>
-          {l.booking_url && <a class="btn ghost" href={l.booking_url} rel="nofollow noopener" target="_blank" data-click="booking"><CalendarCheck size={18} /> Book online</a>}
-          {l.website && <a class="btn ghost" href={l.website} rel="nofollow noopener" target="_blank" data-click="website"><Globe size={18} /> Website</a>}
-        </div>
-        <p class="clerk-more"><a href={clerk.url}>View {l.business_name}'s profile</a>{l.pricing_url && <> · <a href={l.pricing_url} rel="nofollow noopener" target="_blank" data-click="website">Prices</a></>}</p>
+<div class="cc-wrap wrap">
+  <article class="cc" data-listing={l.id} data-place={place}>
+    <div class="cc-logo">{l.logo_url ? <img src={l.logo_url} alt={`${l.business_name} logo`} width="120" height="120" loading="eager" /> : <span>{l.business_name.slice(0, 1)}</span>}</div>
+    <div class="cc-info">
+      <p class="cc-kicker">Your local inventory clerk</p>
+      <div class="cc-name">
+        {l.photo_url && <img class="cc-face" src={l.photo_url} alt={l.contact_name} width="56" height="56" loading="lazy" />}
+        <div><h2><a href={clerk.url}>{l.business_name}</a></h2>{l.photo_url && <span class="cc-who">{l.contact_name}</span>}</div>
       </div>
+      <Stars avg={clerk.rating.avg} count={clerk.rating.count} link={`${clerk.url}#reviews`} />
+      <ul class="cc-meta">
+        <li><MapPin size={16} /> Covers {areaName}{l.service_area && <>, based in {l.service_area.place || l.service_area.postcode} (up to {l.service_area.miles} miles)</>}</li>
+        {l.accreditation_body && <li><BadgeCheck size={16} /> {l.accreditation_body}</li>}
+      </ul>
+      {priced.length > 0
+        ? <div class="cc-prices">{priced.map((s) => <span>{s} <b>£{p[s].from}</b></span>)}<a href={`${clerk.url}#prices`}>All prices</a></div>
+        : l.price_from && <div class="cc-prices"><span>Inventories <b>from £{l.price_from}</b></span></div>}
     </div>
-  </div>
+    <div class="cc-actions">
+      {onSite && <a class="btn" href={`#${bookId}`} data-book={bookId} data-click="booking"><CalendarCheck size={18} /> Book online</a>}
+      {ownLink && <a class={onSite ? 'btn ghost-dark' : 'btn'} href={l.booking_url!} rel="nofollow noopener" target="_blank" data-click="booking"><CalendarCheck size={18} /> {onSite ? 'Their booking system' : 'Book online'}</a>}
+      <a class="btn ghost-dark" href={telHref(l.phone)} data-click="phone"><Phone size={18} /> {l.phone}</a>
+      <div class="cc-row">
+        <a class="btn ghost-dark small" href={`mailto:${l.email}`} data-click="email"><Mail size={16} /> Email</a>
+        {l.website && <a class="btn ghost-dark small" href={l.website} rel="nofollow noopener" target="_blank" data-click="website"><Globe size={16} /> Website</a>}
+      </div>
+      <a class="cc-profile" href={clerk.url}>View full profile <ArrowRight size={15} /></a>
+    </div>
+  </article>
 </div>
+{onSite && <BookingForm listing={l} profileUrl={clerk.url} page={place} />}
+<style>
+  .cc-wrap { margin-top: clamp(-70px, -5vw, -40px); position: relative; z-index: 2; }
+  .cc { display: grid; grid-template-columns: 132px 1fr 260px; gap: 26px; align-items: center; background: #fff; border-radius: 22px; padding: 24px 28px;
+    box-shadow: 0 18px 50px rgba(20, 50, 79, .16); text-align: left; }
+  .cc-logo { width: 132px; height: 132px; border-radius: 18px; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; background: #fff; }
+  .cc-logo img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+  .cc-logo span { font-family: var(--display); font-size: 56px; font-weight: 800; color: var(--tag-blue); }
+  .cc-kicker { margin: 0; color: var(--tag-blue); font-weight: 700; font-size: 14px; }
+  .cc h2 { margin: 2px 0 6px; font-size: clamp(24px, 2.6vw, 32px); text-align: left; }
+  .cc h2 a { color: var(--navy); text-decoration: none; }
+  .cc-name { display: flex; align-items: center; gap: 12px; }
+  .cc-face { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(20, 50, 79, .2); }
+  .cc-who { color: var(--muted); font-size: 14px; }
+  .cc-meta { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; color: var(--muted); font-size: 15px; }
+  .cc-meta li { display: flex; gap: 7px; align-items: flex-start; }
+  .cc-meta svg { flex: none; margin-top: 3px; color: var(--tag-blue); }
+  .cc-prices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .cc-prices span { background: #f3f7fb; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+  .cc-prices b { color: var(--navy); }
+  .cc-prices a { font-size: 14px; font-weight: 600; }
+  .cc-actions { display: grid; gap: 8px; }
+  .cc-actions .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
+  .cc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cc-row .btn:only-child { grid-column: 1 / -1; }
+  .cc-profile { text-align: center; font-weight: 600; font-size: 15px; display: inline-flex; gap: 4px; align-items: center; justify-content: center; }
+  @media (max-width: 960px) { .cc { grid-template-columns: 100px 1fr; } .cc-logo { width: 100px; height: 100px; } .cc-actions { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .cc { grid-template-columns: 1fr; padding: 20px; text-align: center; } .cc-logo { margin: 0 auto; } .cc h2 { text-align: center; } .cc-meta li, .cc-prices { justify-content: center; } }
+</style>
 <script>
-  for (const card of document.querySelectorAll<HTMLElement>('[data-listing]')) {
+  for (const card of document.querySelectorAll<HTMLElement>('.cc[data-listing]')) {
     card.addEventListener('click', (e) => {
       const a = (e.target as HTMLElement).closest<HTMLElement>('[data-click]');
       if (!a) return;

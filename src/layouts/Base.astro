@@ -5,6 +5,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import '../styles/global.css';
 import { loadData } from '../lib/data';
+import Logo from '../components/Logo.astro';
 
 interface Props {
   title: string;
@@ -41,14 +42,15 @@ const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRent
     {PRE_LAUNCH && <div class="preview-banner">Preview site: content and clerk listings are still being added.</div>}
     <header class="site-head">
       <div class="wrap">
-        <a class="brand" href="/">
-          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="none" stroke="#f2a11f" stroke-width="2.4" stroke-linejoin="round"/><path d="m10.5 19 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Property Inventory Direct
-        </a>
+        <a class="brand" href="/" aria-label="Property Inventory Direct home"><Logo /></a>
         <nav class="nav">
           <a href="/property-inventory/">Find a clerk</a>
           <a href="/how-it-works/">How it works</a>
-          <a class="login" href="/login/">Clerk login</a>
+          <a class="login" href="/login/" data-login-link>Clerk login</a>
+          <script is:inline>
+            // Already logged in: go straight to the dashboard instead of via the login page.
+            try { if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) { const a = document.querySelector('[data-login-link]'); a.href = '/dashboard/'; a.textContent = 'Your dashboard'; } } catch {}
+          </script>
           <a class="btn small" href="/for-clerks/">For clerks</a>
         </nav>
       </div>
@@ -57,10 +59,7 @@ const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRent
     <footer class="site-foot">
       <div class="wrap foot-grid">
         <div>
-          <div class="foot-brand">
-            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 16 5l12 10v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="none" stroke="#f2a11f" stroke-width="2.4" stroke-linejoin="round"/><path d="m10.5 19 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Property Inventory Direct
-          </div>
+          <div class="foot-brand"><Logo size="footer" /></div>
           <p>Independent, vetted inventory clerks across the UK. Book your local clerk directly: no agency fees, no commission.</p>
         </div>
         <div>

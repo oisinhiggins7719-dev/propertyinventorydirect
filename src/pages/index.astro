@@ -10,8 +10,9 @@ import StepReport from '../components/art/StepReport.astro';
 import Compare from '../components/art/Compare.astro';
 import Keys from '../components/art/Keys.astro';
 import VettedBadge from '../components/art/VettedBadge.astro';
-import { MapPin as Pin } from '@lucide/astro';
+import { ShieldCheck, Star, BadgePoundSterling } from '@lucide/astro';
 import { loadData, fmt } from '../lib/data';
+import NoCatch from '../components/NoCatch.astro';
 const { counties, places, territories } = loadData();
 const prs = territories.reduce((s, t) => s + t.privateRented, 0);
 const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glasgow', 'Bristol', 'Belfast']
@@ -28,9 +29,11 @@ const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glas
           <h1>Find a property inventory clerk near you</h1>
           <p>Inventory reports, check-ins, interim inspections and check-out reports by independent local clerks. Contact them directly: no agency in the middle, no booking fees.</p>
           <Search />
-          <div class="popular" aria-label="Popular areas">
-            {popular.map((c) => <a class="pill" href={`/property-inventory/${c!.slug}/`}><Pin size={15} />{c!.name}</a>)}
-          </div>
+          <ul class="trust-chips">
+            <li><ShieldCheck size={18} /> Checked &amp; vetted clerks</li>
+            <li><Star size={18} /> Real reviews</li>
+            <li><BadgePoundSterling size={18} /> Book direct, no fees</li>
+          </ul>
         </div>
         <div class="hero-art"><HouseReport /><VettedBadge /></div>
       </div>
@@ -76,6 +79,7 @@ const popular = ['Greater London', 'Greater Manchester', 'West Yorkshire', 'Glas
         <div class="promo-text">
           <h2>Inventory clerk? Your area is free for 12 months.</h2>
           <p>One clerk per area. Every landlord and agent who searches for an inventory there comes straight to you, with no commission.</p>
+          <NoCatch light align="left" />
           <a class="btn white" href="/for-clerks/">Claim your area</a>
         </div>
         <Keys />

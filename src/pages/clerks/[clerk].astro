@@ -1,11 +1,13 @@
 ---
-// One profile per clerk business, listing every area they cover.
+// One profile per clerk business: the details, the proof (samples, reviews, checks) and the ways to book.
 import Base from '../../layouts/Base.astro';
-import { Phone, Mail, Globe, CalendarCheck, BadgeCheck, PoundSterling, MapPin, ClipboardList } from '@lucide/astro';
+import { Phone, Mail, Globe, CalendarCheck, BadgeCheck, MapPin, ShieldCheck, FileCheck2, PoundSterling, Award } from '@lucide/astro';
 import { loadData } from '../../lib/data';
 import { getListings, telHref, type Clerk } from '../../lib/listings';
 import Stars from '../../components/Stars.astro';
 import PriceList from '../../components/PriceList.astro';
+import SampleReports from '../../components/SampleReports.astro';
+import BookingForm from '../../components/BookingForm.astro';
 
 export async function getStaticPaths() {
   const { clerks } = await getListings();
@@ -15,105 +17,301 @@ const { c } = Astro.props as { c: Clerk };
 const l = c.main;
 const { territories } = loadData();
 const r = c.rating;
+const areas = c.listings.map((x) => territories.find((t) => t.id === x.territory_id)).filter(Boolean);
+const places = areas.flatMap((a) => a!.places);
+const since = Math.min(...c.listings.map((x) => Date.parse(x.starts_at ?? new Date().toISOString())));
+const months = Math.max(0, Math.floor((Date.now() - since) / (30.44 * 864e5)));
+const monthYear = (d: string | number) => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const dayMonthYear = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const sa = l.service_area;
+const mode = l.booking_mode ?? 'site';
+const onSite = mode !== 'own';
+const ownLink = mode !== 'site' && l.booking_url;
+const bookId = `book-${l.id}`;
+const servicesLine = (l.services ?? []).join(', ');
+const insured = l.insurance_expiry && Date.parse(l.insurance_expiry) > Date.now();
 const schema = {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.name, telephone: l.phone,
-  url: `https://propertyinventorydirect.co.uk${c.url}`, ...(l.logo_url ? { image: l.logo_url } : {}),
+  url: `https://propertyinventorydirect.co.uk${c.url}`, ...(l.logo_url ? { image: l.logo_url } : {}), ...(l.bio ? { description: l.bio } : {}),
+  ...(l.price_from ? { priceRange: `From £${l.price_from}` } : {}), ...(l.accreditation_body ? { memberOf: l.accreditation_body } : {}),
+  ...(sa ? { areaServed: { '@type': 'GeoCircle', geoMidpoint: { '@type': 'GeoCoordinates', latitude: sa.lat, longitude: sa.lng }, geoRadius: Math.round(sa.miles * 1609.34) } } : {}),
   ...(r.count ? {
     aggregateRating: { '@type': 'AggregateRating', ratingValue: r.avg, reviewCount: r.count, bestRating: 5, worstRating: 1 },
     review: c.reviews.slice(0, 10).map((x) => ({ '@type': 'Review', reviewRating: { '@type': 'Rating', ratingValue: x.rating, bestRating: 5 },
       author: { '@type': 'Person', name: x.reviewer_name }, datePublished: x.created_at.slice(0, 10), reviewBody: x.body })),
   } : {}),
 };
-const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-const areas = c.listings.map((x) => territories.find((t) => t.id === x.territory_id)).filter(Boolean);
 ---
 <Base schema={schema} title={`${c.name} | Independent Inventory Clerk | Property Inventory Direct`}
-  description={`${c.name}: independent inventory clerk covering ${areas.map((a) => a!.name).slice(0, 4).join(', ')}. Check-ins, check-outs and inventories booked direct.`}>
-  <div class="page-head">
+  description={l.bio && l.bio.length > 80 ? (l.bio.length > 155 ? `${l.bio.slice(0, 152).replace(/\s+\S*$/, '')}…` : l.bio) : `${c.name}: independent inventory clerk${sa ? ` based in ${sa.place || sa.postcode}` : ''} covering ${areas.map((a) => a!.name).slice(0, 4).join(', ')}. ${r.count ? `Rated ${r.avg}/5 from ${r.count} reviews. ` : ''}Book direct.`}>
+  <div class="pf-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › {c.name}</div>
-      {l.logo_url && <img src={l.logo_url} alt={`${c.name} logo`} width="110" height="110" style="background:#fff;border-radius:14px;padding:8px;object-fit:contain;margin-bottom:12px" />}
-      <h1>{c.name}</h1>
-      <p>Independent inventory clerk{l.accreditation_body ? ` · ${l.accreditation_body}` : ''}</p>
-      <p style="margin-top:8px"><Stars avg={r.avg} count={r.count} light link="#reviews" /></p>
+      <div class="pf-top">
+        <div class="pf-id">
+          <div class="pf-name">
+            {l.photo_url && <img class="pf-face" src={l.photo_url} alt={`${l.contact_name}, ${c.name}`} width="104" height="104" />}
+            <div>
+              <h1>{c.name}</h1>
+              {l.photo_url && <p class="pf-who">Your clerk: <b>{l.contact_name}</b></p>}
+            </div>
+          </div>
+          <p class="pf-sub">
+            <b>Independent inventory clerk.</b> {c.name} has been checked and approved by Property Inventory Direct.
+            {sa ? <> Based in {sa.place || sa.postcode}, covering surrounding areas within a <b>{sa.miles} mile</b> radius.</> : <> Covering {areas.map((a) => a!.name).join(', ')}.</>}
+          </p>
+          {servicesLine && <p class="pf-services">{servicesLine}</p>}
+        </div>
+        {l.logo_url && <div class="pf-logo"><img src={l.logo_url} alt={`${c.name} logo`} width="160" height="160" /></div>}
+      </div>
+      <div class="pf-actions" data-listing={l.id} data-place={c.url}>
+        <a class="pf-btn primary" href={telHref(l.phone)} data-click="phone"><Phone size={19} /> {l.phone}</a>
+        {onSite && <a class="pf-btn" href={`#${bookId}`} data-book={bookId} data-click="booking"><CalendarCheck size={19} /> Book online</a>}
+        {ownLink && <a class="pf-btn" href={l.booking_url!} rel="nofollow noopener" target="_blank" data-click="booking"><CalendarCheck size={19} /> {onSite ? 'Their booking system' : 'Book online'}</a>}
+        <a class="pf-btn" href={`mailto:${l.email}`} data-click="email"><Mail size={19} /> Email</a>
+        {l.website && <a class="pf-btn" href={l.website} rel="nofollow noopener" target="_blank" data-click="website"><Globe size={19} /> Website</a>}
+      </div>
     </div>
   </div>
-  <section>
-    <div class="wrap profile-card">
-      <div class="clerk-actions" style="margin-bottom:28px">
-        <a class="btn" href={telHref(l.phone)}><Phone size={18} /> {l.phone}</a>
-        <a class="btn ghost-dark" href={`mailto:${l.email}`}><Mail size={18} /> Email</a>
-        {l.booking_url && <a class="btn ghost-dark" href={l.booking_url} rel="nofollow noopener" target="_blank"><CalendarCheck size={18} /> Book online</a>}
-        {l.website && <a class="btn ghost-dark" href={l.website} rel="nofollow noopener" target="_blank"><Globe size={18} /> Website</a>}
-      </div>
-      {l.bio && <><h2>About {c.name}</h2><p style="text-align:center">{l.bio}</p></>}
-      <div class="grid three" style="margin:24px 0">
-        <div class="card"><div class="icon"><ClipboardList size={26} /></div><h3>Services</h3><p>{l.services.join(' · ')}</p></div>
-        <div class="card"><div class="icon"><PoundSterling size={26} /></div><h3>Prices</h3><p>{l.price_from ? <>From £{l.price_from}. <a href="#prices">See the price list</a></> : 'Ask for a quote.'}</p></div>
-        <div class="card"><div class="icon"><BadgeCheck size={26} /></div><h3>Checked by us</h3><p>Sample report reviewed{l.accreditation_body ? `; ${l.accreditation_body}` : ''}.</p></div>
-      </div>
-      <h2>Prices</h2>
-      <PriceList listing={l} />
-      {!l.pricing?.services && !l.price_from && <p class="muted" style="text-align:center">Ask {c.name} for a quote.</p>}
 
-      <h2 id="reviews" style="margin-top:40px">Reviews</h2>
-      {r.count
-        ? <p style="text-align:center"><Stars avg={r.avg} count={r.count} size={24} /></p>
-        : <p style="text-align:center" class="muted">No reviews yet. Used {c.name}? Be the first to say how it went.</p>}
-      <div class="reviews">
-        {c.reviews.map((x) => (
-          <article class="review">
-            <Stars avg={x.rating} size={16} />
-            <p class="review-body">{x.body}</p>
-            <p class="review-by">{x.reviewer_name}, {x.reviewer_type}{x.town && `, ${x.town}`} · {fmt(x.created_at)}</p>
-            {x.clerk_reply && <p class="review-reply"><b>Reply from {c.name}:</b> {x.clerk_reply}</p>}
-          </article>
-        ))}
-      </div>
-
-      <form class="enquiry card review-form" id="review" data-review>
-        <h3>Review {c.name}</h3>
-        <p class="muted" style="margin:0">Landlords, agents and tenants who've used them. We email you a link to confirm, then check it before it goes live.</p>
-        <fieldset class="rate">
-          <legend>Your rating</legend>
-          {[5, 4, 3, 2, 1].map((n) => <><input type="radio" name="rating" value={n} id={`r${n}`} required /><label for={`r${n}`} title={`${n} star${n > 1 ? 's' : ''}`}>★</label></>)}
-        </fieldset>
-        <label>How did it go?<textarea name="body" rows="5" required minlength="20" placeholder="The report, the timing, how they handled the tenant or agent…"></textarea></label>
-        <label>Your name (shown)<input name="name" required maxlength="80" placeholder="e.g. Sarah T." /></label>
-        <label>You are a
-          <select name="type"><option>landlord</option><option>letting agent</option><option>tenant</option><option>other</option></select>
-        </label>
-        <label>Town (optional, shown)<input name="town" maxlength="80" /></label>
-        <label>Email (never shown)<input name="email" type="email" required /></label>
-        <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
-        <input type="hidden" name="listing" value={l.id} />
-        <button class="btn" type="submit">Send review</button>
-        <p data-msg hidden style="margin:0"></p>
-      </form>
-
-      <h2>Areas covered</h2>
-      <ul class="place-list">
-        {areas.flatMap((a) => a!.places).map((p) => <li><MapPin size={14} class="icon-inline" /><a href={p.url}>{p.name}</a></li>)}
-      </ul>
+  <div class="pf-strip">
+    <div class="wrap">
+      <span><Award size={20} /> Listed since <b>{monthYear(since)}</b></span>
+      <span><FileCheck2 size={20} /> Sample report <b>reviewed</b></span>
+      <span><ShieldCheck size={20} /> Insurance <b>{insured ? 'checked' : 'on file'}</b></span>
+      {l.accreditation_body && <span><BadgeCheck size={20} /> <b>{l.accreditation_body}</b></span>}
     </div>
-  </section>
+  </div>
+
+  <div class="wrap pf-body">
+    <section class="pf-rating card">
+      <div class="pf-score">
+        <div class="pf-big">{r.count ? r.avg.toFixed(1) : '–'}</div>
+        <div>
+          <Stars avg={r.avg} size={26} />
+          <a href="#reviews" class="pf-count">{r.count ? `${r.count} review${r.count === 1 ? '' : 's'}` : 'No reviews yet'}</a>
+        </div>
+      </div>
+      <div class="pf-rate-btns">
+        <a class="btn ghost-dark" href="#reviews">Read reviews</a>
+        <a class="btn green" href="#review">Leave a review</a>
+      </div>
+      <div class="pf-member">
+        <div class="pf-shield"><span>{months < 12 ? 'New' : Math.floor(months / 12)}</span></div>
+        <p><b>{months < 1 ? 'New member' : months < 12 ? `${months} month${months === 1 ? '' : 's'} on` : `${Math.floor(months / 12)} year member`}</b><br /><span class="muted">Property Inventory Direct</span></p>
+      </div>
+    </section>
+
+    <div class="pf-cols">
+      <main class="pf-main">
+        {l.bio && (
+          <section class="pf-sec">
+            <h2>About {c.name}</h2>
+            <div class="pf-about" data-clamp><p>{l.bio}</p></div>
+            {l.bio.length > 600 && <button type="button" class="btn ghost-dark small" data-more>Read more</button>}
+          </section>
+        )}
+
+        {(l.samples ?? []).length > 0 && (
+          <section class="pf-sec">
+            <div class="pf-sec-head"><h2>Sample reports</h2><span class="muted">Click to preview</span></div>
+            <SampleReports samples={l.samples!} clerk={c.name} />
+          </section>
+        )}
+
+        <section class="pf-sec" id="prices">
+          <h2>Prices</h2>
+          <PriceList listing={l} />
+          {!l.pricing?.services && !l.price_from && <p class="muted">Ask {c.name} for a quote.</p>}
+          {onSite && <p style="margin-top:16px"><a class="btn" href={`#${bookId}`} data-book={bookId}>Book online</a></p>}
+        </section>
+
+        <section class="pf-sec" id="reviews">
+          <h2>Reviews {r.count > 0 && <span class="muted">({r.count})</span>}</h2>
+          {!r.count && <div class="pf-empty"><b>No reviews yet</b><span>Used {c.name}? Be the first to say how it went.</span></div>}
+          <div class="reviews">
+            {c.reviews.map((x) => (
+              <article class="review">
+                <div class="review-top"><Stars avg={x.rating} size={16} /><span class="muted">{monthYear(x.created_at)}</span></div>
+                <p class="review-body">{x.body}</p>
+                <p class="review-by"><b>{x.reviewer_name}</b>, {x.reviewer_type}{x.town && `, ${x.town}`}</p>
+                {x.clerk_reply && <p class="review-reply"><b>Reply from {c.name}:</b> {x.clerk_reply}</p>}
+              </article>
+            ))}
+          </div>
+
+          <form class="card review-form" id="review" data-review>
+            <h3>Review {c.name}</h3>
+            <p class="muted" style="margin:0">For landlords, agents and tenants who've used them. We email you a link to confirm, then check it before it goes live.</p>
+            <fieldset class="rate">
+              <legend>Your rating</legend>
+              {[5, 4, 3, 2, 1].map((n) => <><input type="radio" name="rating" value={n} id={`r${n}`} required /><label for={`r${n}`} title={`${n} star${n > 1 ? 's' : ''}`}>★</label></>)}
+            </fieldset>
+            <label>How did it go?<textarea name="body" rows="5" required minlength="20" placeholder="The report, the timing, how they handled the tenant or agent…"></textarea></label>
+            <div class="two">
+              <label>Your name (shown)<input name="name" required maxlength="80" placeholder="e.g. Sarah T." /></label>
+              <label>You are a
+                <select name="type"><option>landlord</option><option>letting agent</option><option>tenant</option><option>other</option></select>
+              </label>
+              <label>Town (optional, shown)<input name="town" maxlength="80" /></label>
+              <label>Email (never shown)<input name="email" type="email" required /></label>
+            </div>
+            <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+            <input type="hidden" name="listing" value={l.id} />
+            <button class="btn" type="submit">Send review</button>
+            <p data-msg hidden style="margin:0"></p>
+          </form>
+        </section>
+      </main>
+
+      <aside class="pf-side">
+        {sa && (
+          <div class="card pf-card">
+            <div class="pf-map" id="service-area" data-lat={sa.lat} data-lng={sa.lng} data-miles={sa.miles} role="img" aria-label={`Map of the area within ${sa.miles} miles of ${sa.place || sa.postcode}`}></div>
+            <div class="pf-card-body">
+              <b><MapPin size={16} /> {sa.place || sa.postcode}</b>
+              <span class="muted">{sa.postcode} · travels up to {sa.miles} miles</span>
+              {l.pricing?.travel && <span class="muted">{l.pricing.travel}</span>}
+            </div>
+          </div>
+        )}
+
+        <div class="card pf-card pf-checks">
+          <h3>{c.name}</h3>
+          <p class="muted">Listed since {monthYear(since)}</p>
+          <ul>
+            <li>Sample report reviewed by us</li>
+            <li>Pricing published</li>
+            <li>{insured ? `Insurance checked, valid to ${dayMonthYear(l.insurance_expiry!)}` : 'Insurance certificate on file'}</li>
+            {l.accreditation_body && <li>Accreditation: {l.accreditation_body}</li>}
+            <li>Independent: not an agency or franchise</li>
+          </ul>
+        </div>
+
+        <div class="card pf-card">
+          <h3>Areas covered</h3>
+          <ul class="pf-places">{places.slice(0, 24).map((p) => <li><a href={p.url}>{p.name}</a></li>)}</ul>
+          {places.length > 24 && <p class="muted">and {places.length - 24} more</p>}
+        </div>
+
+        <div class="card pf-card pf-sticky">
+          <h3>Book {c.name}</h3>
+          {l.price_from && <p class="muted">Inventories from £{l.price_from}</p>}
+          {onSite && <a class="btn block" href={`#${bookId}`} data-book={bookId}>Book online</a>}
+          {ownLink && <a class="btn ghost-dark block" href={l.booking_url!} rel="nofollow noopener" target="_blank">{onSite ? 'Use their booking system' : 'Book online'}</a>}
+          <a class="btn ghost-dark block" href={telHref(l.phone)}>Call {l.phone}</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+  {onSite && <BookingForm listing={l} profileUrl={c.url} page={c.url} />}
 </Base>
 
 <style>
-  .reviews { display: grid; gap: 14px; max-width: 760px; margin: 18px auto 28px; }
-  .review { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; text-align: left; }
+  .pf-head { background: var(--tag-blue); color: #fff; padding: 22px 0 34px; }
+  .pf-head .crumbs, .pf-head .crumbs a { color: #dceaf9; text-align: left; }
+  .pf-top { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: start; margin-top: 16px; text-align: left; }
+  .pf-head h1 { color: #fff; font-size: clamp(32px, 4.4vw, 54px); line-height: 1.05; margin: 0 0 12px; text-align: left; }
+  .pf-name { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; }
+  .pf-name h1 { margin: 0; }
+  .pf-face { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); flex: none; }
+  .pf-who { margin: 6px 0 0; color: #e8f1fb; font-size: 17px; }
+  .pf-sub { font-size: 18px; color: #e8f1fb; margin: 0 0 8px; max-width: 60ch; }
+  .pf-services { margin: 0; color: #cfe2f6; font-size: 15px; }
+  .pf-logo { background: #fff; border-radius: 16px; padding: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+  .pf-logo img { width: 150px; height: 150px; object-fit: contain; display: block; }
+  .pf-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .pf-btn { display: inline-flex; align-items: center; gap: 9px; padding: 13px 20px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .6);
+    color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
+  .pf-btn:hover { background: rgba(255, 255, 255, .14); }
+  .pf-btn.primary { background: #fff; color: var(--navy); border-color: #fff; }
+  .pf-strip { background: var(--navy); color: #d5e2ef; padding: 14px 0; border-bottom-left-radius: 50% 36px; border-bottom-right-radius: 50% 36px; }
+  .pf-strip .wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; font-size: 15px; }
+  .pf-strip span { display: inline-flex; align-items: center; gap: 8px; }
+  .pf-strip svg { color: var(--tag-amber); }
+  .pf-strip b { color: #fff; }
+  .pf-body { padding-top: 28px; padding-bottom: 60px; }
+  .pf-rating { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 28px; padding: 24px 28px; margin-bottom: 28px; text-align: left; }
+  .pf-score { display: flex; align-items: center; gap: 16px; }
+  .pf-big { font-family: var(--display); font-size: 64px; font-weight: 800; line-height: 1; color: var(--navy); }
+  .pf-count { display: block; margin-top: 6px; font-weight: 600; }
+  .pf-rate-btns { display: grid; gap: 10px; min-width: 200px; }
+  .btn.green { background: var(--tag-green); color: #fff; }
+  .pf-member { display: flex; align-items: center; gap: 12px; justify-self: end; }
+  .pf-member p { margin: 0; line-height: 1.3; }
+  .pf-shield { width: 54px; height: 62px; background: var(--tag-blue); clip-path: polygon(50% 0, 100% 14%, 100% 60%, 50% 100%, 0 60%, 0 14%); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; }
+  .pf-cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+  .pf-sec { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px; margin-bottom: 24px; text-align: left; }
+  .pf-sec h2 { text-align: left; margin: 0 0 14px; font-size: 26px; }
+  .pf-sec-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .pf-about[data-clamp] { max-height: 12.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .pf-about.open { max-height: none; -webkit-mask-image: none; mask-image: none; }
+  .pf-about p { white-space: pre-line; margin: 0; }
+  .pf-empty { background: var(--navy); color: #fff; border-radius: 14px; padding: 22px; text-align: center; display: grid; gap: 4px; margin-bottom: 16px; }
+  .pf-empty span { color: #c7d6e6; }
+  .pf-side { display: grid; gap: 18px; position: sticky; top: 16px; }
+  .pf-card { padding: 0; overflow: hidden; text-align: left; }
+  .pf-card h3 { margin: 0 0 6px; }
+  .pf-card:not(:has(.pf-map)) { padding: 20px; }
+  .pf-map { height: 230px; z-index: 0; }
+  .pf-card-body { padding: 14px 18px; display: grid; gap: 3px; }
+  .pf-card-body b { display: inline-flex; gap: 6px; align-items: center; color: var(--navy); }
+  .pf-checks ul { list-style: none; padding: 0; margin: 10px 0 0; }
+  .pf-checks li { padding: 9px 0 9px 28px; border-top: 1px solid var(--line); position: relative; }
+  .pf-checks li::before { content: "✓"; position: absolute; left: 4px; color: var(--tag-amber); font-weight: 900; }
+  .pf-places { list-style: none; padding: 0; margin: 8px 0 0; columns: 2; font-size: 15px; }
+  .pf-places li { margin-bottom: 4px; }
+  .btn.block { display: block; text-align: center; margin-top: 8px; }
+  .reviews { display: grid; gap: 14px; margin: 0 0 24px; }
+  .review { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .review-top { display: flex; justify-content: space-between; align-items: center; }
   .review-body { margin: 8px 0; }
   .review-by { margin: 0; color: var(--muted); font-size: 14px; }
   .review-reply { margin: 10px 0 0; padding: 10px 12px; background: #f3f7fb; border-radius: 10px; font-size: 15px; }
-  .review-form { max-width: 760px; margin: 0 auto 36px; text-align: left; }
-  .rate { border: 0; padding: 0; margin: 4px 0; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+  .review-form { text-align: left; display: grid; gap: 12px; }
+  .review-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rate { border: 0; padding: 0; margin: 0; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
   .rate legend { font-weight: 600; margin-bottom: 4px; width: 100%; }
   .rate input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .rate label { font-size: 34px; line-height: 1; color: #d3dae2; cursor: pointer; margin: 0; }
   .rate label:hover, .rate label:hover ~ label, .rate input:checked ~ label { color: #f2a11f; }
   .rate input:focus-visible + label { outline: 2px solid var(--tag-blue); border-radius: 4px; }
+  @media (max-width: 1000px) {
+    .pf-cols { grid-template-columns: 1fr; }
+    .pf-side { position: static; }
+    .pf-rating { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    .pf-member { justify-self: center; }
+  }
+  @media (max-width: 640px) {
+    .pf-top { grid-template-columns: 1fr; }
+    .pf-logo { order: -1; width: max-content; }
+    .pf-logo img { width: 96px; height: 96px; }
+    .pf-btn { flex: 1 1 calc(50% - 10px); justify-content: center; padding: 12px; }
+    .review-form .two { grid-template-columns: 1fr; }
+    .pf-sec { padding: 20px 18px; }
+  }
 </style>
 <script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+  const sa = document.getElementById('service-area');
+  if (sa) {
+    const c: [number, number] = [Number(sa.dataset.lat), Number(sa.dataset.lng)];
+    const map = L.map(sa, { scrollWheelZoom: false, zoomControl: false, attributionControl: true });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    const circle = L.circle(c, { radius: Number(sa.dataset.miles) * 1609.34, color: '#2d7dd2', weight: 2, fillColor: '#2d7dd2', fillOpacity: 0.14 }).addTo(map);
+    L.circleMarker(c, { radius: 7, color: '#fff', weight: 2, fillColor: '#e2553b', fillOpacity: 1 }).addTo(map);
+    map.fitBounds(L.latLng(c).toBounds(Number(sa.dataset.miles) * 1609.34 * 2), { padding: [6, 6] }); void circle;
+  }
+  const about = document.querySelector('[data-clamp]');
+  document.querySelector('[data-more]')?.addEventListener('click', (e) => { about?.classList.add('open'); (e.target as HTMLElement).remove(); });
+  for (const box of document.querySelectorAll<HTMLElement>('[data-listing]')) {
+    box.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('[data-click]');
+      if (!a) return;
+      navigator.sendBeacon?.('/api/click', new Blob([JSON.stringify({ listing: box.dataset.listing, kind: a.dataset.click, place: box.dataset.place })], { type: 'application/json' }));
+    });
+  }
   const form = document.querySelector<HTMLFormElement>('[data-review]');
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();

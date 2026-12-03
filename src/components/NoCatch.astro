@@ -1,0 +1,17 @@
+---
+// The offer in three plain promises. Shown wherever a clerk might be deciding whether to claim.
+import { CreditCard, PoundSterling, DoorOpen } from '@lucide/astro';
+interface Props { light?: boolean; align?: 'center' | 'left' }
+const { light = false, align = 'center' } = Astro.props;
+---
+<ul class:list={['nocatch', { light }]} style={`justify-content:${align === 'left' ? 'flex-start' : 'center'}`}>
+  <li><CreditCard size={18} /> No card or bank details</li>
+  <li><PoundSterling size={18} /> Nothing to pay upfront</li>
+  <li><DoorOpen size={18} /> Zero obligation: leave any time</li>
+</ul>
+<style>
+  .nocatch { list-style: none; padding: 0; margin: 14px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .nocatch li { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 15px;
+    background: #e9f6ef; color: #1d6b47; border: 1px solid #bfe3cf; }
+  .nocatch.light li { background: rgba(255, 255, 255, 0.16); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+</style>

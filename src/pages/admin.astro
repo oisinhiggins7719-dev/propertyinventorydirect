@@ -4,14 +4,20 @@ import Base from '../layouts/Base.astro';
 <Base title="Admin | Property Inventory Direct" description="Admin.">
   <div class="page-head">
     <div class="wrap">
-      <h1>Applications</h1>
+      <h1>Admin</h1>
       <p data-who>Loading…</p>
+      <nav class="admin-tabs"><a href="#clerks">Clerks</a><a href="#applications">Applications</a><a href="#reviews">Reviews</a></nav>
     </div>
   </div>
   <section>
     <div class="wrap" style="max-width:900px">
+      <h2 id="clerks">Clerks</h2>
+      <div class="totals" data-totals></div>
+      <div data-clerks class="apps"></div>
+
+      <h2 id="applications" style="margin-top:40px">Applications</h2>
       <div data-list class="apps"></div>
-      <h2 style="margin-top:40px">Reviews</h2>
+      <h2 id="reviews" style="margin-top:40px">Reviews</h2>
       <p class="muted" data-rnote style="text-align:center"></p>
       <div data-reviews class="apps"></div>
     </div>
@@ -19,6 +25,18 @@ import Base from '../layouts/Base.astro';
 </Base>
 <style>
   .apps { display: grid; gap: 16px; }
+  .admin-tabs { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+  .admin-tabs a { color: #fff; background: rgba(255,255,255,.14); padding: 6px 14px; border-radius: 999px; text-decoration: none; font-weight: 600; }
+  .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; }
+  .totals div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+  .totals b { display: block; font-size: 28px; color: var(--navy); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 12px; }
+  .metrics div { background: #f3f7fb; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: var(--muted); }
+  .metrics b { display: block; font-size: 20px; color: var(--navy); }
+  .metrics small { color: var(--muted); }
+  .flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .flag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #dff2e8; color: #1d6b47; }
+  .flag.no { background: #fde3de; color: #8a2b1a; }
   .app { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; text-align: left; }
   .app h3 { margin: 0 0 4px; }
   .app .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -95,6 +113,41 @@ import Base from '../layouts/Base.astro';
     if (!r.ok) alert(r.error ?? 'Failed.');
     await loadReviews();
   });
+  async function loadClerks() {
+    const d = await api('/api/admin/clerks');
+    const box = document.querySelector<HTMLElement>('[data-clerks]')!;
+    if (!d.ok) { box.innerHTML = `<p class="muted">${h(d.error ?? 'Could not load clerks.')}</p>`; return; }
+    const cs = d.clerks as any[];
+    const sum = (f: (c: any) => number) => cs.reduce((a, c) => a + f(c), 0);
+    const taps = (o: any) => o.phone + o.email + o.website + o.booking;
+    document.querySelector<HTMLElement>('[data-totals]')!.innerHTML = [
+      [cs.length, 'active clerks'], [sum((c) => c.areas.length), 'areas held'],
+      [sum((c) => c.enquiries.last30), 'enquiries, 30 days'], [sum((c) => taps(c.clicks.last30)), 'button taps, 30 days'],
+      [cs.filter((c) => !c.everLoggedIn).length, 'never logged in'], [cs.filter((c) => c.keepRequested).length, 'asked to keep'],
+    ].map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('');
+    const date = (s: string | null) => (s ? new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'never');
+    const flag = (ok: boolean, t: string) => `<span class="flag ${ok ? '' : 'no'}">${ok ? '✓' : '✗'} ${t}</span>`;
+    box.innerHTML = cs.map((c) => `
+      <div class="app">
+        <span class="st approved">${c.months} month${c.months === 1 ? '' : 's'} on (${c.days} days)</span>
+        ${c.keepRequested ? '<span class="st pending">asked to keep</span>' : ''}
+        <span class="st">${c.daysLeft > 0 ? `free year ends in ${c.daysLeft} days` : 'free year ended'}</span>
+        <h3 style="margin-top:8px">${h(c.business)}</h3>
+        <p style="margin:0">${h(c.contact)} · <a href="mailto:${h(c.email)}">${h(c.email)}</a> · ${h(c.phone)}</p>
+        <p style="margin:6px 0 0">${c.areas.map((a: any) => `${h(a.name)}${a.price ? ` (£${a.price})` : ''}`).join(', ')}</p>
+        <p class="muted" style="margin:6px 0 0">Joined ${date(c.startedAt)} · ends ${date(c.endsAt)} · last login ${date(c.lastLogin)}${c.insuranceExpiry ? ` · insurance to ${date(c.insuranceExpiry)}` : ''}</p>
+        <div class="metrics">
+          <div><b>${c.enquiries.last30}</b>enquiries 30d<br><small>${c.enquiries.total} in total</small></div>
+          <div><b>${c.clicks.last30.phone}</b>phone taps 30d<br><small>${c.clicks.total.phone} in total</small></div>
+          <div><b>${c.clicks.last30.email}</b>email taps 30d<br><small>${c.clicks.total.email} in total</small></div>
+          <div><b>${c.clicks.last30.website}</b>website 30d<br><small>${c.clicks.total.website} in total</small></div>
+          <div><b>${c.clicks.last30.booking}</b>booking 30d<br><small>${c.clicks.total.booking} in total</small></div>
+          <div><b>${c.reviews.avg ?? '–'}</b>${c.reviews.approved} review${c.reviews.approved === 1 ? '' : 's'}<br><small>${c.reviews.pending} pending</small></div>
+        </div>
+        <div class="flags">${flag(c.everLoggedIn, 'logged in')}${flag(c.profile.logo, 'logo')}${flag(c.profile.bio, 'bio')}${flag(c.profile.prices, 'prices')}${flag(c.profile.booking, 'booking link')}${flag(c.profile.area, 'service area')}</div>
+      </div>`).join('') || '<p class="muted" style="text-align:center">No live clerks yet.</p>';
+  }
+  await loadClerks();
   await load();
   await loadReviews();
 </script>

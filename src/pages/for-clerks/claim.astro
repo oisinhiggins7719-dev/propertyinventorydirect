@@ -4,6 +4,7 @@ import { loadData } from '../../lib/data';
 const territories = [...loadData().territories].sort((a, b) => a.name.localeCompare(b.name));
 const bodies = ['AIIC', 'TDS Academy', 'Propertymark (ARLA)', 'Other'];
 import { SERVICE_LIST } from '../../lib/services';
+import NoCatch from '../../components/NoCatch.astro';
 const services = SERVICE_LIST;
 ---
 <Base title="Claim Your Area | Property Inventory Direct"
@@ -12,7 +13,8 @@ const services = SERVICE_LIST;
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › Claim your area</div>
       <h1>Create your account and claim your area</h1>
-      <p>Takes about five minutes. Have a sample report, your prices and your insurance certificate ready. Free for 12 months, no card details.</p>
+      <p>Takes about five minutes. Have a sample report, your prices and your insurance certificate ready. Free for 12 months.</p>
+      <NoCatch light />
     </div>
   </div>
   <section>

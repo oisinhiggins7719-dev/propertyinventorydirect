@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
+<script is:inline>
+  try { if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) && !location.hash.includes('error')) location.replace(new URLSearchParams(location.search).get('next') === 'admin' ? '/admin/' : '/dashboard/'); } catch {}
+</script>
 <Base title="Clerk Login | Property Inventory Direct" description="Log in to manage your Property Inventory Direct listing.">
   <div class="page-head">
     <div class="wrap">

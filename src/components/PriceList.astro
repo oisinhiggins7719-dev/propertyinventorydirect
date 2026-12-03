@@ -28,10 +28,15 @@ const has = priced.length || addons.length || p.travel || l.price_from;
       <table class="pl-table">
         <tbody>
           {rows.map((r) => (
+            <>
             <tr>
               <th scope="row">{r.name}{r.note && <span class="pl-note">{r.note}</span>}</th>
-              <td>{r.from ? <><span class="pl-from">from</span> £{r.from}</> : <span class="pl-ask">Ask for a quote</span>}</td>
+              <td>{r.from ? <><span class="pl-from">from</span> £{r.from}</> : <span class="pl-ask">Price on request</span>}</td>
             </tr>
+            {r.type === 'bedrooms' && r.beds && Object.keys(r.beds).length > 0 && (
+              <tr class="pl-beds-row"><td colspan="2"><div class="pl-beds">{Object.entries(r.beds).map(([b, v]) => <span><small>{b === 'Studio' ? 'Studio' : `${b} bed`}</small>£{v}</span>)}</div></td></tr>
+            )}
+            </>
           ))}
         </tbody>
       </table>
@@ -61,6 +66,10 @@ const has = priced.length || addons.length || p.travel || l.price_from;
   .pl-from { font-size: 13px; font-weight: 600; color: var(--muted); }
   .pl-ask { font-size: 14px; font-weight: 600; color: var(--muted); }
   .pl-note { display: block; font-weight: 400; font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .pl-beds-row td { border-top: 0 !important; padding-top: 0 !important; text-align: left !important; }
+  .pl-beds { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pl-beds span { display: grid; text-align: center; background: #f3f7fb; border-radius: 10px; padding: 6px 10px; font-size: 16px; font-weight: 800; color: var(--navy); min-width: 64px; }
+  .pl-beds small { font-size: 11px; font-weight: 600; color: var(--muted); }
   .pl-block { margin-top: 18px; }
   .pl-block h3 { font-size: 16px; margin: 0 0 8px; }
   .pl-addons { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }

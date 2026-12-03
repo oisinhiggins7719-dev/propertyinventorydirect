@@ -4,6 +4,7 @@ import { loadData, fmt } from '../lib/data';
 import { getListings } from '../lib/listings';
 import { MapPin, BadgeCheck, Users } from '@lucide/astro';
 import { PRICE_TIERS } from '../lib/pricing';
+import NoCatch from '../components/NoCatch.astro';
 const { territories } = loadData();
 const { byTerritory } = await getListings();
 const available = territories.filter((t) => !byTerritory.has(t.id)).length;
@@ -14,6 +15,7 @@ const available = territories.filter((t) => !byTerritory.has(t.id)).length;
     <div class="wrap">
       <h1>Claim your area. Keep every enquiry. Keep 100% of the fee.</h1>
       <p>One clerk per area. Landlords and agents searching for an inventory in your patch find you, and contact you directly. Your first 12 months are free.</p>
+      <NoCatch light />
       <a class="btn" href="#areas">Find your area</a>
     </div>
   </div>
@@ -35,6 +37,15 @@ const available = territories.filter((t) => !byTerritory.has(t.id)).length;
         {PRICE_TIERS.map((p) => <div class="card"><h3>{p.label}</h3><p class="big-price">£{p.price}<span> a year</span></p><p class="muted">{p.range}</p></div>)}
       </div>
       <p class="muted" style="text-align:center">Only after your free 12 months, and only if you choose to stay. No commission, ever.</p>
+      <div class="card paid-includes">
+        <h3>Every paid plan includes</h3>
+        <ul>
+          <li><b>Your area, exclusively.</b> You stay the only clerk listed on every town and neighbourhood page in it.</li>
+          <li><b>Monthly performance report.</b> Enquiries, calls, emails, website and booking clicks, and which town pages they came from.</li>
+          <li><b>Area analysis.</b> How searches and enquiries in your patch are trending month to month, with the local rental data behind your pages.</li>
+          <li><b>Reviews, profile and price list.</b> Everything you had in your free year, carried on.</li>
+        </ul>
+      </div>
     </div>
   </section>
   <section class="alt">

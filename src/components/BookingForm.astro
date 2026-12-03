@@ -1,0 +1,268 @@
+---
+// Book a clerk on the site: a four-step pop-up built from Ebor's Booking Request v.2, with the same
+// questions, help text and show/hide rules, narrowed to the clerk's own services and add-ons.
+import type { Listing } from '../lib/listings';
+import {
+  CUSTOMER_TYPES, COMPANY_TYPES, ACCESS, BEDROOMS, FURNISHING, FURNISHING_HELP, TENANCY_TYPES, SIGNED, SIGNED_HELP,
+  READY_HELP, CHECKOUT_HELP, INTERIM_HELP, PRICING, SERVICE_FIELDS, COMPLIANCE_LABEL, COMPLIANCE_HELP, COMPLIANCE_FOR,
+} from '../lib/booking';
+import { SERVICES } from '../lib/services';
+interface Props { listing: Listing; profileUrl: string; page: string }
+const { listing: l, profileUrl, page } = Astro.props;
+const services = SERVICES.filter((s) => (l.services ?? []).includes(s));
+const offered = services.length ? services : SERVICES;
+const addons = l.pricing?.addons ?? [];
+const showFor = (field: string) => JSON.stringify(Object.entries(SERVICE_FIELDS).filter(([, fs]) => fs.includes(field)).map(([s]) => s));
+const id = `book-${l.id}`;
+const compliancePrice = l.pricing?.compliance || '';
+const nextDay = l.pricing?.next_day ?? null;
+---
+<dialog class="bk" id={id} aria-labelledby={`${id}-h`}>
+  <form class="bk-form" novalidate data-booking>
+    <header class="bk-head">
+      <div>
+        <p class="bk-kicker">Booking request</p>
+        <h2 id={`${id}-h`}>Book {l.business_name}</h2>
+      </div>
+      <button type="button" class="bk-x" data-close aria-label="Close">×</button>
+    </header>
+    <ol class="bk-steps" aria-label="Steps">
+      <li class="on">You</li><li>Property</li><li>Visit</li><li>Confirm</li>
+    </ol>
+
+    <input type="hidden" name="listing" value={l.id} />
+    <input type="hidden" name="page" value={page} />
+    <input type="text" name="website_hp" tabindex="-1" autocomplete="off" class="bk-hp" aria-hidden="true" />
+
+    <section class="bk-step" data-step="0">
+      <label>What best describes you?<select name="customer_type" required>
+        <option value="">Choose one</option>{CUSTOMER_TYPES.map((c) => <option>{c}</option>)}
+      </select></label>
+      <label data-when-type={JSON.stringify(COMPANY_TYPES)}>Company name<input name="company" required autocomplete="organization" /></label>
+      <label data-when-type-not={JSON.stringify(COMPANY_TYPES)}>Name (first and last)<input name="name" required autocomplete="name" /></label>
+      <label data-when-type={JSON.stringify(COMPANY_TYPES)}>Your name (optional)<input name="name" autocomplete="name" data-optional /></label>
+      <label>Email<input type="email" name="email" required autocomplete="email" /><small>Used for booking confirmation and invoicing.</small></label>
+      <label>Phone number<input type="tel" name="phone" required autocomplete="tel" /></label>
+    </section>
+
+    <section class="bk-step" data-step="1" hidden>
+      <label>Address<textarea name="address" rows="2" required placeholder="e.g. 12 Bootham Terrace, York YO30 7DH"></textarea>
+        <small>The <b>full address, including postcode</b>, of the property <b>where the service will be carried out</b>.</small></label>
+      <fieldset><legend>Property access</legend>
+        {ACCESS.map((a) => <label class="bk-choice"><input type="radio" name="access" value={a} required /> {a}</label>)}
+      </fieldset>
+      <label>Property access notes (optional)<input name="access_notes" placeholder="e.g. key safe code given on the day, collect from the office" /></label>
+    </section>
+
+    <section class="bk-step" data-step="2" hidden>
+      <fieldset><legend>Which service do you need?</legend>
+        <div class="bk-services">{offered.map((s) => <label class="bk-tile"><input type="radio" name="service" value={s} required /><span>{s}</span></label>)}</div>
+      </fieldset>
+
+      <div class="bk-grid">
+        <label data-when={showFor('ready_date')}>When will the property be ready/prepared?<input type="date" name="ready_date" required /><small>{READY_HELP}</small></label>
+        <label data-when={showFor('start_date')}>Tenancy start date<input type="date" name="start_date" required /></label>
+        <label data-when={showFor('handover_time')}>Handover time (optional)<input type="time" name="handover_time" data-optional /><small>Only if it's already been arranged with the tenant.</small></label>
+        <label data-when={showFor('end_date')}>Tenancy end date<input type="date" name="end_date" required /></label>
+        <label data-when={showFor('vacant_time')}>Vacant / keys returned by (optional)<input type="time" name="vacant_time" data-optional /><small>Only if it's been arranged and confirmed with the tenant.</small></label>
+        <label data-when={showFor('checkout_by')}>Check-out report needed by<input type="date" name="checkout_by" required /><small>{CHECKOUT_HELP}</small></label>
+        <label data-when={showFor('needed_by')}>When do you need it completed by?<input type="date" name="needed_by" required /></label>
+        <label data-when={showFor('bedrooms')}>How many bedrooms?<select name="bedrooms" required><option value="">Choose</option>{BEDROOMS.map((b) => <option>{b}</option>)}</select></label>
+        <label data-when={showFor('furnishing')}>Furnishing<select name="furnishing" required><option value="">Choose</option>{FURNISHING.map((b) => <option>{b}</option>)}</select><small>{FURNISHING_HELP}</small></label>
+      </div>
+      <label data-when={showFor('interim_details')}>Interim inspection details<textarea name="interim_details" rows="3" required></textarea><small>{INTERIM_HELP}</small></label>
+      <label data-when={showFor('works_details')}>What works have been done?<textarea name="works_details" rows="3" required placeholder="e.g. new kitchen and redecoration throughout"></textarea></label>
+
+      <div data-when={showFor('tenancy_type')}>
+        <label>Tenancy type<select name="tenancy_type" required><option value="">Choose</option>{TENANCY_TYPES.map((t) => <option>{t}</option>)}</select></label>
+        <label data-when-tenancy='["Single","Joint/dual","Multiple/HMO"]'>Signed/agreed or open?<select name="signed" required><option value="">Choose</option>{SIGNED.map((t) => <option>{t}</option>)}</select><small>{SIGNED_HELP}</small></label>
+        <div class="bk-grid" data-when-signed="single">
+          <label>Tenant 1 name<input name="tenant1_name" required /></label>
+          <label>Tenant 1 email<input type="email" name="tenant1_email" required /></label>
+          <label>Tenant 1 phone<input type="tel" name="tenant1_phone" required /></label>
+        </div>
+        <div class="bk-grid" data-when-signed="joint">
+          <label>Tenant 2 name<input name="tenant2_name" required /></label>
+          <label>Tenant 2 email<input type="email" name="tenant2_email" required /></label>
+          <label>Tenant 2 phone<input type="tel" name="tenant2_phone" required /></label>
+        </div>
+        <label data-when-signed="multiple">Tenant details<textarea name="other_tenants" rows="3" required></textarea><small>Names, email addresses and phone numbers. Include room numbers if it's an HMO.</small></label>
+      </div>
+
+      <fieldset data-when={JSON.stringify(COMPLIANCE_FOR)}><legend>Compliance</legend>
+        <label class="bk-choice"><input type="checkbox" name="compliance" value={`Yes${compliancePrice ? ` (${compliancePrice})` : ''}`} data-optional /> {COMPLIANCE_LABEL}{compliancePrice ? <b> {compliancePrice}</b> : <span class="muted"> (price on request)</span>}</label>
+        <details class="bk-more"><summary>What do compliance checks cover?</summary><small>{COMPLIANCE_HELP}</small></details>
+      </fieldset>
+
+      <div class="bk-urgent" data-urgent data-hide>
+        <b>Next-day booking</b>
+        <p>{nextDay ? `Bookings for tomorrow or sooner carry a £${nextDay} surcharge.` : 'Bookings for tomorrow or sooner may carry a surcharge, and depend on the clerk being free.'} {l.business_name} will confirm whether they can fit you in.</p>
+        <label class="bk-choice"><input type="checkbox" name="next_day" value={nextDay ? `Yes, surcharge accepted (£${nextDay})` : 'Yes, surcharge accepted'} required /> I accept the next-day surcharge{nextDay ? ` of £${nextDay}` : ''}</label>
+      </div>
+
+      {addons.length > 0 && (
+        <fieldset data-when={showFor('addons')}><legend>Optional add-ons</legend>
+          {addons.map((a) => <label class="bk-choice"><input type="checkbox" name="addons" value={`${a.name}${a.price ? ` (${a.price})` : ''}`} data-optional /> {a.name}{a.price && <b> {a.price}</b>}</label>)}
+        </fieldset>
+      )}
+    </section>
+
+    <section class="bk-step" data-step="3" hidden>
+      <label>Additional details or requests (optional)<textarea name="notes" rows="3" data-optional></textarea><small>Include anything about outbuildings, unusual utility access, garages and so on.</small></label>
+      <fieldset><legend>Pricing confirmation</legend>
+        {PRICING.map((p) => <label class="bk-choice"><input type="radio" name="pricing" value={p} required /> {p}</label>)}
+        <small>By sending this request you accept {l.business_name}'s listed pricing, unless you ask for a bespoke quote. <a href={`${profileUrl}#prices`} target="_blank">Check their prices</a> (opens in a new tab).</small>
+      </fieldset>
+      <label class="bk-choice bk-terms"><input type="checkbox" name="terms" required /> I accept the <a href="/terms/" target="_blank">terms</a>{l.terms_url && <> and {l.business_name}'s <a href={l.terms_url} target="_blank" rel="nofollow noopener">terms and conditions</a></>}.</label>
+    </section>
+
+    <p class="bk-msg" data-msg role="alert" hidden></p>
+    <footer class="bk-foot">
+      <button type="button" class="btn ghost-dark" data-back hidden>Back</button>
+      <button type="button" class="btn" data-next>Next</button>
+      <button type="submit" class="btn" data-submit hidden>Send booking request</button>
+    </footer>
+    <p class="bk-small">{l.business_name} will confirm with you directly, usually within two working days.</p>
+  </form>
+</dialog>
+
+<style>
+  .bk { width: min(720px, 96vw); max-height: 94vh; padding: 0; border: 0; border-radius: 22px; box-shadow: 0 30px 80px rgba(10, 30, 60, .35); }
+  .bk::backdrop { background: rgba(10, 25, 45, .55); backdrop-filter: blur(2px); }
+  .bk-form { display: flex; flex-direction: column; max-height: 94vh; text-align: left; }
+  .bk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 22px 26px 8px; }
+  .bk-kicker { margin: 0; color: var(--tag-blue); font-weight: 700; font-size: 14px; }
+  .bk-head h2 { margin: 2px 0 0; font-size: 26px; text-align: left; }
+  .bk-x { background: #eef3f8; border: 0; width: 40px; height: 40px; border-radius: 50%; font-size: 24px; cursor: pointer; color: var(--navy); }
+  .bk-steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 26px; margin: 8px 0 4px; counter-reset: s; }
+  .bk-steps li { counter-increment: s; font-size: 13px; font-weight: 700; color: var(--muted); padding-top: 8px; border-top: 4px solid #e3e9f0; }
+  .bk-steps li::before { content: counter(s) ". "; }
+  .bk-steps li.on, .bk-steps li.done { color: var(--navy); border-color: var(--tag-blue); }
+  .bk-step { overflow: auto; padding: 14px 26px 6px; display: grid; gap: 14px; }
+  .bk-step label, .bk-step fieldset { display: grid; gap: 6px; font-weight: 600; font-size: 15px; margin: 0; }
+  .bk-step fieldset { border: 0; padding: 0; }
+  .bk-step legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+  .bk-step input:not([type=radio]):not([type=checkbox]), .bk-step select, .bk-step textarea {
+    font: inherit; font-weight: 400; padding: 11px 13px; border: 1px solid #c8d3df; border-radius: 12px; background: #fff; width: 100%; }
+  .bk-step input:focus, .bk-step select:focus, .bk-step textarea:focus { outline: 3px solid rgba(45, 125, 210, .25); border-color: var(--tag-blue); }
+  .bk-step small { font-weight: 400; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .bk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .bk-choice { display: flex !important; align-items: center; gap: 10px; font-weight: 500 !important; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .bk-choice:has(input:checked) { border-color: var(--tag-blue); background: #f0f6fd; }
+  .bk-choice input { width: 18px; height: 18px; accent-color: var(--tag-blue); flex: none; }
+  .bk-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .bk-tile { position: relative; cursor: pointer; }
+  .bk-tile input { position: absolute; opacity: 0; }
+  .bk-tile span { display: block; padding: 14px; border: 2px solid var(--line); border-radius: 14px; font-weight: 700; color: var(--navy); background: #fff; }
+  .bk-tile input:checked + span { border-color: var(--tag-blue); background: #f0f6fd; box-shadow: 0 0 0 3px rgba(45, 125, 210, .15); }
+  .bk-tile input:focus-visible + span { outline: 3px solid var(--tag-blue); }
+  .bk-terms { font-weight: 600 !important; }
+  .bk-more summary { cursor: pointer; font-size: 14px; color: var(--tag-blue); font-weight: 600; }
+  .bk-urgent { background: #fff4e0; border: 1px solid #f6d49a; border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
+  .bk-urgent p { margin: 0; font-size: 14px; }
+  .bk-hp { position: absolute; left: -9999px; }
+  .bk-msg { margin: 6px 26px 0; padding: 10px 12px; border-radius: 10px; background: #fde3de; color: #8a2b1a; font-weight: 600; }
+  .bk-msg.ok { background: #dff2e8; color: #1d6b47; }
+  .bk-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 26px 4px; }
+  .bk-small { margin: 4px 26px 20px; font-size: 13px; color: var(--muted); text-align: right; }
+  [data-hide] { display: none !important; }
+  @media (max-width: 600px) { .bk { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; } .bk-form { max-height: 100dvh; height: 100%; } .bk-step { flex: 1; } .bk-head, .bk-step, .bk-foot { padding-left: 18px; padding-right: 18px; } .bk-steps { padding: 0 18px; } }
+</style>
+
+<script>
+  for (const dlg of document.querySelectorAll<HTMLDialogElement>('dialog.bk')) {
+    const form = dlg.querySelector<HTMLFormElement>('[data-booking]')!;
+    const steps = [...form.querySelectorAll<HTMLElement>('.bk-step')];
+    const dots = [...form.querySelectorAll<HTMLElement>('.bk-steps li')];
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    const btnBack = form.querySelector<HTMLButtonElement>('[data-back]')!, btnNext = form.querySelector<HTMLButtonElement>('[data-next]')!, btnSend = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    let at = 0;
+    const val = (n: string) => (form.querySelector<HTMLInputElement>(`[name=${n}]:checked`) ?? form.querySelector<HTMLInputElement>(`[name=${n}]:not([type=radio])`))?.value ?? '';
+
+    // Show only the questions that apply, and switch off the hidden ones so they aren't required or sent.
+    const apply = () => {
+      const type = val('customer_type'), service = val('service'), tenancy = val('tenancy_type');
+      const signed = val('signed').startsWith('Tenant signed');
+      const vis = (el: HTMLElement) => {
+        const d = el.dataset;
+        if (d.whenType && !JSON.parse(d.whenType).includes(type)) return false;
+        if (d.whenTypeNot && type && JSON.parse(d.whenTypeNot).includes(type)) return false;
+        if (d.when && !JSON.parse(d.when).includes(service)) return false;
+        if (d.whenTenancy && !JSON.parse(d.whenTenancy).includes(tenancy)) return false;
+        if (d.whenSigned) {
+          if (!signed) return false;
+          if (d.whenSigned === 'single' && !['Single', 'Joint/dual'].includes(tenancy)) return false;
+          if (d.whenSigned === 'joint' && tenancy !== 'Joint/dual') return false;
+          if (d.whenSigned === 'multiple' && tenancy !== 'Multiple/HMO') return false;
+        }
+        return true;
+      };
+      const conds = [...form.querySelectorAll<HTMLElement>('[data-when],[data-when-type],[data-when-type-not],[data-when-tenancy],[data-when-signed]')];
+      for (const el of conds) el.toggleAttribute('data-hide', !vis(el));
+      // Next-day booking: any date the visit hinges on is tomorrow or sooner.
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+      const limit = tomorrow.toISOString().slice(0, 10);
+      const urgent = ['ready_date', 'start_date', 'checkout_by', 'needed_by'].some((n) => {
+        const el = form.querySelector<HTMLInputElement>(`[name=${n}]`);
+        return el && !el.closest('[data-hide]') && el.value && el.value <= limit;
+      });
+      form.querySelector('[data-urgent]')!.toggleAttribute('data-hide', !urgent);
+      for (const input of form.querySelectorAll<HTMLInputElement>('input,select,textarea')) {
+        if (input.type === 'hidden' || input.name === 'website_hp') continue;
+        input.disabled = !!input.closest('[data-hide]');
+      }
+    };
+    const go = (n: number) => {
+      at = n;
+      steps.forEach((s, i) => (s.hidden = i !== n));
+      dots.forEach((d, i) => { d.classList.toggle('on', i === n); d.classList.toggle('done', i < n); });
+      btnBack.hidden = n === 0; btnNext.hidden = n === steps.length - 1; btnSend.hidden = n !== steps.length - 1;
+      msg.hidden = true;
+      steps[n].scrollTop = 0;
+      steps[n].querySelector<HTMLElement>('input:not([type=hidden]):not(:disabled),select,textarea')?.focus({ preventScroll: true });
+    };
+    // Check the visible required fields on a step before moving on.
+    const check = (n: number) => {
+      for (const el of steps[n].querySelectorAll<HTMLInputElement>('[required]')) {
+        if (el.disabled || el.closest('[data-hide]')) continue;
+        const ok = el.type === 'radio' ? !!form.querySelector(`[name=${el.name}]:checked`) : el.type === 'checkbox' ? el.checked : el.checkValidity() && el.value.trim() !== '';
+        if (!ok) {
+          const label = el.closest('fieldset')?.querySelector('legend')?.textContent ?? el.closest('label')?.childNodes[0]?.textContent ?? 'this question';
+          msg.hidden = false; msg.className = 'bk-msg';
+          msg.textContent = el.type === 'email' && el.value ? 'Please check the email address.' : `Please answer: ${label.trim()}`;
+          el.focus();
+          return false;
+        }
+      }
+      if (n === 1 && !/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i.test(val('address'))) { msg.hidden = false; msg.textContent = 'Please include the postcode in the address.'; return false; }
+      return true;
+    };
+
+    form.addEventListener('change', apply);
+    btnNext.addEventListener('click', () => { if (check(at)) go(at + 1); });
+    btnBack.addEventListener('click', () => go(at - 1));
+    dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!check(at)) return;
+      btnSend.disabled = true; msg.hidden = false; msg.className = 'bk-msg ok'; msg.textContent = 'Sending…';
+      try {
+        const res = await fetch('/api/booking/', { method: 'POST', body: new FormData(form) });
+        const out = await res.json();
+        if (!out.ok) { msg.className = 'bk-msg'; msg.textContent = out.error ?? 'Could not send your request.'; btnSend.disabled = false; return; }
+        form.innerHTML = `<div style="padding:40px 28px;text-align:center"><div style="font-size:48px">✓</div><h2>Request sent to ${out.clerk}</h2>
+          <p>We've emailed you a copy. ${out.clerk} will confirm with you directly, usually within two working days.</p>
+          <button type="button" class="btn" onclick="this.closest('dialog').close()">Done</button></div>`;
+      } catch { msg.className = 'bk-msg'; msg.textContent = 'Could not send your request. Please try again.'; btnSend.disabled = false; }
+    });
+    apply(); go(0);
+  }
+  // Any "Book online" button with data-book="<dialog id>" opens the form.
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-book]');
+    if (!b) return;
+    e.preventDefault();
+    document.querySelector<HTMLDialogElement>(`#${b.dataset.book}`)?.showModal();
+  });
+</script>

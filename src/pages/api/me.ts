@@ -4,7 +4,7 @@ import { supabaseAdmin, userFrom, isAdmin, json, safe, rebuildSite } from '../..
 export const prerender = false;
 
 const LISTING_COLS =
-  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,starts_at,expires_at';
+  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_hours,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,starts_at,expires_at';
 
 // Clerk dashboard data: their listings (linked by email on first login), enquiries and clicks.
 export const GET: APIRoute = safe(async ({ request }) => {
@@ -18,7 +18,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
   const { data: listings } = await db.from('listings').select(LISTING_COLS).eq('user_id', user.id).eq('status', 'live').order('territory_id');
   const ids = (listings ?? []).map((l) => l.id);
   const since = new Date(Date.now() - 90 * 864e5).toISOString();
-  const [{ data: enquiries }, { data: clicks }, { data: reviews }] = await Promise.all([
+  const [{ data: enquiries }, { data: clicks }, { data: reviews }, { data: bookings }] = await Promise.all([
     ids.length
       ? db.from('enquiries').select('id,listing_id,place_url,postcode,visit_type,bedrooms,email,phone,message,created_at')
           .in('listing_id', ids).gte('created_at', since).order('created_at', { ascending: false }).limit(200)
@@ -30,16 +30,20 @@ export const GET: APIRoute = safe(async ({ request }) => {
       ? db.from('reviews').select('id,listing_id,rating,body,reviewer_name,reviewer_type,town,status,clerk_reply,created_at')
           .in('listing_id', ids).eq('status', 'approved').order('created_at', { ascending: false }).limit(200)
       : Promise.resolve({ data: [] }),
+    ids.length
+      ? db.from('bookings').select('id,listing_id,service,key_date,name,company,email,phone,address,postcode,status,details,clerk_note,created_at,clerk_token,thread,proposed_date,report_sent_at')
+          .in('listing_id', ids).order('created_at', { ascending: false }).limit(100)
+      : Promise.resolve({ data: [] }),
   ]);
   const { data: applications } = await db.from('applications')
     .select('id,territory_id,status,admin_note,created_at,territories(name)')
     .or(`user_id.eq.${user.id},email.eq.${user.email.toLowerCase()}`)
     .in('status', ['pending', 'needs_fixing', 'rejected']).order('created_at', { ascending: false }).limit(10);
-  return json({ ok: true, applications: applications ?? [], email: user.email, admin: isAdmin(user.email), listings, enquiries, clicks, reviews: reviews ?? [] });
+  return json({ ok: true, applications: applications ?? [], email: user.email, admin: isAdmin(user.email), listings, enquiries, clicks, reviews: reviews ?? [], bookings: bookings ?? [] });
 });
 
 const EDITABLE = ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from',
-  'turnaround_hours', 'services', 'bio', 'report_software', 'logo_url', 'pricing'] as const;
+  'turnaround_hours', 'services', 'bio', 'report_software', 'logo_url', 'pricing', 'booking_mode', 'terms_url'] as const;
 
 // Save edits. The same details apply to every area the clerk holds.
 export const PATCH: APIRoute = safe(async ({ request }) => {
@@ -53,8 +57,9 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
     if (k === 'price_from' || k === 'turnaround_hours') v = v === '' || v == null ? null : Math.max(0, Math.min(5000, Number(v) || 0));
     else if (k === 'services') v = Array.isArray(v) ? v.map(String).slice(0, 10) : [];
     else if (k === 'pricing') v = cleanPricing(v);
+    else if (k === 'booking_mode') v = ['site', 'own', 'both'].includes(v) ? v : 'site';
     else v = typeof v === 'string' ? v.trim().slice(0, k === 'bio' ? 3000 : 300) || null : null;
-    if ((k === 'website' || k === 'booking_url' || k === 'pricing_url' || k === 'logo_url') && v && !/^https:\/\//.test(String(v))) {
+    if ((k === 'website' || k === 'booking_url' || k === 'pricing_url' || k === 'logo_url' || k === 'terms_url') && v && !/^https:\/\//.test(String(v))) {
       return json({ ok: false, error: 'Links must start with https://' }, 400);
     }
     patch[k] = v;
@@ -65,6 +70,11 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
   if (froms.length) patch.price_from = Math.min(...froms);
   if (!patch.business_name && 'business_name' in patch) return json({ ok: false, error: 'Business name is required.' }, 400);
   if (!patch.phone && 'phone' in patch) return json({ ok: false, error: 'Phone is required.' }, 400);
+  if ('service_area' in body) {
+    const sa = await geocodeArea(body.service_area);
+    if (sa && 'error' in sa) return json({ ok: false, error: sa.error }, 400);
+    patch.service_area = sa;
+  }
   const { error } = await supabaseAdmin().from('listings').update(patch).eq('user_id', user.id);
   if (error) throw error;
   await rebuildSite(`listing edited by ${user.email}`);
@@ -75,16 +85,34 @@ const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice
 
 /** Keep only the shape the site displays: per-service prices, up to 12 add-ons and a travel note. */
 function cleanPricing(v: any) {
-  const out: { services: Record<string, { from: number | null; note: string }>; addons: { name: string; price: string }[]; travel: string } =
-    { services: {}, addons: [], travel: txt(v?.travel, 300) };
+  const out: { services: Record<string, { from: number | null; note: string }>; addons: { name: string; price: string }[]; travel: string; compliance: string; next_day: number | null } =
+    { services: {}, addons: [], travel: txt(v?.travel, 300), compliance: txt(v?.compliance, 40), next_day: Number(v?.next_day) > 0 ? Math.min(500, Math.round(Number(v.next_day))) : null };
+  const money = (x: unknown) => { const n = Number(x); return n > 0 && n < 5000 ? Math.round(n) : null; };
   for (const [name, s] of Object.entries(v?.services ?? {}).slice(0, 10)) {
-    const from = Number((s as any)?.from);
-    const note = txt((s as any)?.note, 120);
-    if ((from > 0 && from < 5000) || note) out.services[txt(name, 60)] = { from: from > 0 && from < 5000 ? Math.round(from) : null, note };
+    const type = ['fixed', 'bedrooms', 'request'].includes((s as any)?.type) ? (s as any).type : 'fixed';
+    const beds: Record<string, number> = {};
+    if (type === 'bedrooms') for (const b of ['Studio', '1', '2', '3', '4', '5', '6+']) { const m = money((s as any)?.beds?.[b]); if (m) beds[b] = m; }
+    const from = type === 'fixed' ? money((s as any)?.from) : type === 'bedrooms' && Object.keys(beds).length ? Math.min(...Object.values(beds)) : null;
+    out.services[txt(name, 60)] = { type, from, beds, note: txt((s as any)?.note, 120) } as any;
   }
   for (const a of (Array.isArray(v?.addons) ? v.addons : []).slice(0, 12)) {
     const name = txt(a?.name, 80);
     if (name) out.addons.push({ name, price: txt(a?.price, 40) });
   }
   return out;
+}
+
+/** Base postcode (full or district) and travel distance, placed on the map with postcodes.io. */
+async function geocodeArea(v: any): Promise<null | { error: string } | Record<string, unknown>> {
+  const pc = txt(v?.postcode, 10).toUpperCase().replace(/\s+/g, ' ');
+  if (!pc) return null;
+  const miles = Math.max(1, Math.min(100, Math.round(Number(v?.miles) || 15)));
+  const full = /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/.test(pc);
+  const res = await fetch(`https://api.postcodes.io/${full ? 'postcodes' : 'outcodes'}/${encodeURIComponent(pc.replace(' ', ''))}`);
+  if (!res.ok) return { error: `We couldn't find the postcode ${pc}. Try your full postcode or just the first half (e.g. YO32).` };
+  const r = (await res.json()).result;
+  const place = full
+    ? (r.parish && !/unparished/i.test(r.parish) ? r.parish : r.admin_ward || r.admin_district)
+    : (Array.isArray(r.admin_district) ? r.admin_district[0] : r.admin_district);
+  return { postcode: full ? r.postcode : r.outcode, place: String(place ?? '').replace(/,.*$/, ''), lat: r.latitude, lng: r.longitude, miles };
 }

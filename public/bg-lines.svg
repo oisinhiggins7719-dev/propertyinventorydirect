@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" viewBox="0 0 560 560" fill="none" stroke="#14324f" stroke-opacity="0.045" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- terraced house -->
+  <g transform="translate(40 40)">
+    <path d="M0 50 L45 12 L90 50 V120 H0 Z"/><path d="M90 50 L135 12 L180 50 V120 H90"/>
+    <rect x="16" y="68" width="22" height="20"/><rect x="52" y="78" width="20" height="42"/>
+    <rect x="106" y="68" width="22" height="20"/><rect x="142" y="78" width="20" height="42"/>
+    <path d="M30 31 V14 H40 V23"/>
+  </g>
+  <!-- clipboard with checklist -->
+  <g transform="translate(330 30)">
+    <rect x="0" y="10" width="96" height="128" rx="8"/><rect x="28" y="0" width="40" height="20" rx="5"/>
+    <path d="M16 46 l6 6 l12 -12 M44 46 H80 M16 76 l6 6 l12 -12 M44 76 H80 M16 106 l6 6 l12 -12 M44 106 H72"/>
+  </g>
+  <!-- key -->
+  <g transform="translate(70 270) rotate(-20)">
+    <circle cx="22" cy="22" r="20"/><circle cx="22" cy="22" r="7"/><path d="M42 22 H120 M98 22 V36 M110 22 V32"/>
+  </g>
+  <!-- magnifying glass over a floor plan -->
+  <g transform="translate(250 230)">
+    <rect x="0" y="0" width="150" height="100"/><path d="M0 50 H60 M60 0 V100 M60 70 H150 M110 0 V70"/><path d="M60 50 a14 14 0 0 1 14 -14"/>
+    <circle cx="140" cy="96" r="26"/><path d="M158 114 L184 140"/>
+  </g>
+  <!-- camera -->
+  <g transform="translate(440 330)">
+    <rect x="0" y="12" width="80" height="54" rx="8"/><path d="M22 12 L30 0 H50 L58 12"/><circle cx="40" cy="39" r="15"/>
+  </g>
+  <!-- detached house with tree -->
+  <g transform="translate(60 410)">
+    <path d="M0 50 L60 6 L120 50 V120 H0 Z"/><rect x="48" y="76" width="24" height="44"/><rect x="14" y="64" width="22" height="20"/><rect x="84" y="64" width="22" height="20"/>
+    <circle cx="160" cy="78" r="22"/><path d="M160 100 V120 M140 120 H190"/>
+  </g>
+  <!-- tape measure -->
+  <g transform="translate(330 440)">
+    <rect x="0" y="0" width="64" height="64" rx="14"/><circle cx="32" cy="32" r="12"/><path d="M64 46 H150 V58 H64 M80 46 V52 M96 46 V52 M112 46 V52 M128 46 V52"/>
+  </g>
+  <!-- door -->
+  <g transform="translate(480 130)">
+    <rect x="0" y="0" width="46" height="84" rx="22" ry="0"/><path d="M0 22 a23 23 0 0 1 46 0"/><circle cx="36" cy="48" r="3"/>
+  </g>
+</svg>

@@ -25,7 +25,8 @@
     "@supabase/supabase-js": "^2.120.0",
     "astro": "^7.4.14",
     "csv-parse": "^7.0.3",
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "pdfjs-dist": "^4.10.38"
   },
   "private": true,
   "type": "module",

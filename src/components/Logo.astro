@@ -1,0 +1,30 @@
+---
+// House with a tick, and a path that leaves the front door and runs under the name.
+// The same path device as Dwellingo's mark, in this site's colours.
+interface Props { size?: 'header' | 'footer' }
+const { size = 'header' } = Astro.props;
+---
+<span class:list={['logo', size]}>
+  <svg class="logo-house" viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M20 3 L37 17.5 V37 H25.5 V28 H14.5 V37 H3 V17.5 Z" fill="#f2a11f" />
+    <path d="M13 19.5 l4.6 4.6 l9.2 -9.2" fill="none" stroke="#14324f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <span class="logo-name">Property Inventory Direct</span>
+  <svg class="logo-path" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M3 0 C3 9 9 13 24 13.6 L300 15.2 L24 17.4 C5 17.4 -1.5 10 -1.5 0 Z" fill="#f2a11f" />
+  </svg>
+</span>
+<style>
+  .logo { position: relative; display: inline-flex; align-items: center; gap: 10px; padding-bottom: 9px; font-family: var(--display); font-weight: 800; letter-spacing: -0.01em; color: #fff; white-space: nowrap; }
+  .logo-house { width: 34px; height: 34px; flex: none; }
+  .logo-name { font-size: 20px; line-height: 1; }
+  /* starts under the door (centre of the house, 17px in) and tapers away under the name */
+  .logo-path { position: absolute; left: 13px; right: -4px; bottom: 0; height: 13px; }
+  .logo.footer .logo-name { font-size: 18px; }
+  @media (max-width: 760px) {
+    .logo { gap: 8px; }
+    .logo-house { width: 28px; height: 28px; }
+    .logo-name { font-size: 16px; }
+    .logo-path { left: 10px; height: 11px; }
+  }
+</style>

@@ -1,0 +1,115 @@
+// The booking conversation, run entirely by email. Each side has a private link (clerk_token / client_token)
+// to a page where they accept, decline, suggest another date or send a message; every step emails the other side.
+import { supabaseAdmin, sendEmail, esc } from './server';
+import { layout } from './emails';
+
+export type Role = 'clerk' | 'client';
+export type Action = 'accept' | 'decline' | 'propose' | 'message' | 'report';
+
+export const dateUk = (d: string) =>
+  new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
+
+/** Same subject and thread id on every email about one booking, so each side sees one conversation. */
+export const subjClerk = (b: any) => `Booking: ${b.service}, ${b.postcode || b.address} (${b.company || b.name})`;
+export const subjClient = (b: any, l: any) => `Your booking with ${l.business_name}: ${b.service}, ${b.postcode || b.address}`;
+export const threadId = (b: any) => `booking-${b.id}`;
+
+export const respondUrl = (site: string, token: string, act?: Action) => `${site}/booking/respond/?t=${token}${act ? `&do=${act}` : ''}`;
+
+const btn = (label: string, url: string, colour = '#2d7dd2') =>
+  `<a href="${url}" style="display:inline-block;background:${colour};color:#fff;padding:11px 18px;border-radius:999px;text-decoration:none;font-weight:700;margin:0 6px 8px 0">${label}</a>`;
+const p = (s: string) => `<p style="margin:0 0 12px">${s}</p>`;
+const quote = (s: string) => `<blockquote style="margin:0 0 14px;padding:12px 14px;background:#f3f7fb;border-radius:10px;white-space:pre-line">${esc(s)}</blockquote>`;
+
+/** The buttons the clerk gets on a new or reopened booking. */
+export const clerkButtons = (site: string, token: string) =>
+  `<p style="margin:16px 0 8px">${btn('Accept', respondUrl(site, token, 'accept'), '#2e9e6b')}${btn('Suggest another date', respondUrl(site, token, 'propose'))}${btn('Decline', respondUrl(site, token, 'decline'), '#6b7785')}</p>
+   <p style="margin:0 0 12px;font-size:14px;color:#6b7785">Or <a href="${respondUrl(site, token, 'message')}">send them a message</a>. Replying to this email reaches them directly too.</p>`;
+
+export async function getByToken(token: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return null;
+  const db = supabaseAdmin();
+  const cols = '*, listings(id,user_id,business_name,contact_name,email,phone)';
+  const { data: asClerk } = await db.from('bookings').select(cols).eq('clerk_token', token).maybeSingle();
+  if (asClerk) return { booking: asClerk, role: 'clerk' as Role };
+  const { data: asClient } = await db.from('bookings').select(cols).eq('client_token', token).maybeSingle();
+  if (asClient) return { booking: asClient, role: 'client' as Role };
+  return null;
+}
+
+/** Apply one step of the conversation and email the other side. Returns the new status. */
+export async function respond(b: any, role: Role, action: Action, opts: { date?: string; message?: string; site: string; reportUrl?: string; reportPath?: string }) {
+  const db = supabaseAdmin();
+  const l = b.listings;
+  const msg = (opts.message ?? '').trim().slice(0, 1500);
+  const date = opts.date && /^\d{4}-\d{2}-\d{2}$/.test(opts.date) ? opts.date : '';
+  const when = (d?: string | null) => (d ? dateUk(d) : 'the date requested');
+  const what = `${b.service.toLowerCase()} at ${b.postcode || b.address}`;
+  const thread = [...(b.thread ?? []), { from: role, action, date: date || null, message: msg || null, at: new Date().toISOString() }];
+  const site = opts.site;
+  const patch: Record<string, unknown> = { thread };
+
+  if (role === 'clerk') {
+    if (action === 'accept') {
+      const final = b.status === 'proposed' && b.proposed_date ? b.proposed_date : b.key_date;
+      Object.assign(patch, { status: 'confirmed', key_date: final, decided_at: new Date().toISOString(), clerk_note: msg || b.clerk_note });
+      await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
+        html: layout({ site, heading: "You're booked in",
+          body: p(`Hi ${esc(b.name)},`) + p(`<b>${esc(l.business_name)}</b> has confirmed your ${esc(what)}${final ? ` for <b>${dateUk(final)}</b>` : ''}.`) + (msg ? quote(msg) : '') +
+            p(`Need to change anything? Reply to this email or call ${esc(l.phone)}.`) }) });
+    } else if (action === 'decline') {
+      Object.assign(patch, { status: 'declined', decided_at: new Date().toISOString(), clerk_note: msg || b.clerk_note });
+      await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
+        html: layout({ site, heading: "They can't take this one",
+          body: p(`Hi ${esc(b.name)},`) + p(`Sorry, <b>${esc(l.business_name)}</b> isn't able to take your ${esc(what)}.`) + (msg ? quote(msg) : '') +
+            p(`You can find another clerk nearby on <a href="${site}/property-inventory/">Property Inventory Direct</a>.`) }) });
+    } else if (action === 'propose') {
+      if (!date) throw new Error('Pick the date you can do.');
+      Object.assign(patch, { status: 'proposed', proposed_date: date });
+      await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
+        html: layout({ site, heading: `Can you do ${dateUk(date)}?`,
+          body: p(`Hi ${esc(b.name)},`) + p(`<b>${esc(l.business_name)}</b> can't make ${when(b.key_date)} for your ${esc(what)}, but can do <b>${dateUk(date)}</b>.`) + (msg ? quote(msg) : '') +
+            `<p style="margin:16px 0 8px">${btn(`Yes, ${dateUk(date)} works`, respondUrl(site, b.client_token, 'accept'), '#2e9e6b')}${btn('Suggest another date', respondUrl(site, b.client_token, 'propose'))}</p>` +
+            p(`<span style="font-size:14px;color:#6b7785">Or <a href="${respondUrl(site, b.client_token, 'message')}">send a message</a>, or reply to this email.</span>`) }) });
+    } else if (action === 'report') {
+      if (!opts.reportUrl && !opts.reportPath) throw new Error('Add the report link or upload the PDF first.');
+      Object.assign(patch, { report_url: opts.reportUrl || b.report_url || null, report_path: opts.reportPath || b.report_path || null, report_sent_at: new Date().toISOString() });
+      await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
+        html: layout({ site, heading: 'Your report is ready',
+          body: p(`Hi ${esc(b.name)},`) + p(`<b>${esc(l.business_name)}</b> has sent your ${esc(b.service.toLowerCase())} report for ${esc(b.postcode || b.address)}.`) + (msg ? quote(msg) : ''),
+          cta: { label: 'View your report', url: respondUrl(site, b.client_token) } }) });
+    } else {
+      if (!msg) throw new Error('Write a message first.');
+      await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
+        html: layout({ site, heading: `${esc(l.business_name)} sent you a message`,
+          body: p(`About your ${esc(what)}:`) + quote(msg) + `<p style="margin:16px 0 8px">${btn('Reply', respondUrl(site, b.client_token, 'message'))}</p>` }) });
+    }
+  } else {
+    if (action === 'report') {
+      throw new Error('Only the clerk can send the report.');
+    } else if (action === 'accept') {
+      if (b.status !== 'proposed' || !b.proposed_date) throw new Error('There is no new date to accept yet.');
+      Object.assign(patch, { status: 'confirmed', key_date: b.proposed_date, decided_at: new Date().toISOString() });
+      const html = (to: 'clerk' | 'client') => layout({ site, heading: to === 'clerk' ? `${esc(b.name)} accepted ${dateUk(b.proposed_date)}` : "You're booked in",
+        body: p(to === 'clerk' ? `Your ${esc(what)} is confirmed for <b>${dateUk(b.proposed_date)}</b>.` : `Your ${esc(what)} with <b>${esc(l.business_name)}</b> is confirmed for <b>${dateUk(b.proposed_date)}</b>.`) + (msg ? quote(msg) : '') });
+      await sendEmail({ to: l.email, replyTo: b.email, subject: subjClerk(b), thread: threadId(b), html: html('clerk') });
+      await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b), html: html('client') });
+    } else if (action === 'propose') {
+      if (!date) throw new Error('Pick a date that suits you.');
+      Object.assign(patch, { status: 'requested', key_date: date, proposed_date: null });
+      await sendEmail({ to: l.email, replyTo: b.email, subject: subjClerk(b), thread: threadId(b),
+        html: layout({ site, heading: `How about ${dateUk(date)}?`,
+          body: p(`${esc(b.name)} would like your ${esc(what)} on <b>${dateUk(date)}</b> instead.`) + (msg ? quote(msg) : '') + clerkButtons(site, b.clerk_token) }) });
+    } else if (action === 'decline') {
+      Object.assign(patch, { status: 'cancelled', decided_at: new Date().toISOString() });
+      await sendEmail({ to: l.email, replyTo: b.email, subject: subjClerk(b), thread: threadId(b),
+        html: layout({ site, heading: `${esc(b.name)} cancelled their request`, body: p(`Your ${esc(what)} request has been cancelled.`) + (msg ? quote(msg) : '') }) });
+    } else {
+      if (!msg) throw new Error('Write a message first.');
+      await sendEmail({ to: l.email, replyTo: b.email, subject: subjClerk(b), thread: threadId(b),
+        html: layout({ site, heading: `${esc(b.name)} sent you a message`, body: p(`About the ${esc(what)}:`) + quote(msg) + clerkButtons(site, b.clerk_token) }) });
+    }
+  }
+  await db.from('bookings').update(patch).eq('id', b.id);
+  return (patch.status as string) ?? b.status;
+}

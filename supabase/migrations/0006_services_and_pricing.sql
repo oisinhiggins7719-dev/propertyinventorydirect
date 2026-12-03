@@ -5,6 +5,9 @@
 --   "addons": [ { "name": "Same-day report", "price": "£25" } ], "travel": "Free within 10 miles of York, then 45p a mile" }
 alter table public.listings add column if not exists pricing jsonb not null default '{}'::jsonb;
 
+-- Where the clerk is based and how far they'll travel: { "postcode": "YO32 5UA", "place": "Strensall", "lat": 54.04, "lng": -1.03, "miles": 25 }
+alter table public.listings add column if not exists service_area jsonb;
+
 -- Old service names to new ones. "Inventory and check-in" covered both the report and the handover.
 create or replace function pg_temp.map_services(s text[]) returns text[] language sql as $$
   select coalesce(array_agg(n order by ord), '{}') from (
