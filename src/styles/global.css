@@ -337,3 +337,7 @@ section.alt { background: var(--blueprint); }
 .page-head { background: var(--navy); }
 .claim-band { background: #0e2236; }
 .hero h1 { max-width: 18ch; text-wrap: balance; }
+.legal { max-width: 760px; }
+.legal h2 { margin-top: 32px; font-size: 24px; }
+.legal ul { padding-left: 0; list-style: none; }
+.legal li { margin: 0 0 10px; }

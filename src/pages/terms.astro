@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+const OPERATOR = 'Oisín Higgins, trading as Ebor Property Co, York';
+const EMAIL = 'hello@propertyinventorydirect.co.uk';
+const UPDATED = '3 December 2026';
+---
+<Base title="Terms of Use | Property Inventory Direct" description="Terms for using the Property Inventory Direct directory of inventory clerks.">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> › Terms</div>
+      <h1>Terms of use</h1>
+      <p>Last updated {UPDATED}</p>
+    </div>
+  </div>
+  <section>
+    <div class="wrap legal">
+      <h2>About this site</h2>
+      <p>Property Inventory Direct is a directory run by {OPERATOR}. It helps landlords, letting agents and tenants find an independent property inventory clerk. These terms apply to everyone using the site. Clerks listed on the site also agree to the <a href="/clerk-terms/">clerk terms</a>.</p>
+
+      <h2>We're a directory, not the clerk</h2>
+      <ul>
+        <li>Clerks listed here are independent businesses. When you book one, your contract is with the clerk, not with us.</li>
+        <li>The clerk sets their own prices, availability and terms. Agree these with them before the visit.</li>
+        <li>We don't carry out inventories, check-ins, check-outs or inspections ourselves, and we're not responsible for a clerk's work, reports, prices or conduct.</li>
+        <li>We don't charge landlords, agents or tenants anything to use the site, and we take no commission from clerks.</li>
+      </ul>
+
+      <h2>How we check clerks</h2>
+      <p>Before a listing goes live we check the clerk's sample report, prices and insurance certificate. This is a check at the point of listing, not a guarantee of every future report. If you have a problem with a clerk, raise it with them first; if it isn't resolved, tell us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a> and we'll look into it, which may include removing the listing.</p>
+
+      <h2>Information on the site</h2>
+      <p>Area figures come from the Census (Office for National Statistics, National Records of Scotland and NISRA), the Valuation Office Agency and ONS rent statistics. We present them in good faith for general information; they're not advice. Nothing on this site is legal advice about tenancies or deposits.</p>
+
+      <h2>Using the site</h2>
+      <ul>
+        <li>Use the request form only for genuine inventory requests. Don't send spam, or harmful or unlawful content.</li>
+        <li>Don't copy the directory or its content in bulk, or scrape clerks' details for marketing.</li>
+      </ul>
+
+      <h2>Our liability</h2>
+      <p>We provide the site as it is and do our best to keep it accurate and available, but we can't promise it will always be error-free or online. We're not liable for losses arising from a clerk's services, or for indirect losses. Nothing in these terms limits liability that can't be limited by law, or your rights as a consumer.</p>
+
+      <h2>Law</h2>
+      <p>These terms are governed by the law of England and Wales. If you live in Scotland or Northern Ireland you can also bring proceedings in your local courts.</p>
+
+      <h2>Contact</h2>
+      <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    </div>
+  </section>
+</Base>

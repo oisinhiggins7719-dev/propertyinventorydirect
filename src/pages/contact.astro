@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { Mail, Search, KeyRound } from '@lucide/astro';
+const EMAIL = 'hello@propertyinventorydirect.co.uk';
+---
+<Base title="Contact | Property Inventory Direct" description="Contact Property Inventory Direct.">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> › Contact</div>
+      <h1>Contact us</h1>
+      <p>Email us and we'll reply within two working days.</p>
+    </div>
+  </div>
+  <section>
+    <div class="wrap">
+      <p style="font-size:22px;font-weight:700"><Mail size={22} style="vertical-align:-3px" /> <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      <div class="grid three" style="margin-top:28px">
+        <div class="card"><div class="icon"><Search size={26} /></div><h3>Need an inventory?</h3><p>The quickest route is the clerk who covers your area. <a href="/property-inventory/">Find your area</a> and use the request form or call them directly.</p></div>
+        <div class="card"><div class="icon"><KeyRound size={26} /></div><h3>Inventory clerk?</h3><p>See <a href="/for-clerks/">how listing works</a> or <a href="/for-clerks/claim/">claim your area</a>. Already listed? <a href="/login/">Log in</a> to edit your listing.</p></div>
+        <div class="card"><div class="icon"><Mail size={26} /></div><h3>Problem with a clerk?</h3><p>Raise it with the clerk first. If it isn't resolved, email us with the area and what happened.</p></div>
+      </div>
+    </div>
+  </section>
+</Base>

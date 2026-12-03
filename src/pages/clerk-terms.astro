@@ -1,35 +1,68 @@
 ---
 import Base from '../layouts/Base.astro';
+const OPERATOR = 'Oisín Higgins, trading as Ebor Property Co, York';
+const EMAIL = 'hello@propertyinventorydirect.co.uk';
+const UPDATED = '3 December 2026';
 ---
 <Base title="Clerk Terms | Property Inventory Direct" description="Terms for inventory clerks listed on Property Inventory Direct.">
   <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › Clerk terms</div>
       <h1>Clerk terms</h1>
-      <p>Draft: to be finalised before launch.</p>
+      <p>Last updated {UPDATED}</p>
     </div>
   </div>
   <section>
-    <div class="wrap" style="max-width:780px">
-      <h2>Your listing</h2>
+    <div class="wrap legal">
+      <p>These terms are between you (the clerk) and {OPERATOR}, who runs Property Inventory Direct ("we"). You accept them when you submit a claim for an area.</p>
+
+      <h2>Your area</h2>
       <ul>
-        <li>Each area has one listed clerk. Your area is the set of postcode districts shown on its claim page.</li>
-        <li>Your first 12 months are free from the day your listing goes live.</li>
-        <li>Before year one ends we'll email you the renewal price. If you don't renew, your listing ends and the area reopens.</li>
-        <li>We never take a commission on your work. Landlords and agents pay you directly.</li>
+        <li>Each area has one listed clerk. Your area is the set of postcode districts shown on its claim page, and every town and neighbourhood page in it shows your listing.</li>
+        <li>A claim holds the area for 7 days while we check your application. If it isn't approved in that time, the area reopens.</li>
+        <li>We may adjust area boundaries over time. We won't remove a postcode district from a live listing without telling you first.</li>
       </ul>
+
+      <h2>Price and renewal</h2>
+      <ul>
+        <li>Your first 12 months are free from the day your listing goes live.</li>
+        <li>At least 30 days before year one ends, we'll email you the renewal price. Nothing is charged unless you choose to renew.</li>
+        <li>If you don't renew, your listing ends and the area reopens to other clerks.</li>
+        <li>We never take a commission on your work. Landlords and agents book and pay you directly.</li>
+      </ul>
+
       <h2>Standards</h2>
       <ul>
-        <li>You must hold current professional indemnity and public liability insurance. Accreditation is optional.</li>
-        <li>Your sample report must meet our quality standard; we may ask for another if reports change.</li>
-        <li>Upload your new insurance certificate before the old one expires. Listings are hidden 14 days after cover lapses.</li>
-        <li>You must work independently, not as an agency employee or franchisee.</li>
+        <li>You must hold current professional indemnity and public liability insurance, and upload your renewed certificate before the old one expires. If cover lapses we may hide your listing until a valid certificate is uploaded.</li>
+        <li>Your reports must be of the standard shown in the sample report you sent us. We may ask for a recent report to check.</li>
+        <li>Accreditation is welcome but not required.</li>
+        <li>You must trade as an independent business, deal honestly with the people who contact you, and keep the details on your listing accurate.</li>
       </ul>
-      <h2>Enquiries</h2>
+
+      <h2>Enquiries and your data</h2>
       <ul>
-        <li>Enquiries from your area's pages are sent to you. Unclaimed-area enquiries may be shared with up to three nearby listed clerks.</li>
-        <li>We log enquiries and profile clicks so we can show you how your listing performs.</li>
+        <li>Requests from your area's pages are sent to you by email and shown in your dashboard. Requests from areas with no clerk come to us, and we may pass them to a nearby listed clerk.</li>
+        <li>Once you receive an enquiry you're responsible for handling that person's details lawfully, as an independent business.</li>
+        <li>We log enquiries and clicks on your buttons so we can show you how your listing performs. See our <a href="/privacy/">privacy policy</a>.</li>
       </ul>
+
+      <h2>Your content</h2>
+      <p>You confirm you have the right to use the logo, text and links you add to your listing, and you let us display them on the site for as long as you're listed.</p>
+
+      <h2>Ending a listing</h2>
+      <ul>
+        <li>You can end your listing at any time by emailing us. No fee is due during the free year.</li>
+        <li>We can suspend or remove a listing if you don't meet the standards above, after telling you why and, where it can be fixed, giving you a chance to put it right.</li>
+      </ul>
+
+      <h2>Liability</h2>
+      <p>Your work is your responsibility: we're not a party to your contracts with landlords, agents or tenants. We don't guarantee a number of enquiries. Our total liability to you under these terms is limited to the amount you've paid us in the previous 12 months, except where the law doesn't allow liability to be limited.</p>
+
+      <h2>Changes and law</h2>
+      <p>We'll give you at least 30 days' notice by email of any change to these terms that affects you. These terms are governed by the law of England and Wales.</p>
+
+      <h2>Contact</h2>
+      <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
     </div>
   </section>
 </Base>

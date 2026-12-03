@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+// Operator details are set once here so they stay consistent across the legal pages.
+const OPERATOR = 'Oisín Higgins, trading as Ebor Property Co, York';
+const EMAIL = 'hello@propertyinventorydirect.co.uk';
+const UPDATED = '3 December 2026';
+---
+<Base title="Privacy Policy | Property Inventory Direct" description="How Property Inventory Direct collects, uses and protects personal information.">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> › Privacy</div>
+      <h1>Privacy policy</h1>
+      <p>Last updated {UPDATED}</p>
+    </div>
+  </div>
+  <section>
+    <div class="wrap legal">
+      <h2>Who we are</h2>
+      <p>Property Inventory Direct (propertyinventorydirect.co.uk) is a directory of independent property inventory clerks. It is run by {OPERATOR}, who is the data controller for the information described here. Contact: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+
+      <h2>If you request an inventory</h2>
+      <p>When you use the "Request an inventory" form we collect the property postcode, the type of visit, the number of bedrooms, your email address, and your phone number and message if you give them.</p>
+      <ul>
+        <li><b>Why:</b> to pass your request to the clerk who covers that area, so they can reply to you. If no clerk covers the area yet, we use it to find you one.</li>
+        <li><b>Who sees it:</b> the listed clerk for that area, and us. The clerk is an independent business and handles your details under their own privacy policy once they contact you.</li>
+        <li><b>Lawful basis:</b> our legitimate interest in answering the request you sent, and taking steps at your request before a contract with a clerk.</li>
+        <li><b>How long:</b> we keep enquiry records for 24 months, so clerks can see their enquiry history and we can deal with any complaint, then delete them.</li>
+      </ul>
+
+      <h2>If you are a clerk</h2>
+      <p>When you claim an area we collect your name, business name, contact details, prices and services, and the documents you upload: insurance certificate, sample report, and any accreditation certificate or price list.</p>
+      <ul>
+        <li><b>Why:</b> to check you meet our standards, run your listing and account, send your enquiries, and contact you about renewal.</li>
+        <li><b>Public:</b> your business name, contact name, phone, email, website, booking link, prices, services, logo and description appear on your listing pages. Your documents are never published.</li>
+        <li><b>Lawful basis:</b> performing our agreement with you (the clerk terms).</li>
+        <li><b>How long:</b> while your listing is live, and for six years after it ends for accounting and legal records. Applications that don't go live are deleted after 12 months.</li>
+      </ul>
+
+      <h2>Usage information</h2>
+      <p>We count clicks on clerks' phone, email, website and booking buttons, recording which listing and which page, so clerks can see how their listing performs. This does not identify you. We do not use analytics or advertising trackers.</p>
+
+      <h2>Cookies and local storage</h2>
+      <p>We don't set advertising or analytics cookies. Clerks who log in have their login session kept in their browser's local storage; this is strictly necessary for the dashboard to work and is removed when they log out.</p>
+
+      <h2>Services we use</h2>
+      <p>These providers process data on our behalf, under contract:</p>
+      <ul>
+        <li>Vercel (website hosting)</li>
+        <li>Supabase (database, file storage and clerk logins)</li>
+        <li>Brevo (sending emails)</li>
+        <li>Hostinger (our email inbox)</li>
+        <li>OpenStreetMap (map images on the coverage map; your browser requests map tiles from OpenStreetMap's servers)</li>
+      </ul>
+      <p>Some of these providers may process data outside the UK. Where they do, they use safeguards recognised under UK data protection law, such as the UK International Data Transfer Addendum.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask for a copy of your information, ask us to correct or delete it, object to how we use it, or ask us to restrict it. Email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> and we'll reply within one month. If you're unhappy with how we handle your information you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a>.</p>
+
+      <h2>Changes</h2>
+      <p>If we change this policy we'll update the date at the top of this page.</p>
+    </div>
+  </section>
+</Base>
