@@ -1031,7 +1031,8 @@ const services = SERVICE_LIST;
     const dayLong = (k: string) => new Date(`${k}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     const isoD = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
     const when = (b: any) => (b.status === 'proposed' && b.proposed_date) || b.key_date || '';
-    const group = (b: any) => ['declined', 'cancelled'].includes(b.status) || (b.status === 'confirmed' && when(b) && when(b) < today) ? 'past' : b.status === 'confirmed' ? 'confirmed' : 'requests';
+    // Confirmed is the to-do list: once the report has gone or it's invoiced, the job moves on (To invoice, then Past).
+    const group = (b: any) => ['declined', 'cancelled'].includes(b.status) || (b.status === 'confirmed' && ((when(b) && when(b) < today) || b.report_sent_at || b.details?.invoice)) ? 'past' : b.status === 'confirmed' ? 'confirmed' : 'requests';
     let tab = 'requests', view = 'list';
     const svcSel = $<HTMLSelectElement>('[data-bk-svc]');
     for (const sv of [...new Set(bks.map((b) => b.service))]) svcSel.insertAdjacentHTML('beforeend', `<option>${escapeHtml(sv)}</option>`);
@@ -1075,7 +1076,7 @@ const services = SERVICE_LIST;
     const renderList = () => {
       const key = [tab, $<HTMLInputElement>('[data-bk-q]').value, svcSel.value, areaSel.value, clientSel.value].join('|');
       if (key !== lastKey) { page = 0; lastKey = key; }
-      for (const g of ['requests', 'confirmed', 'past']) $(`[data-bk-n="${g}"]`).textContent = String(bks.filter((b) => group(b) === g).length || '');
+      for (const g of ['requests', 'confirmed']) $(`[data-bk-n="${g}"]`).textContent = String(bks.filter((b) => group(b) === g).length || '');
       $('[data-bk-n="toinvoice"]').textContent = String(bks.filter(toInvoice).length || '');
       if (tab === 'toinvoice' || tab === 'invoiced') {
         const list = bks.filter((b) => (tab === 'toinvoice' ? toInvoice(b) : !!inv(b)) && matches(b));
