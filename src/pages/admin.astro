@@ -11,6 +11,14 @@ import Base from '../layouts/Base.astro';
   </div>
   <section class="admin">
     <div class="wrap" style="max-width:1100px">
+      <form class="mfa" data-mfa hidden>
+        <h2 data-mfa-title>Two-step sign-in</h2>
+        <p data-mfa-intro></p>
+        <div data-mfa-qr></div>
+        <label>6-digit code from your authenticator app<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></label>
+        <button class="btn" type="submit">Continue</button>
+        <p class="muted" data-mfa-msg></p>
+      </form>
       <div data-sec="clerks">
       <div class="totals" data-totals></div>
       <div class="toolbar">
@@ -78,6 +86,11 @@ import Base from '../layouts/Base.astro';
   </section>
 </Base>
 <style is:global>
+.mfa { max-width: 420px; margin: 0 auto; display: grid; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.mfa label { display: grid; gap: 6px; font-weight: 600; }
+.mfa input { font: inherit; font-size: 1.3rem; letter-spacing: .3em; padding: 10px 12px; border: 1px solid #c8d3df; border-radius: 10px; }
+.mfa code { word-break: break-all; }
+
   .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
   .admin-tabs a { color: #fff; background: rgba(255,255,255,.14); padding: 7px 16px; border-radius: 999px; text-decoration: none; font-weight: 600; }
   .admin-tabs a.on { background: #fff; color: var(--navy); }
@@ -138,6 +151,46 @@ import Base from '../layouts/Base.astro';
   const list = document.querySelector<HTMLElement>('[data-list]')!;
   const { data: sess } = await supabase.auth.getSession();
   if (!sess.session) location.href = '/login/?next=admin';
+
+  // Two-step sign-in: the admin panel (and every admin API) needs an authenticator-app code on top of the email link.
+  await (async function mfaGate() {
+    const me = await api('/api/me');
+    if (!me.ok || !me.admin) return; // not an admin: the panel just says "Admins only"
+    const { data: lvl } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (lvl?.currentLevel === 'aal2') return;
+    const form = document.querySelector<HTMLFormElement>('[data-mfa]')!;
+    const tabs = document.querySelector<HTMLElement>('.admin-tabs');
+    const secs = [...document.querySelectorAll<HTMLElement>('[data-sec]')];
+    secs.forEach((s) => (s.style.display = 'none')); if (tabs) tabs.style.display = 'none';
+    who.textContent = 'One more step to open the admin panel.';
+    const intro = form.querySelector<HTMLElement>('[data-mfa-intro]')!;
+    const msg = form.querySelector<HTMLElement>('[data-mfa-msg]')!;
+    const { data: fl } = await supabase.auth.mfa.listFactors();
+    let factorId = fl?.totp?.[0]?.id;
+    if (!factorId) {
+      // First time: set up an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password...).
+      for (const f of fl?.all ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id });
+      const { data: en, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Admin panel' });
+      if (error || !en) { intro.textContent = `Couldn't start two-step set-up: ${error?.message ?? 'unknown error'}`; form.hidden = false; return new Promise(() => {}); }
+      factorId = en.id;
+      form.querySelector('[data-mfa-title]')!.textContent = 'Set up two-step sign-in';
+      intro.textContent = 'Scan this with an authenticator app (Google Authenticator, Microsoft Authenticator or 1Password), then type the 6-digit code it shows. You only do this once.';
+      form.querySelector<HTMLElement>('[data-mfa-qr]')!.innerHTML = `<img src="${h(en.totp.qr_code)}" alt="QR code for your authenticator app" width="200" height="200" /><p class="muted">Can't scan? Enter this key instead: <code>${h(en.totp.secret)}</code></p>`;
+    } else {
+      intro.textContent = 'Open your authenticator app and type the 6-digit code for Property Inventory Direct.';
+    }
+    form.hidden = false;
+    form.querySelector<HTMLInputElement>('[name=code]')!.focus();
+    await new Promise<void>((done) => form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = 'Checking…';
+      const code = (form.querySelector<HTMLInputElement>('[name=code]')!.value || '').replace(/\D/g, '');
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factorId!, code });
+      if (error) { msg.textContent = 'That code didn\'t work. Check the time on your phone and try the newest code.'; return; }
+      form.hidden = true; secs.forEach((s) => (s.style.display = '')); if (tabs) tabs.style.display = '';
+      done();
+    }));
+  })();
 
   async function load() {
     const d = await api('/api/admin/applications');

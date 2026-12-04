@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, userFrom, isAdmin, json, safe } from '../../../lib/server';
+import { supabaseAdmin, userFrom, adminUserFrom, isAdmin, json, safe } from '../../../lib/server';
 
 export const prerender = false;
-const admin = async (r: Request) => { const u = await userFrom(r); return u && isAdmin(u.email) ? u : null; };
+const admin = async (r: Request) => { const u = await adminUserFrom(r); return u && isAdmin(u.email) ? u : null; };
 const txt = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 const url = (v: unknown) => { const s = txt(v, 500); return /^https?:\/\//i.test(s) ? s : null; };
 

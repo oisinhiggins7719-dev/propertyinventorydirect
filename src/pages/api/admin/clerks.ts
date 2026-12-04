@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, userFrom, isAdmin, json, safe } from '../../../lib/server';
+import { supabaseAdmin, userFrom, adminUserFrom, isAdmin, json, safe } from '../../../lib/server';
 
 export const prerender = false;
 
 // Account tracker: every live clerk, how long they've been on, and what their listing is doing.
 export const GET: APIRoute = safe(async ({ request }) => {
-  const user = await userFrom(request);
+  const user = await adminUserFrom(request);
   if (!user || !isAdmin(user.email)) return json({ ok: false, error: 'Admins only.' }, 403);
   const db = supabaseAdmin();
 

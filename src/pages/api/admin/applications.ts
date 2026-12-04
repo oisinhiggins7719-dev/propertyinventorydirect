@@ -1,13 +1,13 @@
 import type { APIRoute } from 'astro';
 import {
-  supabaseAdmin, userFrom, isAdmin, json, safe, sendEmail, rebuildSite, slugifyServer, siteFrom,
+  supabaseAdmin, userFrom, adminUserFrom, isAdmin, json, safe, sendEmail, rebuildSite, slugifyServer, siteFrom,
 } from '../../../lib/server';
 import { emails, ensureUser, loginLink, dateLong } from '../../../lib/emails';
 
 export const prerender = false;
 
 async function requireAdmin(request: Request) {
-  const user = await userFrom(request);
+  const user = await adminUserFrom(request);
   return user && isAdmin(user.email) ? user : null;
 }
 

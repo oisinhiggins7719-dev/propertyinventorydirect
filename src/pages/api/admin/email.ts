@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, userFrom, isAdmin, json, safe, sendEmail, esc, siteFrom } from '../../../lib/server';
+import { supabaseAdmin, userFrom, adminUserFrom, isAdmin, json, safe, sendEmail, esc, siteFrom } from '../../../lib/server';
 import { layout } from '../../../lib/emails';
 
 export const prerender = false;
@@ -7,7 +7,7 @@ export const prerender = false;
 // Email clerks from admin. The admin page does the filtering and sends the chosen addresses;
 // we only send to addresses that belong to a listing. {first_name} and {business} are filled in per person.
 export const POST: APIRoute = safe(async ({ request }) => {
-  const user = await userFrom(request);
+  const user = await adminUserFrom(request);
   if (!user || !isAdmin(user.email)) return json({ ok: false, error: 'Admins only.' }, 403);
   const b = await request.json();
   const subject = typeof b.subject === 'string' ? b.subject.trim().slice(0, 150) : '';

@@ -86,6 +86,17 @@ export async function userFrom(request: Request) {
   return data.user;
 }
 
+/** The signed-in admin, only if they've passed two-factor (authenticator code) this session; null otherwise. */
+export async function adminUserFrom(request: Request) {
+  const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  const user = await userFrom(request);
+  if (!user || !token || !isAdmin(user.email)) return null;
+  try {
+    const claims = JSON.parse(Buffer.from(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString());
+    return claims.aal === 'aal2' ? user : null;
+  } catch { return null; }
+}
+
 export const isAdmin = (email?: string | null) =>
   !!email && (env('ADMIN_EMAIL') ?? '').toLowerCase().split(',').map((s) => s.trim()).includes(email.toLowerCase());
 
