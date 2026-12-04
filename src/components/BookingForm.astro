@@ -19,12 +19,14 @@ const tickAddons = addons.filter((a: any) => !furnAddon(a.name));
 const showFor = (field: string) => JSON.stringify(Object.entries(SERVICE_FIELDS).filter(([, fs]) => fs.includes(field)).map(([s]) => s));
 const id = `book-${l.id}`;
 const compliancePrice = l.pricing?.compliance || '';
+const complianceOff = (l.pricing as any)?.compliance_off === true;
+const nextDayOff = (l.pricing as any)?.next_day_off === true;
 const nextDay = l.pricing?.next_day ?? null;
 const sa = l.service_area;
 const zones = zonesFor(sa, l.pricing as any);
 ---
 <dialog class="bk" id={id} aria-labelledby={`${id}-h`}>
-  <form class="bk-form" novalidate data-booking data-pricing={JSON.stringify({ services: l.pricing?.services ?? {}, addons, compliance: compliancePrice, next_day: nextDay, travel: l.pricing?.travel ?? "", name: l.business_name, base: sa ? [sa.lat, sa.lng] : null, place: sa?.place || sa?.postcode || "", zones })}>
+  <form class="bk-form" novalidate data-booking data-pricing={JSON.stringify({ services: l.pricing?.services ?? {}, addons, compliance: complianceOff ? '' : compliancePrice, next_day: nextDayOff ? null : nextDay, travel: l.pricing?.travel ?? "", name: l.business_name, base: sa ? [sa.lat, sa.lng] : null, place: sa?.place || sa?.postcode || "", zones })}>
     <header class="bk-head">
       <div>
         <p class="bk-kicker">Booking request</p>
@@ -108,20 +110,21 @@ const zones = zonesFor(sa, l.pricing as any);
         <label data-when-signed="multiple">Tenant details<textarea name="other_tenants" rows="3" required></textarea><small>Names, email addresses and phone numbers. Include room numbers if it's an HMO.</small></label>
       </div>
 
-      <fieldset data-when={JSON.stringify(COMPLIANCE_FOR)}><legend>Compliance</legend>
+      {!complianceOff && <fieldset data-when={JSON.stringify(COMPLIANCE_FOR)} data-compliance-set><legend>Compliance</legend>
         <label class="bk-choice"><input type="checkbox" name="compliance" value={`Yes${compliancePrice ? ` (${compliancePrice})` : ''}`} data-optional /> {COMPLIANCE_LABEL}{compliancePrice ? <b> {compliancePrice}</b> : <span class="muted"> (price on request)</span>}</label>
         <details class="bk-more"><summary>What do compliance checks cover?</summary><small>{COMPLIANCE_HELP}</small></details>
-      </fieldset>
+      </fieldset>}
 
       <div class="bk-urgent" data-urgent data-hide>
         <b>Next-day booking</b>
+        {nextDayOff ? <p>Bookings for tomorrow or sooner depend on {l.business_name} being free. They'll confirm whether they can fit you in.</p> : <>
         <p>{nextDay ? `Bookings for tomorrow or sooner carry a £${nextDay} surcharge.` : 'Bookings for tomorrow or sooner may carry a surcharge, and depend on the clerk being free.'} {l.business_name} will confirm whether they can fit you in.</p>
-        <label class="bk-choice"><input type="checkbox" name="next_day" value={nextDay ? `Yes, surcharge accepted (£${nextDay})` : 'Yes, surcharge accepted'} required /> I accept the next-day surcharge{nextDay ? ` of £${nextDay}` : ''}</label>
+        <label class="bk-choice"><input type="checkbox" name="next_day" value={nextDay ? `Yes, surcharge accepted (£${nextDay})` : 'Yes, surcharge accepted'} required /> I accept the next-day surcharge{nextDay ? ` of £${nextDay}` : ''}</label></>}
       </div>
 
       {tickAddons.length > 0 && (
         <fieldset data-when={showFor('addons')}><legend>Optional add-ons</legend>
-          {tickAddons.map((a) => <label class="bk-choice"><input type="checkbox" name="addons" value={`${a.name}${a.price ? ` (${a.price})` : ''}`} data-optional /> {a.name}{a.price && <b> {a.price}</b>}</label>)}
+          {tickAddons.map((a) => <label class="bk-choice" data-addon-name={a.name}><input type="checkbox" name="addons" value={`${a.name}${a.price ? ` (${a.price})` : ''}`} data-optional /> {a.name}{a.price && <b> {a.price}</b>}</label>)}
         </fieldset>
       )}
     </section>
@@ -135,8 +138,8 @@ const zones = zonesFor(sa, l.pricing as any);
         <small>By sending this request you accept {l.business_name}'s listed pricing, unless you ask for a bespoke quote. <a href={`${profileUrl}#prices`} target="_blank">Check their prices</a> (opens in a new tab).</small>
       </fieldset>
       <label class="bk-choice bk-terms"><input type="checkbox" name="terms" required /> <span>I accept {l.business_name}'s {l.terms_url
-        ? <a href={l.terms_url} target="_blank" rel="nofollow noopener">terms and conditions (SLA)</a>
-        : <a href="/standard-terms/" target="_blank">service terms (SLA)</a>} (opens in a new tab) and the site's <a href="/terms/" target="_blank">terms of use</a>.</span></label>
+        ? <a href={l.terms_url} target="_blank" rel="nofollow noopener">terms and conditions (Service Level Agreement, SLA)</a>
+        : <a href="/standard-terms/" target="_blank">service terms (Service Level Agreement, SLA)</a>} (opens in a new tab) and the site's <a href="/terms/" target="_blank">terms of use</a>.</span></label>
     </section>
 
     <p class="bk-msg" data-msg role="alert" hidden></p>
@@ -179,6 +182,7 @@ const zones = zonesFor(sa, l.pricing as any);
   .bk-tile { position: relative; cursor: pointer; }
   .bk-tile input { position: absolute; opacity: 0; }
   .bk-step { align-content: start; }
+  .bk-off, [data-addon-name][hidden] { display: none !important; }
   .bk-travel { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   .bk-tmap { height: 220px; }
   .bk-travel p { margin: 0; padding: 10px 12px; font-size: .95rem; }
@@ -251,6 +255,15 @@ const zones = zonesFor(sa, l.pricing as any);
     };
     // Price estimate from the clerk's own price list, shown on the last step.
     const P = JSON.parse(form.dataset.pricing || '{}');
+    // Add-ons the clerk doesn't offer with the chosen service are hidden (and unticked).
+    const excludedFor = () => new Set<string>(P.services?.[(form.querySelector<HTMLInputElement>('[name=service]:checked')?.value) ?? '']?.addons_excluded ?? []);
+    const syncAddons = () => {
+      const ex = excludedFor();
+      form.querySelectorAll<HTMLElement>('[data-addon-name]').forEach((lab) => { const off = ex.has(lab.dataset.addonName!); lab.hidden = off; if (off) lab.querySelector('input')!.checked = false; });
+      const cs = form.querySelector<HTMLElement>('[data-compliance-set]');
+      if (cs) { cs.classList.toggle('bk-off', ex.has('Compliance checks')); if (ex.has('Compliance checks')) cs.querySelector('input')!.checked = false; }
+    };
+    form.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'service') syncAddons(); });
     const money = (t: unknown) => { const m = String(t ?? '').match(/£\s*(\d+(?:\.\d+)?)/) ?? String(t ?? '').match(/(\d+(?:\.\d+)?)/); return m ? Number(m[1]) : null; };
     const fval = (n: string) => (form.querySelector<HTMLInputElement>(`[name=${n}]:checked`) ?? form.querySelector<HTMLInputElement>(`[name=${n}]:not([type=radio]):not([type=checkbox])`))?.value ?? '';
     // Travel: place the property postcode against the clerk's zones and show it on a map.
@@ -301,10 +314,10 @@ const zones = zonesFor(sa, l.pricing as any);
         const auto = /furnish/.test(n) && !/unfurnish|non[- ]?furnish/.test(n) && !form.querySelector('[name=furnishing]')?.closest('[data-hide]') && (furn.startsWith('part') ? /part/.test(n) : furn.startsWith('fully') ? !/part/.test(n) : false);
         const ticked = [...form.querySelectorAll<HTMLInputElement>('[name=addons]:checked')].some((x) => x.value.startsWith(a.name));
         const addonsOn = !form.querySelector('[name=addons]')?.closest('[data-hide]');
-        if (auto || (ticked && addonsOn)) lines.push([a.name, money(a.price)]);
+        if ((auto && !excludedFor().has(a.name)) || (ticked && addonsOn)) lines.push([a.name, money(a.price)]);
       }
       const comp = form.querySelector<HTMLInputElement>('[name=compliance]');
-      if (comp?.checked && !comp.disabled) lines.push(['Compliance checks', money(P.compliance)]);
+      if (comp?.checked && !comp.disabled && !excludedFor().has('Compliance checks')) lines.push(['Compliance checks', money(P.compliance)]);
       if (travel && travel.fee !== null && travel.fee > 0) lines.push([`Travel (${travel.name}, about ${travel.miles} miles)`, travel.fee]);
       if (travel && travel.fee === null) lines.push([`Travel (about ${travel.miles} miles, outside their zones)`, null]);
       const nd = form.querySelector<HTMLInputElement>('[name=next_day]');

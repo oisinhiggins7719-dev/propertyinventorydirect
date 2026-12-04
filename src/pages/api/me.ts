@@ -5,7 +5,7 @@ import { supabaseAdmin, userFrom, isAdmin, json, safe, rebuildSite } from '../..
 export const prerender = false;
 
 const LISTING_COLS =
-  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,insurance_url,accreditation_url,google_url,google_place_label,starts_at,expires_at';
+  'id,territory_id,slug,status,package,keep_requested_at,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,report_software,accreditation_body,insurance_expiry,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,insurance_url,accreditation_url,google_url,google_place_label,starts_at,expires_at,dbs_level,dbs_date';
 
 // Clerk dashboard data: their listings (linked by email on first login), enquiries and clicks.
 export const GET: APIRoute = safe(async ({ request }) => {
@@ -44,7 +44,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
 });
 
 const EDITABLE = ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from',
-  'turnaround_days', 'services', 'bio', 'report_software', 'logo_url', 'pricing', 'booking_mode', 'terms_url', 'google_url'] as const;
+  'turnaround_days', 'services', 'bio', 'report_software', 'logo_url', 'pricing', 'booking_mode', 'terms_url', 'google_url', 'dbs_level', 'dbs_date'] as const;
 
 // Save edits. The same details apply to every area the clerk holds.
 export const PATCH: APIRoute = safe(async ({ request }) => {
@@ -59,6 +59,8 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
     else if (k === 'services') v = Array.isArray(v) ? v.map(String).slice(0, 10) : [];
     else if (k === 'pricing') v = cleanPricing(v);
     else if (k === 'booking_mode') v = ['site', 'own', 'both'].includes(v) ? v : 'site';
+    else if (k === 'dbs_level') v = ['Basic', 'Standard', 'Enhanced'].includes(v) ? v : null;
+    else if (k === 'dbs_date') v = /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? v : null;
     else v = typeof v === 'string' ? v.trim().slice(0, k === 'bio' ? 3000 : 300) || null : null;
     if (k === 'google_url' && v && !isGoogleLink(String(v))) return json({ ok: false, error: 'That doesn\'t look like a Google Business Profile link. In Google Maps, open your business, tap Share and copy the link.' }, 400);
     if ((k === 'website' || k === 'booking_url' || k === 'pricing_url' || k === 'logo_url' || k === 'terms_url') && v && !/^https:\/\//.test(String(v))) {
@@ -99,6 +101,8 @@ const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice
 function cleanPricing(v: any) {
   const out: { services: Record<string, { from: number | null; note: string }>; addons: { name: string; price: string }[]; travel: string; compliance: string; next_day: number | null } =
     { services: {}, addons: [], travel: txt(v?.travel, 300), compliance: txt(v?.compliance, 40), next_day: Number(v?.next_day) > 0 ? Math.min(500, Math.round(Number(v.next_day))) : null };
+  (out as any).compliance_off = v?.compliance_off === true;
+  (out as any).next_day_off = v?.next_day_off === true;
   const money = (x: unknown) => { const n = Number(x); return n > 0 && n < 5000 ? Math.round(n) : null; };
   for (const [name, s] of Object.entries(v?.services ?? {}).slice(0, 10)) {
     const type = ['fixed', 'bedrooms', 'sqft', 'request'].includes((s as any)?.type) ? (s as any).type : 'fixed';
@@ -107,7 +111,8 @@ function cleanPricing(v: any) {
     const r = Number((s as any)?.rate);
     const rate = type === 'sqft' && r > 0 && r <= 50 ? Math.round(r * 100) / 100 : null;
     const from = type === 'fixed' || type === 'sqft' ? money((s as any)?.from) : type === 'bedrooms' && Object.keys(beds).length ? Math.min(...Object.values(beds)) : null;
-    out.services[txt(name, 60)] = { type, from, beds, rate, note: txt((s as any)?.note, 120) } as any;
+    const addons_excluded = (Array.isArray((s as any)?.addons_excluded) ? (s as any).addons_excluded : []).map((x: unknown) => txt(x, 80)).filter(Boolean).slice(0, 20);
+    out.services[txt(name, 60)] = { type, from, beds, rate, note: txt((s as any)?.note, 120), addons_excluded } as any;
   }
   // Paid travel rings beyond the standard area: up to N miles costs £fee.
   (out as any).zones = (Array.isArray(v?.zones) ? v.zones : []).slice(0, 4)

@@ -106,6 +106,7 @@ const schema = {
       {l.insurance_url
         ? <a href={l.insurance_url} target="_blank" rel="noopener"><ShieldCheck size={20} /> <b>Insurance certificate</b>{insured && <> · to {monthYear(l.insurance_expiry!)}</>}</a>
         : <span class="off"><ShieldCheck size={20} /> Insurance not uploaded</span>}
+      {l.dbs_level && <span><FileCheck2 size={20} /> <b>{l.dbs_level} DBS</b>{l.dbs_date && <> · {monthYear(l.dbs_date)}</>}</span>}
       {l.accreditation_body && (l.accreditation_url
         ? <a href={l.accreditation_url} target="_blank" rel="noopener"><BadgeCheck size={20} /> <b>{l.accreditation_body}</b> certificate</a>
         : <span><BadgeCheck size={20} /> <b>{l.accreditation_body}</b></span>)}
@@ -227,6 +228,7 @@ const schema = {
             <li class={samples.length ? '' : 'no'}>{samples.length ? <a href="#samples">{samples.length} sample report{samples.length === 1 ? '' : 's'}</a> : 'No sample reports yet'}</li>
             <li class={l.pricing?.services || l.price_from ? '' : 'no'}>{l.pricing?.services || l.price_from ? <a href="#prices">Prices published</a> : 'Prices on request'}</li>
             <li class={l.insurance_url ? '' : 'no'}>{l.insurance_url ? <a href={l.insurance_url} target="_blank" rel="noopener">Insurance certificate{insured ? `, valid to ${dayMonthYear(l.insurance_expiry!)}` : ''}</a> : 'Insurance certificate not uploaded'}</li>
+            {l.dbs_level && <li>{l.dbs_level} DBS check{l.dbs_date ? `, certificate dated ${dayMonthYear(l.dbs_date)}` : ''} (declared by the clerk)</li>}
             {l.accreditation_body && <li>{l.accreditation_url ? <a href={l.accreditation_url} target="_blank" rel="noopener">{l.accreditation_body} certificate</a> : `Accreditation: ${l.accreditation_body}`}</li>}
             {l.turnaround_days ? <li>Reports usually within {l.turnaround_days} working day{l.turnaround_days === 1 ? '' : 's'}</li> : null}
             <li class={r.count ? '' : 'no'}>{r.count ? <a href="#reviews">{r.count} verified review{r.count === 1 ? '' : 's'}</a> : 'No reviews yet'}</li>
@@ -271,7 +273,10 @@ const schema = {
     color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
   .pf-btn:hover { background: rgba(255, 255, 255, .14); }
   .pf-btn.primary { background: #fff; color: var(--navy); border-color: #fff; }
-  .pf-strip { background: var(--navy); color: #d5e2ef; padding: 14px 0; border-bottom-left-radius: 50% 36px; border-bottom-right-radius: 50% 36px; }
+  .pf-strip { background: var(--tag-blue); color: #e6f0fb; padding: 6px 0 26px; border-bottom-left-radius: 50% 40px; border-bottom-right-radius: 50% 40px; }
+  .pf-strip .wrap { border-top: 1px solid rgba(255,255,255,.22); padding-top: 14px; }
+  .pf-strip b { color: #fff; }
+  .pf-strip svg { color: #ffc45c !important; }
   .pf-strip .wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; font-size: 15px; }
   .pf-strip span { display: inline-flex; align-items: center; gap: 8px; }
   .pf-strip svg { color: var(--tag-amber); }

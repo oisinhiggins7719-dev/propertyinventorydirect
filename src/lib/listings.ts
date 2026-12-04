@@ -37,6 +37,8 @@ export interface Listing {
   google_url?: string | null;
   google_place_id?: string | null;
   samples: { path: string; url: string; title: string; bytes: number }[] | null;
+  dbs_level?: string | null;
+  dbs_date?: string | null;
   service_area: { postcode: string; place: string; lat: number; lng: number; miles: number } | null;
 }
 
@@ -77,7 +79,7 @@ async function fetchRest<T>(path: string): Promise<T[]> {
 }
 
 const fetchListings = () => fetchRest<Listing>(
-  'listings?status=eq.live&select=id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,accreditation_body,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,insurance_url,accreditation_url,google_url,google_place_id,starts_at,insurance_expiry');
+  'listings?status=eq.live&select=id,territory_id,business_name,contact_name,email,phone,website,booking_url,pricing_url,price_from,turnaround_days,services,bio,accreditation_body,logo_url,pricing,service_area,samples,booking_mode,terms_url,photo_url,insurance_url,accreditation_url,google_url,google_place_id,starts_at,insurance_expiry,dbs_level,dbs_date');
 // Approved reviews only; returns nothing until the reviews migration has been run.
 const fetchReviews = () => fetchRest<Review>('public_reviews?select=*&order=created_at.desc');
 

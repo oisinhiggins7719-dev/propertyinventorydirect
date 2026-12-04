@@ -160,6 +160,7 @@ const services = SERVICE_LIST;
               <div class="svc-sqft"><label class="pr-from">£<input type="number" min="0" max="50" step="0.01" inputmode="decimal" data-rate /> per sq ft</label><label class="pr-from">Minimum £<input type="number" min="0" max="4999" inputmode="numeric" data-min /></label></div>
               <div class="svc-beds">{['Studio', '1', '2', '3', '4', '5', '6+'].map((b) => <label>{b === 'Studio' ? 'Studio' : `${b} bed`}<span>£<input type="number" min="0" max="4999" inputmode="numeric" data-bed={b} /></span></label>)}</div>
               <input class="pr-note" placeholder="Note (optional), e.g. unfurnished; furnished +£20" maxlength="120" data-note />
+              <div class="svc-addons" data-svc-addons></div>
             </details>
           ))}
 
@@ -168,14 +169,20 @@ const services = SERVICE_LIST;
           <div data-addons></div>
           <button class="btn small ghost-dark" type="button" data-add-addon>Add an add-on</button>
 
-          <div class="price-row" style="grid-template-columns:1.3fr 1fr">
-            <label style="margin:0">Compliance checks add-on<input data-compliance placeholder="e.g. +£15" maxlength="40" /></label>
-            <label style="margin:0">Next-day booking surcharge (£)<input type="number" min="0" max="500" data-nextday placeholder="e.g. 25" /></label>
+          <div class="opt-addon">
+            <label class="opt-on"><input type="checkbox" data-compliance-on /> Offer compliance checks</label>
+            <label class="opt-price">Price<input data-compliance placeholder="e.g. +£15" maxlength="40" /></label>
+            <p class="muted">Offered on every inventory, check-in and interim booking: alarms tested, damp, restrictors and so on.</p>
           </div>
-          <p class="muted">Compliance checks are offered on every inventory, check-in and interim booking. The surcharge is shown when someone books for tomorrow or sooner, and they have to accept it.</p>
+          <div class="opt-addon">
+            <label class="opt-on"><input type="checkbox" data-nextday-on /> Charge a next-day surcharge</label>
+            <label class="opt-price">Surcharge<span class="money-in"><i>+£</i><input type="number" min="0" max="500" data-nextday placeholder="25" /></span></label>
+            <p class="muted">Shown when someone books for tomorrow or sooner, and they must accept it. Untick to take next-day bookings with no surcharge.</p>
+          </div>
 
           <h4>Travel and extended area</h4>
-          <label class="muted" style="font-weight:400">Any charge for jobs further out, e.g. "Free within 10 miles of York, then 45p a mile".
+          <p class="muted" style="margin:0 0 6px">Set your standard area and fixed-price travel zones under "Where you work" below: they're drawn on your map and added to quotes automatically. This note is shown alongside them.</p>
+          <label class="muted" style="font-weight:400">Travel note (optional), e.g. "Standard area 15 miles from York. £25 for 15 to 25 miles, £50 for 25 to 40 miles."
             <textarea rows="2" maxlength="300" data-travel></textarea>
           </label>
           <label>Full price list link (optional)<input name="pricing_url" placeholder="https://" /></label>
@@ -230,7 +237,7 @@ const services = SERVICE_LIST;
       </aside>
       </div>
 
-      <h2 style="margin-top:36px">Your terms (SLA)</h2>
+      <h2 style="margin-top:36px">Your terms: Service Level Agreement (SLA)</h2>
       <p class="lead" style="margin-bottom:6px">Customers accept these when they book you online. Use our standard terms, or upload your own.</p>
       <div class="card terms-card">
         <div class="seg" role="radiogroup" aria-label="Which terms customers accept">
@@ -263,6 +270,11 @@ const services = SERVICE_LIST;
           <div><b>Accreditation certificate</b><span class="muted" data-ev-status>Not uploaded</span></div>
           <span></span>
           <label class="btn small" style="margin:0;cursor:pointer">Upload<input type="file" accept="application/pdf,image/*" data-ev-file hidden /></label>
+        </div>
+        <div class="ev-row ev-dbs">
+          <div><b>DBS check (optional)</b><span class="muted">Shown on your profile as "DBS checked". No certificate is published.</span></div>
+          <div class="dbs-fields"><label>Level<select data-dbs-level><option value="">None</option><option>Basic</option><option>Standard</option><option>Enhanced</option></select></label><label>Certificate date<input type="date" data-dbs-date /></label></div>
+          <button type="button" class="btn small" data-dbs-save>Save</button>
         </div>
         <p class="muted" data-ev-msg style="margin:6px 0 0"></p>
       </div>
@@ -373,6 +385,22 @@ const services = SERVICE_LIST;
   .price-row, .addon-row { display: grid; grid-template-columns: 1.3fr 0.8fr 1.6fr; gap: 8px; align-items: center; }
   .addon-row { grid-template-columns: 1.6fr 0.8fr auto; margin-bottom: 8px; }
   .addon-row input { margin: 0; }
+  .money-in { display: flex; align-items: center; border: 1px solid #c8d3df; border-radius: 10px; background: #fff; overflow: hidden; }
+  .money-in i { font-style: normal; font-weight: 700; padding: 0 0 0 12px; color: var(--navy); }
+  .money-in input { border: 0 !important; margin: 0 !important; box-shadow: none !important; }
+  .svc-addons { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; }
+  .svc-addons b { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+  .svc-addons label { display: inline-flex !important; align-items: center; gap: 6px; margin: 0 !important; font-weight: 500; }
+  .svc-addons input { width: 16px; height: 16px; margin: 0; }
+  .dbs-fields { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dbs-fields label { margin: 0; font-size: 13px; }
+  .dbs-fields select { padding: 9px 12px; border: 1px solid #c8d3df; border-radius: 10px; font: inherit; }
+  .opt-addon { display: grid; grid-template-columns: 1fr 180px; gap: 6px 14px; align-items: end; padding: 12px 0; border-top: 1px solid var(--line); }
+  .opt-addon p { grid-column: 1 / -1; margin: 0; font-size: 14px; }
+  .opt-on { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; font-weight: 600; }
+  .opt-on input { width: 18px; height: 18px; margin: 0; }
+  .opt-price { margin: 0 !important; }
+  .opt-addon input:disabled { opacity: .45; }
   .price-row[hidden] { display: none; }
   .pr-name { font-weight: 600; font-size: 15px; }
   .pr-from { display: flex; align-items: center; gap: 4px; font-weight: 400; margin: 0; }
@@ -629,15 +657,40 @@ const services = SERVICE_LIST;
       row.innerHTML = `<input placeholder="e.g. Furnished property" maxlength="80" data-an /><input placeholder="e.g. +£20" maxlength="40" data-ap /><button type="button" aria-label="Remove add-on">×</button>`;
       row.querySelector<HTMLInputElement>('[data-an]')!.value = a.name ?? '';
       row.querySelector<HTMLInputElement>('[data-ap]')!.value = a.price ?? '';
-      row.querySelector('button')!.addEventListener('click', () => row.remove());
+      row.querySelector('button')!.addEventListener('click', () => { row.remove(); addonsBox.dispatchEvent(new Event('input', { bubbles: true })); });
       addonsBox.append(row);
     };
     (pricing.addons ?? []).forEach(addAddon);
-    if (!pricing.addons?.length) addAddon();
+    if (!pricing.addons) addAddon();
     $('[data-add-addon]').addEventListener('click', () => addAddon());
+    // Each service lists the add-ons; untick any that don't apply to it.
+    const excluded = new Map<string, Set<string>>(rows.map((r) => [r.dataset.priceRow!, new Set<string>((pricing.services?.[r.dataset.priceRow!]?.addons_excluded ?? []) as string[])]));
+    const drawSvcAddons = () => {
+      const names = [...addonsBox.querySelectorAll<HTMLInputElement>('[data-an]')].map((i) => i.value.trim()).filter(Boolean);
+      if ($<HTMLInputElement>('[data-compliance-on]')?.checked !== false) names.push('Compliance checks');
+      for (const r of rows) {
+        const box = r.querySelector<HTMLElement>('[data-svc-addons]')!;
+        const ex = excluded.get(r.dataset.priceRow!)!;
+        box.querySelectorAll<HTMLInputElement>('[data-sa-name]').forEach((c) => (c.checked ? ex.delete(c.dataset.saName!) : ex.add(c.dataset.saName!)));
+        box.innerHTML = names.length ? `<b>Add-ons offered with this service</b>${names.map((n) => `<label><input type="checkbox" data-sa-name="${escapeHtml(n)}" ${ex.has(n) ? '' : 'checked'} /> ${escapeHtml(n)}</label>`).join('')}` : '';
+      }
+    };
+    drawSvcAddons();
+    addonsBox.addEventListener('change', drawSvcAddons);
+    // A bare number typed as an add-on price becomes "+£15".
+    const plusPound = (i: HTMLInputElement) => { const v = i.value.trim(); if (/^\+?£?\s*\d+(\.\d{1,2})?$/.test(v)) i.value = `+£${v.replace(/[+£\s]/g, '')}`; };
+    form.addEventListener('focusout', (e) => { const t = e.target as HTMLInputElement; if (t.matches('[data-ap],[data-compliance]')) plusPound(t); });
+    addonsBox.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button')) setTimeout(drawSvcAddons, 0); });
+    document.querySelector('[data-compliance-on]')?.addEventListener('change', drawSvcAddons);
     $<HTMLTextAreaElement>('[data-travel]').value = pricing.travel ?? '';
     $<HTMLInputElement>('[data-compliance]').value = pricing.compliance ?? '';
     $<HTMLInputElement>('[data-nextday]').value = pricing.next_day ? String(pricing.next_day) : '';
+    const optSync = () => { for (const [on, inp] of [['[data-compliance-on]', '[data-compliance]'], ['[data-nextday-on]', '[data-nextday]']]) $<HTMLInputElement>(inp).disabled = !$<HTMLInputElement>(on).checked; };
+    $<HTMLInputElement>('[data-compliance-on]').checked = !pricing.compliance_off;
+    $<HTMLInputElement>('[data-nextday-on]').checked = !pricing.next_day_off;
+    optSync();
+    drawSvcAddons();
+    document.querySelectorAll('[data-compliance-on],[data-nextday-on]').forEach((x) => x.addEventListener('change', optSync));
 
     // Service area: preview the circle as they type.
     const saPc = $<HTMLInputElement>('[data-sa-pc]'), saMiles = $<HTMLInputElement>('[data-sa-miles]'), saOut = $('[data-sa-milesout]'), saMsg = $('[data-sa-msg]');
@@ -698,6 +751,7 @@ const services = SERVICE_LIST;
           rate: type === 'sqft' ? Number(r.querySelector<HTMLInputElement>('[data-rate]')!.value) || null : null,
           from: type === 'fixed' ? Number(r.querySelector<HTMLInputElement>('[data-from]')!.value) || null : type === 'sqft' ? Number(r.querySelector<HTMLInputElement>('[data-min]')!.value) || null : type === 'bedrooms' && Object.keys(beds).length ? Math.min(...Object.values(beds) as number[]) : null,
           note: r.querySelector<HTMLInputElement>('[data-note]')!.value.trim(),
+          addons_excluded: [...r.querySelectorAll<HTMLInputElement>('[data-sa-name]')].filter((c) => !c.checked).map((c) => c.dataset.saName!),
         }];
       })),
       addons: [...addonsBox.querySelectorAll('.addon-row')].map((x) => ({
@@ -706,6 +760,8 @@ const services = SERVICE_LIST;
       travel: $<HTMLTextAreaElement>('[data-travel]').value.trim(),
       zones: [...document.querySelectorAll<HTMLElement>('.zone-row')].map((r) => ({ miles: Number(r.querySelector<HTMLInputElement>('[data-zm]')!.value), fee: Number(r.querySelector<HTMLInputElement>('[data-zf]')!.value) })).filter((z) => z.miles > 0),
       compliance: $<HTMLInputElement>('[data-compliance]').value.trim(),
+      compliance_off: !$<HTMLInputElement>('[data-compliance-on]').checked,
+      next_day_off: !$<HTMLInputElement>('[data-nextday-on]').checked,
       next_day: Number($<HTMLInputElement>('[data-nextday]').value) || null,
     });
     const photo = $<HTMLImageElement>('[data-photo]');
@@ -1095,6 +1151,13 @@ const services = SERVICE_LIST;
 
     // Evidence: insurance and accreditation certificates, published on the profile.
     const evMsg = $('[data-ev-msg]');
+    $<HTMLSelectElement>('[data-dbs-level]').value = l.dbs_level ?? '';
+    $<HTMLInputElement>('[data-dbs-date]').value = l.dbs_date ?? '';
+    $('[data-dbs-save]').addEventListener('click', async () => {
+      evMsg.textContent = 'Saving…';
+      const r = await api('/api/me', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dbs_level: $<HTMLSelectElement>('[data-dbs-level]').value, dbs_date: $<HTMLInputElement>('[data-dbs-date]').value }) });
+      evMsg.textContent = r.ok ? 'DBS details saved. They show on your profile within a minute or two.' : r.error ?? 'Could not save.';
+    });
     const evShow = (row: HTMLElement, url: string | null) => {
       row.querySelector<HTMLElement>('[data-ev-status]')!.innerHTML = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">View uploaded file</a>` : 'Not uploaded';
     };
