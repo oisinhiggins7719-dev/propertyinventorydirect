@@ -374,6 +374,7 @@ const services = SERVICE_LIST;
   .ivs-form .prices { border: 0; padding: 0; margin: 0; }
   .ivs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; }
   .ivs-banner { background: #fff4dc; border: 1px solid #f2c46b; color: #6b4a00; border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  .ivs-banner-actions { display: block; margin-top: 10px; }
   .ivs-banner b { display: block; margin-bottom: 2px; color: #4d3500; }
   .ivs-miss { box-shadow: 0 0 0 2px #f2a024; border-radius: 8px; }
   .fm-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -1236,7 +1237,7 @@ const services = SERVICE_LIST;
     const askForDetails = (jobs: any[], miss: [string, string][]) => {
       pendingJobs = jobs;
       const ban = $('[data-ivs-banner]');
-      ban.innerHTML = `<b>Add your invoice details first</b>Your invoice still needs ${miss.map((m) => m[1]).join(' and ')}. Fill them in below and press <i>Save and carry on</i>. <button type="button" class="link" data-ivs-skip>Skip for now</button>`;
+      ban.innerHTML = `<b>Add your invoice details first</b>Your invoice still needs ${miss.map((m) => m[1]).join(' and ')}. Fill them in below and press <i>Save and carry on</i>. <span class="ivs-banner-actions"><button type="button" class="btn small ghost-dark" data-ivs-skip>Skip for now</button></span>`;
       ban.hidden = false;
       document.querySelectorAll('.ivs-miss').forEach((x) => x.classList.remove('ivs-miss'));
       for (const [k] of miss) (k === 'address' ? ['address'] : ['bank_name', 'sort_code', 'account_no', 'pay_link']).forEach((f) => document.querySelector(`[data-iv="${f}"]`)?.classList.add('ivs-miss'));
@@ -1259,7 +1260,7 @@ const services = SERVICE_LIST;
       $<HTMLInputElement>('[data-iv-date]').value = today;
       $<HTMLTextAreaElement>('[data-iv-note]').value = '';
       $('[data-iv-lines]').innerHTML = `<b class="iv-h">Lines</b>` + jobs.map((b) => `<div class="iv-line" data-iv-line="${escapeHtml(b.id)}"><input data-d value="${escapeHtml(`${b.service}${b.details?.bedrooms ? ` (${b.details.bedrooms === 'Studio' ? 'studio' : b.details.bedrooms + ' bed'})` : ''}, ${b.address}${when(b) ? `, ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}`)}" /><span>£</span><input type="number" step="0.01" min="0" data-a value="${quoted(b)}" /></div>`).join('');
-      $('[data-iv-hint]').innerHTML = miss.length ? `<b>Missing:</b> ${miss.map((m) => m[1]).join(' and ')}. <button type="button" class="link" data-iv-fix>Add them in Invoice settings</button>` : `Sent to ${escapeHtml(jobs[0].email)}, with a copy to you.`;
+      $('[data-iv-hint]').innerHTML = miss.length ? `<b>Missing:</b> ${miss.map((m) => m[1]).join(' and ')}. <button type="button" class="btn small ghost-dark" data-iv-fix style="margin-top:6px">Add them in Invoice settings</button>` : `Sent to ${escapeHtml(jobs[0].email)}, with a copy to you.`;
       $('[data-iv-msg]').textContent = '';
       ivPreview(); dlg.showModal();
     };
