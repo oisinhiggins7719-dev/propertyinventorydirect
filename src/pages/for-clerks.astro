@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { loadData, fmt } from '../lib/data';
+import { loadData, fmt, placesLabel } from '../lib/data';
 import { getListings } from '../lib/listings';
 import { MapPin, BadgeCheck, Users } from '@lucide/astro';
 import { PRICE_TIERS } from '../lib/pricing';
@@ -71,7 +71,7 @@ const available = territories.filter((t) => !byTerritory.has(t.id)).length;
         <span class="muted" data-area-n></span>
       </div>
       <ul class="place-list area-scroll" data-area-list>
-        {[...territories].sort((a, b) => a.name.localeCompare(b.name)).map((t) => <li data-n={`${t.name} ${t.county} ${t.places.map((p) => p.name).join(" ")}`.toLowerCase()}><a href={`/claim/${t.id}/`}>{t.name}</a> {byTerritory.has(t.id) ? <span class="tag teal">Taken</span> : <span class="muted">{fmt(t.privateRented)} · £{t.price}</span>}</li>)}
+        {[...territories].map((t) => ({ t, label: placesLabel(t) })).sort((a, b) => a.label.localeCompare(b.label)).map(({ t, label }) => <li data-n={`${label} ${t.name} ${t.county} ${t.districts.join(" ")} ${t.places.map((p) => p.name).join(" ")}`.toLowerCase()}><a href={`/claim/${t.id}/`}>{label}</a> <span class="muted">({t.county})</span> {byTerritory.has(t.id) ? <span class="tag teal">Taken</span> : <span class="muted">{fmt(t.privateRented)} · £{t.price}</span>}</li>)}
       </ul>
       <p class="muted" data-area-none hidden style="text-align:center">No areas match. Try the nearest big town.</p>
       <script>
@@ -89,7 +89,7 @@ const available = territories.filter((t) => !byTerritory.has(t.id)).length;
       <style>
         .area-find { display: flex; gap: 12px; align-items: center; max-width: 560px; margin: 0 auto 14px; }
         .area-find input { flex: 1; padding: 12px 16px; border: 1px solid var(--line); border-radius: 999px; font: inherit; background: #fff; }
-        .area-scroll { max-height: 560px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+        .area-scroll { columns: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; max-height: 560px; overflow-y: auto; overflow-x: hidden; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
         .area-scroll li[hidden] { display: none; }
         @media (max-width: 700px) { .area-scroll { max-height: 440px; text-align: left; } }
       </style>

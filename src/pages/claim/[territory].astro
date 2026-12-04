@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { loadData, fmt, type Territory } from '../../lib/data';
+import { placesLabel, loadData, fmt, type Territory } from '../../lib/data';
 import { getListings } from '../../lib/listings';
 import NoCatch from '../../components/NoCatch.astro';
 
@@ -9,14 +9,15 @@ export function getStaticPaths() {
 }
 const { t } = Astro.props as { t: Territory };
 const taken = (await getListings()).byTerritory.get(t.id) ?? null;
+const label = placesLabel(t);
 const typeLabel = { 'city or town': 'City and town area', 'metro district': 'City district', 'rural zone': 'Rural area' }[t.type];
 ---
-<Base title={`Claim ${t.name}: Inventory Clerk Area | Property Inventory Direct`}
-  description={`Become the listed inventory clerk for ${t.name}: ${fmt(t.privateRented)} privately rented homes, ${t.places.length} town and area pages. Free for 12 months, then £${t.price} a year if you stay.`}>
+<Base title={`Claim ${label}: Property Inventory Clerk Area | Property Inventory Direct`}
+  description={`Become the listed property inventory clerk for ${label}: ${fmt(t.privateRented)} privately rented homes, ${t.places.length} town and area pages. Free for 12 months, then £${t.price} a year if you stay.`}>
   <div class="page-head">
     <div class="wrap">
-      <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › {t.name}</div>
-      <h1>Claim {t.name}</h1>
+      <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › {label}</div>
+      <h1>Claim {label}</h1>
       <p>{typeLabel} in {t.county}. One clerk only: every enquiry from these pages comes straight to you.</p>
     </div>
   </div>
@@ -41,7 +42,7 @@ const typeLabel = { 'city or town': 'City and town area', 'metro district': 'Cit
             <span class="tag teal">Taken</span>
             <h3 style="margin-top:8px">Listed: {taken.business_name}</h3>
             <p>This area has a clerk. Email us to join the waiting list and we'll tell you if it reopens.</p>
-            <a class="btn small" href={`mailto:hello@propertyinventorydirect.co.uk?subject=Waiting list: ${t.name}`}>Join the waiting list</a>
+            <a class="btn small" href={`mailto:hello@propertyinventorydirect.co.uk?subject=Waiting list: ${label}`}>Join the waiting list</a>
           </div>
         ) : (
           <div class="status open">
