@@ -106,7 +106,24 @@ class UserError extends Error {}
 export const PATCH: APIRoute = safe(async ({ request }) => {
   const user = await userFrom(request);
   if (!user) return json({ ok: false, error: 'Please log in.' }, 401);
-  const { id, action, date, note, reportUrl, reportPath, ids } = await request.json();
+  const { id, action, date, note, reportUrl, reportPath, ids, amount: invAmount, ref: invRef } = await request.json();
+  // Invoice tracking (clerk only, no emails): mark invoiced, paid, unpaid or undo.
+  if (typeof action === 'string' && action.startsWith('invoice_')) {
+    const db1 = supabaseAdmin();
+    const { data: bk } = await db1.from('bookings').select('id,details,listings!inner(user_id)').eq('id', id).maybeSingle();
+    if (!bk || (bk.listings as any)?.user_id !== user.id) return json({ ok: false, error: 'Booking not found.' }, 404);
+    const details: any = { ...((bk.details as object) ?? {}) };
+    const act = action.slice(8);
+    if (act === 'invoice') {
+      const amount = Math.round(Number(invAmount) * 100) / 100;
+      if (!(amount >= 0 && amount < 100000)) return json({ ok: false, error: 'Check the amount.' }, 400);
+      details.invoice = { amount, ref: String(invRef ?? '').trim().slice(0, 40), date: /^\d{4}-\d{2}-\d{2}$/.test(String(date)) ? date : new Date().toISOString().slice(0, 10), paid: null };
+    } else if (act === 'paid' && details.invoice) details.invoice = { ...details.invoice, paid: new Date().toISOString().slice(0, 10) };
+    else if (act === 'unpaid' && details.invoice) details.invoice = { ...details.invoice, paid: null };
+    else if (act === 'undo') delete details.invoice;
+    await db1.from('bookings').update({ details }).eq('id', bk.id);
+    return json({ ok: true, details });
+  }
   // Order of visits on a day (dashboard drag): saved per booking, no emails.
   if (action === 'order' && Array.isArray(ids)) {
     const db0 = supabaseAdmin();
