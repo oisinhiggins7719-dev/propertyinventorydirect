@@ -47,11 +47,11 @@ const bookId = `book-${l.id}`;
 const servicesLine = (l.services ?? []).join(', ');
 const samples = l.samples ?? [];
 // Title leads with the area people search for: "Inventory Clerk in York".
-// "Property Inventory Clerk in York | Ebor Property Co | Property Inventory Direct": the base town if it's one of
+// "Property Inventory Clerk in York | Ebor Property Co" (Google shows the site name separately): the base town if it's one of
 // their pages, otherwise the biggest rental town they cover.
 const biggest = [...places].sort((a, b) => b.privateRented - a.privateRented)[0]?.name;
 const town = sa?.place && places.some((p) => p.name === sa.place) ? sa.place : (biggest ?? places[0]?.name ?? '');
-const pageTitle = `Property Inventory Clerk in ${town} | ${c.name} | Property Inventory Direct`;
+const pageTitle = `Property Inventory Clerk in ${town} | ${c.name}`;
 const insured = l.insurance_expiry && Date.parse(l.insurance_expiry) > Date.now();
 const schema = {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.name, telephone: l.phone,

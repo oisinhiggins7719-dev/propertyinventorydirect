@@ -75,8 +75,8 @@ const services = SERVICE_LIST;
         <div class="bk-filters">
           <input type="search" data-bk-q placeholder="Search name, postcode or address" aria-label="Search bookings" />
           <select data-bk-svc aria-label="Filter by service"><option value="">All services</option></select>
-          <select data-bk-area aria-label="Filter by area"><option value="">All areas</option></select>
-          <select data-bk-client aria-label="Filter by client"><option value="">All clients</option></select>
+          <input type="search" list="bk-areas" data-bk-area placeholder="All areas" aria-label="Filter by area (type to search)" autocomplete="off" /><datalist id="bk-areas"></datalist>
+          <input type="search" list="bk-clients" data-bk-client placeholder="All clients" aria-label="Filter by client (type to search)" autocomplete="off" /><datalist id="bk-clients"></datalist>
         </div>
       </div>
       <div class="card bk-calbox" data-bk-cal hidden></div>
@@ -113,7 +113,7 @@ const services = SERVICE_LIST;
       </div>
       <div data-view="invoicing" hidden>
         <h2 style="margin-top:8px">Invoicing</h2>
-        <p class="lead" style="margin-bottom:14px">Jobs waiting to be invoiced, everything you've invoiced month by month, and the details printed on your invoices.</p>
+        <p class="lead" style="margin-bottom:14px">Jobs waiting to be invoiced, and everything you've invoiced month by month.</p>
         <div data-inv-slot></div>
         <h2 style="margin-top:36px" id="invoice-settings">Invoice settings</h2>
         <form class="enquiry card ivs-form" data-ivs-form>
@@ -273,7 +273,7 @@ const services = SERVICE_LIST;
         <div class="save-float"><p data-msg hidden></p><button class="btn" type="submit" data-save>All changes saved</button></div>
       </form>
       <aside class="preview-col">
-        <p class="preview-label">Live preview <span class="muted">· how landlords see you</span></p>
+        <p class="preview-label">Live preview <span class="muted">· how landlords &amp; agents see you</span></p>
         <div class="pv-toggle" role="group" aria-label="Preview size"><button type="button" class="on" data-pv-size="desktop">Desktop</button><button type="button" data-pv-size="mobile">Mobile</button></div>
         <div class="pv-frame" data-pv-frame>
           <div class="pv-scale" data-pv-scale>
@@ -1068,14 +1068,16 @@ const services = SERVICE_LIST;
     let tab = 'requests', view = 'list';
     const svcSel = $<HTMLSelectElement>('[data-bk-svc]');
     for (const sv of [...new Set(bks.map((b) => b.service))]) svcSel.insertAdjacentHTML('beforeend', `<option>${escapeHtml(sv)}</option>`);
-    const areaSel = $<HTMLSelectElement>('[data-bk-area]'), clientSel = $<HTMLSelectElement>('[data-bk-client]');
+    const areaSel = $<HTMLInputElement>('[data-bk-area]'), clientSel = $<HTMLInputElement>('[data-bk-client]');
+    // Area and client filters: type to search, or pick from the suggestions.
+    const has = (v: string, q: string) => !q.trim() || v.toLowerCase().includes(q.trim().toLowerCase());
     const outcode = (b: any) => String(b.postcode || '').toUpperCase().replace(/\s+/g, '').replace(/\d[A-Z]{2}$/, '');
     const client = (b: any) => b.company || b.name;
-    for (const a of [...new Set(bks.map(outcode).filter(Boolean))].sort()) areaSel.insertAdjacentHTML('beforeend', `<option>${escapeHtml(a)}</option>`);
-    for (const c of [...new Set(bks.map(client).filter(Boolean))].sort()) clientSel.insertAdjacentHTML('beforeend', `<option>${escapeHtml(c)}</option>`);
+    for (const a of [...new Set(bks.map(outcode).filter(Boolean))].sort()) $('#bk-areas').insertAdjacentHTML('beforeend', `<option>${escapeHtml(a)}</option>`);
+    for (const c of [...new Set(bks.map(client).filter(Boolean))].sort()) $('#bk-clients').insertAdjacentHTML('beforeend', `<option>${escapeHtml(c)}</option>`);
     const matches = (b: any) => {
       const q = $<HTMLInputElement>('[data-bk-q]').value.trim().toLowerCase();
-      return (!svcSel.value || b.service === svcSel.value) && (!areaSel.value || outcode(b) === areaSel.value) && (!clientSel.value || client(b) === clientSel.value)
+      return (!svcSel.value || b.service === svcSel.value) && has(outcode(b) || '', areaSel.value) && has(client(b) || '', clientSel.value)
         && (!q || [b.name, b.company, b.postcode, b.address, b.email].join(' ').toLowerCase().includes(q));
     };
     // Invoicing: a confirmed job is "to invoice" once the visit date has passed or the report has gone.
@@ -1210,7 +1212,7 @@ const services = SERVICE_LIST;
     };
     if (location.hash === '#invoicing') (window as any).__bkMode('inv');
     $('[data-bk-mapwrap]').addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('[data-map-month]')) return; mapDay = ''; document.querySelectorAll('.cal-sel').forEach((x) => x.classList.remove('cal-sel')); const d = $('[data-cal-detail]'); if (d) d.hidden = true; renderMap(); });
-    $('[data-bk-q]').addEventListener('input', renderAll); svcSel.addEventListener('change', renderAll); areaSel.addEventListener('change', renderAll); clientSel.addEventListener('change', renderAll);
+    $('[data-bk-q]').addEventListener('input', renderAll); svcSel.addEventListener('change', renderAll); areaSel.addEventListener('input', renderAll); clientSel.addEventListener('input', renderAll);
     // Invoice builder: pick jobs, edit lines, preview, then send, save or print.
     const { invoiceHtml, paymentText } = await import('../lib/invoice');
     const dlg = $<HTMLDialogElement>('[data-inv-dlg]');
@@ -1227,7 +1229,7 @@ const services = SERVICE_LIST;
       return { lines, data: { number: $<HTMLInputElement>('[data-iv-num]').value, date, due,
         from: { business: l.business_name, name: l.contact_name, email: l.email, phone: l.phone, address: s.address ?? '', vat: s.vat || undefined, logo: l.logo_url || undefined },
         to: { name: ivJobs[0].name, company: ivJobs[0].company ?? undefined, email: ivJobs[0].email },
-        lines: lines.map(({ description, amount }) => ({ description, amount })), payment: paymentText(s), payLink: /^https:\/\//.test(s.pay_link ?? '') ? s.pay_link : undefined,
+        lines: lines.map(({ description, amount }) => ({ description, amount })), payment: paymentText(s, $<HTMLInputElement>('[data-iv-num]').value), payLink: /^https:\/\//.test(s.pay_link ?? '') ? s.pay_link : undefined,
         note: $<HTMLTextAreaElement>('[data-iv-note]').value } };
     };
     const ivPreview = () => { $<HTMLIFrameElement>('[data-iv-preview]').srcdoc = invoiceHtml(ivData().data as any); };
@@ -1458,7 +1460,7 @@ const services = SERVICE_LIST;
       const mine = ls.map((x: any) => towns[x.territory_id]).filter(Boolean) as [string, number, string[]][];
       const base = l.service_area?.place;
       const town = base && mine.some((t) => t[2].includes(base)) ? base : ([...mine].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '');
-      $('[data-g-title]').textContent = `Property Inventory Clerk in ${town} | ${name} | Property Inventory Direct`;
+      $('[data-g-title]').textContent = `Property Inventory Clerk in ${town} | ${name}`;
       $('[data-g-desc]').textContent = (text || `${name}: independent inventory clerk.`).slice(0, 155) + (text.length > 155 ? '…' : '');
       requestAnimationFrame(fit);
     };

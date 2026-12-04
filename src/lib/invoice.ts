@@ -33,7 +33,7 @@ export function invoiceHtml(d: InvoiceData, standalone = true) {
     ${d.lines.map((l) => `<tr><td style="padding:10px 8px;border-bottom:1px solid #dbe4ee">${esc(l.description)}</td><td style="padding:10px 8px;border-bottom:1px solid #dbe4ee;text-align:right">${gbp(l.amount)}</td></tr>`).join('')}
     <tr><td style="padding:12px 8px;text-align:right;font-weight:700">Total due</td><td style="padding:12px 8px;text-align:right;font-weight:800;font-size:18px">${gbp(total)}</td></tr>
   </table>
-  <div style="margin-top:22px;padding:14px 16px;background:#f3f7fb;border-radius:10px;font-size:14px;line-height:1.5"><b>How to pay</b><div style="white-space:pre-line">${esc(d.payment || (d.payLink ? '' : 'Please contact us for payment details.'))}</div>${d.payLink ? `<p style="margin:12px 0 4px"><a href="${esc(d.payLink)}" style="display:inline-block;background:#2e9e6b;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700">Pay ${gbp(total)} online</a></p>` : ''}<div style="margin-top:6px">Please use <b>${esc(d.number)}</b> as the reference.</div></div>
+  <div style="margin-top:22px;padding:14px 16px;background:#f3f7fb;border-radius:10px;font-size:14px;line-height:1.5"><b>How to pay</b><div style="white-space:pre-line">${esc(d.payment || (d.payLink ? '' : 'Please contact us for payment details.'))}</div>${d.payLink ? `<p style="margin:12px 0 4px"><a href="${esc(d.payLink)}" style="display:inline-block;background:#2e9e6b;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700">Pay ${gbp(total)} online</a></p>` : ''}${/Payment reference:/.test(d.payment) ? '' : `<div style="margin-top:6px">Please use <b>${esc(d.number)}</b> as the reference.</div>`}</div>
   ${d.note ? `<p style="font-size:14px;margin-top:16px;white-space:pre-line">${esc(d.note)}</p>` : ''}
   <p style="font-size:12px;color:#6b7785;margin-top:24px">Thank you for your business.</p></div>
   <div style="background:#eef5fc;color:#44546a;font-size:12px;padding:10px 28px">Booked through <b style="color:#123459">Property Inventory Direct</b> · propertyinventorydirect.co.uk</div></div>`;
@@ -41,7 +41,7 @@ export function invoiceHtml(d: InvoiceData, standalone = true) {
 }
 
 /** The "How to pay" text from a clerk's invoice settings: bank transfer (BACS) details and any note. */
-export function paymentText(s: any) {
-  const bacs = [s?.bank_name && `Account name: ${s.bank_name}`, s?.sort_code && `Sort code: ${s.sort_code}`, s?.account_no && `Account number: ${s.account_no}`].filter(Boolean).join('\n');
+export function paymentText(s: any, ref?: string) {
+  const bacs = [s?.bank_name && `Account name: ${s.bank_name}`, s?.sort_code && `Sort code: ${s.sort_code}`, s?.account_no && `Account number: ${s.account_no}`, s?.account_no && ref && `Payment reference: ${ref}`].filter(Boolean).join('\n');
   return [bacs && `Bank transfer (BACS)\n${bacs}`, s?.pay_note].filter(Boolean).join('\n\n');
 }

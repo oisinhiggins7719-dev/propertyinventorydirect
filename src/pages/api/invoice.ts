@@ -31,7 +31,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
     from: { business: l.business_name, name: l.contact_name, email: l.email, phone: l.phone, address: s.address ?? '', vat: s.vat || undefined, logo: l.logo_url || undefined },
     to: { name: bks[0].name, company: bks[0].company ?? undefined, email: bks[0].email },
     lines: lines.map((x: any) => ({ description: String(x.description ?? '').slice(0, 300), amount: Math.round(Number(x.amount) * 100) / 100 || 0 })),
-    payment: paymentText(s), payLink: /^https:\/\//.test(s.pay_link ?? '') ? s.pay_link : undefined, note: String(body.note ?? '').slice(0, 600),
+    payment: paymentText(s, number), payLink: /^https:\/\//.test(s.pay_link ?? '') ? s.pay_link : undefined, note: String(body.note ?? '').slice(0, 600),
   };
   const total = data.lines.reduce((t, x) => t + x.amount, 0);
   if (body.preview) return json({ ok: true, html: invoiceHtml(data), number });
