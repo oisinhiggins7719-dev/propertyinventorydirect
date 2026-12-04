@@ -486,6 +486,8 @@ const services = SERVICE_LIST;
     });
   }
   const d = await api('/api/me');
+  // The admin account (help@) has no listing of its own: send it straight to the admin panel.
+  if (d.ok && d.admin && !d.listings?.length && !(d.applications ?? []).length) { location.replace('/admin/'); await new Promise(() => {}); }
   if (!d.ok) {
     who.textContent = d.error ?? 'Something went wrong.';
   } else if (!d.listings?.length) {
@@ -760,7 +762,7 @@ const services = SERVICE_LIST;
         <dl class="bk-dl">${Object.entries(LBL).filter(([k]) => b.details?.[k]).map(([k, t]) => `<dt>${t}</dt><dd>${escapeHtml(b.details[k])}</dd>`).join('')}</dl>
         ${(b.thread ?? []).length ? `<ol class="bk-thread">${b.thread.map((m: any) => `<li class="${m.from}"><b>${m.from === 'clerk' ? 'You' : escapeHtml(b.name)}</b> · ${({ accept: 'accepted', decline: m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested', message: 'wrote', report: 'sent the report' } as any)[m.action]}${m.date ? ' ' + new Date(m.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}${m.message ? `<br>${escapeHtml(m.message)}` : ''}</li>`).join('')}</ol>` : ''}
         ${b.status === 'requested' ? `<textarea rows="2" placeholder="Note to the customer (optional), e.g. arrival time" style="width:100%"></textarea>
-          <p style="margin:8px 0 0"><button class="btn small" type="button" data-bk="confirmed">Accept</button> <button class="btn small ghost-dark" type="button" data-bk="declined">Decline</button></p>` : ''}
+          <p style="margin:8px 0 0"><a class="btn small" href="/booking/respond/?t=${escapeHtml(b.clerk_token)}&do=accept">Accept and set the date</a> <button class="btn small ghost-dark" type="button" data-bk="declined">Decline</button></p>` : ''}
         <p style="margin:8px 0 0"><a href="/booking/respond/?t=${escapeHtml(b.clerk_token)}">${b.status === 'confirmed' ? (b.report_sent_at ? 'Messages and report' : 'Send the report or a message') : 'Suggest another date or send a message'}</a>${b.report_sent_at ? ' · report sent' : ''}</p>
       </details>`).join('') : '<p class="muted" style="text-align:center">No bookings yet. When someone books you on the site you get an email straight away, and it shows here.</p>';
     bkBox.addEventListener('click', async (e) => {

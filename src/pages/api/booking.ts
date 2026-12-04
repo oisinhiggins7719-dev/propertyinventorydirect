@@ -7,6 +7,7 @@ import { clerkButtons, respondUrl, respond, subjClerk, subjClient, threadId, typ
 export const prerender = false;
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+const quote0 = (d: Record<string, string>) => d.pricing === PRICING[1];
 const dateUk = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 const pretty = (k: string, v: string) => (k.endsWith('_date') || k === 'checkout_by' || k === 'needed_by') && isDate(v) ? dateUk(v) : v;
 
@@ -66,23 +67,36 @@ export const POST: APIRoute = safe(async ({ request }) => {
 
   const site = siteFrom(request);
   const table = answersTable(d);
-  const quote = d.pricing === PRICING[1];
+  // The job at a glance, above the full answers: report type, price, address, keys and dates.
+  const dates = ['ready_date', 'start_date', 'end_date', 'checkout_by', 'needed_by'].filter((k) => d[k] && isDate(d[k]));
+  const range = dates.length > 1 ? `${dateUk(d[dates[0]])} to ${dateUk(d[dates[dates.length - 1]])}` : dates.length ? dateUk(d[dates[0]]) : 'Not given';
+  const cost = d.estimate ? String(d.estimate).split(' (')[0] : (quote0(d) ? 'Quote requested' : 'On request');
+  const sumRow = (k: string, v: string) => `<tr><td style="padding:4px 12px 4px 0;color:#5b6b7f;font-size:14px;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:4px 0;font-weight:700;font-size:15px;color:#13294b">${esc(v)}</td></tr>`;
+  const summary = `<table role="presentation" style="width:100%;margin:0 0 16px;padding:12px 14px;background:#eef5fc;border-radius:12px;border-collapse:separate">
+    ${sumRow('Report', d.service + (d.bedrooms ? `, ${d.bedrooms === 'Studio' ? 'studio' : d.bedrooms + ' bed'}` : '') + (d.furnishing ? `, ${d.furnishing.toLowerCase()}` : ''))}
+    ${sumRow('Price', cost)}
+    ${sumRow('Address', d.address)}
+    ${sumRow('Keys', [d.access, d.access_notes].filter(Boolean).join(': ') || 'Not given')}
+    ${sumRow(dates.length > 1 ? 'Dates' : 'Date', range)}
+  </table>`;
+  const quote = quote0(d);
   const headline = `${d.service}${row.key_date ? `, ${dateUk(row.key_date)}` : ''} · ${row.postcode}`;
   const clerkMail = await sendEmail({
     to: l.email, replyTo: d.email,
     subject: subjClerk({ ...row, id: saved.id }), thread: threadId(saved),
     html: layout({ site, heading: quote ? 'New booking request (quote needed)' : 'You have a new booking request',
-      body: `<p style="margin:0 0 12px">Hi ${esc(l.contact_name)},</p><p style="margin:0 0 12px">${esc(row.name)}${d.company && d.name ? ` (${esc(d.company)})` : ''} has asked to book you${quote ? ' and would like a quote first' : ''}${d.next_day ? '. <b>It\'s a next-day booking.</b>' : ':'}</p>${clerkButtons(site, saved.clerk_token)}${table}${clerkButtons(site, saved.clerk_token)}` }),
+      body: `<p style="margin:0 0 12px">Hi ${esc(l.contact_name)},</p><p style="margin:0 0 12px">${esc(row.name)}${d.company && d.name ? ` (${esc(d.company)})` : ''} has asked to book you${quote ? ' and would like a quote first' : ''}${d.next_day ? '. <b>It\'s a next-day booking.</b>' : ':'}</p>${summary}${clerkButtons(site, saved.clerk_token)}${table}${clerkButtons(site, saved.clerk_token)}` }),
   });
   await sendEmail({
     to: d.email, replyTo: l.email,
     subject: subjClient(row, l), thread: threadId(saved),
     html: layout({ site, heading: `Request sent to ${esc(l.business_name)}`,
-      body: `<p style="margin:0 0 12px">Hi ${esc(d.name || d.company)},</p><p style="margin:0 0 12px">Your request is with <b>${esc(l.business_name)}</b>. They'll confirm with you directly, usually within two working days. Here's what you sent:</p>${table}
+      body: `<p style="margin:0 0 12px">Hi ${esc(d.name || d.company)},</p><p style="margin:0 0 12px">Your request is with <b>${esc(l.business_name)}</b>. They'll confirm with you directly, usually within two working days. Here's what you sent:</p>${summary}${table}
         <p style="margin:0 0 12px">Reply to this email or call ${esc(l.phone)} to reach them. Need to change the date or cancel? <a href="${respondUrl(site, saved.client_token, 'message')}">Manage your request</a>.</p>` }),
   });
-  const admins = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  if (admins.length) await sendEmail({ to: admins, subject: `Booking: ${l.business_name} · ${headline}`, html: table });
+  // Admin copy, but not to an address that has just had the clerk's own email (one person, one email).
+  const admins = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter((s) => s && s.toLowerCase() !== String(l.email).toLowerCase());
+  if (admins.length) await sendEmail({ to: admins, subject: `Booking: ${l.business_name} · ${headline}`, html: summary + table });
   return json({ ok: true, clerk: l.business_name, mail: (clerkMail as { ok?: boolean }).ok !== false, id: saved.id });
 });
 

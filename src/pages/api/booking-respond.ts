@@ -19,7 +19,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
     const reportUrl = String(f.get('report_url') ?? '').trim();
     const reportPath = String(f.get('report_path') ?? '');
     const status = await respond(booking, role, action, {
-      date: String(f.get('date') ?? ''), message: String(f.get('message') ?? ''), site: siteFrom(request),
+      date: String(f.get('date') ?? ''), time: String(f.get('time') ?? ''), message: String(f.get('message') ?? ''), site: siteFrom(request),
       reportUrl: /^https:\/\//.test(reportUrl) ? reportUrl : undefined,
       reportPath: reportPath.startsWith(`${booking.id}/`) ? reportPath : undefined,
     });

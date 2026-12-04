@@ -12,6 +12,9 @@ const { listing: l, profileUrl, page } = Astro.props;
 const services = SERVICES.filter((s) => (l.services ?? []).includes(s));
 const offered = services.length ? services : SERVICES;
 const addons = l.pricing?.addons ?? [];
+// "Part/Fully furnished" add-ons follow the Furnishing answer, so they aren't offered twice as tick boxes.
+const furnAddon = (n: string) => /furnish/i.test(n);
+const tickAddons = addons.filter((a: any) => !furnAddon(a.name));
 const showFor = (field: string) => JSON.stringify(Object.entries(SERVICE_FIELDS).filter(([, fs]) => fs.includes(field)).map(([s]) => s));
 const id = `book-${l.id}`;
 const compliancePrice = l.pricing?.compliance || '';
@@ -56,11 +59,12 @@ const nextDay = l.pricing?.next_day ?? null;
 
     <section class="bk-step" data-step="2" hidden>
       <fieldset><legend>Which service do you need?</legend>
-        <div class="bk-services">{offered.map((s) => <label class="bk-tile"><input type="radio" name="service" value={s} required /><span>{s}{SERVICE_INFO[s] && <small>{SERVICE_INFO[s]}</small>}</span></label>)}</div>
+        <div class="bk-services">{offered.map((s) => <label class="bk-tile"><input type="radio" name="service" value={s} data-info={SERVICE_INFO[s] ?? ''} required /><span>{s}</span></label>)}</div>
+        <p class="bk-svc-info" data-svc-info hidden></p>
       </fieldset>
 
       <div class="bk-grid">
-        <label data-when={showFor('ready_date')}>When will the property be ready/prepared?<input type="date" name="ready_date" required /><small>{READY_HELP}</small></label>
+        <label data-when={showFor('ready_date')}>Property ready from<input type="date" name="ready_date" required /><small>Cleaned, empty if applicable, and ready to inspect.</small></label>
         <label data-when={showFor('start_date')}>Tenancy start date<input type="date" name="start_date" required /></label>
         <label data-when={showFor('handover_time')}>Handover time (optional)<input type="time" name="handover_time" data-optional /><small>Only if it's already been arranged with the tenant.</small></label>
         <label data-when={showFor('end_date')}>Tenancy end date<input type="date" name="end_date" required /></label>
@@ -71,8 +75,9 @@ const nextDay = l.pricing?.next_day ?? null;
         <label data-when={showFor('floor_area')}>Floor area (sq ft)<input type="number" name="floor_area" min="1" max="1000000" inputmode="numeric" required /><small>{FLOOR_AREA_HELP}</small></label>
         <label data-when={showFor('needed_by')}>When do you need it completed by?<input type="date" name="needed_by" required /></label>
         <label data-when={showFor('bedrooms')}>How many bedrooms?<select name="bedrooms" required><option value="">Choose</option>{BEDROOMS.map((b) => <option>{b}</option>)}</select></label>
-        <label data-when={showFor('furnishing')}>Furnishing<select name="furnishing" required><option value="">Choose</option>{FURNISHING.map((b) => <option>{b}</option>)}</select><small>{FURNISHING_HELP}</small></label>
+        <label data-when={showFor('furnishing')}>Furnishing<select name="furnishing" required data-furn data-furn-text={JSON.stringify({"Non furnished": "White goods and fitted furniture only.", "Part furnished": "Plus bed frames, dining table and chairs, sofa and so on.", "Fully furnished": "Plus mattresses, microwave, kettle, bins and so on."})}><option value="">Choose</option>{FURNISHING.map((b) => <option>{b}</option>)}</select><small data-furn-help>Pick one to see what it covers.</small></label>
       </div>
+      <details class="bk-more" data-when={showFor('ready_date')}><summary>Getting the property ready</summary><small>{READY_HELP}</small></details>
       <label data-when={showFor('interim_details')}>Interim inspection details<textarea name="interim_details" rows="3" required></textarea><small>{INTERIM_HELP}</small></label>
       <label data-when={showFor('commercial_details')}>About the premises<textarea name="commercial_details" rows="3" required placeholder="e.g. ground-floor shop with rear store, fitted out; tenant leaving end of March"></textarea><small>Floors, fit-out, anything the clerk should know (asbestos register, alarm, out-of-hours access).</small></label>
       <label data-when={showFor('works_details')}>What works have been done?<textarea name="works_details" rows="3" required placeholder="e.g. new kitchen and redecoration throughout"></textarea></label>
@@ -104,9 +109,9 @@ const nextDay = l.pricing?.next_day ?? null;
         <label class="bk-choice"><input type="checkbox" name="next_day" value={nextDay ? `Yes, surcharge accepted (£${nextDay})` : 'Yes, surcharge accepted'} required /> I accept the next-day surcharge{nextDay ? ` of £${nextDay}` : ''}</label>
       </div>
 
-      {addons.length > 0 && (
+      {tickAddons.length > 0 && (
         <fieldset data-when={showFor('addons')}><legend>Optional add-ons</legend>
-          {addons.map((a) => <label class="bk-choice"><input type="checkbox" name="addons" value={`${a.name}${a.price ? ` (${a.price})` : ''}`} data-optional /> {a.name}{a.price && <b> {a.price}</b>}</label>)}
+          {tickAddons.map((a) => <label class="bk-choice"><input type="checkbox" name="addons" value={`${a.name}${a.price ? ` (${a.price})` : ''}`} data-optional /> {a.name}{a.price && <b> {a.price}</b>}</label>)}
         </fieldset>
       )}
     </section>
@@ -164,8 +169,7 @@ const nextDay = l.pricing?.next_day ?? null;
   .bk-tile { position: relative; cursor: pointer; }
   .bk-tile input { position: absolute; opacity: 0; }
   .bk-step { align-content: start; }
-  .bk-tile span small { display: none !important; }
-  .bk-tile input:checked + span small { display: block !important; }
+  .bk-svc-info { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--tag-bg, #eef5fc); font-size: .92rem; line-height: 1.45; }
   .bk-tile span small { display: block; margin-top: 4px; font-weight: 400; font-size: 13px; line-height: 1.4; color: var(--muted); }
   .bk-tile span { height: 100%; box-sizing: border-box; display: block; padding: 14px; border: 2px solid var(--line); border-radius: 14px; font-weight: 700; color: var(--navy); background: #fff; }
   .bk-tile input:checked + span { border-color: var(--tag-blue); background: #f0f6fd; box-shadow: 0 0 0 3px rgba(45, 125, 210, .15); }
@@ -251,7 +255,7 @@ const nextDay = l.pricing?.next_day ?? null;
       for (const a of P.addons ?? []) {
         const n = String(a.name).toLowerCase();
         // Part furnished picks up a "part furnished" add-on; fully furnished picks up any other furnished add-on (not unfurnished).
-        const auto = /furnish/.test(n) && !/unfurnish|non[- ]?furnish/.test(n) && (furn.startsWith('part') ? /part/.test(n) : furn.startsWith('fully') ? !/part/.test(n) : false);
+        const auto = /furnish/.test(n) && !/unfurnish|non[- ]?furnish/.test(n) && !form.querySelector('[name=furnishing]')?.closest('[data-hide]') && (furn.startsWith('part') ? /part/.test(n) : furn.startsWith('fully') ? !/part/.test(n) : false);
         const ticked = [...form.querySelectorAll<HTMLInputElement>('[name=addons]:checked')].some((x) => x.value.startsWith(a.name));
         const addonsOn = !form.querySelector('[name=addons]')?.closest('[data-hide]');
         if (auto || (ticked && addonsOn)) lines.push([a.name, money(a.price)]);
@@ -264,14 +268,24 @@ const nextDay = l.pricing?.next_day ?? null;
       const total = lines.reduce((t, [, v]) => t + (v ?? 0), 0);
       const fmt = (v: number) => `£${Number.isInteger(v) ? v : v.toFixed(2)}`;
       const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-      box.innerHTML = `<h4>Your price</h4><ul>${lines.map(([n, v]) => `<li><span>${esc(n)}</span><b>${v != null ? fmt(v) : 'on request'}</b></li>`).join('')}</ul>
+      box.innerHTML = `<h4>Your quote</h4><ul>${lines.map(([n, v]) => `<li><span>${esc(n)}</span><b>${v != null ? fmt(v) : 'on request'}</b></li>`).join('')}</ul>
         ${base == null ? `<p class="bk-q-note">${esc(P.name)} prices this on request, so they'll confirm the price when they reply.</p>`
-          : `<p class="bk-q-total"><span>${known ? 'Estimated total' : 'Estimated total, plus items on request'}</span><b>${fmt(total)}</b></p>`}
-        <p class="bk-q-note">Worked out from ${esc(P.name)}'s listed prices.${P.travel ? ` Travel: ${esc(String(P.travel).replace(/[.\s]+$/, ''))}.` : ''} The clerk confirms the final price when they accept.</p>`;
+          : `<p class="bk-q-total"><span>${known ? 'Total' : 'Total, plus items on request'}</span><b>${fmt(total)}</b></p>`}
+        <p class="bk-q-note">From ${esc(P.name)}'s listed prices.${P.travel ? ` Travel is extra outside their area: ${esc(String(P.travel).replace(/[.\s]+$/, ''))}.` : ''}</p>`;
       const est = form.querySelector<HTMLInputElement>('[data-estimate]')!;
       est.value = base == null ? 'Price on request' : `${known ? '' : 'From '}${fmt(total)} (${lines.map(([n, v]) => `${n} ${v != null ? fmt(v) : 'on request'}`).join(', ')})`;
     };
     form.addEventListener('change', () => { if (at === steps.length - 1) quote(); });
+    // One description line for the chosen service, and a short line for the chosen furnishing.
+    const svcInfo = form.querySelector<HTMLElement>('[data-svc-info]')!;
+    const furnSel = form.querySelector<HTMLSelectElement>('[data-furn]');
+    const furnHelp = form.querySelector<HTMLElement>('[data-furn-help]');
+    const furnText = JSON.parse(furnSel?.dataset.furnText || '{}');
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name === 'service') { svcInfo.textContent = t.dataset.info || ''; svcInfo.hidden = !t.dataset.info; }
+      if (t === (furnSel as unknown) && furnHelp) furnHelp.textContent = furnText[furnSel!.value] ?? 'Pick one to see what it covers.';
+    });
     const go = (n: number) => {
       at = n;
       if (n === steps.length - 1) quote();
@@ -288,7 +302,8 @@ const nextDay = l.pricing?.next_day ?? null;
         if (el.disabled || el.closest('[data-hide]')) continue;
         const ok = el.type === 'radio' ? !!form.querySelector(`[name=${el.name}]:checked`) : el.type === 'checkbox' ? el.checked : el.checkValidity() && el.value.trim() !== '';
         if (!ok) {
-          const label = el.closest('fieldset')?.querySelector('legend')?.textContent ?? el.closest('label')?.childNodes[0]?.textContent ?? 'this question';
+          if (el.name === 'next_day') { msg.hidden = false; msg.className = 'bk-msg'; msg.textContent = 'This is a next-day booking: tick to accept the surcharge, or pick a later date.'; el.focus(); return false; }
+          const label = el.closest('fieldset')?.querySelector('legend')?.textContent || [...(el.closest('label')?.childNodes ?? [])].find((c) => c.nodeType === 3 && c.textContent!.trim())?.textContent || 'this question';
           msg.hidden = false; msg.className = 'bk-msg';
           msg.textContent = el.type === 'email' && el.value ? 'Please check the email address.' : `Please answer: ${label.trim()}`;
           el.focus();

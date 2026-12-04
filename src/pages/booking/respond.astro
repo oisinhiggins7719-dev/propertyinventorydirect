@@ -15,6 +15,8 @@ const role = found?.role;
 const l = b?.listings;
 const closed = b && ['confirmed', 'declined', 'cancelled'].includes(b.status);
 const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+const today = new Date().toISOString().slice(0, 10);
+const isoDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const statusText: Record<string, string> = {
   requested: role === 'clerk' ? 'Waiting for your answer' : 'Waiting for the clerk',
   proposed: role === 'clerk' ? 'You suggested another date' : 'The clerk suggested another date',
@@ -44,7 +46,7 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
           {b.status === 'proposed' && b.proposed_date && <p class="rsp-new">Suggested date: <b>{dateUk(b.proposed_date)}</b></p>}
 
           {!closed && (
-            <form class="rsp-form" data-rsp>
+            <form class="rsp-form" data-rsp data-role={role}>
               <input type="hidden" name="t" value={token} />
               <div class="rsp-tabs" role="tablist">
                 {role === 'clerk' && <button type="button" data-act="accept">Accept{b.status === 'proposed' ? ' anyway' : ''}</button>}
@@ -54,7 +56,10 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
                 <button type="button" data-act="decline">{role === 'clerk' ? 'Decline' : 'Cancel request'}</button>
               </div>
               <input type="hidden" name="action" />
-              <label data-for="propose" hidden>Date<input type="date" name="date" min={tomorrow} /></label>
+              <div class="rsp-when" data-for="date" hidden>
+                <label>Date<input type="date" name="date" min={today} value={(b.status === 'proposed' && b.proposed_date) || b.key_date || ''} /></label>
+                <label data-for="time" hidden>Time <span class="muted">(optional)</span><input type="time" name="time" /></label>
+              </div>
               <label>Message <span class="muted">(optional for accept and decline)</span><textarea name="message" rows="4" placeholder={role === 'clerk' ? "e.g. I can't do tomorrow, does Thursday work? I'll be there for 10am." : 'e.g. Thursday is fine, the keys are in the lockbox.'}></textarea></label>
               <button class="btn" type="submit" data-go disabled>Choose an option above</button>
               <p data-msg role="alert" hidden></p>
@@ -85,11 +90,11 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
 
         <div class="card rsp-card">
           <h3>The request</h3>
-          <dl class="rsp-dl">{fields.map((k) => <><dt>{LABELS[k]}</dt><dd>{b.details[k]}</dd></>)}</dl>
+          <dl class="rsp-dl">{fields.map((k) => <><dt>{LABELS[k]}</dt><dd>{isoDate(b.details[k]) ? dateUk(b.details[k]) : b.details[k]}</dd></>)}</dl>
           {(b.thread ?? []).length > 0 && <>
             <h3 style="margin-top:20px">Messages</h3>
             <ol class="rsp-thread">{b.thread.map((m: any) => (
-              <li class={m.from}><b>{m.from === 'clerk' ? l.business_name : b.name}</b> · {({ accept: 'accepted', decline: role === 'clerk' && m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested a date', message: 'wrote' } as any)[m.action]}{m.date && ` ${dateUk(m.date)}`}<span class="muted"> · {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>{m.message && <p>{m.message}</p>}</li>
+              <li class={m.from}><b>{m.from === 'clerk' ? l.business_name : b.name}</b> · {({ accept: 'accepted', decline: role === 'clerk' && m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested a date', message: 'wrote' } as any)[m.action]}{m.date && ` ${dateUk(m.date)}${m.time ? `, ${m.time}` : ""}`}<span class="muted"> · {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>{m.message && <p>{m.message}</p>}</li>
             ))}</ol>
           </>}
         </div>
@@ -110,7 +115,9 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
   .rsp-tabs button[data-act=accept].on { border-color: var(--tag-green); background: #e9f6ef; }
   .rsp-tabs button[data-act=decline].on { border-color: #c95a45; background: #fdeeea; }
   .rsp-form label { display: grid; gap: 6px; font-weight: 600; }
-  .rsp-form textarea, .rsp-form input[type=date] { font: inherit; padding: 11px 13px; border: 1px solid #c8d3df; border-radius: 12px; }
+  .rsp-when { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rsp-form [hidden] { display: none !important; }
+  .rsp-form textarea, .rsp-form input[type=time], .rsp-form input[type=date] { font: inherit; padding: 11px 13px; border: 1px solid #c8d3df; border-radius: 12px; }
   .rsp-report { display: grid; gap: 8px; justify-items: start; background: #e9f6ef; border-radius: 14px; padding: 16px; margin: 14px 0; }
   .rsp-sendreport { border-top: 1px solid var(--line); padding-top: 16px; }
   .rsp-sendreport input[type=url] { font: inherit; padding: 11px 13px; border: 1px solid #c8d3df; border-radius: 12px; }
@@ -146,12 +153,18 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
   if (form) {
     const go = form.querySelector<HTMLButtonElement>('[data-go]')!;
     const msg = form.querySelector<HTMLElement>('[data-msg]')!;
-    const labels: Record<string, string> = { accept: 'Confirm', propose: 'Send the new date', message: 'Send message', decline: 'Confirm' };
+    const labels: Record<string, string> = { accept: 'Confirm booking', propose: 'Send the new date', message: 'Send message', decline: 'Confirm' };
     const pick = (act: string) => {
       form.querySelectorAll<HTMLElement>('[data-act]').forEach((b) => b.classList.toggle('on', b.dataset.act === act));
       (form.elements.namedItem('action') as HTMLInputElement).value = act;
-      form.querySelector<HTMLElement>('[data-for=propose]')!.hidden = act !== 'propose';
-      (form.elements.namedItem('date') as HTMLInputElement).required = act === 'propose';
+      // Accepting (clerk) confirms a date and optional time; suggesting needs a new date.
+      const clerkAccept = act === 'accept' && form.dataset.role === 'clerk';
+      form.querySelector<HTMLElement>('[data-for=date]')!.hidden = !(act === 'propose' || clerkAccept);
+      form.querySelector<HTMLElement>('[data-for=time]')!.hidden = !clerkAccept;
+      const dateEl = form.elements.namedItem('date') as HTMLInputElement;
+      dateEl.required = act === 'propose' || clerkAccept;
+      if (act === 'propose') dateEl.value = '';
+      else if (clerkAccept && !dateEl.value) dateEl.value = dateEl.defaultValue;
       go.disabled = false; go.textContent = labels[act];
     };
     form.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-act]'); if (b) pick(b.dataset.act!); });

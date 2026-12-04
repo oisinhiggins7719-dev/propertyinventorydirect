@@ -38,7 +38,7 @@ export async function getByToken(token: string) {
 }
 
 /** Apply one step of the conversation and email the other side. Returns the new status. */
-export async function respond(b: any, role: Role, action: Action, opts: { date?: string; message?: string; site: string; reportUrl?: string; reportPath?: string }) {
+export async function respond(b: any, role: Role, action: Action, opts: { date?: string; time?: string; message?: string; site: string; reportUrl?: string; reportPath?: string }) {
   const db = supabaseAdmin();
   const l = b.listings;
   const msg = (opts.message ?? '').trim().slice(0, 1500);
@@ -51,11 +51,15 @@ export async function respond(b: any, role: Role, action: Action, opts: { date?:
 
   if (role === 'clerk') {
     if (action === 'accept') {
-      const final = b.status === 'proposed' && b.proposed_date ? b.proposed_date : b.key_date;
-      Object.assign(patch, { status: 'confirmed', key_date: final, decided_at: new Date().toISOString(), clerk_note: msg || b.clerk_note });
+      // The clerk confirms the visit date (defaults to the requested one) and, optionally, a time.
+      const final = date || (b.status === 'proposed' && b.proposed_date ? b.proposed_date : b.key_date);
+      const time = /^\d{2}:\d{2}$/.test(opts.time ?? '') ? opts.time! : '';
+      Object.assign(patch, { status: 'confirmed', key_date: final, decided_at: new Date().toISOString(), clerk_note: msg || b.clerk_note,
+        details: { ...(b.details ?? {}), visit_date: final, ...(time ? { visit_time: time } : {}) } });
+      thread[thread.length - 1] = { ...thread[thread.length - 1], date: final || null, time: time || null };
       await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
         html: layout({ site, heading: "You're booked in",
-          body: p(`Hi ${esc(b.name)},`) + p(`<b>${esc(l.business_name)}</b> has confirmed your ${esc(what)}${final ? ` for <b>${dateUk(final)}</b>` : ''}.`) + (msg ? quote(msg) : '') +
+          body: p(`Hi ${esc(b.name)},`) + p(`<b>${esc(l.business_name)}</b> has confirmed your ${esc(what)}${final ? ` for <b>${dateUk(final)}${time ? `, ${time}` : ''}</b>` : ''}.`) + (msg ? quote(msg) : '') +
             p(`Need to change anything? Reply to this email or call ${esc(l.phone)}.`) }) });
     } else if (action === 'decline') {
       Object.assign(patch, { status: 'declined', decided_at: new Date().toISOString(), clerk_note: msg || b.clerk_note });
