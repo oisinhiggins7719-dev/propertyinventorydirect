@@ -16,7 +16,8 @@ export function supabaseAdmin() {
 }
 
 export const SITE = 'https://propertyinventorydirect.co.uk';
-export const adminEmail = () => env('ADMIN_EMAIL');
+// ADMIN_EMAILS (comma-separated) takes over from the older ADMIN_EMAIL when it's set.
+export const adminEmail = () => env('ADMIN_EMAILS') || env('ADMIN_EMAIL');
 
 /** Which emails the admin account gets. Every kind is on until switched off in Admin → Settings. */
 export const NOTIFY_KINDS = {
@@ -151,7 +152,7 @@ export async function adminUserFrom(request: Request) {
 }
 
 export const isAdmin = (email?: string | null) =>
-  !!email && (env('ADMIN_EMAIL') ?? '').toLowerCase().split(',').map((s) => s.trim()).includes(email.toLowerCase());
+  !!email && (adminEmail() ?? '').toLowerCase().split(',').map((s) => s.trim()).includes(email.toLowerCase());
 
 /** Rebuild the static site so listing changes show on town pages (Vercel deploy hook). */
 export async function rebuildSite(reason: string) {
