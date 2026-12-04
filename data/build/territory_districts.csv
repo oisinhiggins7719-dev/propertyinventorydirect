@@ -166,7 +166,7 @@ BD20,keighley,Keighley,city or town,West Yorkshire,Bradford,16217,2616,53.898024
 BD21,keighley,Keighley,city or town,West Yorkshire,Bradford,10545,3215,53.86351819327921,-1.909404551115024
 BD22,keighley,Keighley,city or town,West Yorkshire,Bradford,12795,2174,53.84834631372372,-1.9505712540358655
 BD23,skipton,Skipton,city or town,North Yorkshire,North Yorkshire,13869,2806,53.98528014296316,-2.0471762757641567
-BD24,rural-north-yorkshire-west,Rural North Yorkshire West,rural zone,North Yorkshire,North Yorkshire,2524,466,54.07486189171227,-2.284594443259047
+BD24,skipton,Skipton,city or town,North Yorkshire,North Yorkshire,2524,466,54.07486189171227,-2.284594443259047
 BD3,bradford-east,Bradford East,metro district,West Yorkshire,Bradford,10145,2959,53.79904777856903,-1.726115113487788
 BD4,bradford-east,Bradford East,metro district,West Yorkshire,Bradford,13071,3173,53.77601330019014,-1.7167689483247548
 BD5,bradford-south-west,Bradford South West,metro district,West Yorkshire,Bradford,10646,3164,53.7770354576216,-1.7600117065455505
@@ -330,7 +330,7 @@ BT5,belfast-east,Belfast East,metro district,Belfast,Belfast,17710,3533,54.59138
 BT51,coleraine,Coleraine,city or town,County Londonderry,Causeway Coast and Glens,10255,1419,55.07641607609728,-6.688679958757031
 BT52,coleraine,Coleraine,city or town,County Londonderry,Causeway Coast and Glens,8224,1756,55.13871191258973,-6.653980006688325
 BT53,coleraine,Coleraine,city or town,County Antrim,Causeway Coast and Glens,8418,1458,55.07940090946793,-6.485565368175766
-BT54,rural-causeway-coast-and-glens,Rural Causeway Coast and Glens,rural zone,County Antrim,Causeway Coast and Glens,4506,789,55.18545184111236,-6.257107306287881
+BT54,coleraine,Coleraine,city or town,County Antrim,Causeway Coast and Glens,4506,789,55.18545184111236,-6.257107306287881
 BT55,coleraine,Coleraine,city or town,County Londonderry,Causeway Coast and Glens,3384,866,55.18127005677638,-6.7076376926748775
 BT56,coleraine,Coleraine,city or town,County Antrim,Causeway Coast and Glens,3000,597,55.20180836836092,-6.628862731996262
 BT57,coleraine,Coleraine,city or town,County Antrim,Causeway Coast and Glens,1455,217,55.19360770895523,-6.48849645522388
@@ -348,8 +348,8 @@ BT7,belfast-south-west,Belfast South West,metro district,Belfast,Belfast,11437,4
 BT70,dungannon,Dungannon,city or town,County Tyrone,Mid Ulster,7087,1418,54.52826235143148,-6.8579582567753015
 BT71,dungannon,Dungannon,city or town,County Tyrone,Mid Ulster,16242,3190,54.5097906982488,-6.702385387056434
 BT74,enniskillen,Enniskillen,city or town,County Fermanagh,Fermanagh and Omagh,6619,1525,54.34316966561579,-7.655448522979049
-BT75,rural-mid-ulster,Rural Mid Ulster,rural zone,County Tyrone,Mid Ulster,1259,232,54.39745906542056,-7.268855214953271
-BT77,rural-mid-ulster,Rural Mid Ulster,rural zone,County Tyrone,Mid Ulster,1234,186,54.44034209923664,-7.118344679389313
+BT75,omagh,Omagh,city or town,County Tyrone,Mid Ulster,1259,232,54.39745906542056,-7.268855214953271
+BT77,dungannon,Dungannon,city or town,County Tyrone,Mid Ulster,1234,186,54.44034209923664,-7.118344679389313
 BT78,omagh,Omagh,city or town,County Tyrone,Fermanagh and Omagh,11278,2179,54.57237803567047,-7.36400264696449
 BT79,omagh,Omagh,city or town,County Tyrone,Fermanagh and Omagh,11444,2169,54.62907687881414,-7.2272405615545585
 BT8,belfast-south-west,Belfast South West,metro district,County Down,Lisburn and Castlereagh,11874,1362,54.54338354086682,-5.9069648205503125
@@ -387,7 +387,7 @@ CA5,carlisle,Carlisle,city or town,Cumbria,Cumberland,3397,430,54.85361160165484
 CA6,carlisle,Carlisle,city or town,Cumbria,Cumberland,4164,720,54.98572126275749,-2.910456688448137
 CA7,rural-cumberland,Rural Cumberland,rural zone,Cumbria,Cumberland,10222,1365,54.81510732691972,-3.2454286735559648
 CA8,carlisle,Carlisle,city or town,Cumbria,Cumberland,4612,720,54.93500894811325,-2.7003280600204764
-CA9,rural-westmorland-and-furness,Rural Westmorland and Furness,rural zone,Cumbria,Westmorland and Furness,963,170,54.80218361371086,-2.416186581742592
+CA9,carlisle,Carlisle,city or town,Cumbria,Westmorland and Furness,963,170,54.80218361371086,-2.416186581742592
 CB1,cambridge-cambridge-south-east,Cambridge (Cambridge) South East,metro district,Cambridgeshire,Cambridge,21774,7305,52.19385966457704,0.1519216567655848
 CB10,haverhill,Haverhill,city or town,Essex,Uttlesford,6453,1105,52.03057550083639,0.2610319170863176
 CB11,bishop-s-stortford,Bishop's Stortford,city or town,Essex,Uttlesford,7840,1156,52.00144969032867,0.2200362477666751
@@ -701,8 +701,8 @@ DT2,dorchester-dorset,Dorchester (Dorset),city or town,Dorset,Dorset,11413,1968,
 DT3,weymouth,Weymouth,city or town,Dorset,Dorset,11123,1571,50.64091074524621,-2.466390191411032
 DT4,weymouth,Weymouth,city or town,Dorset,Dorset,17462,4060,50.60948117056575,-2.466543809275497
 DT5,weymouth,Weymouth,city or town,Dorset,Dorset,5734,1213,50.54815232949085,-2.442192196144098
-DT6,rural-dorset,Rural Dorset,rural zone,Dorset,Dorset,10445,1647,50.73739851556324,-2.770237547516272
-DT7,rural-dorset,Rural Dorset,rural zone,Dorset,Dorset,2576,315,50.729845081541576,-2.9462319663275
+DT6,bridport-and-lyme-regis,Bridport and Lyme Regis,rural zone,Dorset,Dorset,10445,1647,50.73739851556324,-2.770237547516272
+DT7,bridport-and-lyme-regis,Bridport and Lyme Regis,rural zone,Dorset,Dorset,2576,315,50.729845081541576,-2.9462319663275
 DT8,yeovil,Yeovil,city or town,Dorset,Dorset,2890,451,50.82031542813279,-2.76237129715218
 DT9,yeovil,Yeovil,city or town,Dorset,Dorset,10017,1760,50.942608170212544,-2.517564169451343
 DY1,dudley-dudley,Dudley (Dudley),city or town,West Midlands,Dudley,14021,2166,52.517370093498535,-2.1006606608197687
@@ -1052,7 +1052,7 @@ HR5,rural-herefordshire-county-of,"Rural Herefordshire, County of",rural zone,He
 HR6,rural-herefordshire-county-of,"Rural Herefordshire, County of",rural zone,Herefordshire,"Herefordshire, County of",9527,2000,52.23385398067396,-2.767154246444587
 HR7,great-malvern,Great Malvern,city or town,Herefordshire,"Herefordshire, County of",3302,571,52.18509601731217,-2.523461267869509
 HR8,great-malvern,Great Malvern,city or town,Herefordshire,"Herefordshire, County of",6379,1302,52.04275058618777,-2.4421462002349363
-HR9,rural-herefordshire-county-of,"Rural Herefordshire, County of",rural zone,Herefordshire,"Herefordshire, County of",9707,1708,51.90670009667346,-2.583930276852282
+HR9,ross-on-wye,Ross-on-Wye,rural zone,Herefordshire,"Herefordshire, County of",9707,1708,51.90670009667346,-2.583930276852282
 HS1,rural-na-h-eileanan-siar,Rural Na h-Eileanan Siar,rural zone,Outer Hebrides,Na h-Eileanan Siar,2530,194,58.214791358929126,-6.37988541508936
 HS2,rural-na-h-eileanan-siar,Rural Na h-Eileanan Siar,rural zone,Outer Hebrides,Na h-Eileanan Siar,6421,286,58.25983440793045,-6.420166658595309
 HS3,rural-na-h-eileanan-siar,Rural Na h-Eileanan Siar,rural zone,Outer Hebrides,Na h-Eileanan Siar,639,27,57.87513218337117,-6.850032896674062
@@ -1319,14 +1319,14 @@ LA17,barrow-in-furness,Barrow-in-Furness,city or town,Cumbria,Westmorland and Fu
 LA18,barrow-in-furness,Barrow-in-Furness,city or town,Cumbria,Cumberland,3708,505,54.212936278528645,-3.275997215067688
 LA19,rural-cumberland,Rural Cumberland,rural zone,Cumbria,Cumberland,437,54,54.29648935582369,-3.3803736393685138
 LA2,lancaster,Lancaster,city or town,Lancashire,Lancaster,9347,1368,54.06678591376447,-2.690159480839449
-LA20,rural-westmorland-and-furness,Rural Westmorland and Furness,rural zone,Cumbria,Westmorland and Furness,508,75,54.29067132734109,-3.2103798802301275
-LA21,rural-westmorland-and-furness,Rural Westmorland and Furness,rural zone,Cumbria,Westmorland and Furness,546,81,54.35423610313736,-3.081799288913572
-LA22,rural-westmorland-and-furness,Rural Westmorland and Furness,rural zone,Cumbria,Westmorland and Furness,2133,513,54.42491550947619,-2.984165184901048
+LA20,barrow-in-furness,Barrow-in-Furness,city or town,Cumbria,Westmorland and Furness,508,75,54.29067132734109,-3.2103798802301275
+LA21,kendal,Kendal,city or town,Cumbria,Westmorland and Furness,546,81,54.35423610313736,-3.081799288913572
+LA22,kendal,Kendal,city or town,Cumbria,Westmorland and Furness,2133,513,54.42491550947619,-2.984165184901048
 LA23,kendal,Kendal,city or town,Cumbria,Westmorland and Furness,3800,897,54.37154845867305,-2.9101643103643844
 LA3,lancaster,Lancaster,city or town,Lancashire,Lancaster,11094,2650,54.050515947298045,-2.879715797578635
 LA4,morecambe,Morecambe,city or town,Lancashire,Lancaster,11909,2954,54.06987560343804,-2.851748669979635
 LA5,morecambe,Morecambe,city or town,Lancashire,Lancaster,7499,886,54.13932835462178,-2.789852078310754
-LA6,rural-westmorland-and-furness,Rural Westmorland and Furness,rural zone,Cumbria,Westmorland and Furness,5670,939,54.17288618083719,-2.6207579712025675
+LA6,kendal,Kendal,city or town,Cumbria,Westmorland and Furness,5670,939,54.17288618083719,-2.6207579712025675
 LA7,kendal,Kendal,city or town,Cumbria,Westmorland and Furness,2291,308,54.22724896802555,-2.7704226867015387
 LA8,kendal,Kendal,city or town,Cumbria,Westmorland and Furness,4068,652,54.32127433810632,-2.7692555155088283
 LA9,kendal,Kendal,city or town,Cumbria,Westmorland and Furness,14512,2341,54.32399635280739,-2.742143958057476
@@ -1428,7 +1428,7 @@ LL78,bangor,Bangor,city or town,Isle of Anglesey,Isle of Anglesey,211,19,53.3200
 LN1,lincoln,Lincoln,city or town,Lincolnshire,Lincoln,13546,3674,53.259621033315895,-0.5905539338826256
 LN10,rural-east-lindsey,Rural East Lindsey,rural zone,Lincolnshire,East Lindsey,2729,360,53.157403930675976,-0.2156891750863238
 LN11,louth,Louth,city or town,Lincolnshire,East Lindsey,13467,2559,53.375752426856536,0.0244626134445967
-LN12,rural-east-lindsey,Rural East Lindsey,rural zone,Lincolnshire,East Lindsey,6533,1162,53.33002579942864,0.2639288580213769
+LN12,mablethorpe,Mablethorpe,rural zone,Lincolnshire,East Lindsey,6533,1162,53.33002579942864,0.2639288580213769
 LN13,skegness,Skegness,city or town,Lincolnshire,East Lindsey,3691,703,53.26527626380199,0.1882642293965719
 LN2,lincoln,Lincoln,city or town,Lincolnshire,Lincoln,17899,3560,53.25699679443259,-0.5050249313765816
 LN3,lincoln,Lincoln,city or town,Lincolnshire,West Lindsey,4467,516,53.24021136335088,-0.416414709715117
@@ -1607,7 +1607,7 @@ NE15,newcastle-upon-tyne-west,Newcastle upon Tyne West,metro district,Tyne and W
 NE16,gateshead,Gateshead,city or town,Tyne and Wear,Gateshead,11146,1359,54.93183999918033,-1.6923963570194869
 NE17,consett,Consett,city or town,Tyne and Wear,Gateshead,2151,506,54.91340828061679,-1.8162431933576084
 NE18,newcastle-upon-tyne-west,Newcastle upon Tyne West,metro district,Northumberland,Northumberland,389,97,55.0382752048336,-1.8591108891418775
-NE19,rural-northumberland,Rural Northumberland,rural zone,Northumberland,Northumberland,986,249,55.17750636893092,-2.104347832200344
+NE19,hexham-and-haltwhistle,Hexham and Haltwhistle,rural zone,Northumberland,Northumberland,986,249,55.17750636893092,-2.104347832200344
 NE2,newcastle-upon-tyne-central,Newcastle upon Tyne Central,metro district,Tyne and Wear,Newcastle upon Tyne,10198,5068,54.98784033246341,-1.604737383154939
 NE20,newcastle-upon-tyne-west,Newcastle upon Tyne West,metro district,Northumberland,Northumberland,5276,565,55.04625510156165,-1.770110436447733
 NE21,newcastle-upon-tyne-west,Newcastle upon Tyne West,metro district,Tyne and Wear,Gateshead,8078,1113,54.95701421142561,-1.7223083426247598
@@ -1637,10 +1637,10 @@ NE42,consett,Consett,city or town,Northumberland,Northumberland,5515,671,54.9618
 NE43,consett,Consett,city or town,Northumberland,Northumberland,1948,262,54.94482851085758,-1.9024569324182965
 NE44,consett,Consett,city or town,Northumberland,Northumberland,404,32,54.94781868194248,-1.9754539607260724
 NE45,consett,Consett,city or town,Northumberland,Northumberland,1753,274,54.97585803798136,-2.0155375599127416
-NE46,rural-northumberland,Rural Northumberland,rural zone,Northumberland,Northumberland,6953,1148,54.97592549687924,-2.106737891800286
-NE47,rural-northumberland,Rural Northumberland,rural zone,Northumberland,Northumberland,3484,693,54.940081590496455,-2.24458357135186
-NE48,rural-northumberland,Rural Northumberland,rural zone,Northumberland,Northumberland,1984,493,55.12667837601399,-2.2443982800746314
-NE49,rural-northumberland,Rural Northumberland,rural zone,Northumberland,Northumberland,2012,355,54.96823530199849,-2.463901520341273
+NE46,hexham-and-haltwhistle,Hexham and Haltwhistle,rural zone,Northumberland,Northumberland,6953,1148,54.97592549687924,-2.106737891800286
+NE47,hexham-and-haltwhistle,Hexham and Haltwhistle,rural zone,Northumberland,Northumberland,3484,693,54.940081590496455,-2.24458357135186
+NE48,hexham-and-haltwhistle,Hexham and Haltwhistle,rural zone,Northumberland,Northumberland,1984,493,55.12667837601399,-2.2443982800746314
+NE49,hexham-and-haltwhistle,Hexham and Haltwhistle,rural zone,Northumberland,Northumberland,2012,355,54.96823530199849,-2.463901520341273
 NE5,newcastle-upon-tyne-west,Newcastle upon Tyne West,metro district,Tyne and Wear,Newcastle upon Tyne,21948,3129,54.99566072532461,-1.6882470307838748
 NE6,newcastle-upon-tyne-east,Newcastle upon Tyne East,metro district,Tyne and Wear,Newcastle upon Tyne,23202,5355,54.97821453460629,-1.5651360540948276
 NE61,ashington-northumberland,Ashington (Northumberland),city or town,Northumberland,Northumberland,15581,2207,55.18103602197398,-1.6657983746978868
@@ -2160,7 +2160,7 @@ SA3,swansea,Swansea,city or town,Swansea,Swansea,11626,1322,51.58100933414721,-4
 SA31,carmarthen,Carmarthen,city or town,Carmarthenshire,Carmarthenshire,7929,1668,51.857031290092806,-4.310657274108589
 SA32,carmarthen,Carmarthen,city or town,Carmarthenshire,Carmarthenshire,3294,377,51.87782135395247,-4.185079493198362
 SA33,carmarthen,Carmarthen,city or town,Carmarthenshire,Carmarthenshire,5214,636,51.839689024953735,-4.439341112303262
-SA34,rural-carmarthenshire,Rural Carmarthenshire,rural zone,Carmarthenshire,Carmarthenshire,2335,367,51.849184974540975,-4.61699477519702
+SA34,carmarthen,Carmarthen,city or town,Carmarthenshire,Carmarthenshire,2335,367,51.849184974540975,-4.61699477519702
 SA35,rural-pembrokeshire,Rural Pembrokeshire,rural zone,Pembrokeshire,Pembrokeshire,298,43,51.97933389144361,-4.554216827486273
 SA36,rural-pembrokeshire,Rural Pembrokeshire,rural zone,Pembrokeshire,Pembrokeshire,164,16,51.95240966666667,-4.598262111111112
 SA37,rural-pembrokeshire,Rural Pembrokeshire,rural zone,Pembrokeshire,Pembrokeshire,561,87,52.01835122765895,-4.603276566013072
@@ -2406,7 +2406,7 @@ SY1,shrewsbury,Shrewsbury,city or town,Shropshire,Shropshire,12342,2732,52.72598
 SY10,oswestry,Oswestry,city or town,Shropshire,Shropshire,6697,885,52.84034251532172,-3.111592120015492
 SY11,oswestry,Oswestry,city or town,Shropshire,Shropshire,12133,2280,52.86929595254241,-3.0348118541886864
 SY12,oswestry,Oswestry,city or town,Shropshire,Shropshire,3889,688,52.9033505147463,-2.896578187624047
-SY13,rural-shropshire,Rural Shropshire,rural zone,Shropshire,Shropshire,8758,1502,52.9547997797876,-2.6866588607274084
+SY13,market-drayton-and-whitchurch,Market Drayton and Whitchurch,rural zone,Shropshire,Shropshire,8758,1502,52.9547997797876,-2.6866588607274084
 SY14,wrexham,Wrexham,city or town,Cheshire,Cheshire West and Chester,2824,453,53.03203483715057,-2.7715706239046245
 SY15,rural-powys,Rural Powys,rural zone,Powys,Powys,2427,475,52.55293677454311,-3.1395805548069853
 SY16,rural-powys,Rural Powys,rural zone,Powys,Powys,7222,1275,52.5187342118316,-3.3167464103872923
@@ -2439,11 +2439,11 @@ TA17,yeovil,Yeovil,city or town,Somerset,Somerset,325,59,50.90863411685178,-2.83
 TA18,yeovil,Yeovil,city or town,Somerset,Somerset,4860,797,50.88302536254014,-2.787882950196926
 TA19,taunton,Taunton,city or town,Somerset,Somerset,5468,785,50.933871261418325,-2.9160010495798088
 TA2,taunton,Taunton,city or town,Somerset,Somerset,13577,2309,51.03258495987936,-3.099186843549118
-TA20,rural-somerset,Rural Somerset,rural zone,Somerset,Somerset,9601,1521,50.87287909838669,-2.9612214373281907
+TA20,chard,Chard,rural zone,Somerset,Somerset,9601,1521,50.87287909838669,-2.9612214373281907
 TA21,taunton,Taunton,city or town,Somerset,Somerset,9174,1454,50.97818157070281,-3.237285447898384
 TA22,tiverton,Tiverton,city or town,Somerset,Somerset,1274,218,51.046017627838495,-3.538386899164086
-TA23,rural-somerset,Rural Somerset,rural zone,Somerset,Somerset,2776,459,51.1687323285556,-3.3414921435549245
-TA24,rural-somerset,Rural Somerset,rural zone,Somerset,Somerset,8813,1766,51.192479743793406,-3.492887563748534
+TA23,minehead-and-watchet,Minehead and Watchet,rural zone,Somerset,Somerset,2776,459,51.1687323285556,-3.3414921435549245
+TA24,minehead-and-watchet,Minehead and Watchet,rural zone,Somerset,Somerset,8813,1766,51.192479743793406,-3.492887563748534
 TA3,taunton,Taunton,city or town,Somerset,Somerset,6317,769,51.000266112186175,-3.031436626331502
 TA4,taunton,Taunton,city or town,Somerset,Somerset,8773,1367,51.070462420231,-3.253300076866062
 TA5,bridgwater,Bridgwater,city or town,Somerset,Somerset,5304,819,51.145727427089085,-3.094088890348545
@@ -2478,7 +2478,7 @@ TF5,telford,Telford,city or town,Shropshire,Telford and Wrekin,2121,300,52.71765
 TF6,telford,Telford,city or town,Shropshire,Telford and Wrekin,2150,368,52.737627737669634,-2.558582362404904
 TF7,telford,Telford,city or town,Shropshire,Telford and Wrekin,7751,2348,52.635375713038485,-2.455394420589949
 TF8,telford,Telford,city or town,Shropshire,Telford and Wrekin,1371,214,52.6313541202423,-2.485558480328277
-TF9,rural-shropshire,Rural Shropshire,rural zone,Shropshire,Shropshire,10708,1711,52.89746281996763,-2.4731677177355373
+TF9,market-drayton-and-whitchurch,Market Drayton and Whitchurch,rural zone,Shropshire,Shropshire,10708,1711,52.89746281996763,-2.4731677177355373
 TN1,royal-tunbridge-wells,Royal Tunbridge Wells,city or town,Kent,Tunbridge Wells,5332,2394,51.13522893372228,0.2673693046831485
 TN10,tonbridge,Tonbridge,city or town,Kent,Tonbridge and Malling,6903,541,51.21221559276709,0.284215267993694
 TN11,tonbridge,Tonbridge,city or town,Kent,Tonbridge and Malling,5791,751,51.20885612474276,0.2669901171400185
@@ -2774,7 +2774,7 @@ YO30,york,York,city or town,North Yorkshire,York,11227,1996,53.98345976012451,-1
 YO31,york,York,city or town,North Yorkshire,York,12955,3162,53.97050766344081,-1.064387653768878
 YO32,york,York,city or town,North Yorkshire,York,12343,1193,54.011486242354245,-1.0612905269067083
 YO41,york,York,city or town,East Riding of Yorkshire,East Riding of Yorkshire,4637,550,53.9682341838854,-0.9026009079585832
-YO42,rural-east-riding-of-yorkshire,Rural East Riding of Yorkshire,rural zone,East Riding of Yorkshire,East Riding of Yorkshire,7353,1163,53.92416105497583,-0.7886050571015033
+YO42,pocklington,Pocklington,rural zone,East Riding of Yorkshire,East Riding of Yorkshire,7353,1163,53.92416105497583,-0.7886050571015033
 YO43,beverley,Beverley,city or town,East Riding of Yorkshire,East Riding of Yorkshire,5798,943,53.85144891927112,-0.6872627198055877
 YO51,harrogate,Harrogate,city or town,North Yorkshire,North Yorkshire,2897,482,54.09143648504232,-1.3956080658146026
 YO60,york,York,city or town,North Yorkshire,North Yorkshire,2096,473,54.080789181503,-0.9414986542892396
