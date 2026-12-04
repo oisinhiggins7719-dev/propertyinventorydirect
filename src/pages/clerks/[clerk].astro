@@ -136,17 +136,20 @@ const schema = {
         {l.bio && (
           <section class="pf-sec">
             <h2>About {c.name}</h2>
-            <div class="pf-about" data-clamp><p>{l.bio}</p></div>
+            <div class="pf-about" data-clamp={l.bio.length > 600 ? "" : undefined}><p>{l.bio}</p></div>
             {l.bio.length > 600 && <button type="button" class="btn ghost-dark small" data-more>Read more</button>}
           </section>
         )}
 
-        {(l.samples ?? []).length > 0 && (
-          <section class="pf-sec" id="samples">
+        <section class="pf-sec" id="samples">
+          {(l.samples ?? []).length > 0 ? <>
             <div class="pf-sec-head"><h2>Sample reports</h2><span class="muted">Click to preview</span></div>
             <SampleReports samples={l.samples!} clerk={c.name} />
-          </section>
-        )}
+          </> : <>
+            <h2>Sample reports</h2>
+            <p class="muted" style="margin:0">{c.name} hasn't added a sample report yet. Ask to see one when you get in touch: it's the best way to judge a clerk's work.</p>
+          </>}
+        </section>
 
         <section class="pf-sec" id="prices">
           <h2>Prices</h2>
@@ -251,7 +254,7 @@ const schema = {
 </Base>
 
 <style>
-  .pf-head { background: var(--tag-blue); color: #fff; padding: 22px 0 34px; }
+  .pf-head { background: linear-gradient(180deg, var(--head-navy, #123459) 0%, #1d4f8a 30%, var(--tag-blue) 78%); color: #fff; padding: 22px 0 34px; }
   .pf-head .crumbs, .pf-head .crumbs a { color: #dceaf9; text-align: left; }
   .pf-top { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: start; margin-top: 16px; text-align: left; }
   .pf-head h1 { color: #fff; font-size: clamp(32px, 4.4vw, 54px); line-height: 1.05; margin: 0 0 12px; text-align: left; }

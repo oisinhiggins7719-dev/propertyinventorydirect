@@ -134,3 +134,16 @@ async function geocodeArea(v: any): Promise<null | { error: string } | Record<st
     : (Array.isArray(r.admin_district) ? r.admin_district[0] : r.admin_district);
   return { postcode: full ? r.postcode : r.outcode, place: String(place ?? '').replace(/,.*$/, ''), lat: r.latitude, lng: r.longitude, miles };
 }
+
+// A clerk deletes one of their own enquiries.
+export const DELETE: APIRoute = safe(async ({ request }) => {
+  const user = await userFrom(request);
+  if (!user) return json({ ok: false, error: 'Please log in.' }, 401);
+  const { enquiry } = await request.json();
+  const db = supabaseAdmin();
+  const { data: e } = await db.from('enquiries').select('id,listing_id,listings!inner(user_id)').eq('id', String(enquiry ?? '')).maybeSingle();
+  if (!e || (e.listings as any)?.user_id !== user.id) return json({ ok: false, error: 'Enquiry not found.' }, 404);
+  const { error } = await db.from('enquiries').delete().eq('id', e.id);
+  if (error) return json({ ok: false, error: error.message }, 500);
+  return json({ ok: true });
+});

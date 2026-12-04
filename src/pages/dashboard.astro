@@ -294,8 +294,14 @@ const services = SERVICE_LIST;
   .bk-tabs button.on, .bk-views button.on { background: var(--navy); color: #fff; }
   .bk-tabs span:empty { display: none; }
   .bk-tabs span { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: #e2553b; color: #fff; font-size: 12px; }
-  .bk-filters { display: flex; gap: 8px; flex: 1 1 320px; }
+  .bk-filters { display: flex; gap: 8px; flex: 1 1 360px; }
+  .bk-filters input, .bk-filters select { font: inherit; font-size: 15px; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--navy); }
   .bk-filters input { flex: 1; min-width: 0; }
+  .bk-filters select { padding-right: 34px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2313294b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; }
+  .bk-filters input:focus, .bk-filters select:focus { outline: 2px solid var(--tag-blue); outline-offset: 1px; }
+  .enq { position: relative; }
+  .enq-del { position: absolute; top: 10px; right: 12px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; color: #c0392b; cursor: pointer; }
+  .enq-del:hover { background: #fdeeea; }
   .bk-mapbox { height: 460px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); margin: 0 0 14px; }
   .bk-calbox { margin: 0 0 14px; }
   .bk-day { margin: 0 0 18px; padding: 4px; border-radius: 14px; }
@@ -1118,9 +1124,19 @@ const services = SERVICE_LIST;
     }
 
     const list = $('[data-enquiries]');
-    list.innerHTML = enq.length ? enq.slice(0, 30).map((e: any) => `<div class="enq"><b>${escapeHtml(e.postcode)}</b> · ${escapeHtml(e.visit_type ?? '')} · ${escapeHtml(e.bedrooms ?? '')} bed · ${new Date(e.created_at).toLocaleDateString('en-GB')}<br>
+    let enqs = enq.slice(0, 50);
+    const drawEnq = () => { list.innerHTML = enqs.length ? enqs.map((e: any) => `<div class="enq" data-eid="${escapeHtml(e.id)}"><button type="button" class="enq-del" data-enq-del aria-label="Delete this enquiry">Delete</button><b>${escapeHtml(e.postcode)}</b>${[e.visit_type, e.bedrooms ? `${e.bedrooms} bed` : ''].filter(Boolean).map((x: string) => ` · ${escapeHtml(x)}`).join('')} · ${new Date(e.created_at).toLocaleDateString('en-GB')}<br>
       <a href="mailto:${escapeHtml(e.email)}">${escapeHtml(e.email)}</a>${e.phone ? ` · <a href="tel:${escapeHtml(e.phone)}">${escapeHtml(e.phone)}</a>` : ''}${e.message ? `<br><span class="muted">${escapeHtml(e.message)}</span>` : ''}</div>`).join('')
-      : '<p class="muted" style="text-align:center">No enquiries yet. They also arrive by email.</p>';
+      : '<p class="muted" style="text-align:center">No enquiries yet. They also arrive by email.</p>'; };
+    drawEnq();
+    list.addEventListener('click', async (ev) => {
+      const b = (ev.target as HTMLElement).closest('[data-enq-del]');
+      if (!b) return;
+      const id = b.closest<HTMLElement>('[data-eid]')!.dataset.eid!;
+      if (!confirm('Delete this enquiry? It can\'t be undone.')) return;
+      const r = await api('/api/me', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enquiry: id }) });
+      if (r.ok) { enqs = enqs.filter((x: any) => x.id !== id); drawEnq(); } else alert(r.error ?? 'Could not delete it.');
+    });
   }
   // Two views: day-to-day activity, and the listing editor (with its live preview).
   const showView = (v: string) => {

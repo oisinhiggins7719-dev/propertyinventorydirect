@@ -25,9 +25,9 @@ export const escapeHtml = (s: unknown) =>
 
 /** A "Log out" button next to the "Logged in as" line on the dashboard and admin pages. */
 export function addLogout(after: Element) {
-  if (document.querySelector('[data-logout]')) return;
+  if (document.querySelector('[data-logout-top]')) return;
   const b = document.createElement('button');
-  b.type = 'button'; b.dataset.logout = ''; b.textContent = 'Log out';
+  b.type = 'button'; b.dataset.logoutTop = ''; b.textContent = 'Log out';
   b.className = 'logout-btn';
   b.addEventListener('click', async () => { await supabase.auth.signOut(); location.href = '/'; });
   after.insertAdjacentElement('afterend', b);
