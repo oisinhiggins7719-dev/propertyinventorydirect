@@ -1,23 +1,92 @@
 ---
 import Base from '../layouts/Base.astro';
+import Search from '../components/Search.astro';
+import CoverageMap from '../components/CoverageMap.astro';
+import StepFind from '../components/art/StepFind.astro';
+import StepContact from '../components/art/StepContact.astro';
+import StepReport from '../components/art/StepReport.astro';
+import { PRICE_TIERS } from '../lib/pricing';
+import { loadData, fmt } from '../lib/data';
+const { territories } = loadData();
 ---
 <Base title="How It Works | Property Inventory Direct"
-  description="How Property Inventory Direct works for landlords, letting agents and inventory clerks: find a local clerk and book them directly.">
+  description="How Property Inventory Direct works: landlords and agents find and book a local inventory clerk directly; clerks claim their area free for 12 months.">
   <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › How it works</div>
       <h1>How it works</h1>
-      <p>A directory of independent inventory clerks, one per area, booked directly.</p>
+      <p>One independent inventory clerk per area, booked directly.</p>
+      <div class="hw-tabs" role="tablist">
+        <button type="button" role="tab" class="on" data-hw="landlords" aria-selected="true">For landlords and agents</button>
+        <button type="button" role="tab" data-hw="clerks" aria-selected="false">For clerks</button>
+      </div>
     </div>
   </div>
-  <section>
-    <div class="wrap">
-      <h2>For landlords and letting agents</h2>
-      <p>Search your town or postcode and you'll see the clerk who covers it. Call, email or send a request: you agree the date and price with them, and pay them directly. We don't add a booking fee or take a commission.</p>
-      <h2 style="margin-top:32px">Judge for yourself</h2>
-      <p>We don't vet clerks. Instead every profile shows what you need to decide: the clerk's sample reports to read through, their prices, their insurance certificate, any accreditation (AIIC, TDS Academy, Propertymark) and verified reviews from landlords and agents who've used them. Clerks publish and keep this up to date themselves.</p>
-      <h2 style="margin-top:32px">For clerks</h2>
-      <p>Each area has one listed clerk. The first 12 months are free, with no card or bank details. After that clerks only pay if they choose to stay on (£49 to £149 a year, depending on the size of the area), and we never take a commission. <a href="/for-clerks/">See the details</a>.</p>
-    </div>
-  </section>
+
+  <div data-hw-panel="landlords">
+    <section>
+      <div class="wrap">
+        <ol class="steps">
+          <li><StepFind /><h3>Find your area</h3><p>Search your town or postcode. Each area has one independent local clerk.</p></li>
+          <li><StepContact /><h3>Book or contact them</h3><p>Call, email or book online. You see a quote from their own prices before you send it.</p></li>
+          <li><StepReport /><h3>Get your report</h3><p>The clerk confirms the date, does the visit and sends a photographic report. You pay them directly.</p></li>
+        </ol>
+        <div class="hw-search"><Search /></div>
+        <p class="center muted">No booking fee and no commission. Landlords, agents and tenants never pay us anything.</p>
+      </div>
+    </section>
+    <section id="map">
+      <div class="wrap">
+        <h2>Find your local clerk on the map</h2>
+        <CoverageMap />
+      </div>
+    </section>
+  </div>
+
+  <div data-hw-panel="clerks" hidden>
+    <section>
+      <div class="wrap pitch">
+        <h2>Your area. Your enquiries. No commission.</h2>
+        <p class="lead center">Claim your area and you're the only inventory clerk listed on every town and neighbourhood page in it. Landlords and agents searching for a clerk there find you, and only you.</p>
+        <div class="pitch-grid">
+          <div class="card"><h3>Exclusive area</h3><p>One clerk per area. Nobody else is shown beside you, and enquiries from your pages come straight to you.</p></div>
+          <div class="card"><h3>Free for 12 months</h3><p>No card or bank details to join. After the first year you only pay if you choose to stay on.</p></div>
+          <div class="card"><h3>No commission, ever</h3><p>You quote, invoice and get paid directly. We never take a cut of your work.</p></div>
+          <div class="card"><h3>Online booking</h3><p>Customers book from your profile and see a quote from your prices, with your travel zones and terms built in.</p></div>
+          <div class="card"><h3>Your schedule in one place</h3><p>Requests, confirmed visits, a month calendar and a map of your jobs. Drag a visit to move it and the customer is asked to confirm.</p></div>
+          <div class="card"><h3>A profile that wins work</h3><p>Prices, sample reports, insurance, accreditation, reviews and your Google rating, on a page written for your area.</p></div>
+        </div>
+        <h3 class="center" style="margin-top:28px">What it costs after the free year</h3>
+        <div class="tier-row">{PRICE_TIERS.map((t) => <div class="card tier"><b>£{t.price}</b><span>a year</span><small>{t.label}: {t.range}</small></div>)}</div>
+        <p class="center" style="margin-top:22px"><a class="btn" href="/for-clerks/claim/">Claim your area</a> <a class="band-link" style="color:var(--navy)" href="/for-clerks/">See available areas</a></p>
+        <p class="center muted" style="font-size:14px">{fmt(territories.length)} areas across England, Scotland, Wales and Northern Ireland.</p>
+      </div>
+    </section>
+  </div>
 </Base>
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-hw]');
+  const show = (k: string) => {
+    tabs.forEach((t) => { const on = t.dataset.hw === k; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
+    document.querySelectorAll<HTMLElement>('[data-hw-panel]').forEach((p) => (p.hidden = p.dataset.hwPanel !== k));
+    if (k === 'landlords') window.dispatchEvent(new Event('resize'));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => { show(t.dataset.hw!); history.replaceState(null, '', `#${t.dataset.hw}`); }));
+  if (location.hash === '#clerks') show('clerks');
+</script>
+<style>
+  .hw-tabs { display: inline-flex; gap: 4px; margin-top: 18px; background: rgba(255,255,255,.12); padding: 4px; border-radius: 999px; }
+  .hw-tabs button { border: 0; background: none; color: #fff; font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; cursor: pointer; }
+  .hw-tabs button.on { background: #fff; color: var(--navy); }
+  .hw-search { max-width: 620px; margin: 24px auto 10px; }
+  .center { text-align: center; }
+  .pitch h2 { text-align: center; }
+  .pitch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 22px; }
+  .pitch-grid .card { padding: 18px 20px; }
+  .pitch-grid h3 { margin: 0 0 6px; }
+  .pitch-grid p { margin: 0; }
+  .tier-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; max-width: 820px; margin: 12px auto 0; }
+  .tier { text-align: center; padding: 16px; display: grid; gap: 2px; }
+  .tier b { font-size: 2rem; color: var(--navy); }
+  .tier small { color: var(--muted); }
+</style>

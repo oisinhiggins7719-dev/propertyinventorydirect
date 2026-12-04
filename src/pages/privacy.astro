@@ -2,8 +2,8 @@
 import Base from '../layouts/Base.astro';
 // Operator details are set once here so they stay consistent across the legal pages.
 const OPERATOR = 'Oisín Higgins, trading as Ebor Property Co, York';
-const EMAIL = 'help@propertyinventorydirect.co.uk';
-const UPDATED = '3 December 2026';
+const EMAIL = 'hello@propertyinventorydirect.co.uk';
+const UPDATED = '4 December 2026';
 ---
 <Base title="Privacy Policy | Property Inventory Direct" description="How Property Inventory Direct collects, uses and protects personal information.">
   <div class="page-head">
@@ -27,6 +27,18 @@ const UPDATED = '3 December 2026';
         <li><b>How long:</b> we keep enquiry records for 24 months, so clerks can see their enquiry history and we can deal with any complaint, then delete them.</li>
       </ul>
 
+      <h2>If you book a clerk through the site</h2>
+      <p>The booking form collects your name, company, email, phone, the property address and access arrangements, the service and dates you need, property details, and, if you give them, tenants' names and contact details.</p>
+      <ul>
+        <li><b>Why:</b> to send your booking request to the clerk you chose, work out a quote from their listed prices, and carry the messages between you until the visit is arranged.</li>
+        <li><b>Who sees it:</b> that clerk, and us. Once the clerk has your request they are responsible for how they use it, as an independent data controller under their own privacy policy.</li>
+        <li><b>Tenants' details:</b> if you give us a tenant's details you confirm you're entitled to share them so the clerk can arrange the visit.</li>
+        <li><b>Postcode look-up:</b> the property postcode is sent to postcodes.io to place it on a map and work out the clerk's travel charge.</li>
+        <li><b>Lawful basis:</b> taking steps at your request before a contract with the clerk, and our legitimate interest in running the booking service.</li>
+        <li><b>How long:</b> 24 months after the booking date, then deleted.</li>
+      </ul>
+      <h2>Reviews</h2>
+      <p>If you leave a review we keep your name, email (never published), rating, comments and the confirmation of your email address. The review, your first name and rating are shown on the clerk's profile. We keep reviews while the clerk is listed.</p>
       <h2>If you are a clerk</h2>
       <p>When you claim an area we collect your name, business name, contact details, prices and services, and the documents you upload: insurance certificate, sample report, and any accreditation certificate or price list.</p>
       <ul>
@@ -40,7 +52,7 @@ const UPDATED = '3 December 2026';
       <p>We count clicks on clerks' phone, email, website and booking buttons, recording which listing and which page, so clerks can see how their listing performs. This does not identify you. We do not use analytics or advertising trackers.</p>
 
       <h2>Cookies and local storage</h2>
-      <p>We don't set advertising or analytics cookies. Clerks who log in have their login session kept in their browser's local storage; this is strictly necessary for the dashboard to work and is removed when they log out.</p>
+      <p>We don't set advertising or analytics cookies. Clerks who log in have their login session kept in their browser's local storage; this is strictly necessary for the dashboard to work and is removed when they log out. Admin logins also use a code from an authenticator app.</p>
 
       <h2>Services we use</h2>
       <p>These providers process data on our behalf, under contract:</p>
@@ -48,6 +60,8 @@ const UPDATED = '3 December 2026';
         <li>Vercel (website hosting)</li>
         <li>Supabase (database, file storage and clerk logins)</li>
         <li>Brevo (sending emails)</li>
+        <li>postcodes.io (turning postcodes into map positions)</li>
+        <li>Google (a clerk's Google rating and reviews, if they link their Google Business Profile)</li>
         <li>Hostinger (our email inbox)</li>
         <li>OpenStreetMap (map images on the coverage map; your browser requests map tiles from OpenStreetMap's servers)</li>
       </ul>

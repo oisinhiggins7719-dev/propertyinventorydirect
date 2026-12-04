@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, safe, env, userFrom, adminUserFrom, isAdmin, rebuildSite, siteFrom, slugifyServer } from '../../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, adminNotify, clerkEmailOn, esc, json, safe, env, userFrom, adminUserFrom, isAdmin, rebuildSite, siteFrom, slugifyServer } from '../../../lib/server';
 import { emails, dateLong } from '../../../lib/emails';
 
 export const prerender = false;
@@ -51,6 +51,7 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
   async function send(kind: string, ls: L[], mail: { subject: string; html: string }, to?: string[]) {
     const todo = ls.filter((l) => !sent.has(`${l.id}|${kind}`));
     if (!todo.length) return false;
+    if (!(await clerkEmailOn(kind))) { note(`${kind} (switched off)`, todo[0].business_name); return false; }
     note(kind, `${todo[0].business_name}: ${todo.map(areaName).join(', ')}`);
     if (dry) return true;
     const { data: logged, error } = await db.from('email_log')

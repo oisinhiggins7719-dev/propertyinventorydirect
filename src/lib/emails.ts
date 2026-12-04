@@ -91,7 +91,7 @@ export const emails = {
 
   welcomeMigrated: (o: { site: string; name: string; email: string; areas: string[]; expires: string; profile: string }) => ({
     subject: 'Your InventoryClerkDirect listing has moved to Property Inventory Direct',
-    replyTo: 'help@propertyinventorydirect.co.uk',
+    replyTo: 'hello@propertyinventorydirect.co.uk',
     html: layout({
       site: o.site, heading: 'Your listing has moved',
       body: p(`Hi ${esc((o.name || '').split(' ')[0] || 'there')},`) +

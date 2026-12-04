@@ -66,13 +66,20 @@ const services = SERVICE_LIST;
         <label>Membership or accreditation number<input name="accreditation_number" /></label>
         <p class="muted" style="margin:4px 0 0">Your listing goes live as soon as you claim. Then add your prices, sample reports and insurance certificate from your dashboard: landlords and agents judge clerks on what their profile shows.</p>
 
-        <label style="font-weight:400;margin-top:8px"><input type="checkbox" name="terms" required style="width:auto" /> I accept the <a href="/clerk-terms/" target="_blank">clerk terms</a>, including the free 12 months. No card or bank details needed.</label>
+        <h3 style="margin-top:12px">Clerk terms and data protection</h3>
+        <p class="muted" style="margin:0">Please read to the end. The tick box unlocks once you've scrolled through.</p>
+        <div class="terms-scroll" data-terms-scroll tabindex="0" aria-label="Clerk terms and privacy"><p class="muted">Loading the terms…</p></div>
+        <label style="font-weight:400;margin-top:8px" class="terms-accept"><input type="checkbox" name="terms" required disabled style="width:auto" data-terms-box /> I've read and accept the <a href="/clerk-terms/" target="_blank">clerk terms</a>, including the data protection section, and the <a href="/privacy/" target="_blank">privacy policy</a>. No card or bank details needed.</label>
         <button class="btn" type="submit">Create my account and claim</button>
         <p data-msg hidden style="margin:0"></p>
       </form>
     </div>
   </section>
 <style>
+  .terms-scroll { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px; background: #fbfdff; font-size: 14px; }
+  .terms-scroll h2 { font-size: 18px; margin: 18px 0 6px; }
+  .terms-end { padding: 10px; background: #e9f6ef; border-radius: 8px; }
+  .terms-accept:has(input:disabled) { opacity: .6; }
   .area-results { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; max-height: 420px; overflow: auto; }
   .area-results button, .area-picked { display: grid; gap: 3px; width: 100%; text-align: left; font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; color: inherit; }
   .area-results button:hover:not(:disabled) { border-color: var(--tag-blue); background: #f3f8fe; }
@@ -86,6 +93,17 @@ const services = SERVICE_LIST;
 </Base>
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-claim]')!;
+  // Terms must be scrolled through before the box can be ticked.
+  (async () => {
+    const box = form.querySelector<HTMLElement>('[data-terms-scroll]')!;
+    const tick = form.querySelector<HTMLInputElement>('[data-terms-box]')!;
+    const grab = async (u: string) => { const t = await fetch(u).then((r) => r.text()); return new DOMParser().parseFromString(t, 'text/html').querySelector('.legal')?.innerHTML ?? ''; };
+    const [terms, priv] = await Promise.all([grab('/clerk-terms/'), grab('/privacy/')]).catch(() => ['', '']);
+    box.innerHTML = terms ? `<h2>Clerk terms</h2>${terms}<h2>Privacy policy</h2>${priv}<p class="terms-end"><b>End of the terms.</b> You can now tick the box below.</p>` : '<p>Couldn\'t load the terms here. <a href="/clerk-terms/" target="_blank">Read them in a new tab</a>, then tick the box.</p>';
+    const done = () => { if (box.scrollTop + box.clientHeight >= box.scrollHeight - 24) { tick.disabled = false; tick.closest('label')!.classList.add('ready'); } };
+    if (!terms) tick.disabled = false;
+    box.addEventListener('scroll', done); done();
+  })();
   // Area picker: search by town, area or postcode; each result says what the area includes.
   type A = { id: string; label: string; county: string; districts: string; places: string[]; rented: number; price: number; taken: boolean };
   const AREAS: A[] = JSON.parse(document.querySelector('[data-areas]')!.textContent || '[]');

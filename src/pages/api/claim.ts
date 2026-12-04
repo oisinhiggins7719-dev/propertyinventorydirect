@@ -35,7 +35,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
   if (!terr) return json({ ok: false, error: 'That area was not found.' }, 400);
   const holdLapsed = terr.status === 'pending' && terr.held_until && new Date(terr.held_until) < new Date();
   if (terr.status !== 'available' && !holdLapsed) {
-    return json({ ok: false, taken: true, error: `${terr.name} has already been claimed. Email help@propertyinventorydirect.co.uk to join the waiting list.` }, 409);
+    return json({ ok: false, taken: true, error: `${terr.name} has already been claimed. Email hello@propertyinventorydirect.co.uk to join the waiting list.` }, 409);
   }
   // Take the area first, guarding against two claims at once.
   const now = new Date().toISOString();

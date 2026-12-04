@@ -41,9 +41,40 @@ export async function adminNotify(kind: NotifyKind): Promise<string[]> {
 }
 
 /** Send an email through Brevo (or Resend if that key is set instead). Without a key it logs and carries on. */
+/** Automated emails to clerks that admin can switch off (Admin → Settings). */
+export const CLERK_EMAIL_KINDS = {
+  welcome_migrated: 'Moved-over listings: "your listing has moved" with login (only after launch)',
+  nudge: 'Reminder to finish their profile (photo, prices, samples, insurance)',
+  year_review: 'Year review 30 days before the free year ends',
+  final_reminder: 'Final reminder 7 days before the free year ends',
+  ended: 'Free year ended, listing taken down',
+  insurance: 'Insurance due and lapsed reminders',
+  keep_overdue: 'Admin alert: asked to keep but free year over',
+} as const;
+
+let mailCache: { at: number; v: { from_name?: string; reply_to?: string; clerk?: Record<string, boolean> } } | null = null;
+/** Sender name, default reply-to address and clerk email switches, set in Admin → Settings. */
+export async function mailSettings() {
+  if (mailCache && Date.now() - mailCache.at < 60_000) return mailCache.v;
+  let v: any = {};
+  try {
+    const { data } = await supabaseAdmin().from('admin_settings').select('key,value').in('key', ['mail', 'clerk_emails']);
+    const m = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
+    v = { ...(m.mail ?? {}), clerk: m.clerk_emails ?? {} };
+  } catch { /* defaults */ }
+  mailCache = { at: Date.now(), v };
+  return v;
+}
+export async function clerkEmailOn(kind: string) {
+  const k = kind.startsWith('insurance') ? 'insurance' : kind;
+  return (await mailSettings()).clerk?.[k] !== false;
+}
+
 export async function sendEmail(opts: { to: string | string[]; subject: string; html: string; replyTo?: string; thread?: string }) {
   const to = Array.isArray(opts.to) ? opts.to : [opts.to];
-  const from = { name: 'Property Inventory Direct', email: env('MAIL_FROM') ?? 'hello@propertyinventorydirect.co.uk' };
+  const ms = await mailSettings();
+  const from = { name: ms.from_name || 'Property Inventory Direct', email: env('MAIL_FROM') ?? 'hello@propertyinventorydirect.co.uk' };
+  if (!opts.replyTo && ms.reply_to) opts = { ...opts, replyTo: ms.reply_to };
   const brevo = env('BREVO_API_KEY');
   const resend = env('RESEND_API_KEY');
   let res: Response;

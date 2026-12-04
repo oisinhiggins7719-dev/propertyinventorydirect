@@ -2,20 +2,112 @@
 import Base from '../../layouts/Base.astro';
 import Search from '../../components/Search.astro';
 import RegionBrowse from '../../components/RegionBrowse.astro';
+import CoverageMap from '../../components/CoverageMap.astro';
+import { loadData, fmt } from '../../lib/data';
+import { getListings } from '../../lib/listings';
+import { SERVICE_INFO } from '../../lib/services';
+const { places, territories } = loadData();
+const prs = territories.reduce((a, t) => a + t.privateRented, 0);
+const live = (await getListings()).clerks.length;
+const faqs: [string, string][] = [
+  ['How do I find a local inventory clerk near me?', 'Type your town or postcode in the search above, or press "Use my location". You\'ll land on the page for your area, which shows the independent clerk who covers it, with their prices, sample reports and reviews.'],
+  ['What does a property inventory clerk do?', 'They visit the property and record its condition, contents and cleanliness room by room, with dated photos. That report is the evidence used at check-out and by the deposit schemes if there\'s a dispute.'],
+  ['Why use an independent clerk rather than doing it myself?', 'A report from an independent clerk is seen as impartial. Deposit schemes (TDS, DPS and mydeposits) rely on the check-in report, and a landlord\'s own notes or phone photos carry less weight.'],
+  ['How much does an inventory cost?', 'Each clerk sets their own prices, usually by the number of bedrooms and whether the property is furnished. Their full price list is on their profile, and the booking form works out a quote before you send it.'],
+  ['Do I pay Property Inventory Direct anything?', 'No. Landlords, agents and tenants never pay us. You book and pay the clerk directly, with no booking fee or commission.'],
+  ['What if there\'s no clerk in my area yet?', 'Use the "request an inventory" form on your area\'s page and we\'ll put you in touch with the nearest clerk we can find.'],
+];
+const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 ---
-<Base title="Find a Property Inventory Clerk by County | Property Inventory Direct"
-  description="Browse independent property inventory clerks by county and town across England, Scotland, Wales and Northern Ireland.">
+<Base title="Local Inventory Clerk Near Me | Find a Property Inventory Clerk"
+  description="Find a local property inventory clerk near you. Search by town or postcode, see their prices, sample reports and reviews, and book them directly with no fees."
+  schema={schema}>
   <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › Find a clerk</div>
-      <h1>Find a property inventory clerk</h1>
-      <p>Search by town or postcode, or browse by county.</p>
+      <h1>Find a local inventory clerk near you</h1>
+      <p>Independent property inventory clerks across the UK, one per area. Search your town or postcode, or let us find the clerk nearest to you.</p>
       <div style="margin-top:20px"><Search /></div>
+      <p style="margin-top:12px"><button type="button" class="btn small near-btn" data-near>📍 Use my location</button> <span class="near-msg" data-near-msg></span></p>
     </div>
   </div>
+
+  <section id="map">
+    <div class="wrap">
+      <h2>Property inventory clerks near you, on the map</h2>
+      <p class="lead center">{fmt(places.length)} towns and neighbourhoods, covering {fmt(prs)} privately rented homes. Click an area to see the clerk who covers it.</p>
+      <CoverageMap />
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap find-cols">
+      <div>
+        <h2>What a local inventory clerk does</h2>
+        <p>An inventory clerk is the independent person who records a rented home's condition before, during and after a tenancy. Each clerk on this site lists which of these they offer:</p>
+        <ul class="svc-list">{Object.entries(SERVICE_INFO).map(([n, d]) => <li><b>{n}</b><span>{d}</span></li>)}</ul>
+      </div>
+      <div>
+        <h2>Choosing a property inventory clerk</h2>
+        <p>Every clerk's profile shows the things worth checking before you book:</p>
+        <ul class="tick-list">
+          <li><b>Sample reports</b> to read through, so you know what you'll get.</li>
+          <li><b>Prices</b> by property size, with travel charges, so the quote isn't a surprise.</li>
+          <li><b>Insurance and accreditation</b> such as AIIC, TDS Academy or Propertymark, where they hold it.</li>
+          <li><b>Reviews</b> from landlords and agents, confirmed by email, and their Google rating if linked.</li>
+          <li><b>Where they work</b>, shown as a map of their standard area and travel zones.</li>
+        </ul>
+        <p>You contact or book the clerk directly. There's no agency in the middle and nothing extra to pay us.</p>
+      </div>
+    </div>
+  </section>
+
   <section>
     <div class="wrap">
+      <h2>Browse inventory clerks by county</h2>
       <RegionBrowse />
     </div>
   </section>
+
+  <section>
+    <div class="wrap faq">
+      <h2>Questions about finding an inventory clerk</h2>
+      {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      <p class="center" style="margin-top:22px">Are you a clerk? {live > 0 ? `${live} clerks are already listed.` : ''} <a href="/for-clerks/">See if your area is available</a>.</p>
+    </div>
+  </section>
 </Base>
+<script>
+  // "Near me": browser location → nearest postcode district → that area's page.
+  const btn = document.querySelector<HTMLButtonElement>('[data-near]')!;
+  const msg = document.querySelector<HTMLElement>('[data-near-msg]')!;
+  btn.addEventListener('click', () => {
+    if (!navigator.geolocation) { msg.textContent = 'Your browser can\'t share a location. Type your postcode instead.'; return; }
+    msg.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const r = await fetch(`https://api.postcodes.io/postcodes?lon=${pos.coords.longitude}&lat=${pos.coords.latitude}&limit=1&radius=2000`).then((x) => x.json()).catch(() => null);
+      const outcode = r?.result?.[0]?.outcode;
+      const idx = await fetch('/search-index.json').then((x) => x.json()).catch(() => null);
+      const url = outcode && idx?.d?.[outcode];
+      if (url) location.href = url;
+      else msg.textContent = 'We couldn\'t place you on the map. Type your town or postcode instead.';
+    }, () => { msg.textContent = 'Location wasn\'t shared. Type your town or postcode instead.'; }, { timeout: 10000 });
+  });
+</script>
+<style>
+  .near-btn { background: #fff; color: var(--navy); }
+  .near-msg { color: #d5e2ef; font-size: 14px; margin-left: 8px; }
+  .center { text-align: center; }
+  .find-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 48px); }
+  .find-cols h2 { text-align: left; }
+  @media (max-width: 860px) { .find-cols { grid-template-columns: 1fr; } }
+  .svc-list, .tick-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .svc-list li { display: grid; gap: 2px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .svc-list span { color: var(--muted); font-size: 15px; }
+  .tick-list li { padding-left: 28px; position: relative; }
+  .tick-list li::before { content: "✓"; position: absolute; left: 4px; color: var(--tag-green, #2e9e6b); font-weight: 800; }
+  .faq { max-width: 860px; }
+  .faq details { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 0 0 8px; }
+  .faq summary { font-weight: 700; cursor: pointer; }
+  .faq p { margin: 8px 0 0; }
+</style>
