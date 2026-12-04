@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin, sendEmail, adminEmail, adminNotify, clerkEmailOn, esc, json, safe, env, userFrom, adminUserFrom, isAdmin, rebuildSite, siteFrom, slugifyServer } from '../../../lib/server';
 import { emails, dateLong } from '../../../lib/emails';
+import { remindUnanswered } from '../../../lib/bookingFlow';
 
 export const prerender = false;
 
@@ -141,5 +142,7 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
   }
 
   if (changed) await rebuildSite('daily: ended listings');
+  // Booking requests a clerk hasn't answered (20h so yesterday morning's requests are caught at 7am today).
+  for (const r of await remindUnanswered(site, 20, dry)) note('request_reminder', r);
   return json({ ok: true, dry, report });
 });

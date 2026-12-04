@@ -152,3 +152,32 @@ export async function respond(b: any, role: Role, action: Action, opts: { date?:
   await db.from('bookings').update(patch).eq('id', b.id);
   return (patch.status as string) ?? b.status;
 }
+
+/** Nudge clerks about booking requests left unanswered. One reminder per booking (details.reminded_at). */
+export async function remindUnanswered(site: string, minHours = 24, dry = false) {
+  const { clerkEmailOn } = await import('./server');
+  if (!(await clerkEmailOn('request_reminder'))) return [] as string[];
+  const db = supabaseAdmin();
+  const cutoff = new Date(Date.now() - minHours * 36e5).toISOString();
+  const { data } = await db.from('bookings').select('*, listings(id,business_name,contact_name,email)')
+    .eq('status', 'requested').lt('created_at', cutoff).gt('created_at', new Date(Date.now() - 30 * 864e5).toISOString()).limit(100);
+  const done: string[] = [];
+  for (const b of data ?? []) {
+    if (b.details?.reminded_at || !b.listings?.email) continue;
+    const l = b.listings;
+    // Only remind while the job date is still ahead (or there isn't one).
+    if (b.key_date && b.key_date < new Date().toISOString().slice(0, 10)) continue;
+    done.push(`${l.business_name}: ${b.service}, ${b.postcode || b.address}`);
+    if (dry) continue;
+    const { data: claimed } = await db.from('bookings').update({ details: { ...(b.details ?? {}), reminded_at: new Date().toISOString() } })
+      .eq('id', b.id).eq('status', 'requested').is('details->>reminded_at', null).select('id');
+    if (!claimed?.length) continue;
+    const rows = [['Job', b.service], ['Address', b.address || b.postcode], ['Customer', b.company ? `${b.company} (${b.name})` : b.name], ['Date asked for', b.key_date ? dateUk(b.key_date) : ''], ['Quote', b.details?.estimate ?? '']]
+      .filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#5b6b7f;font-size:14px;vertical-align:top">${k}</td><td style="padding:4px 0;font-weight:700;color:#13294b">${esc(String(v))}</td></tr>`).join('');
+    await sendEmail({ to: l.email, replyTo: b.email, subject: subjClerk(b), thread: threadId(b),
+      html: layout({ site, heading: 'This booking request is still waiting',
+        body: p(`Hi ${esc(l.contact_name || l.business_name)},`) + p(`${esc(b.name)} asked to book you over a day ago and hasn't had an answer yet. A quick yes, no or another date keeps them with you rather than looking elsewhere.`) +
+          `<table role="presentation" style="width:100%;margin:0 0 16px;padding:12px 14px;background:#eef5fc;border-radius:12px">${rows}</table>` + clerkButtons(site, b.clerk_token) }) });
+  }
+  return done;
+}

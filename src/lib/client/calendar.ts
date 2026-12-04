@@ -1,7 +1,7 @@
 // Month-by-month calendar of a clerk's bookings. Used on the dashboard (drag a booking to another day to
 // suggest a new date) and, read-only, on the booking response page.
 export interface CalEvent { id: string; date: string; time?: string; title: string; sub?: string; status: string; highlight?: boolean }
-interface Opts { draggable?: boolean; onMove?: (id: string, date: string) => void; onPick?: (id: string) => void; start?: string; window?: { from: string; to: string }; dayDetail?: boolean }
+interface Opts { draggable?: boolean; onMove?: (id: string, date: string) => void; onPick?: (id: string) => void; start?: string; window?: { from: string; to: string }; dayDetail?: boolean; onView?: (from: string, to: string) => void }
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -33,6 +33,7 @@ export function calendar(el: HTMLElement, events: CalEvent[], opts: Opts = {}) {
     el.innerHTML = `<div class="cal-head"><button type="button" class="btn small ghost-dark" data-cal="-1" aria-label="Previous month">‹</button><h3>${start.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h3><button type="button" class="btn small ghost-dark" data-cal="1" aria-label="Next month">›</button></div>
       <div class="cal-grid">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<div class="cal-dow">${d}</div>`).join('')}${cells.join('')}</div>
       <div class="cal-detail" data-cal-detail hidden></div><p class="cal-key">${opts.window ? '<span class="cal-ev cal-winkey">Best days for this job</span>' : ''}<span class="cal-ev cal-confirmed">Confirmed</span><span class="cal-ev cal-requested">Request</span><span class="cal-ev cal-proposed">New date suggested</span>${opts.draggable ? '<span class="muted">Drag a booking to another day to suggest a new date.</span>' : ''}</p>`;
+    opts.onView?.(iso(start), iso(new Date(y, m, total)));
   };
   el.addEventListener('click', (e) => {
     const nav = (e.target as HTMLElement).closest<HTMLElement>('[data-cal]');

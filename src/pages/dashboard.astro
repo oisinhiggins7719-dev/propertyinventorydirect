@@ -69,7 +69,6 @@ const services = SERVICE_LIST;
         <div class="bk-views">
           <button type="button" class="on" data-bk-view="list">List</button>
           <button type="button" data-bk-view="calendar">Calendar</button>
-          <button type="button" data-bk-view="map">Map</button>
         </div>
         <div class="bk-filters">
           <input type="search" data-bk-q placeholder="Search name, postcode or address" aria-label="Search bookings" />
@@ -79,7 +78,7 @@ const services = SERVICE_LIST;
         </div>
       </div>
       <div class="card bk-calbox" data-bk-cal hidden></div>
-      <div class="bk-mapbox" data-bk-map hidden></div>
+      <div class="bk-mapwrap" data-bk-mapwrap hidden><p class="bk-mapcap" data-bk-mapcap></p><div class="bk-mapbox" data-bk-map></div></div>
       <div data-bookings class="enq-list"></div>
       <dialog class="inv-dlg" data-inv-dlg>
         <div class="inv-dlg-grid">
@@ -357,6 +356,11 @@ const services = SERVICE_LIST;
   </section>
 </Base>
 <style is:global>
+  .fm-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  .copy-btn { margin-left: 6px; border: 1px solid #c9d6e4; background: #fff; color: #13294b; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; vertical-align: middle; }
+  .copy-btn:hover { background: #eef4fa; }
+  .bk-mapwrap { margin-top: 14px; } .bk-mapcap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+  .bk-num { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 13px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
   .bk-cancel { margin-left: 8px; color: #8a2b1a; border-color: #e2b3a9; }
   [data-pg] > [hidden], .pager[hidden] { display: none !important; }
   .bk-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 0 0 14px; }
@@ -1054,7 +1058,7 @@ const services = SERVICE_LIST;
     };
     const rowHtml = (b: any, drag = false) => `<details class="enq bk-row" data-bid="${escapeHtml(b.id)}" ${drag ? 'draggable="true"' : ''}>
         <summary>${drag ? '<span class="bk-grip" aria-hidden="true">⠿</span>' : ''}<span class="st-${b.status === 'confirmed' && b.report_sent_at ? 'completed' : escapeHtml(b.status)}">${escapeHtml(b.status === 'proposed' ? 'new date suggested' : b.status === 'confirmed' && b.report_sent_at ? 'completed' : b.status)}</span> ${b.details?.visit_time ? `<b>${escapeHtml(b.details.visit_time)}</b> · ` : ''}<b>${escapeHtml(b.service)}</b>${when(b) && !drag ? ` · ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''} · ${escapeHtml(b.postcode || '')} · ${escapeHtml(b.company || b.name)}${inv(b) ? ` · <b class="row-cost">${money(Number(inv(b).amount) || 0)}</b>${inv(b).ref ? ` <span class="muted">${escapeHtml(inv(b).ref)}</span>` : ''}` : quoted(b) !== '' ? ` · <b class="row-cost">${money(Number(quoted(b)))}</b>` : ''}</summary>
-        <p style="margin:8px 0"><a href="mailto:${escapeHtml(b.email)}">${escapeHtml(b.email)}</a> · <a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a><br>${escapeHtml(b.address)}</p>
+        <p style="margin:8px 0"><a href="mailto:${escapeHtml(b.email)}">${escapeHtml(b.email)}</a> · <a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a><br>${escapeHtml(b.address)} <button type="button" class="copy-btn" data-copy="${escapeHtml(b.postcode && !String(b.address).replace(/\s/g, '').toUpperCase().includes(String(b.postcode).replace(/\s/g, '').toUpperCase()) ? `${b.address}, ${b.postcode}` : b.address)}">Copy address</button></p>
         <dl class="bk-dl">${Object.entries(LBL).filter(([k]) => b.details?.[k]).map(([k, t]) => `<dt>${t}</dt><dd>${escapeHtml(isoD(b.details[k]) ? dayLong(b.details[k]) : b.details[k])}</dd>`).join('')}</dl>
         ${(b.thread ?? []).length ? `<ol class="bk-thread">${b.thread.map((m: any) => `<li class="${m.from}"><b>${m.from === 'clerk' ? 'You' : escapeHtml(b.name)}</b> · ${({ accept: 'accepted', decline: m.from === 'client' ? 'cancelled' : 'declined', cancel: 'cancelled the booking', propose: 'suggested', message: 'wrote', report: 'sent the report', price: 'proposed a new price', price_accept: 'accepted the new price', price_reject: 'rejected the new price' } as any)[m.action]}${m.date ? ' ' + new Date(m.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}${m.time ? ', ' + escapeHtml(m.time) : ''}${m.message ? `<br>${escapeHtml(m.message)}` : ''}</li>`).join('')}</ol>` : ''}
         ${b.status === 'requested' ? `<p style="margin:8px 0 0"><a class="btn small" href="/booking/respond/?t=${escapeHtml(b.clerk_token)}&do=accept">Accept and set the date</a> <button class="btn small ghost-dark" type="button" data-bk="decline">Decline</button></p>` : ''}
@@ -1115,23 +1119,33 @@ const services = SERVICE_LIST;
       renderAll();
     };
     let cal: any = null, bkMap: any = null, BL: any = null, pins: any[] = [];
+    let mapFrom = '', mapTo = '', mapDay = '', mapSeq = 0;
     const geo = new Map<string, [number, number]>();
     const renderMap = async () => {
+      const seq = ++mapSeq;
       BL ??= (await import('leaflet')).default; await import('leaflet/dist/leaflet.css');
+      if (seq !== mapSeq) return;
       const box = $('[data-bk-map]');
       if (!bkMap) { bkMap = BL.map(box, { scrollWheelZoom: false }); BL.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(bkMap); }
-      const list = bks.filter((b) => (tab === 'past' ? group(b) === 'past' : group(b) !== 'past') && matches(b) && b.postcode);
+      // Follows the calendar: the month on screen, or one day once a day is clicked (numbered in visit order).
+      const list = bks.filter((b) => matches(b) && b.postcode && when(b) && !['declined', 'cancelled'].includes(b.status) && (mapDay ? when(b) === mapDay : when(b) >= mapFrom && when(b) <= mapTo))
+        .sort((a, b) => when(a).localeCompare(when(b)) || (a.details?.visit_time || '99').localeCompare(b.details?.visit_time || '99') || (a.details?.visit_order ?? 99) - (b.details?.visit_order ?? 99));
+      const cap = $('[data-bk-mapcap]');
+      const nm = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', mapDay ? { weekday: 'long', day: 'numeric', month: 'long' } : { month: 'long', year: 'numeric' });
+      cap.innerHTML = `<b>${nm(mapDay || mapFrom)}</b> · ${list.length} visit${list.length === 1 ? '' : 's'} on the map${mapDay ? ' <button type="button" class="btn small ghost-dark" data-map-month>Show the whole month</button>' : ' <span class="muted">Click a day on the calendar to see just that day.</span>'}`;
       const need = [...new Set(list.map((b) => b.postcode.replace(/\s+/g, '').toUpperCase()))].filter((p) => !geo.has(p));
       if (need.length) {
         const r = await fetch('https://api.postcodes.io/postcodes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postcodes: need.slice(0, 100) }) }).then((x) => x.json()).catch(() => null);
         for (const x of r?.result ?? []) if (x.result) geo.set(x.query.replace(/\s+/g, '').toUpperCase(), [x.result.latitude, x.result.longitude]);
       }
+      if (seq !== mapSeq) return;
       pins.forEach((p) => p.remove()); pins = [];
       const col: Record<string, string> = { confirmed: '#2e9e6b', requested: '#e0a52a', proposed: '#2d7dd2' };
       for (const b of list) {
         const at = geo.get(b.postcode.replace(/\s+/g, '').toUpperCase());
         if (!at) continue;
-        pins.push(BL.circleMarker(at, { radius: 8, color: '#fff', weight: 2, fillColor: col[b.status] ?? '#888', fillOpacity: 1 })
+        const n = pins.length + 1;
+        pins.push((mapDay ? BL.marker(at, { icon: BL.divIcon({ className: '', html: `<span class="bk-num" style="background:${col[b.status] ?? '#888'}">${n}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }) : BL.circleMarker(at, { radius: 8, color: '#fff', weight: 2, fillColor: col[b.status] ?? '#888', fillOpacity: 1 }))
           .bindPopup(`<b>${escapeHtml(b.company || b.name)}</b><br>${escapeHtml(b.service)}<br>${when(b) ? dayLong(when(b)) : ''}${b.details?.visit_time ? ', ' + escapeHtml(b.details.visit_time) : ''}<br>${escapeHtml(b.address)}`).addTo(bkMap));
       }
       setTimeout(() => { bkMap.invalidateSize(); if (pins.length) bkMap.fitBounds(BL.featureGroup(pins).getBounds(), { padding: [30, 30], maxZoom: 13 }); else bkMap.setView([54.2, -2], 6); }, 30);
@@ -1139,18 +1153,18 @@ const services = SERVICE_LIST;
     const renderAll = () => {
       renderList();
       const events = bks.filter((b) => when(b) && matches(b) && !['declined', 'cancelled'].includes(b.status)).map((b) => ({ id: b.id, date: when(b), time: b.details?.visit_time, title: `${b.postcode || ''} ${b.company || b.name}`.trim(), sub: b.service, status: b.status }));
-      if (view === 'calendar') { if (!cal) cal = calendar($('[data-bk-cal]'), events, { draggable: true, onMove: moveTo, onPick: (id) => { const b = bks.find((x) => x.id === id); if (!b) return; tab = group(b); setView('list'); setTab(); const row = bkBox.querySelector<HTMLDetailsElement>(`[data-bid="${id}"]`); if (row) { row.open = true; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } }); else cal.setEvents(events); }
-      if (view === 'map') renderMap();
+      if (view === 'calendar') { if (!cal) { cal = calendar($('[data-bk-cal]'), events, { draggable: true, onMove: moveTo, onView: (f, t) => { if (f !== mapFrom) mapDay = ''; mapFrom = f; mapTo = t; renderMap(); }, onPick: (id) => { const b = bks.find((x) => x.id === id); if (!b) return; tab = group(b); setView('list'); setTab(); const row = bkBox.querySelector<HTMLDetailsElement>(`[data-bid="${id}"]`); if (row) { row.open = true; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } }); cal.onDay((d: string) => { mapDay = d; renderMap(); }); } else cal.setEvents(events); }
     };
     const setTab = () => document.querySelectorAll<HTMLElement>('[data-bk-tab]').forEach((x) => x.classList.toggle('on', x.dataset.bkTab === tab));
     const setView = (v: string) => {
       view = v;
       document.querySelectorAll<HTMLElement>('[data-bk-view]').forEach((x) => x.classList.toggle('on', x.dataset.bkView === v));
-      $('[data-bk-cal]').hidden = v !== 'calendar'; $('[data-bk-map]').hidden = v !== 'map'; bkBox.hidden = v !== 'list';
+      $('[data-bk-cal]').hidden = v !== 'calendar'; $('[data-bk-mapwrap]').hidden = v !== 'calendar'; bkBox.hidden = v !== 'list';
       renderAll();
     };
     document.querySelectorAll<HTMLElement>('[data-bk-tab]').forEach((x) => x.addEventListener('click', () => { tab = x.dataset.bkTab!; setTab(); if (view === 'calendar') setView('list'); else renderAll(); }));
     document.querySelectorAll<HTMLElement>('[data-bk-view]').forEach((x) => x.addEventListener('click', () => setView(x.dataset.bkView!)));
+    $('[data-bk-mapwrap]').addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('[data-map-month]')) return; mapDay = ''; document.querySelectorAll('.cal-sel').forEach((x) => x.classList.remove('cal-sel')); const d = $('[data-cal-detail]'); if (d) d.hidden = true; renderMap(); });
     $('[data-bk-q]').addEventListener('input', renderAll); svcSel.addEventListener('change', renderAll); areaSel.addEventListener('change', renderAll); clientSel.addEventListener('change', renderAll);
     // Invoice builder: pick jobs, edit lines, preview, then send, save or print.
     const { invoiceHtml, paymentText } = await import('../lib/invoice');
@@ -1258,6 +1272,7 @@ const services = SERVICE_LIST;
       await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'order', ids }) });
     });
     renderAll();
+    bkBox.addEventListener('click', async (e) => { const c = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]'); if (!c) return; try { await navigator.clipboard.writeText(c.dataset.copy!); c.textContent = 'Copied'; } catch { c.textContent = 'Copy failed'; } setTimeout(() => { c.textContent = 'Copy address'; }, 1600); });
     bkBox.addEventListener('click', (e) => { const p = (e.target as HTMLElement).closest<HTMLElement>('[data-page]'); if (!p) return; page += Number(p.dataset.page); renderList(); document.getElementById('bookings')?.scrollIntoView({ behavior: 'smooth' }); });
     bkBox.addEventListener('click', async (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-bk]');
@@ -1498,6 +1513,7 @@ const services = SERVICE_LIST;
     const sectionName = (id: string) => SECTIONS.find((s) => s.id === id)?.name ?? id;
     const go = async (next: typeof state) => {
       state = { ...state, ...next };
+      if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });
       if (state.thread) return showThread(state.thread);
       const q = document.querySelector<HTMLInputElement>('[data-fm-q]')!.value.trim();
       const r = await api(`/api/forum?${new URLSearchParams({ ...(state.section ? { section: state.section } : {}), ...(q ? { q } : {}) })}`);
@@ -1509,9 +1525,12 @@ const services = SERVICE_LIST;
           <h3 style="margin:22px 0 8px">Latest</h3><ul class="fm-list" data-paged>${list || '<li class="muted">Nothing yet. Start the first conversation.</li>'}</ul>`;
       } else {
         const s = SECTIONS.find((x) => x.id === state.section);
-        box.innerHTML = `<p class="fm-crumb"><button type="button" class="link" data-fm-home>Community</button>${s ? ` › ${h(s.name)}` : ` › Search`}</p>${s ? `<p class="muted">${h(s.blurb)}</p>` : ''}<ul class="fm-list" data-paged>${list || '<li class="muted">No posts here yet.</li>'}</ul>`;
+        box.innerHTML = `<p class="fm-crumb"><button type="button" class="link" data-fm-home>Community</button>${s ? ` › ${h(s.name)}` : ` › Search`}</p>${s ? `<p class="muted">${h(s.blurb)}</p>` : ''}<ul class="fm-list" data-paged>${list || '<li class="muted">No posts here yet.</li>'}</ul>${fmNav(homeBtn, s && (!s.adminOnly || (state as any).owner) ? `<button type="button" class="btn small" data-fm-newin="${h(s.id)}">New post in ${h(s.name)}</button>` : '')}`;
       }
     };
+    // Buttons at the foot of each forum view so nobody has to scroll back up to move on.
+    const fmNav = (...items: string[]) => `<div class="fm-nav">${items.filter(Boolean).join('')}<button type="button" class="btn small ghost-dark" data-fm-top>Back to top ↑</button><button type="button" class="btn small ghost-dark" data-fm-dash>Bookings and enquiries</button></div>`;
+    const homeBtn = '<button type="button" class="btn small ghost-dark" data-fm-home>← All sections</button>';
     const showThread = async (id: string) => {
       const r = await api(`/api/forum?thread=${encodeURIComponent(id)}`);
       if (!r.ok) { box.innerHTML = `<p class="muted">${h(r.error ?? 'Could not load it.')}</p>`; return; }
@@ -1522,7 +1541,7 @@ const services = SERVICE_LIST;
       box.innerHTML = `<p class="fm-crumb"><button type="button" class="link" data-fm-home>Community</button> › <button type="button" class="link" data-fm-sec="${h(t.section)}">${h(sectionName(t.section))}</button></p>
         <article class="card fm-post"><h3>${h(t.title)}</h3>${coverTag(t.cover)}${t.cover?.service ? `<p class="muted" style="margin:4px 0 0">${h(t.cover.service)}</p>` : ''}<p class="fm-body">${h(t.body)}</p><p class="muted fm-by">${h(t.author)} · ${ago(t.created_at)}</p>${tools ? `<div class="fm-tools-row">${tools}</div>` : ''}</article>
         ${(r.posts as any[]).map((p) => `<article class="card fm-post fm-reply"><p class="fm-body">${h(p.body)}</p><p class="muted fm-by">${h(p.author)} · ${ago(p.created_at)}${r.admin ? ` · <button type="button" class="link" data-fm-delpost="${h(p.id)}">remove</button>` : ''}</p></article>`).join('')}
-        ${t.locked && !r.admin ? '<p class="muted">Replies are closed.</p>' : `<form class="card fm-form" data-fm-reply><label>Your reply<textarea name="body" rows="4" maxlength="6000" required placeholder="${t.cover ? 'e.g. I can cover this. I\'m 10 minutes away and free that morning.' : ''}"></textarea></label><button class="btn small">Post reply</button></form>`}`;
+        ${t.locked && !r.admin ? '<p class="muted">Replies are closed.</p>' : `<form class="card fm-form" data-fm-reply><label>Your reply<textarea name="body" rows="4" maxlength="6000" required placeholder="${t.cover ? 'e.g. I can cover this. I\'m 10 minutes away and free that morning.' : ''}"></textarea></label><button class="btn small">Post reply</button></form>`}${fmNav(homeBtn, `<button type="button" class="btn small ghost-dark" data-fm-sec="${h(t.section)}">← Back to ${h(sectionName(t.section))}</button>`)}`;
     };
     const newPost = (section?: string) => {
       const opts = SECTIONS.filter((s) => !s.adminOnly || (state as any).owner).map((s) => `<option value="${s.id}" ${s.id === (section ?? state.section) ? 'selected' : ''}>${h(s.name)}</option>`).join('');
@@ -1533,7 +1552,7 @@ const services = SERVICE_LIST;
           <label>Title<input name="title" maxlength="140" required /></label>
           <label>Message<textarea name="body" rows="6" maxlength="6000" required></textarea></label>
           <p class="muted" style="font-size:13px">Posted as your business name. Keep it professional and never share tenants' or landlords' personal details.</p>
-          <button class="btn small">Post</button></form>`;
+          <button class="btn small">Post</button></form>${fmNav(homeBtn)}`;
       const f = box.querySelector<HTMLFormElement>('[data-fm-create]')!;
       const sync = () => { box.querySelector<HTMLElement>('.fm-cover-fields')!.hidden = f.section.value !== 'cover'; };
       f.section.addEventListener('change', sync); sync();
@@ -1541,6 +1560,9 @@ const services = SERVICE_LIST;
     box.addEventListener('click', async (e) => {
       const el = e.target as HTMLElement;
       const sec = el.closest<HTMLElement>('[data-fm-sec]'); if (sec) return go({ section: sec.dataset.fmSec, thread: undefined });
+      if (el.closest('[data-fm-top]')) return scrollTo({ top: 0, behavior: 'smooth' });
+      if (el.closest('[data-fm-dash]')) { document.querySelector<HTMLElement>('[data-view-btn="activity"]')?.click(); return scrollTo({ top: 0, behavior: 'smooth' }); }
+      const ni = el.closest<HTMLElement>('[data-fm-newin]'); if (ni) { newPost(ni.dataset.fmNewin); return box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       if (el.closest('[data-fm-home]')) { document.querySelector<HTMLInputElement>('[data-fm-q]')!.value = ''; return go({ section: undefined, thread: undefined }); }
       const th = el.closest<HTMLElement>('[data-fm-thread]'); if (th) return go({ thread: th.dataset.fmThread });
       const act = el.closest<HTMLElement>('[data-fm-act]');

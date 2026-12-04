@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, clean, isEmail, safe, userFrom, siteFrom } from '../../lib/server';
 import { layout } from '../../lib/emails';
 import { LABELS, SERVICE_FIELDS, KEY_DATE, COMPANY_TYPES, PRICING } from '../../lib/booking';
-import { clerkButtons, respondUrl, respond, subjClerk, subjClient, threadId, type Action } from '../../lib/bookingFlow';
+import { clerkButtons, respondUrl, respond, remindUnanswered, subjClerk, subjClient, threadId, type Action } from '../../lib/bookingFlow';
 
 export const prerender = false;
 
@@ -97,6 +97,8 @@ export const POST: APIRoute = safe(async ({ request }) => {
   // Admin copy, but not to an address that has just had the clerk's own email (one person, one email).
   const admins = (await adminNotify('booking')).filter((s) => s.toLowerCase() !== String(l.email).toLowerCase());
   if (admins.length) await sendEmail({ to: admins, subject: `Booking request: ${l.business_name} · ${headline}`, html: summary + table });
+  // Each new request also sweeps up older ones still unanswered after a day (the daily job catches the rest).
+  await remindUnanswered(site, 24).catch((e) => console.error('[remind]', e));
   return json({ ok: true, clerk: l.business_name, mail: (clerkMail as { ok?: boolean }).ok !== false, id: saved.id });
 });
 

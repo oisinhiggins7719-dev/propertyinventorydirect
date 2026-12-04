@@ -45,6 +45,7 @@ export async function adminNotify(kind: NotifyKind): Promise<string[]> {
 /** Automated emails to clerks that admin can switch off (Admin → Settings). */
 export const CLERK_EMAIL_KINDS = {
   welcome_migrated: 'Moved-over listings: "your listing has moved" with login (only after launch)',
+  request_reminder: 'Reminder when a booking request has had no answer for a day',
   nudge: 'Reminder to finish their profile (photo, prices, samples, insurance)',
   year_review: 'Year review 30 days before the free year ends',
   final_reminder: 'Final reminder 7 days before the free year ends',
