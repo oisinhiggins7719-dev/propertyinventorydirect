@@ -198,8 +198,8 @@ import Base from '../layouts/Base.astro';
   const who = document.querySelector<HTMLElement>('[data-who]')!;
   const list = document.querySelector<HTMLElement>('[data-list]')!;
   const { data: sess } = await supabase.auth.getSession();
-  if (!sess.session) location.href = '/login/?next=admin';
-  else addLogout(who);
+  if (!sess.session) { location.href = '/login/?next=admin'; await new Promise(() => {}); }
+  addLogout(who);
 
   // Two-step sign-in: the admin panel (and every admin API) needs an authenticator-app code on top of the email link.
   await (async function mfaGate() {

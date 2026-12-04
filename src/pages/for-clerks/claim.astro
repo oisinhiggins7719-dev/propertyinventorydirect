@@ -133,7 +133,8 @@ const services = SERVICE_LIST;
   picked.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-area-change]')) { hid.value = ''; picked.hidden = true; qEl.focus(); } });
   const area = new URLSearchParams(location.search).get('area');
   const pre = area && AREAS.find((a) => a.id === area);
-  if (pre) pick(pre);
+  if (pre && !pre.taken) pick(pre);
+  else if (pre) { qEl.value = pre.label.split(',')[0]; search(); }
 
   // Already a clerk claiming another area: fill in what we know.
   import('../../lib/client/auth').then(async ({ supabase, api }) => {

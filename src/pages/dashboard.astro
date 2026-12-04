@@ -481,8 +481,8 @@ const services = SERVICE_LIST;
   const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const who = $('[data-who]');
   const { data: sess } = await supabase.auth.getSession();
-  if (!sess.session) location.href = '/login/';
-  else addLogout(who);
+  if (!sess.session) { location.href = '/login/'; await new Promise(() => {}); }
+  addLogout(who);
 
   // Portal: media slot and "What's new", posted from admin.
   (async () => {
