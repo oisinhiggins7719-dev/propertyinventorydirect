@@ -10,7 +10,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const found = await getByToken(String(f.get('t') ?? ''));
   if (!found) return json({ ok: false, error: 'This link is not valid.' }, 404);
   const action = String(f.get('action') ?? '') as Action;
-  if (!['accept', 'decline', 'propose', 'message', 'report'].includes(action)) return json({ ok: false, error: 'Unknown action.' }, 400);
+  if (!['accept', 'decline', 'propose', 'message', 'report', 'price', 'price_accept', 'price_reject'].includes(action)) return json({ ok: false, error: 'Unknown action.' }, 400);
   const { booking, role } = found;
   if (['confirmed', 'declined', 'cancelled'].includes(booking.status) && action !== 'message' && !(action === 'report' && booking.status === 'confirmed')) {
     return json({ ok: false, error: `This booking is already ${booking.status}. You can still send a message.` }, 409);
@@ -19,7 +19,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
     const reportUrl = String(f.get('report_url') ?? '').trim();
     const reportPath = String(f.get('report_path') ?? '');
     const status = await respond(booking, role, action, {
-      date: String(f.get('date') ?? ''), time: String(f.get('time') ?? ''), message: String(f.get('message') ?? ''), site: siteFrom(request),
+      date: String(f.get('date') ?? ''), time: String(f.get('time') ?? ''), price: String(f.get('price') ?? ''), message: String(f.get('message') ?? ''), site: siteFrom(request),
       reportUrl: /^https:\/\//.test(reportUrl) ? reportUrl : undefined,
       reportPath: reportPath.startsWith(`${booking.id}/`) ? reportPath : undefined,
     });

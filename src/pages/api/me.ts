@@ -103,6 +103,7 @@ function cleanPricing(v: any) {
     { services: {}, addons: [], travel: txt(v?.travel, 300), compliance: txt(v?.compliance, 40), next_day: Number(v?.next_day) > 0 ? Math.min(500, Math.round(Number(v.next_day))) : null };
   (out as any).compliance_off = v?.compliance_off === true;
   (out as any).next_day_off = v?.next_day_off === true;
+  (out as any).compliance_info = txt(v?.compliance_info, 1200);
   const money = (x: unknown) => { const n = Number(x); return n > 0 && n < 5000 ? Math.round(n) : null; };
   for (const [name, s] of Object.entries(v?.services ?? {}).slice(0, 10)) {
     const type = ['fixed', 'bedrooms', 'sqft', 'request'].includes((s as any)?.type) ? (s as any).type : 'fixed';

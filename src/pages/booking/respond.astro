@@ -27,6 +27,8 @@ if (b?.report_path) {
   const { data } = await supabaseAdmin().storage.from('reports').createSignedUrl(b.report_path, 7 * 864e5 / 1000);
   reportLink = data?.signedUrl ?? reportLink;
 }
+const pc = (b?.details as any)?.price_change ?? null;
+const quoted = String(b?.details?.estimate ?? '').match(/£\s*(\d+(?:\.\d+)?)/)?.[1];
 // The clerk sees their whole schedule while deciding (customers don't).
 let schedule: any[] = [];
 if (b && role === 'clerk') {
@@ -51,6 +53,8 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
         <div class="card rsp-card">
           <span class={`rsp-status st-${b.status}`}>{statusText[b.status] ?? b.status}</span>
           {b.status === 'proposed' && b.proposed_date && <p class="rsp-new">Suggested date: <b>{dateUk(b.proposed_date)}</b></p>}
+          {pc && pc.state === 'pending' && <div class="rsp-price"><b>Proposed new price: £{pc.amount}</b>{pc.was != null && <> (was £{pc.was}, {pc.amount - pc.was >= 0 ? '+' : '-'}£{Math.abs(pc.amount - pc.was)})</>}<p>Reason: {pc.reason}</p>{role === 'clerk' && <p class="muted">Waiting for the customer to accept or reject it.</p>}</div>}
+          {pc && pc.state !== 'pending' && <p class="rsp-new">Price change to £{pc.amount}: <b>{pc.state}</b> by the customer.</p>}
 
           {!closed && (
             <form class="rsp-form" data-rsp data-role={role}>
@@ -58,6 +62,8 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
               <div class="rsp-tabs" role="tablist">
                 {role === 'clerk' && <button type="button" data-act="accept">Accept{b.status === 'proposed' ? ' anyway' : ''}</button>}
                 {role === 'client' && b.status === 'proposed' && <button type="button" data-act="accept">Accept {b.proposed_date ? dateUk(b.proposed_date) : 'new date'}</button>}
+                {role === 'client' && pc?.state === 'pending' && <><button type="button" data-act="price_accept">Accept the new price</button><button type="button" data-act="price_reject">Reject the new price</button></>}
+                {role === 'clerk' && <button type="button" data-act="price">Propose a price change</button>}
                 <button type="button" data-act="propose">Suggest another date</button>
                 <button type="button" data-act="message">Send a message</button>
                 <button type="button" data-act="decline">{role === 'clerk' ? 'Decline' : 'Cancel request'}</button>
@@ -67,7 +73,8 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
                 <label>Date<input type="date" name="date" min={today} value={(b.status === 'proposed' && b.proposed_date) || b.key_date || ''} /></label>
                 <label data-for="time" hidden>Time <span class="muted">(optional)</span><input type="time" name="time" /></label>
               </div>
-              <label>Message <span class="muted">(optional for accept and decline)</span><textarea name="message" rows="4" placeholder={role === 'clerk' ? "e.g. I can't do tomorrow, does Thursday work? I'll be there for 10am." : 'e.g. Thursday is fine, the keys are in the lockbox.'}></textarea></label>
+              <label data-for="price" hidden>New total price (£)<input type="number" name="price" min="1" step="0.01" placeholder={quoted ?? 'e.g. 120'} /></label>
+              <label>Message <span class="muted" data-msg-hint>(optional for accept and decline)</span><textarea name="message" rows="4" placeholder={role === 'clerk' ? "e.g. I can't do tomorrow, does Thursday work? I'll be there for 10am." : 'e.g. Thursday is fine, the keys are in the lockbox.'}></textarea></label>
               <button class="btn" type="submit" data-go disabled>Choose an option above</button>
               <p data-msg role="alert" hidden></p>
             </form>
@@ -101,7 +108,7 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
           {(b.thread ?? []).length > 0 && <>
             <h3 style="margin-top:20px">Messages</h3>
             <ol class="rsp-thread">{b.thread.map((m: any) => (
-              <li class={m.from}><b>{m.from === 'clerk' ? l.business_name : b.name}</b> · {({ accept: 'accepted', decline: role === 'clerk' && m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested a date', message: 'wrote' } as any)[m.action]}{m.date && ` ${dateUk(m.date)}${m.time ? `, ${m.time}` : ""}`}<span class="muted"> · {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>{m.message && <p>{m.message}</p>}</li>
+              <li class={m.from}><b>{m.from === 'clerk' ? l.business_name : b.name}</b> · {({ accept: 'accepted', decline: role === 'clerk' && m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested a date', message: 'wrote', report: 'sent the report', price: 'proposed a new price', price_accept: 'accepted the new price', price_reject: 'rejected the new price' } as any)[m.action]}{m.date && ` ${dateUk(m.date)}${m.time ? `, ${m.time}` : ""}`}<span class="muted"> · {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>{m.message && <p>{m.message}</p>}</li>
             ))}</ol>
           </>}
         </div>
@@ -138,6 +145,8 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
   .rsp-sendreport { border-top: 1px solid var(--line); padding-top: 16px; }
   .rsp-sendreport input[type=url] { font: inherit; padding: 11px 13px; border: 1px solid #c8d3df; border-radius: 12px; }
   .rsp-cal { padding: 20px; }
+  .rsp-price { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #fff4e0; border: 1px solid #f6d49a; }
+  .rsp-price p { margin: 6px 0 0; }
   .rsp-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
   .rsp-dl dt { color: var(--muted); } .rsp-dl dd { margin: 0; font-weight: 600; }
   .rsp-thread { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
@@ -173,7 +182,7 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
   if (form) {
     const go = form.querySelector<HTMLButtonElement>('[data-go]')!;
     const msg = form.querySelector<HTMLElement>('[data-msg]')!;
-    const labels: Record<string, string> = { accept: 'Confirm booking', propose: 'Send the new date', message: 'Send message', decline: 'Confirm' };
+    const labels: Record<string, string> = { price: 'Send the new price', price_accept: 'Accept the new price', price_reject: 'Reject the new price', accept: 'Confirm booking', propose: 'Send the new date', message: 'Send message', decline: 'Confirm' };
     const pick = (act: string) => {
       form.querySelectorAll<HTMLElement>('[data-act]').forEach((b) => b.classList.toggle('on', b.dataset.act === act));
       (form.elements.namedItem('action') as HTMLInputElement).value = act;
@@ -181,6 +190,10 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
       const clerkAccept = act === 'accept' && form.dataset.role === 'clerk';
       form.querySelector<HTMLElement>('[data-for=date]')!.hidden = !(act === 'propose' || clerkAccept);
       form.querySelector<HTMLElement>('[data-for=time]')!.hidden = !clerkAccept;
+      const pr = form.querySelector<HTMLElement>('[data-for=price]');
+      if (pr) { pr.hidden = act !== 'price'; (pr.querySelector('input') as HTMLInputElement).required = act === 'price'; }
+      const hint = form.querySelector<HTMLElement>('[data-msg-hint]');
+      if (hint) hint.textContent = act === 'price' ? '(required: the reason for the change, sent to the customer)' : '(optional for accept and decline)';
       const dateEl = form.elements.namedItem('date') as HTMLInputElement;
       dateEl.required = act === 'propose' || clerkAccept;
       if (act === 'propose') dateEl.value = '';

@@ -113,7 +113,7 @@ const zones = zonesFor(sa, l.pricing as any);
 
       {!complianceOff && <fieldset data-when={JSON.stringify(COMPLIANCE_FOR)} data-compliance-set><legend>Compliance</legend>
         <label class="bk-choice"><input type="checkbox" name="compliance" value={`Yes${compliancePrice ? ` (${compliancePrice})` : ''}`} data-optional /> {COMPLIANCE_LABEL}{compliancePrice ? <b> {compliancePrice}</b> : <span class="muted"> (price on request)</span>}</label>
-        <details class="bk-more"><summary>What do compliance checks cover?</summary><small>{COMPLIANCE_HELP}</small></details>
+        <details class="bk-more"><summary>What do compliance checks cover?</summary><small style="white-space:pre-line">{(l.pricing as any)?.compliance_info || COMPLIANCE_HELP}</small></details>
       </fieldset>}
 
       <div class="bk-urgent" data-urgent data-hide>

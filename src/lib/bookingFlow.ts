@@ -4,7 +4,7 @@ import { supabaseAdmin, sendEmail, esc } from './server';
 import { layout } from './emails';
 
 export type Role = 'clerk' | 'client';
-export type Action = 'accept' | 'decline' | 'propose' | 'message' | 'report';
+export type Action = 'accept' | 'decline' | 'propose' | 'message' | 'report' | 'price' | 'price_accept' | 'price_reject';
 
 export const dateUk = (d: string) =>
   new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
@@ -23,7 +23,7 @@ const quote = (s: string) => `<blockquote style="margin:0 0 14px;padding:12px 14
 
 /** The buttons the clerk gets on a new or reopened booking. */
 export const clerkButtons = (site: string, token: string) =>
-  `<p style="margin:16px 0 8px">${btn('Accept', respondUrl(site, token, 'accept'), '#2e9e6b')}${btn('Suggest another date', respondUrl(site, token, 'propose'))}${btn('Decline', respondUrl(site, token, 'decline'), '#6b7785')}</p>
+  `<p style="margin:16px 0 8px">${btn('Accept', respondUrl(site, token, 'accept'), '#2e9e6b')}${btn('Suggest another date', respondUrl(site, token, 'propose'))}${btn('Propose a price change', respondUrl(site, token, 'price'), '#b7791f')}${btn('Decline', respondUrl(site, token, 'decline'), '#6b7785')}</p>
    <p style="margin:0 0 12px;font-size:14px;color:#6b7785">Or <a href="${respondUrl(site, token, 'message')}">send them a message</a>. Replying to this email reaches them directly too.</p>`;
 
 export async function getByToken(token: string) {
@@ -38,7 +38,7 @@ export async function getByToken(token: string) {
 }
 
 /** Apply one step of the conversation and email the other side. Returns the new status. */
-export async function respond(b: any, role: Role, action: Action, opts: { date?: string; time?: string; message?: string; site: string; reportUrl?: string; reportPath?: string }) {
+export async function respond(b: any, role: Role, action: Action, opts: { date?: string; time?: string; message?: string; price?: string; site: string; reportUrl?: string; reportPath?: string }) {
   const db = supabaseAdmin();
   const l = b.listings;
   const msg = (opts.message ?? '').trim().slice(0, 1500);
@@ -61,6 +61,22 @@ export async function respond(b: any, role: Role, action: Action, opts: { date?:
         html: layout({ site, heading: "You're booked in",
           body: p(`Hi ${esc(b.name)},`) + p(`<b>${esc(l.business_name)}</b> has confirmed your ${esc(what)}${final ? ` for <b>${dateUk(final)}${time ? `, ${time}` : ''}</b>` : ''}.`) + (msg ? quote(msg) : '') +
             p(`Need to change anything? Reply to this email or call ${esc(l.phone)}.`) }) });
+    } else if (action === 'price') {
+      // A new price with a reason; the customer accepts or rejects it by email.
+      const amount = Math.round(Number(String(opts.price ?? '').replace(/[£,\s]/g, '')) * 100) / 100;
+      if (!(amount > 0 && amount < 100000)) throw new Error('Enter the new total price.');
+      if (!msg) throw new Error('Say why the price is changing, so the customer understands.');
+      const old = String(b.details?.estimate ?? '').match(/£\s*(\d+(?:\.\d+)?)/)?.[1];
+      const was = old ? Number(old) : null;
+      const diff = was != null ? amount - was : null;
+      patch.details = { ...(b.details ?? {}), price_change: { amount, was, reason: msg, state: 'pending', at: new Date().toISOString() } };
+      thread[thread.length - 1] = { ...thread[thread.length - 1], price: amount };
+      await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
+        html: layout({ site, heading: 'A change to your quote',
+          body: p(`Hi ${esc(b.name)},`) + p(`<b>${esc(l.business_name)}</b> has proposed a new price for your ${esc(what)}: <b>£${amount.toFixed(2).replace(/\.00$/, '')}</b>${was != null ? ` (was £${String(was)}, ${diff! >= 0 ? 'up' : 'down'} £${Math.abs(diff!).toFixed(2).replace(/\.00$/, '')})` : ''}.`) +
+            p('Their reason:') + quote(msg) +
+            `<p style="margin:16px 0 8px">${btn('Accept the new price', respondUrl(site, b.client_token, 'price_accept'), '#2e9e6b')}${btn('Reject it', respondUrl(site, b.client_token, 'price_reject'), '#6b7785')}</p>` +
+            p('If you reject it, your request stays open and you can message the clerk or cancel.') }) });
     } else if (action === 'decline') {
       Object.assign(patch, { status: 'declined', decided_at: new Date().toISOString(), clerk_note: msg || b.clerk_note });
       await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
@@ -89,7 +105,19 @@ export async function respond(b: any, role: Role, action: Action, opts: { date?:
           body: p(`About your ${esc(what)}:`) + quote(msg) + `<p style="margin:16px 0 8px">${btn('Reply', respondUrl(site, b.client_token, 'message'))}</p>` }) });
     }
   } else {
-    if (action === 'report') {
+    if (action === 'price_accept' || action === 'price_reject') {
+      const pc = b.details?.price_change;
+      if (!pc || pc.state !== 'pending') throw new Error('There is no price change waiting for your answer.');
+      const ok = action === 'price_accept';
+      const nice = (n: number) => `£${n.toFixed(2).replace(/\.00$/, '')}`;
+      const details: any = { ...(b.details ?? {}), price_change: { ...pc, state: ok ? 'accepted' : 'rejected', answered: new Date().toISOString() } };
+      if (ok) details.estimate = `${nice(pc.amount)} (agreed price change${pc.was != null ? ` from ${nice(pc.was)}, ${pc.amount - pc.was >= 0 ? '+' : '-'}${nice(Math.abs(pc.amount - pc.was))}` : ''}: ${pc.reason})`;
+      patch.details = details;
+      await sendEmail({ to: l.email, replyTo: b.email, subject: subjClerk(b), thread: threadId(b),
+        html: layout({ site, heading: ok ? `${esc(b.name)} accepted the new price` : `${esc(b.name)} rejected the new price`,
+          body: p(ok ? `The new price of <b>${nice(pc.amount)}</b>${pc.was != null ? ` (${pc.amount - pc.was >= 0 ? '+' : '-'}${nice(Math.abs(pc.amount - pc.was))})` : ''} is agreed for the ${esc(what)}. The request is back with you to accept and set the date.`
+            : `They'd rather not pay <b>${nice(pc.amount)}</b> for the ${esc(what)}. The request is still open: you can accept at the original price, message them, or decline.`) + (msg ? quote(msg) : '') + clerkButtons(site, b.clerk_token) }) });
+    } else if (action === 'report') {
       throw new Error('Only the clerk can send the report.');
     } else if (action === 'accept') {
       if (b.status !== 'proposed' || !b.proposed_date) throw new Error('There is no new date to accept yet.');

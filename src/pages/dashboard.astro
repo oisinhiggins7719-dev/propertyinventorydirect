@@ -1,4 +1,5 @@
 ---
+import { COMPLIANCE_HELP } from '../lib/booking';
 import Base from '../layouts/Base.astro';
 import { loadData } from '../lib/data';
 const areaNames = Object.fromEntries(loadData().territories.map((t) => [t.id, t.name]));
@@ -15,6 +16,7 @@ const services = SERVICE_LIST;
       <script type="application/json" id="area-names" set:html={JSON.stringify(areaNames)} />
       <script type="application/json" id="area-prices" set:html={JSON.stringify(areaPrices)} />
       <script type="application/json" id="area-towns" set:html={JSON.stringify(areaTowns)} />
+      <template id="compliance-default">{COMPLIANCE_HELP}</template>
     </div>
   </div>
   <section>
@@ -176,7 +178,8 @@ const services = SERVICE_LIST;
           <div class="opt-addon">
             <label class="opt-on"><input type="checkbox" data-compliance-on /> Offer compliance checks</label>
             <label class="opt-price">Price<input data-compliance placeholder="e.g. +£15" maxlength="40" /></label>
-            <p class="muted">Offered on every inventory, check-in and interim booking: alarms tested, damp, restrictors and so on.</p>
+            <label class="opt-wide">What your compliance checks cover (shown to customers when they book)<textarea rows="4" maxlength="1200" data-compliance-info></textarea></label>
+            <p class="muted">Offered on every inventory, check-in and interim booking. Describe what you actually check and how it appears in your report: not everyone uses the same software.</p>
           </div>
           <div class="opt-addon">
             <label class="opt-on"><input type="checkbox" data-nextday-on /> Charge a next-day surcharge</label>
@@ -407,6 +410,8 @@ const services = SERVICE_LIST;
   .dbs-fields label { margin: 0; font-size: 13px; }
   .dbs-fields select { padding: 9px 12px; border: 1px solid #c8d3df; border-radius: 10px; font: inherit; }
   .opt-addon { display: grid; grid-template-columns: 1fr 180px; gap: 6px 14px; align-items: end; padding: 12px 0; border-top: 1px solid var(--line); }
+  .opt-wide { grid-column: 1 / -1; margin: 0 !important; font-weight: 500; font-size: 14px; }
+  .opt-wide textarea { width: 100%; margin-top: 4px; font: inherit; font-size: 14px; }
   .opt-addon p { grid-column: 1 / -1; margin: 0; font-size: 14px; }
   .opt-on { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; font-weight: 600; }
   .opt-on input { width: 18px; height: 18px; margin: 0; }
@@ -698,6 +703,7 @@ const services = SERVICE_LIST;
     $<HTMLInputElement>('[data-nextday]').value = pricing.next_day ? String(pricing.next_day) : '';
     const optSync = () => { for (const [on, inp] of [['[data-compliance-on]', '[data-compliance]'], ['[data-nextday-on]', '[data-nextday]']]) $<HTMLInputElement>(inp).disabled = !$<HTMLInputElement>(on).checked; };
     $<HTMLInputElement>('[data-compliance-on]').checked = !pricing.compliance_off;
+    $<HTMLTextAreaElement>('[data-compliance-info]').value = pricing.compliance_info || (document.getElementById('compliance-default')?.textContent ?? '');
     $<HTMLInputElement>('[data-nextday-on]').checked = !pricing.next_day_off;
     optSync();
     drawSvcAddons();
@@ -772,6 +778,7 @@ const services = SERVICE_LIST;
       zones: [...document.querySelectorAll<HTMLElement>('.zone-row')].map((r) => ({ miles: Number(r.querySelector<HTMLInputElement>('[data-zm]')!.value), fee: Number(r.querySelector<HTMLInputElement>('[data-zf]')!.value) })).filter((z) => z.miles > 0),
       compliance: $<HTMLInputElement>('[data-compliance]').value.trim(),
       compliance_off: !$<HTMLInputElement>('[data-compliance-on]').checked,
+      compliance_info: $<HTMLTextAreaElement>('[data-compliance-info]').value.trim(),
       next_day_off: !$<HTMLInputElement>('[data-nextday-on]').checked,
       next_day: Number($<HTMLInputElement>('[data-nextday]').value) || null,
     });
@@ -931,9 +938,10 @@ const services = SERVICE_LIST;
         <summary>${drag ? '<span class="bk-grip" aria-hidden="true">⠿</span>' : ''}<span class="st-${escapeHtml(b.status)}">${escapeHtml(b.status === 'proposed' ? 'new date suggested' : b.status)}</span> ${b.details?.visit_time ? `<b>${escapeHtml(b.details.visit_time)}</b> · ` : ''}<b>${escapeHtml(b.service)}</b>${when(b) && !drag ? ` · ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''} · ${escapeHtml(b.postcode || '')} · ${escapeHtml(b.company || b.name)}</summary>
         <p style="margin:8px 0"><a href="mailto:${escapeHtml(b.email)}">${escapeHtml(b.email)}</a> · <a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a><br>${escapeHtml(b.address)}</p>
         <dl class="bk-dl">${Object.entries(LBL).filter(([k]) => b.details?.[k]).map(([k, t]) => `<dt>${t}</dt><dd>${escapeHtml(isoD(b.details[k]) ? dayLong(b.details[k]) : b.details[k])}</dd>`).join('')}</dl>
-        ${(b.thread ?? []).length ? `<ol class="bk-thread">${b.thread.map((m: any) => `<li class="${m.from}"><b>${m.from === 'clerk' ? 'You' : escapeHtml(b.name)}</b> · ${({ accept: 'accepted', decline: m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested', message: 'wrote', report: 'sent the report' } as any)[m.action]}${m.date ? ' ' + new Date(m.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}${m.time ? ', ' + escapeHtml(m.time) : ''}${m.message ? `<br>${escapeHtml(m.message)}` : ''}</li>`).join('')}</ol>` : ''}
+        ${(b.thread ?? []).length ? `<ol class="bk-thread">${b.thread.map((m: any) => `<li class="${m.from}"><b>${m.from === 'clerk' ? 'You' : escapeHtml(b.name)}</b> · ${({ accept: 'accepted', decline: m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested', message: 'wrote', report: 'sent the report', price: 'proposed a new price', price_accept: 'accepted the new price', price_reject: 'rejected the new price' } as any)[m.action]}${m.date ? ' ' + new Date(m.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}${m.time ? ', ' + escapeHtml(m.time) : ''}${m.message ? `<br>${escapeHtml(m.message)}` : ''}</li>`).join('')}</ol>` : ''}
         ${b.status === 'requested' ? `<p style="margin:8px 0 0"><a class="btn small" href="/booking/respond/?t=${escapeHtml(b.clerk_token)}&do=accept">Accept and set the date</a> <button class="btn small ghost-dark" type="button" data-bk="decline">Decline</button></p>` : ''}
         <p style="margin:8px 0 0"><a href="/booking/respond/?t=${escapeHtml(b.clerk_token)}">${b.status === 'confirmed' ? (b.report_sent_at ? 'Messages and report' : 'Send the report or a message') : 'Suggest another date or send a message'}</a>${b.report_sent_at ? ' · report sent' : ''}</p>
+        ${b.details?.price_change?.state === 'pending' ? `<p class="inv-box"><b>New price £${escapeHtml(b.details.price_change.amount)} proposed</b> · waiting for the customer</p>` : ''}
         ${invHtml(b)}
       </details>`;
     const sortDay = (a: any, b: any) => (a.details?.visit_order ?? 99) - (b.details?.visit_order ?? 99) || (a.details?.visit_time || '99').localeCompare(b.details?.visit_time || '99');
@@ -1157,7 +1165,7 @@ const services = SERVICE_LIST;
       const svc = [...form.querySelectorAll<HTMLInputElement>('input[name=services]:checked')].map((b) => b.value);
       const pr = readPricing();
       const priced = svc.filter((s) => (pr.services[s] as any)?.from).slice(0, 3);
-      $('[data-pv-chips]').innerHTML = priced.map((s) => `<span>${escapeHtml(s)} <b>£${(pr.services[s] as any).from}</b></span>`).join('') + (priced.length ? '<span style="background:none;border:0;text-decoration:underline">All prices</span>' : '');
+      $('[data-pv-chips]').innerHTML = priced.map((s) => `<span>${escapeHtml(s)} <b>from £${(pr.services[s] as any).from}</b></span>`).join('') + (priced.length ? '<span style="background:none;border:0;text-decoration:underline">All prices</span>' : '');
       const sa = $<HTMLInputElement>('[data-sa-pc]').value.trim();
       const first = myAreas[0] ?? 'your area';
       $('[data-pv-meta]').textContent = `📍 Covers ${first}${sa ? `, based in ${sa} (up to ${$<HTMLInputElement>('[data-sa-miles]').value} miles)` : ''}`;

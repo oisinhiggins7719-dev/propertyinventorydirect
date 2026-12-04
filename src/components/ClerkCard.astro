@@ -28,7 +28,7 @@ const priced = (l.services ?? []).filter((s) => p[s]?.from).slice(0, 3);
         {l.accreditation_body && <li><BadgeCheck size={16} /> {l.accreditation_body}</li>}
       </ul>
       {priced.length > 0
-        ? <div class="cc-prices">{priced.map((s) => <span>{s} <b>£{p[s].from}</b></span>)}<a href={`${clerk.url}#prices`}>All prices</a></div>
+        ? <div class="cc-prices">{priced.map((s) => <span>{s} <b>from £{p[s].from}</b></span>)}<a href={`${clerk.url}#prices`}>All prices</a></div>
         : l.price_from && <div class="cc-prices"><span>Inventories <b>from £{l.price_from}</b></span></div>}
     </div>
     <div class="cc-actions">
