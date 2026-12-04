@@ -344,6 +344,8 @@ import Base from '../layouts/Base.astro';
     document.querySelectorAll<HTMLElement>('[data-sec]').forEach((x) => (x.hidden = x.dataset.sec !== t));
     document.querySelectorAll<HTMLElement>('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === t));
   };
+  // Admins who set up their authenticator before recovery codes existed get a set straight away.
+  api('/api/admin/recovery').then((rc) => { if (rc.ok && !rc.left) showRecoveryCodes(); });
   addEventListener('hashchange', () => showTab(location.hash.slice(1)));
   showTab(location.hash.slice(1));
 
