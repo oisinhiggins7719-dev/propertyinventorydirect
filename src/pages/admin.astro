@@ -54,6 +54,10 @@ import Base from '../layouts/Base.astro';
           <h3 style="margin-top:0">Admin access</h3>
           <p class="muted">Admins sign in with an emailed link and a code from an authenticator app. Anyone you add here is emailed a link to the admin panel. Each admin gets their own recovery codes when they set up the app.</p>
           <ul class="admin-list" data-admins></ul>
+          <h4 style="margin:18px 0 4px">Community moderators</h4>
+          <p class="muted" style="margin:0 0 6px">Clerks who can pin, close and delete posts in the community. They don't get into this admin panel. Use the email they log in with.</p>
+          <ul class="admin-list" data-mods></ul>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><input type="email" data-mod-new placeholder="clerk.email@example.com" style="flex:1;min-width:220px" /><button type="button" class="btn small" data-mod-add>Make moderator</button></div>
           <h4 style="margin:18px 0 4px">Your recovery codes</h4>
           <p class="muted" style="margin:0 0 8px" data-rec-status>Loading…</p>
           <button type="button" class="btn small ghost-dark" data-rec-new>Make a new set of recovery codes</button>
@@ -599,6 +603,12 @@ import Base from '../layouts/Base.astro';
     const al = document.querySelector<HTMLElement>('[data-admins]')!;
     const drawAdmins = (a: any) => { al.innerHTML = [...a.owners.map((e: string) => `<li><b>${h(e)}</b> <span class="tag teal">Owner</span></li>`), ...a.extra.map((e: string) => `<li><b>${h(e)}</b> <button type="button" class="btn small ghost-dark" data-admin-rm="${h(e)}">Remove</button></li>`)].join(''); };
     drawAdmins(r.admins);
+    const ml = document.querySelector<HTMLElement>('[data-mods]')!;
+    const drawMods = (m: string[]) => { ml.innerHTML = m.length ? m.map((e) => `<li><b>${h(e)}</b> <span class="tag amber">Moderator</span> <button type="button" class="btn small ghost-dark" data-mod-rm="${h(e)}">Remove</button></li>`).join('') : '<li class="muted">No moderators yet.</li>'; };
+    drawMods(r.moderators ?? []);
+    const modPost = async (body: any) => { const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!s.ok) { alert(s.error ?? 'Could not save.'); return; } const again = await api('/api/admin/settings'); if (again.ok) drawMods(again.moderators ?? []); };
+    document.querySelector('[data-mod-add]')!.addEventListener('click', async () => { const i = document.querySelector<HTMLInputElement>('[data-mod-new]')!; if (!i.value.trim()) return; await modPost({ addMod: i.value.trim() }); i.value = ''; });
+    ml.addEventListener('click', async (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mod-rm]'); if (b && confirm(`Remove ${b.dataset.modRm} as a moderator?`)) await modPost({ removeMod: b.dataset.modRm }); });
     const adminPost = async (body: any) => { const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!s.ok) { alert(s.error ?? 'Could not save.'); return; } const again = await api('/api/admin/settings'); if (again.ok) drawAdmins(again.admins); };
     document.querySelector('[data-admin-add]')!.addEventListener('click', async () => { const i = document.querySelector<HTMLInputElement>('[data-admin-new]')!; if (!i.value.trim()) return; if (!confirm(`Make ${i.value.trim()} an admin? They'll be able to see and change everything here.`)) return; await adminPost({ addAdmin: i.value.trim() }); i.value = ''; });
     al.addEventListener('click', async (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-admin-rm]'); if (b && confirm(`Remove ${b.dataset.adminRm} as an admin?`)) await adminPost({ removeAdmin: b.dataset.adminRm }); });

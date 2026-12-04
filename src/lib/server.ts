@@ -164,6 +164,13 @@ export async function extraAdmins(fresh = false): Promise<string[]> {
   adminCache = { at: Date.now(), list };
   return list;
 }
+/** Community moderators (Admin → Settings): can pin, close and delete posts, but have no admin access. */
+export async function moderators(): Promise<string[]> {
+  try {
+    const { data } = await supabaseAdmin().from('admin_settings').select('value').eq('key', 'moderators').maybeSingle();
+    return ((data?.value as { emails?: string[] } | null)?.emails ?? []).map((e) => e.toLowerCase());
+  } catch { return []; }
+}
 export const isAdmin = async (email?: string | null) =>
   !!email && (ownerAdmins().includes(email.toLowerCase()) || (await extraAdmins()).includes(email.toLowerCase()));
 

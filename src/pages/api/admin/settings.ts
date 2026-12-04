@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, adminUserFrom, json, safe, NOTIFY_KINDS, CLERK_EMAIL_KINDS, isEmail, ownerAdmins, extraAdmins, sendEmail, siteFrom } from '../../../lib/server';
+import { supabaseAdmin, adminUserFrom, json, safe, NOTIFY_KINDS, CLERK_EMAIL_KINDS, isEmail, ownerAdmins, extraAdmins, moderators, sendEmail, siteFrom } from '../../../lib/server';
 import { ensureUser, loginLink, layout } from '../../../lib/emails';
 
 export const prerender = false;
@@ -15,7 +15,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
   return json({ ok: true, notify: Object.entries(NOTIFY_KINDS).map(([k, label]) => ({ key: k, label, on: on[k] !== false })),
     clerk: Object.entries(CLERK_EMAIL_KINDS).map(([k, label]) => ({ key: k, label, on: ce[k] !== false })),
     mail: { from_name: m.mail?.from_name ?? '', reply_to: m.mail?.reply_to ?? '' }, log: log ?? [],
-    admins: { owners: ownerAdmins(), extra: await extraAdmins(true) } });
+    admins: { owners: ownerAdmins(), extra: await extraAdmins(true) }, moderators: await moderators() });
 });
 
 export const POST: APIRoute = safe(async ({ request }) => {
@@ -49,6 +49,21 @@ export const POST: APIRoute = safe(async ({ request }) => {
       next = list.filter((x) => x !== e);
     }
     rows.push({ key: 'admins', value: { emails: next }, updated_at: at });
+  }
+  if (body?.addMod || body?.removeMod) {
+    const list = await moderators();
+    let next = list;
+    if (body.addMod) {
+      const e = String(body.addMod).trim().toLowerCase();
+      if (!isEmail(e)) return json({ ok: false, error: 'That email address doesn\'t look right.' }, 400);
+      if (list.includes(e)) return json({ ok: false, error: 'They\'re already a moderator.' }, 400);
+      const { data: ls } = await supabaseAdmin().from('listings').select('business_name').ilike('email', e).eq('status', 'live').limit(1);
+      if (!ls?.length) return json({ ok: false, error: 'Moderators need a live listing on the site, so use the email they log in with.' }, 400);
+      next = [...list, e];
+      const site = siteFrom(request);
+      await sendEmail({ to: e, subject: 'You\'re now a community moderator', html: layout({ site, heading: 'Thanks for helping run the community', body: `<p style="margin:0 0 12px">You can now pin and close threads, and remove posts that break the rules, in the Community tab of your dashboard.</p><p style="margin:0 0 12px">Keep it friendly and professional, and remove anything with tenants' or landlords' personal details.</p>`, cta: { label: 'Open the community', url: `${site}/dashboard/#community` } }) });
+    } else next = list.filter((x) => x !== String(body.removeMod).trim().toLowerCase());
+    rows.push({ key: 'moderators', value: { emails: next }, updated_at: at });
   }
   const { error } = await supabaseAdmin().from('admin_settings').upsert(rows);
   if (error) return json({ ok: false, error: error.message }, 500);

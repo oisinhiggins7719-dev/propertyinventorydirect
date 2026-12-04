@@ -76,10 +76,12 @@ const zones = zonesFor(sa, l.pricing as any);
       </fieldset>
 
       <div class="bk-grid">
-        <div class="bk-field" data-when={showFor('ready_date')}><label>Property ready from<input type="date" name="ready_date" required /></label><small>Cleaned, empty if applicable, and ready to inspect.</small>
-          <details class="bk-more"><summary>Getting the property ready</summary><small>{READY_HELP}</small></details>
-          <p class="bk-light" data-ready-light hidden></p></div>
+        <div class="bk-field" data-when={showFor('ready_date')}><label>Property ready from<input type="date" name="ready_date" required /></label><small>Cleaned, empty if applicable, and ready to inspect.</small></div>
         <label data-when={showFor('start_date')}>Tenancy start date<input type="date" name="start_date" required /></label>
+        <div class="bk-full" data-when={showFor('ready_date')}>
+          <p class="bk-light" data-ready-light hidden></p>
+          <details class="bk-more"><summary>Getting the property ready</summary><small>{READY_HELP}</small></details>
+        </div>
         <label data-when={showFor('handover_time')}>Handover time (optional)<input type="time" name="handover_time" data-optional /><small>Only if it's already been arranged with the tenant.</small></label>
         <label data-when={showFor('end_date')}>Tenancy end date<input type="date" name="end_date" required /></label>
         <label data-when={showFor('vacant_time')}>Vacant / keys returned by (optional)<input type="time" name="vacant_time" data-optional /><small>Only if it's been arranged and confirmed with the tenant.</small></label>
@@ -183,6 +185,8 @@ const zones = zonesFor(sa, l.pricing as any);
   .bk-tile { position: relative; cursor: pointer; }
   .bk-tile input { position: absolute; opacity: 0; }
   .bk-step { align-content: start; }
+  .bk-full { grid-column: 1 / -1; display: grid; gap: 6px; }
+  .bk-full .bk-light { margin: 0; }
   .bk-field { display: grid; gap: 4px; align-content: start; }
   .bk-field > small { color: var(--muted); }
   .bk-light { margin: 4px 0 0; padding: 8px 10px 8px 30px; border-radius: 10px; font-size: 13px; line-height: 1.4; position: relative; }

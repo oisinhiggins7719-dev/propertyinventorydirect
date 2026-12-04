@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, userFrom, isAdmin, json, safe, sendEmail, esc, siteFrom } from '../../lib/server';
+import { supabaseAdmin, userFrom, isAdmin, moderators, json, safe, sendEmail, esc, siteFrom } from '../../lib/server';
 import { layout } from '../../lib/emails';
 import { FORUM_SECTIONS } from '../../lib/forum';
 
@@ -9,10 +9,12 @@ export const prerender = false;
 async function member(request: Request) {
   const user = await userFrom(request);
   if (!user) return null;
-  const admin = await isAdmin(user.email);
+  const owner = await isAdmin(user.email);
+  // "admin" here means can moderate: real admins and community moderators.
+  const admin = owner || (await moderators()).includes(String(user.email).toLowerCase());
   const { data: ls } = await supabaseAdmin().from('listings').select('business_name,email').eq('user_id', user.id).eq('status', 'live').limit(1);
   if (!ls?.length && !admin) return null;
-  return { id: user.id, email: user.email!, admin, name: ls?.[0]?.business_name ?? 'Property Inventory Direct' };
+  return { id: user.id, email: user.email!, admin, owner, name: ls?.[0]?.business_name ?? 'Property Inventory Direct' };
 }
 const txt = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
@@ -36,7 +38,7 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
   // Counts per section for the overview.
   const { data: all } = await db.from('forum_threads').select('section,last_post_at').limit(5000);
   const counts = Object.fromEntries(FORUM_SECTIONS.map((s) => { const r = (all ?? []).filter((x) => x.section === s.id); return [s.id, { threads: r.length, latest: r.map((x) => x.last_post_at).sort().pop() ?? null }]; }));
-  return json({ ok: true, me: m.id, admin: m.admin, threads: threads ?? [], counts });
+  return json({ ok: true, me: m.id, admin: m.admin, owner: m.owner, threads: threads ?? [], counts });
 });
 
 export const POST: APIRoute = safe(async ({ request }) => {
@@ -49,7 +51,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
   if (b.action === 'thread') {
     const sec = FORUM_SECTIONS.find((s) => s.id === b.section);
     if (!sec) return json({ ok: false, error: 'Pick a section.' }, 400);
-    if ((sec as any).adminOnly && !m.admin) return json({ ok: false, error: 'Only Property Inventory Direct posts announcements.' }, 403);
+    if ((sec as any).adminOnly && !m.owner) return json({ ok: false, error: 'Only Property Inventory Direct posts announcements.' }, 403);
     const title = txt(b.title, 140), body = txt(b.body, 6000);
     if (title.length < 4 || body.length < 4) return json({ ok: false, error: 'Add a title and a message.' }, 400);
     const cover = sec.id === 'cover' ? { date: /^\d{4}-\d{2}-\d{2}$/.test(b.cover?.date ?? '') ? b.cover.date : null, place: txt(b.cover?.place, 80), service: txt(b.cover?.service, 60), fee: txt(b.cover?.fee, 40), status: 'open' } : null;

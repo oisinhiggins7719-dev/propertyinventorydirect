@@ -1476,7 +1476,7 @@ const services = SERVICE_LIST;
       const q = document.querySelector<HTMLInputElement>('[data-fm-q]')!.value.trim();
       const r = await api(`/api/forum?${new URLSearchParams({ ...(state.section ? { section: state.section } : {}), ...(q ? { q } : {}) })}`);
       if (!r.ok) { box.innerHTML = `<p class="muted">${h(r.error ?? 'Could not load the community.')}</p>`; return; }
-      state.admin = r.admin; state.me = r.me;
+      state.admin = r.admin; state.me = r.me; (state as any).owner = r.owner;
       const list = (r.threads as any[]).map((t) => `<li><button type="button" class="fm-t" data-fm-thread="${h(t.id)}">${t.pinned ? '<span class="fm-pin">Pinned</span>' : ''}<b>${h(t.title)}</b>${coverTag(t.cover)}<span class="muted">${state.section ? '' : `${h(sectionName(t.section))} · `}${h(t.author)} · ${t.replies} repl${t.replies === 1 ? 'y' : 'ies'} · ${ago(t.last_post_at)}</span></button></li>`).join('');
       if (!state.section && !q) {
         box.innerHTML = `<div class="fm-sections">${SECTIONS.map((s) => `<button type="button" class="card fm-sec" data-fm-sec="${s.id}"><b>${h(s.name)}</b><span>${h(s.blurb)}</span><small class="muted">${r.counts[s.id]?.threads ?? 0} post${r.counts[s.id]?.threads === 1 ? '' : 's'}${r.counts[s.id]?.latest ? ` · latest ${ago(r.counts[s.id].latest)}` : ''}</small></button>`).join('')}</div>
@@ -1499,7 +1499,7 @@ const services = SERVICE_LIST;
         ${t.locked && !r.admin ? '<p class="muted">Replies are closed.</p>' : `<form class="card fm-form" data-fm-reply><label>Your reply<textarea name="body" rows="4" maxlength="6000" required placeholder="${t.cover ? 'e.g. I can cover this. I\'m 10 minutes away and free that morning.' : ''}"></textarea></label><button class="btn small">Post reply</button></form>`}`;
     };
     const newPost = (section?: string) => {
-      const opts = SECTIONS.filter((s) => !s.adminOnly || state.admin).map((s) => `<option value="${s.id}" ${s.id === (section ?? state.section) ? 'selected' : ''}>${h(s.name)}</option>`).join('');
+      const opts = SECTIONS.filter((s) => !s.adminOnly || (state as any).owner).map((s) => `<option value="${s.id}" ${s.id === (section ?? state.section) ? 'selected' : ''}>${h(s.name)}</option>`).join('');
       box.innerHTML = `<p class="fm-crumb"><button type="button" class="link" data-fm-home>Community</button> › New post</p>
         <form class="card fm-form" data-fm-create>
           <label>Section<select name="section" required>${opts}</select></label>
