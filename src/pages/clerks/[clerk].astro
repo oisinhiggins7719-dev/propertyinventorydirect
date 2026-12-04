@@ -85,7 +85,7 @@ const schema = {
           </p>
           {servicesLine && <p class="pf-services">{servicesLine}</p>}
         </div>
-        {l.logo_url && <div class="pf-logo"><img src={l.logo_url} alt={`${c.name} logo`} width="160" height="160" /></div>}
+        {l.logo_url && <div class="pf-logo"><img src={l.logo_url} alt={`${c.name} logo`} width="170" height="170" onload="if(Math.abs(this.naturalWidth/this.naturalHeight-1)>0.15)this.classList.add('wide')" /></div>}
       </div>
       <div class="pf-actions" data-listing={l.id} data-place={c.url}>
         <a class="pf-btn primary" href={telHref(l.phone)} data-click="phone"><Phone size={19} /> {l.phone}</a>
@@ -266,8 +266,10 @@ const schema = {
   .pf-who { margin: 6px 0 0; color: #e8f1fb; font-size: 17px; }
   .pf-sub { font-size: 18px; color: #e8f1fb; margin: 0 0 8px; max-width: 60ch; }
   .pf-services { margin: 0; color: #cfe2f6; font-size: 15px; }
-  .pf-logo { background: #fff; border-radius: 16px; padding: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
-  .pf-logo img { width: 150px; height: 150px; object-fit: contain; display: block; }
+  .pf-logo { background: #fff; border-radius: 16px; padding: 0; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+  .pf-logo img { width: 170px; height: 170px; object-fit: cover; display: block; }
+  /* Logos that aren't square keep their whole shape, on white. */
+  .pf-logo img.wide { object-fit: contain; padding: 10px; box-sizing: border-box; }
   .pf-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
   .pf-btn { display: inline-flex; align-items: center; gap: 9px; padding: 13px 20px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .6);
     color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
