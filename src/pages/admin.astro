@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
     <div class="wrap">
       <h1>Admin</h1>
       <p data-who>Loading…</p>
-      <nav class="admin-tabs"><a href="#clerks" data-tab="clerks">Clerks</a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#applications" data-tab="applications">Old applications</a></nav>
+      <nav class="admin-tabs"><a href="#overview" data-tab="overview">Overview</a><a href="#clerks" data-tab="clerks">Clerks</a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#applications" data-tab="applications">Old applications</a><a href="#settings" data-tab="settings">Settings</a></nav>
     </div>
   </div>
   <section class="admin">
@@ -19,6 +19,21 @@ import Base from '../layouts/Base.astro';
         <button class="btn" type="submit">Continue</button>
         <p class="muted" data-mfa-msg></p>
       </form>
+      <div data-sec="overview" hidden>
+        <div data-stats><p class="muted">Loading…</p></div>
+      </div>
+      <div data-sec="settings" hidden>
+        <div class="card" style="padding:20px">
+          <h3 style="margin-top:0">Emails to the admin account</h3>
+          <p class="muted">Turn off anything that gets noisy. Clerks and customers still get their own emails either way.</p>
+          <div data-notify></div>
+          <p class="muted" data-notify-msg></p>
+        </div>
+        <div class="card" style="padding:20px;margin-top:16px">
+          <h3 style="margin-top:0">Admin access</h3>
+          <p class="muted">Admin accounts are the email addresses in ADMIN_EMAIL in Vercel (comma-separated). Each one signs in with an emailed link and a code from an authenticator app. If you lose your phone, remove the authenticator in Supabase → Authentication → Users → the admin user → MFA factors, then sign in to set it up again.</p>
+        </div>
+      </div>
       <div data-sec="clerks">
       <div class="totals" data-totals></div>
       <div class="toolbar">
@@ -86,6 +101,24 @@ import Base from '../layouts/Base.astro';
   </section>
 </Base>
 <style is:global>
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.stat-tile { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: grid; gap: 2px; }
+.stat-tile b { font-size: 2rem; color: var(--navy); line-height: 1.1; }
+.stat-tile b i { font-style: normal; font-size: 1rem; color: var(--muted); font-weight: 600; }
+.stat-tile span { font-weight: 700; }
+.stat-tile small { color: var(--muted); font-size: 13px; }
+.wk-chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; }
+.wk { display: grid; gap: 4px; text-align: center; font-size: 11px; color: var(--muted); }
+.wk-bars { height: 140px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--line); }
+.wk-bars i { width: 28%; min-height: 1px; border-radius: 3px 3px 0 0; }
+.wk-key { display: flex; gap: 14px; font-size: 13px; margin: 0 0 10px; }
+.wk-key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: currentColor; vertical-align: -1px; }
+.k-claims { color: #f2a024; background: #f2a024; } .k-enq { color: #2d7dd2; background: #2d7dd2; } .k-bk { color: #2e9e6b; background: #2e9e6b; }
+.wk-key span { background: none; }
+.sw { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: 500; }
+.sw input { width: 20px; height: 20px; }
+.acct { flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+
 .mfa { max-width: 420px; margin: 0 auto; display: grid; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
 .mfa label { display: grid; gap: 6px; font-weight: 600; }
 .mfa input { font: inherit; font-size: 1.3rem; letter-spacing: .3em; padding: 10px 12px; border: 1px solid #c8d3df; border-radius: 10px; }
@@ -146,11 +179,12 @@ import Base from '../layouts/Base.astro';
 }
 </style>
 <script>
-  import { supabase, api, escapeHtml as h } from '../lib/client/auth';
+  import { supabase, api, escapeHtml as h, addLogout } from '../lib/client/auth';
   const who = document.querySelector<HTMLElement>('[data-who]')!;
   const list = document.querySelector<HTMLElement>('[data-list]')!;
   const { data: sess } = await supabase.auth.getSession();
   if (!sess.session) location.href = '/login/?next=admin';
+  else addLogout(who);
 
   // Two-step sign-in: the admin panel (and every admin API) needs an authenticator-app code on top of the email link.
   await (async function mfaGate() {
@@ -233,7 +267,7 @@ import Base from '../layouts/Base.astro';
   const slug = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   // Tabs: one section at a time, following the URL hash.
   const showTab = (t: string) => {
-    if (!document.querySelector(`[data-sec="${t}"]`)) t = 'clerks';
+    if (!document.querySelector(`[data-sec="${t}"]`)) t = 'overview';
     document.querySelectorAll<HTMLElement>('[data-sec]').forEach((x) => (x.hidden = x.dataset.sec !== t));
     document.querySelectorAll<HTMLElement>('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === t));
   };
@@ -340,6 +374,7 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="flags">${flag(c.profile.photo, 'headshot')}${flag(c.profile.logo, 'logo')}${flag(c.profile.bio, 'bio')}${flag(c.profile.prices, 'prices')}${flag(c.profile.samples, 'samples')}${flag(c.profile.insurance, 'insurance')}${flag(c.profile.booking, 'booking link')}${flag(c.profile.area, 'service area')}</div>
         <div class="row"><a class="btn small ghost-dark" href="#reviews" data-see-reviews="${h(c.business)}">See their reviews</a><a class="btn small ghost-dark" href="#email" data-email-one="${h(c.email)}">Email them</a></div>
+        <div class="row acct"><b>Login:</b><button type="button" class="btn small ghost-dark" data-acct="login_link" data-acct-email="${h(c.email)}">Send a login link</button><button type="button" class="btn small ghost-dark" data-acct="change_email" data-acct-email="${h(c.email)}">Change login email</button><button type="button" class="btn small ghost-dark" data-acct="suspend" data-acct-email="${h(c.email)}">Suspend login</button><button type="button" class="btn small ghost-dark" data-acct="restore" data-acct-email="${h(c.email)}">Restore login</button></div>
       </div></details>`).join('') || '<p class="muted" style="text-align:center">No clerks match.</p>';
     };
     document.querySelector('[data-cq]')!.addEventListener('input', drawClerks);
@@ -432,4 +467,59 @@ import Base from '../layouts/Base.astro';
   await load();
   await loadReviews();
   await loadPortal();
+
+  // Account tools on each clerk row.
+  document.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-acct]');
+    if (!b) return;
+    const email = b.dataset.acctEmail!, action = b.dataset.acct!;
+    let newEmail = '';
+    if (action === 'change_email') { newEmail = prompt(`New login email for ${email}:`, '') ?? ''; if (!newEmail) return; }
+    if (action === 'suspend' && !confirm(`Suspend ${email}'s login? Their listing stays live; they just can't log in.`)) return;
+    b.disabled = true;
+    const r = await api('/api/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, email, newEmail }) });
+    alert(r.ok ? r.message : r.error ?? 'Failed.');
+    b.disabled = false;
+    if (r.ok && action === 'change_email') location.reload();
+  });
+
+  // Overview: the numbers that show whether the directory is working.
+  (async () => {
+    const box = document.querySelector<HTMLElement>('[data-stats]')!;
+    const s = await api('/api/admin/stats');
+    if (!s.ok) { box.innerHTML = `<p class="muted">${h(s.error ?? 'Could not load.')}</p>`; return; }
+    const n = (v: number) => Number(v).toLocaleString('en-GB');
+    const tile = (big: string, label: string, sub = '') => `<div class="stat-tile"><b>${big}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+    const max = Math.max(1, ...s.weeks.flatMap((w: any) => [w.enquiries, w.bookings, w.claims]));
+    box.innerHTML = `<div class="stat-grid">
+        ${tile(`${n(s.areas.claimed)} <i>of ${n(s.areas.total)}</i>`, 'areas claimed', `${n(s.areas.rented)} rented homes covered · £${n(s.areas.yearTwo)} a year at year-two prices`)}
+        ${tile(n(s.clerks.live), 'live clerks', `${n(s.clerks.loggedIn)} have logged in · ${n(s.clerks.complete)} complete profiles · ${n(s.clerks.new30)} new in 30 days`)}
+        ${tile(n(s.enquiries.d30), 'enquiries, 30 days', `${n(s.enquiries.d7)} this week · ${n(s.enquiries.unclaimed30)} on unclaimed pages`)}
+        ${tile(n(s.bookings.d30), 'booking requests, 30 days', `${n(s.bookings.requested)} waiting · ${n(s.bookings.confirmed)} confirmed · ${n(s.bookings.declined)} declined`)}
+        ${tile(n(s.clicks.d30), 'profile taps, 30 days', s.clicks.byKind.map(([k, v]: any) => `${v} ${k}`).join(' · '))}
+        ${tile(n(s.reviews.d30), 'reviews, 30 days', `${n(s.reviews.all)} published in total`)}
+      </div>
+      <div class="card" style="padding:18px;margin-top:16px">
+        <h3 style="margin-top:0">Last 12 weeks</h3>
+        <div class="wk-key"><span class="k-claims">Claims</span><span class="k-enq">Enquiries</span><span class="k-bk">Booking requests</span></div>
+        <div class="wk-chart">${s.weeks.map((w: any) => `<div class="wk" title="Week from ${h(w.label)}: ${w.claims} claims, ${w.enquiries} enquiries, ${w.bookings} bookings, ${w.clicks} taps">
+          <div class="wk-bars"><i class="k-claims" style="height:${(w.claims / max) * 100}%"></i><i class="k-enq" style="height:${(w.enquiries / max) * 100}%"></i><i class="k-bk" style="height:${(w.bookings / max) * 100}%"></i></div><span>${h(w.label)}</span></div>`).join('')}</div>
+      </div>
+      <p class="muted" style="font-size:14px">Page views aren't counted here. For visits and searches, turn on Vercel Web Analytics and connect Google Search Console at launch.</p>`;
+  })();
+
+  // Settings: notification switches.
+  (async () => {
+    const box = document.querySelector<HTMLElement>('[data-notify]')!;
+    const msg = document.querySelector<HTMLElement>('[data-notify-msg]')!;
+    const r = await api('/api/admin/settings');
+    if (!r.ok) { box.innerHTML = `<p class="muted">${h(r.error ?? 'Could not load.')}</p>`; return; }
+    box.innerHTML = r.notify.map((x: any) => `<label class="sw"><input type="checkbox" data-nk="${h(x.key)}" ${x.on ? 'checked' : ''} /><span>${h(x.label)}</span></label>`).join('');
+    box.addEventListener('change', async () => {
+      msg.textContent = 'Saving…';
+      const notify = Object.fromEntries([...box.querySelectorAll<HTMLInputElement>('[data-nk]')].map((i) => [i.dataset.nk, i.checked]));
+      const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notify }) });
+      msg.textContent = s.ok ? 'Saved.' : s.error ?? 'Could not save.';
+    });
+  })();
 </script>

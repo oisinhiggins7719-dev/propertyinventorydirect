@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, userFrom, json, safe, sendEmail, adminEmail, esc, rebuildSite, siteFrom } from '../../lib/server';
+import { supabaseAdmin, userFrom, json, safe, sendEmail, adminEmail, adminNotify, esc, rebuildSite, siteFrom } from '../../lib/server';
 import { emails } from '../../lib/emails';
 
 export const prerender = false;
@@ -16,7 +16,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const now = new Date().toISOString();
   await db.from('listings').update({ status: 'expired', expires_at: now }).eq('id', l.id);
   await db.from('territories').update({ status: 'available', held_until: null, updated_at: now }).eq('id', l.territory_id);
-  const to = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const to = await adminNotify('keep');
   if (to.length) await sendEmail({ to, subject: `${l.business_name} took down ${l.territory_id}`,
     html: `<p><b>${esc(l.business_name)}</b> took their listing for <b>${esc(l.territory_id)}</b> down from their dashboard. The area is open again.</p>` });
   const area = (l.territories as unknown as { name: string } | null)?.name ?? l.territory_id;

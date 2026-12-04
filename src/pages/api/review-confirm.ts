@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, esc, rebuildSite, SITE } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, rebuildSite, SITE } from '../../lib/server';
 
 export const prerender = false;
 
@@ -24,7 +24,7 @@ export const GET: APIRoute = async ({ url }) => {
         html: `<p>Hi ${esc(l.contact_name ?? '')},</p><p>${esc(r.reviewer_name)} left you a ${r.rating}-star review:</p><blockquote>${esc(r.body)}</blockquote>
           <p>It's now on your profile. You can post a public reply from your <a href="${SITE}/dashboard/">dashboard</a>.</p>`,
       });
-      const to = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+      const to = await adminNotify('review');
       if (to.length) await sendEmail({
         to,
         subject: `${stars} review published for ${l?.business_name ?? 'a clerk'}`,

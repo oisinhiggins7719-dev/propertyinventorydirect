@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, esc, json, safe, env, userFrom, adminUserFrom, isAdmin, rebuildSite, siteFrom, slugifyServer } from '../../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, safe, env, userFrom, adminUserFrom, isAdmin, rebuildSite, siteFrom, slugifyServer } from '../../../lib/server';
 import { emails, dateLong } from '../../../lib/emails';
 
 export const prerender = false;
@@ -122,7 +122,7 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
     }
     // They asked to keep it but nothing's been set up yet: remind us, once.
     const kept = ls.filter((l) => l.keep_requested_at && Date.parse(l.expires_at) <= now);
-    const to = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    const to = await adminNotify('digest');
     if (kept.length && to.length) {
       await send('keep_overdue', kept, { subject: `Action needed: ${first.business_name}'s free year is over`,
         html: `<p><b>${esc(first.business_name)}</b> asked to keep ${esc(kept.map(areaName).join(', '))}, and their free year has ended. Their listing stays live until you set up the next year or end it.</p>` }, to);

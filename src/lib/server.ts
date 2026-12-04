@@ -18,6 +18,28 @@ export function supabaseAdmin() {
 export const SITE = 'https://propertyinventorydirect.co.uk';
 export const adminEmail = () => env('ADMIN_EMAIL');
 
+/** Which emails the admin account gets. Every kind is on until switched off in Admin → Settings. */
+export const NOTIFY_KINDS = {
+  booking: 'Booking requests',
+  enquiry: 'Enquiries routed to clerks',
+  enquiry_unclaimed: 'Enquiries on unclaimed pages (no clerk to send them to)',
+  claim: 'New clerk sign-ups and area claims',
+  review: 'New reviews',
+  request: 'Feature requests from clerks',
+  keep: '"Keep my listing" and withdrawal requests',
+  digest: 'Daily summary from the scheduled job',
+} as const;
+export type NotifyKind = keyof typeof NOTIFY_KINDS;
+export async function adminNotify(kind: NotifyKind): Promise<string[]> {
+  const to = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!to.length) return [];
+  try {
+    const { data } = await supabaseAdmin().from('admin_settings').select('value').eq('key', 'notify').maybeSingle();
+    if ((data?.value as Record<string, boolean> | undefined)?.[kind] === false) return [];
+  } catch { /* table missing: default on */ }
+  return to;
+}
+
 /** Send an email through Brevo (or Resend if that key is set instead). Without a key it logs and carries on. */
 export async function sendEmail(opts: { to: string | string[]; subject: string; html: string; replyTo?: string; thread?: string }) {
   const to = Array.isArray(opts.to) ? opts.to : [opts.to];

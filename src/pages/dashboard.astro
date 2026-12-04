@@ -477,11 +477,12 @@ const services = SERVICE_LIST;
   .pvc-profile { text-align: center; font-weight: 600; font-size: 15px; color: var(--navy-2); text-decoration: underline; }
 </style>
 <script>
-  import { supabase, api, escapeHtml } from '../lib/client/auth';
+  import { supabase, api, escapeHtml, addLogout } from '../lib/client/auth';
   const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const who = $('[data-who]');
   const { data: sess } = await supabase.auth.getSession();
   if (!sess.session) location.href = '/login/';
+  else addLogout(who);
 
   // Portal: media slot and "What's new", posted from admin.
   (async () => {

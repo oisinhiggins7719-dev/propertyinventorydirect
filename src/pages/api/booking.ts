@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, esc, json, clean, isEmail, safe, userFrom, siteFrom } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, clean, isEmail, safe, userFrom, siteFrom } from '../../lib/server';
 import { layout } from '../../lib/emails';
 import { LABELS, SERVICE_FIELDS, KEY_DATE, COMPANY_TYPES, PRICING } from '../../lib/booking';
 import { clerkButtons, respondUrl, respond, subjClerk, subjClient, threadId, type Action } from '../../lib/bookingFlow';
@@ -95,7 +95,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
         <p style="margin:0 0 12px">Reply to this email or call ${esc(l.phone)} to reach them. Need to change the date or cancel? <a href="${respondUrl(site, saved.client_token, 'message')}">Manage your request</a>.</p>` }),
   });
   // Admin copy, but not to an address that has just had the clerk's own email (one person, one email).
-  const admins = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter((s) => s && s.toLowerCase() !== String(l.email).toLowerCase());
+  const admins = (await adminNotify('booking')).filter((s) => s.toLowerCase() !== String(l.email).toLowerCase());
   if (admins.length) await sendEmail({ to: admins, subject: `Booking request: ${l.business_name} · ${headline}`, html: summary + table });
   return json({ ok: true, clerk: l.business_name, mail: (clerkMail as { ok?: boolean }).ok !== false, id: saved.id });
 });

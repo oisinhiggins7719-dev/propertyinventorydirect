@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, esc, json, clean, isEmail, isUkPostcode, safe } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, clean, isEmail, isUkPostcode, safe } from '../../lib/server';
 
 export const prerender = false;
 
@@ -46,8 +46,8 @@ export const POST: APIRoute = safe(async ({ request }) => {
       html: `<p>Hi ${esc(listing.business_name)},</p><p>You have a new enquiry from Property Inventory Direct. Reply to this email to answer them directly.</p>${details}`,
     });
   }
-  const admin = adminEmail();
-  if (admin) {
+  const admin = await adminNotify(listing ? 'enquiry' : 'enquiry_unclaimed');
+  if (admin.length) {
     mail.admin = await sendEmail({
       to: admin, replyTo: email,
       subject: `${listing ? 'Enquiry' : 'Unclaimed-area enquiry'}: ${placeName} ${postcode}`,

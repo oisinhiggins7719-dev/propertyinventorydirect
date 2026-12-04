@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, esc, json, clean, isEmail, safe, siteFrom, rebuildSite, slugifyServer } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, clean, isEmail, safe, siteFrom, rebuildSite, slugifyServer } from '../../lib/server';
 import { emails, ensureUser, loginLink, dateLong } from '../../lib/emails';
 
 export const prerender = false;
@@ -65,8 +65,8 @@ export const POST: APIRoute = safe(async ({ request }) => {
     site, name: c.contact_name, area: terr.name, email: c.email, link,
     profile: `${site}/clerks/${slugifyServer(c.business_name)}/`, expires: dateLong(expires),
   }) });
-  const admin = adminEmail();
-  if (admin) await sendEmail({
+  const admin = await adminNotify('claim');
+  if (admin.length) await sendEmail({
     to: admin, replyTo: c.email,
     subject: `New clerk live: ${terr.name} (${c.business_name})`,
     html: `<p><b>${esc(c.business_name)}</b> (${esc(c.contact_name)}, ${esc(c.email)}, ${esc(c.phone)}) has claimed <b>${esc(terr.name)}</b> and is now live.</p>

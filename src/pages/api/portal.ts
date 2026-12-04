@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, userFrom, json, safe, sendEmail, adminEmail, esc, SITE } from '../../lib/server';
+import { supabaseAdmin, userFrom, json, safe, sendEmail, adminEmail, adminNotify, esc, SITE } from '../../lib/server';
 
 export const prerender = false;
 
@@ -23,7 +23,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const db = supabaseAdmin();
   const { data: l } = await db.from('listings').select('business_name').ilike('email', user.email).limit(1).maybeSingle();
   await db.from('feature_requests').insert({ email: user.email, business_name: l?.business_name ?? null, body: text });
-  const to = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const to = await adminNotify('request');
   if (to.length) await sendEmail({ to, replyTo: user.email, subject: `Feature request from ${l?.business_name ?? user.email}`,
     html: `<p><b>${esc(l?.business_name ?? '')}</b> (${esc(user.email)}) asked for:</p><blockquote>${esc(text).replace(/\n/g, '<br>')}</blockquote><p><a href="${SITE}/admin/#portal">Portal admin</a></p>` });
   return json({ ok: true });

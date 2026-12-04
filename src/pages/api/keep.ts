@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, userFrom, json, safe, sendEmail, adminEmail, esc, siteFrom } from '../../lib/server';
+import { supabaseAdmin, userFrom, json, safe, sendEmail, adminEmail, adminNotify, esc, siteFrom } from '../../lib/server';
 import { emails } from '../../lib/emails';
 
 export const prerender = false;
@@ -17,7 +17,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const areas = ls.map((l) => (l.territories as unknown as { name: string } | null)?.name ?? '');
   const site = siteFrom(request);
   await sendEmail({ to: ls[0].email, ...emails.keepConfirmed({ site, name: ls[0].contact_name, areas }) });
-  const to = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const to = await adminNotify('keep');
   if (to.length) await sendEmail({ to, replyTo: ls[0].email, subject: `Keep request: ${ls[0].business_name}`,
     html: `<p><b>${esc(ls[0].business_name)}</b> wants to keep ${esc(areas.join(', '))} after their free year. Get in touch to set up payment. Their listings won't end automatically while this is flagged.</p>` });
   return json({ ok: true });

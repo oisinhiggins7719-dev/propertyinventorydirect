@@ -1,7 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { loadData } from '../../lib/data';
-const territories = [...loadData().territories].sort((a, b) => a.name.localeCompare(b.name));
+import { loadData, placesLabel, compactDistricts } from '../../lib/data';
+import { getListings } from '../../lib/listings';
+const taken = new Set((await getListings()).byTerritory.keys());
+// Each area shown by the places it covers (what a clerk recognises), with its postcodes and size.
+const territories = [...loadData().territories].map((t) => ({
+  id: t.id, label: placesLabel(t, undefined, 3), county: t.county, districts: compactDistricts(t.districts).join(', '),
+  places: t.places.map((p) => p.name.replace(/\s*\([^)]*\)$/, '')), rented: t.privateRented, price: t.price, taken: taken.has(t.id),
+})).sort((a, b) => a.label.localeCompare(b.label));
 const bodies = ['AIIC', 'TDS Academy', 'Propertymark (ARLA)', 'Other'];
 import { SERVICE_LIST, COMMERCIAL } from '../../lib/services';
 import NoCatch from '../../components/NoCatch.astro';
@@ -34,11 +40,12 @@ const services = SERVICE_LIST;
 
         <h3 style="margin-top:12px">Your area</h3>
         <label>Area
-          <select name="territory" required data-area>
-            <option value="">Choose your area</option>
-            {territories.map((t) => <option value={t.id}>{t.name} ({t.county})</option>)}
-          </select>
+          <input type="search" data-area-search placeholder="Type a town, area or postcode, e.g. Headingley or LS6" autocomplete="off" />
         </label>
+        <input type="hidden" name="territory" data-area />
+        <div class="area-picked" data-area-picked hidden></div>
+        <ul class="area-results" data-area-results></ul>
+        <script type="application/json" data-areas set:html={JSON.stringify(territories)}></script>
 
         <h3 style="margin-top:12px">Your business</h3>
         <label>Business name (as it should appear on your listing)<input name="business_name" required /></label>
@@ -65,11 +72,50 @@ const services = SERVICE_LIST;
       </form>
     </div>
   </section>
+<style>
+  .area-results { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; max-height: 420px; overflow: auto; }
+  .area-results button, .area-picked { display: grid; gap: 3px; width: 100%; text-align: left; font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; color: inherit; }
+  .area-results button:hover:not(:disabled) { border-color: var(--tag-blue); background: #f3f8fe; }
+  .area-results button:disabled { opacity: .55; cursor: not-allowed; }
+  .area-picked { border: 2px solid var(--tag-blue); background: #f0f6fd; cursor: default; margin-top: 8px; }
+  .area-inc { font-size: 14px; }
+  .area-meta { font-size: 13px; color: var(--muted); }
+  .area-taken { font-size: 12px; font-weight: 700; color: #c0392b; }
+  .area-picked .link { justify-self: start; background: none; border: 0; padding: 0; color: var(--tag-blue); text-decoration: underline; cursor: pointer; font: inherit; font-size: 14px; }
+</style>
 </Base>
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-claim]')!;
+  // Area picker: search by town, area or postcode; each result says what the area includes.
+  type A = { id: string; label: string; county: string; districts: string; places: string[]; rented: number; price: number; taken: boolean };
+  const AREAS: A[] = JSON.parse(document.querySelector('[data-areas]')!.textContent || '[]');
+  const hid = form.querySelector<HTMLInputElement>('[data-area]')!;
+  const qEl = form.querySelector<HTMLInputElement>('[data-area-search]')!;
+  const res = form.querySelector<HTMLElement>('[data-area-results]')!;
+  const picked = form.querySelector<HTMLElement>('[data-area-picked]')!;
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const card = (a: A) => `<b>${esc(a.label)}</b> <span class="muted">${esc(a.county)}</span>
+    <span class="area-inc">Includes ${a.places.length > 6 ? esc(a.places.slice(0, 6).join(', ')) + ` and ${a.places.length - 6} more` : esc(a.places.join(', '))}</span>
+    <span class="area-meta">Postcodes ${esc(a.districts)} · ${a.rented.toLocaleString('en-GB')} rented homes · free for 12 months, then £${a.price} a year</span>`;
+  const pick = (a: A) => {
+    hid.value = a.id; qEl.value = ''; res.innerHTML = '';
+    picked.hidden = false;
+    picked.innerHTML = `${card(a)}<button type="button" class="link" data-area-change>Change area</button>`;
+  };
+  const search = () => {
+    const q = qEl.value.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (q.length < 2) { res.innerHTML = ''; return; }
+    const pc = q.toUpperCase().replace(/\s+/g, '');
+    const hits = AREAS.filter((a) => a.label.toLowerCase().includes(q) || a.county.toLowerCase().includes(q) || a.places.some((p) => p.toLowerCase().includes(q))
+      || a.districts.split(', ').some((d) => pc.startsWith(d) || d.startsWith(pc))).slice(0, 12);
+    res.innerHTML = hits.length ? hits.map((a) => `<li><button type="button" data-pick="${esc(a.id)}" ${a.taken ? 'disabled' : ''}>${card(a)}${a.taken ? '<span class="area-taken">Already taken</span>' : ''}</button></li>`).join('') : '<li class="muted">No area matches that. Try a nearby town or the first half of a postcode.</li>';
+  };
+  qEl.addEventListener('input', search);
+  res.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (b) pick(AREAS.find((a) => a.id === b.dataset.pick)!); });
+  picked.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-area-change]')) { hid.value = ''; picked.hidden = true; qEl.focus(); } });
   const area = new URLSearchParams(location.search).get('area');
-  if (area) form.querySelector<HTMLSelectElement>('[data-area]')!.value = area;
+  const pre = area && AREAS.find((a) => a.id === area);
+  if (pre) pick(pre);
 
   // Already a clerk claiming another area: fill in what we know.
   import('../../lib/client/auth').then(async ({ supabase, api }) => {
@@ -85,6 +131,7 @@ const services = SERVICE_LIST;
   });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!hid.value) { qEl.focus(); res.innerHTML = '<li class="muted"><b>Pick your area first:</b> type a town, area or postcode above.</li>'; return; }
     const msg = form.querySelector<HTMLElement>('[data-msg]')!;
     const btn = form.querySelector<HTMLButtonElement>('button')!;
     btn.disabled = true;
