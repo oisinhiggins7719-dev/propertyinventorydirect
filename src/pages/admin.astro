@@ -132,6 +132,9 @@ import Base from '../layouts/Base.astro';
   </section>
 </Base>
 <style is:global>
+  [data-pg] > [hidden], .pager[hidden] { display: none !important; }
+  .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0; font-size: 14px; }
+  .pager .btn:disabled { opacity: .4; cursor: default; }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .stat-tile { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: grid; gap: 2px; }
 .stat-tile b { font-size: 2rem; color: var(--navy); line-height: 1.1; }
@@ -220,6 +223,8 @@ import Base from '../layouts/Base.astro';
 </style>
 <script>
   import { supabase, api, escapeHtml as h, addLogout } from '../lib/client/auth';
+  import { paged } from '../lib/client/pager';
+  for (const sel of ['[data-list]', '[data-reviews]', '[data-clerks]', '[data-posts]', '[data-requests]', '[data-mail-log]']) { const el = document.querySelector<HTMLElement>(sel); if (el) paged(el); }
   const who = document.querySelector<HTMLElement>('[data-who]')!;
   const list = document.querySelector<HTMLElement>('[data-list]')!;
   const { data: sess } = await supabase.auth.getSession();

@@ -357,6 +357,7 @@ const services = SERVICE_LIST;
   </section>
 </Base>
 <style is:global>
+  [data-pg] > [hidden], .pager[hidden] { display: none !important; }
   .bk-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 0 0 14px; }
   .bk-tabs, .bk-views { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
   .bk-tabs button, .bk-views button { border: 0; background: none; font: inherit; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--navy); }
@@ -1478,9 +1479,11 @@ const services = SERVICE_LIST;
 </script>
 <script>
   import { api, escapeHtml } from '../lib/client/auth';
+  import { autoPaged } from '../lib/client/pager';
   // Community forum: sections → threads → thread with replies; cover requests carry date, place and fee.
   (() => {
     const box = document.querySelector<HTMLElement>('[data-fm]');
+    if (box) autoPaged(box);
     if (!box) return;
     const SECTIONS: any[] = JSON.parse(document.getElementById('fm-sections')!.textContent || '[]');
     const h = escapeHtml;
@@ -1499,10 +1502,10 @@ const services = SERVICE_LIST;
       const list = (r.threads as any[]).map((t) => `<li><button type="button" class="fm-t" data-fm-thread="${h(t.id)}">${t.pinned ? '<span class="fm-pin">Pinned</span>' : ''}<b>${h(t.title)}</b>${coverTag(t.cover)}<span class="muted">${state.section ? '' : `${h(sectionName(t.section))} · `}${h(t.author)} · ${t.replies} repl${t.replies === 1 ? 'y' : 'ies'} · ${ago(t.last_post_at)}</span></button></li>`).join('');
       if (!state.section && !q) {
         box.innerHTML = `<div class="fm-sections">${SECTIONS.map((s) => `<button type="button" class="card fm-sec" data-fm-sec="${s.id}"><b>${h(s.name)}</b><span>${h(s.blurb)}</span><small class="muted">${r.counts[s.id]?.threads ?? 0} post${r.counts[s.id]?.threads === 1 ? '' : 's'}${r.counts[s.id]?.latest ? ` · latest ${ago(r.counts[s.id].latest)}` : ''}</small></button>`).join('')}</div>
-          <h3 style="margin:22px 0 8px">Latest</h3><ul class="fm-list">${list || '<li class="muted">Nothing yet. Start the first conversation.</li>'}</ul>`;
+          <h3 style="margin:22px 0 8px">Latest</h3><ul class="fm-list" data-paged>${list || '<li class="muted">Nothing yet. Start the first conversation.</li>'}</ul>`;
       } else {
         const s = SECTIONS.find((x) => x.id === state.section);
-        box.innerHTML = `<p class="fm-crumb"><button type="button" class="link" data-fm-home>Community</button>${s ? ` › ${h(s.name)}` : ` › Search`}</p>${s ? `<p class="muted">${h(s.blurb)}</p>` : ''}<ul class="fm-list">${list || '<li class="muted">No posts here yet.</li>'}</ul>`;
+        box.innerHTML = `<p class="fm-crumb"><button type="button" class="link" data-fm-home>Community</button>${s ? ` › ${h(s.name)}` : ` › Search`}</p>${s ? `<p class="muted">${h(s.blurb)}</p>` : ''}<ul class="fm-list" data-paged>${list || '<li class="muted">No posts here yet.</li>'}</ul>`;
       }
     };
     const showThread = async (id: string) => {
