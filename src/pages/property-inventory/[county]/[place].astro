@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../../layouts/Base.astro';
 import { House, Percent, Building, GraduationCap, ClipboardList, DoorOpen, CalendarCheck, MapPin, KeyRound, Phone, Mail } from '@lucide/astro';
-import { loadData, territoryOf, nearbyPlaces, fmt, placesLabel, type Place } from '../../../lib/data';
+import { loadData, territoryOf, nearbyPlaces, fmt, placesLabel, compactDistricts, type Place } from '../../../lib/data';
 import { getListings, telHref } from '../../../lib/listings';
 import ClerkCard from '../../../components/ClerkCard.astro';
 
@@ -82,7 +82,7 @@ const schema = {
           </div>
         </div>
       </div>
-      <p class="band-sub">Every landlord and agent searching for an inventory in {p.name} lands here. Claim this area ({t.districts.join(', ')}) and they all come straight to you.</p>
+      <p class="band-sub">Every landlord and agent searching for an inventory in {p.name} lands here. Claim this area ({compactDistricts(t.districts).join(', ')}) and they all come straight to you.</p>
       <div class="band-stats">
         <span><House size={18} /><b>{fmt(t.privateRented)}</b> rented homes</span>
         <span><MapPin size={18} /><b>{t.places.length}</b> {t.places.length === 1 ? 'page' : 'town and area pages'}</span>

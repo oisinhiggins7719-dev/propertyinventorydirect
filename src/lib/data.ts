@@ -264,9 +264,34 @@ export function countiesByRegion() {
  * ("Putney, Roehampton and West Hill", not "Wandsworth West 1"). `first` leads if given;
  * the rest are the biggest rental markets. Postcode tags like "(SW15)" are dropped for prose.
  */
+let KNOWN: Set<string> | null = null;
+const normName = (n: string) => n.replace(/\s*\(.*?\)/g, '').toLowerCase().replace(/['\u2019]/g, '').replace(/\bst\.?\s/g, 'st ').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+/** Names people actually use for places (from the postcode district list), written by scripts/03_neighbourhoods.py. */
+function known() {
+  if (!KNOWN) {
+    const f = path.join(DIR, 'known_names.json');
+    KNOWN = new Set(fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, 'utf8')) as string[]) : []);
+  }
+  return KNOWN;
+}
+
+/** Postcode districts as people say them: W1B, W1D, W1F... -> W1; SW1A, SW1Y -> SW1. */
+export function compactDistricts(ds: string[]): string[] {
+  const out: string[] = [];
+  for (const d of ds) { const c = d.replace(/^([A-Z]{1,2}\d+)[A-Z]$/, '$1'); if (!out.includes(c)) out.push(c); }
+  return out.sort((a, b) => a.replace(/\d+/, '').localeCompare(b.replace(/\d+/, '')) || parseInt(a.replace(/^\D+/, '')) - parseInt(b.replace(/^\D+/, '')));
+}
+
+/**
+ * How landlords see a clerk area: by the places in it, never by its internal name
+ * ("Putney, Roehampton and West Hill", not "Wandsworth West 1"). `first` leads if given; then names
+ * people use (Mayfair before Bryanston), biggest rental markets first. Bracketed tags are dropped for prose.
+ */
 export function placesLabel(t: Territory, first?: Place, max = 3): string {
   const clean = (n: string) => n.replace(/\s*\([^)]*\)$/, '');
-  const rest = t.places.filter((p) => p.code !== first?.code).sort((a, b) => b.privateRented - a.privateRented);
+  const k = known();
+  const rest = t.places.filter((p) => p.code !== first?.code)
+    .sort((a, b) => Number(!k.has(normName(a.name))) - Number(!k.has(normName(b.name))) || b.privateRented - a.privateRented);
   const names = [...new Set([...(first ? [first] : []), ...rest].map((p) => clean(p.name)))];
   if (!names.length) return t.name;
   const shown = names.slice(0, max);
