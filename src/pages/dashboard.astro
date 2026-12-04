@@ -369,6 +369,16 @@ const services = SERVICE_LIST;
   </section>
 </Base>
 <style is:global>
+  /* Compliance and next-day rows: tick + name on the left, price on the right, note underneath. */
+  form.enquiry .opt-addon { grid-template-columns: 1fr 200px; align-items: center; gap: 8px 16px; padding: 16px 0; }
+  form.enquiry .opt-on { justify-content: flex-start; font-size: 15px; }
+  form.enquiry .opt-on input[type=checkbox] { width: 20px; height: 20px; flex: none; padding: 0; accent-color: var(--tag-blue, #2d7dd2); }
+  form.enquiry .opt-price { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: #5b6b7f; }
+  form.enquiry .money-in i { flex: none; white-space: nowrap; padding: 0 2px 0 12px; }
+  form.enquiry .money-in input { width: 100%; padding-left: 4px; }
+  form.enquiry .opt-addon .opt-wide { font-weight: 600; }
+  form.enquiry .opt-addon p.muted { color: #5b6b7f; }
+  @media (max-width: 640px) { form.enquiry .opt-addon { grid-template-columns: 1fr; } }
   [data-bk-for][hidden], .bk-views[hidden] { display: none !important; }
   .nav-n:empty { display: none; } .nav-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: #d9534f; color: #fff; font-size: 12px; font-weight: 800; }
   .ivs-form .prices { border: 0; padding: 0; margin: 0; }
@@ -1044,7 +1054,7 @@ const services = SERVICE_LIST;
       [!l.service_area, 'Set your base postcode and how far you travel'],
       [!(l.samples ?? []).length, 'Upload a sample report or two'],
       [!l.insurance_url, 'Upload your insurance certificate'],
-      [!revs.length, 'Send your review link to two or three landlords or agents'],
+      [!revs.length, 'Get your first review: send your review link to a landlord or agent you\'ve worked for'],
     ];
     const left = todo.filter(([need]) => need).length;
     if (left) {
