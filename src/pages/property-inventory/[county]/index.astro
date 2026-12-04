@@ -7,7 +7,7 @@ export function getStaticPaths() {
   return loadData().counties.map((c) => ({ params: { county: c.slug }, props: { c } }));
 }
 const { c } = Astro.props as { c: County };
-const { byTerritory } = await getListings();
+const { byTerritory, clerkOf } = await getListings();
 const pct = ((100 * c.privateRented) / c.households).toFixed(1);
 ---
 <Base title={`Property Inventory Clerks in ${c.name} | Property Inventory Direct`}
@@ -29,6 +29,9 @@ const pct = ((100 * c.privateRented) / c.households).toFixed(1);
             <h3 style="margin-top:8px">{placesLabel(t)}</h3>
             <p class="muted" style="margin:0 0 8px">{fmt(t.privateRented)} rented homes · {t.districts.join(', ')}</p>
             <p style="margin:0">{t.places.slice(0, 8).map((p, i) => <>{i > 0 && ', '}<a href={p.url}>{p.name}</a></>)}{t.places.length > 8 && ` and ${t.places.length - 8} more`}</p>
+            <p class="area-cta">{byTerritory.get(t.id)
+              ? <a class="btn small" href={`${clerkOf(byTerritory.get(t.id)!).url}#book`}>Book {byTerritory.get(t.id)!.business_name}</a>
+              : <a class="btn small" href={`/for-clerks/claim/?area=${t.id}`}>Claim this area</a>}</p>
           </div>
         ))}
       </div>
@@ -43,3 +46,9 @@ const pct = ((100 * c.privateRented) / c.households).toFixed(1);
     </div>
   </section>
 </Base>
+
+<style>
+  .area-cta { margin: 14px 0 0; }
+  .grid.three > .card { display: flex; flex-direction: column; }
+  .area-cta { margin-top: auto; padding-top: 14px; }
+</style>

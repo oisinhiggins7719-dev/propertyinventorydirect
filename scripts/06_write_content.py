@@ -567,19 +567,20 @@ class Page:
             blocks.append(np_)
         html = "\n".join(blocks)
 
+        # Every H1 says "property inventory": it's the phrase people search for.
         h1 = self.say(
-            "Property inventory clerk in {N}", "Inventory clerk for {N}", "{N} inventory clerk", "Inventories and check-outs in {N}",
-            "Independent inventory clerk, {N}", "{N} property inventories", "Check-in and inventory services in {N}",
-            "Find an inventory clerk in {N}", "{N}: inventories, check-ins and check-outs", "Book an inventory clerk in {N}",
-            "Property inventories in {N}, {COUNTY}", "Inventory and check-out reports for {N}")
+            "Property inventory clerk in {N}", "Property inventory clerk for {N}", "{N} property inventory clerk", "Property inventories in {N}",
+            "Independent property inventory clerk, {N}", "{N} property inventories and check-outs", "Local property inventory clerk in {N}",
+            "Find a property inventory clerk in {N}", "{N}: property inventories, check-ins and check-outs", "Book a property inventory clerk in {N}",
+            "Property inventories in {N}, {COUNTY}", "Property inventory and check-out reports, {N}", "{N} property inventory and check-in clerk")
         lead = self.say(
             "[Inventories and check-outs|Check-ins and inventories|Inventory reports and check-outs] for [landlords and agents|letting agents and landlords] [in|across|around] {N}, [booked direct with|straight from|direct with] [a local independent clerk|an independent clerk|the clerk who covers {AREA}].",
-            "[Book|Arrange|Request] [an inventory|a check-in or check-out|your next inventory] in {N} [directly with the local clerk|without an agency in the middle|with the independent clerk for {AREA}].",
+            "[Book|Arrange|Request] [a property inventory|a property inventory or check-out|your next property inventory] in {N} [directly with the local clerk|without an agency in the middle|with the independent clerk for {AREA}].",
         )
         title = self.say(
-            "Inventory Clerk {N} | Check-ins & Check-outs", "{N} Property Inventory Clerk | Book Direct", "Property Inventories in {N} | Independent Clerk",
-            "{N} Inventory Clerk – Check-in & Check-out Reports", "Inventory Reports {N} | Local Independent Clerk", "Check-outs & Inventories in {N}",
-            "{N} Check-in, Check-out & Inventory Clerk", "Independent Inventory Clerk in {N}, {COUNTY}")
+            "Property Inventory Clerk {N} | Check-ins & Check-outs", "{N} Property Inventory Clerk | Book Direct", "Property Inventories in {N} | Independent Clerk",
+            "{N} Property Inventory Clerk – Check-in & Check-out", "Property Inventory Reports {N} | Local Clerk", "Property Inventories & Check-outs in {N}",
+            "{N} Property Inventory, Check-in & Check-out Clerk", "Independent Property Inventory Clerk in {N}, {COUNTY}", "Local Property Inventory Clerk, {N}")
         desc = self.say(
             "[Book|Find] an independent inventory clerk in {N}. {PRSN} homes here are privately let – [get check-ins and check-outs|inventories and check-outs] [done properly|booked direct].",
             "{N} inventory clerk for landlords and agents: [inventories|check-ins], check-outs and mid-term visits, [booked direct|no agency fees].",

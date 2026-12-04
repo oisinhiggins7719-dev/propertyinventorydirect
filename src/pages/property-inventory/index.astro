@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Search from '../../components/Search.astro';
-import RegionBrowse from '../../components/RegionBrowse.astro';
+import CountyMap from '../../components/CountyMap.astro';
 import CoverageMap from '../../components/CoverageMap.astro';
 import { loadData, fmt } from '../../lib/data';
 import { getListings } from '../../lib/listings';
@@ -65,7 +65,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
   <section>
     <div class="wrap">
       <h2>Browse inventory clerks by county</h2>
-      <RegionBrowse />
+      <CountyMap />
     </div>
   </section>
 

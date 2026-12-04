@@ -75,7 +75,7 @@ const services = SERVICE_LIST;
       </form>
     </div>
   </section>
-<style>
+<style is:global>
   .terms-scroll { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px; background: #fbfdff; font-size: 14px; }
   .terms-scroll h2 { font-size: 18px; margin: 18px 0 6px; }
   .terms-end { padding: 10px; background: #e9f6ef; border-radius: 8px; }
@@ -88,7 +88,7 @@ const services = SERVICE_LIST;
   .area-inc { font-size: 14px; }
   .area-meta { font-size: 13px; color: var(--muted); }
   .area-taken { font-size: 12px; font-weight: 700; color: #c0392b; }
-  .area-picked .link { justify-self: start; background: none; border: 0; padding: 0; color: var(--tag-blue); text-decoration: underline; cursor: pointer; font: inherit; font-size: 14px; }
+  .area-picked .btn { justify-self: start; margin-top: 8px; }
 </style>
 </Base>
 <script>
@@ -118,7 +118,7 @@ const services = SERVICE_LIST;
   const pick = (a: A) => {
     hid.value = a.id; qEl.value = ''; res.innerHTML = '';
     picked.hidden = false;
-    picked.innerHTML = `${card(a)}<button type="button" class="link" data-area-change>Change area</button>`;
+    picked.innerHTML = `${card(a)}<button type="button" class="btn small ghost-dark" data-area-change>Change area</button>`;
   };
   const search = () => {
     const q = qEl.value.trim().toLowerCase().replace(/\s+/g, ' ');

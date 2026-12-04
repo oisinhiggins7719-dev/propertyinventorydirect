@@ -386,4 +386,6 @@ const zones = zonesFor(sa, l.pricing as any);
     e.preventDefault();
     document.querySelector<HTMLDialogElement>(`#${b.dataset.book}`)?.showModal();
   });
+  // Arriving from a "Book" link (…/#book) opens the form straight away.
+  if (location.hash === '#book') document.querySelector<HTMLElement>('[data-book]')?.click();
 </script>
