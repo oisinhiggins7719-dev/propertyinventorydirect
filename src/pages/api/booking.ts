@@ -132,7 +132,7 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
     return json({ ok: true });
   }
   const act = ({ confirmed: 'accept', declined: 'decline' } as Record<string, Action>)[action] ?? (action as Action);
-  if (!['accept', 'decline', 'propose', 'message', 'report'].includes(act)) return json({ ok: false, error: 'Unknown action.' }, 400);
+  if (!['accept', 'decline', 'propose', 'message', 'report', 'cancel'].includes(act)) return json({ ok: false, error: 'Unknown action.' }, 400);
   const db = supabaseAdmin();
   const { data: bk } = await db.from('bookings').select('*, listings(id,user_id,business_name,contact_name,email,phone)').eq('id', id).maybeSingle();
   if (!bk || (bk.listings as any)?.user_id !== user.id) return json({ ok: false, error: 'Booking not found.' }, 404);

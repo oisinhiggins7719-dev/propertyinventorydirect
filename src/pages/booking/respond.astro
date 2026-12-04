@@ -20,7 +20,7 @@ const isoDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.t
 const statusText: Record<string, string> = {
   requested: role === 'clerk' ? 'Waiting for your answer' : 'Waiting for the clerk',
   proposed: role === 'clerk' ? 'You suggested another date' : 'The clerk suggested another date',
-  confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled',
+  confirmed: b?.report_sent_at ? 'Completed: report sent' : 'Confirmed', declined: 'Declined', cancelled: 'Cancelled',
 };
 let reportLink: string | null = b?.report_url ?? null;
 if (b?.report_path) {
@@ -115,7 +115,7 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
           {(b.thread ?? []).length > 0 && <>
             <h3 style="margin-top:20px">Messages</h3>
             <ol class="rsp-thread">{b.thread.map((m: any) => (
-              <li class={m.from}><b>{m.from === 'clerk' ? l.business_name : b.name}</b> · {({ accept: 'accepted', decline: role === 'clerk' && m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested a date', message: 'wrote', report: 'sent the report', price: 'proposed a new price', price_accept: 'accepted the new price', price_reject: 'rejected the new price' } as any)[m.action]}{m.date && ` ${dateUk(m.date)}${m.time ? `, ${m.time}` : ""}`}<span class="muted"> · {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>{m.message && <p>{m.message}</p>}</li>
+              <li class={m.from}><b>{m.from === 'clerk' ? l.business_name : b.name}</b> · {({ accept: 'accepted', decline: role === 'clerk' && m.from === 'client' ? 'cancelled' : 'declined', cancel: 'cancelled the booking', propose: 'suggested a date', message: 'wrote', report: 'sent the report', price: 'proposed a new price', price_accept: 'accepted the new price', price_reject: 'rejected the new price' } as any)[m.action]}{m.date && ` ${dateUk(m.date)}${m.time ? `, ${m.time}` : ""}`}<span class="muted"> · {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>{m.message && <p>{m.message}</p>}</li>
             ))}</ol>
           </>}
         </div>

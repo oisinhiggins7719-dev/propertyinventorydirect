@@ -4,7 +4,7 @@ import { supabaseAdmin, sendEmail, esc } from './server';
 import { layout } from './emails';
 
 export type Role = 'clerk' | 'client';
-export type Action = 'accept' | 'decline' | 'propose' | 'message' | 'report' | 'price' | 'price_accept' | 'price_reject';
+export type Action = 'accept' | 'decline' | 'propose' | 'message' | 'report' | 'price' | 'price_accept' | 'price_reject' | 'cancel';
 
 export const dateUk = (d: string) =>
   new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
@@ -77,6 +77,13 @@ export async function respond(b: any, role: Role, action: Action, opts: { date?:
             p('Their reason:') + quote(msg) +
             `<p style="margin:16px 0 8px">${btn('Accept the new price', respondUrl(site, b.client_token, 'price_accept'), '#2e9e6b')}${btn('Reject it', respondUrl(site, b.client_token, 'price_reject'), '#6b7785')}</p>` +
             p('If you reject it, your request stays open and you can message the clerk or cancel.') }) });
+    } else if (action === 'cancel') {
+      // The clerk calls off a booking that was already confirmed.
+      Object.assign(patch, { status: 'cancelled', decided_at: new Date().toISOString(), clerk_note: msg || b.clerk_note });
+      await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
+        html: layout({ site, heading: 'Your booking has been cancelled',
+          body: p(`Hi ${esc(b.name)},`) + p(`<b>${esc(l.business_name)}</b> has had to cancel your ${esc(what)}${b.key_date ? `, booked for <b>${dateUk(b.key_date)}</b>` : ''}.`) + (msg ? p('Their reason:') + quote(msg) : '') +
+            p(`Reply to this email to talk it through with them, or find another clerk nearby on <a href="${site}/property-inventory/">Property Inventory Direct</a>.`) }) });
     } else if (action === 'decline') {
       Object.assign(patch, { status: 'declined', decided_at: new Date().toISOString(), clerk_note: msg || b.clerk_note });
       await sendEmail({ to: b.email, replyTo: l.email, subject: subjClient(b, l), thread: threadId(b),
