@@ -455,3 +455,13 @@ section, section.alt, .clerk-cta { background: transparent; }
   .site-head .logo-name { font-size: 18px; }
 }
 textarea { font: inherit; }
+
+/* "Area available" panel: a contained rounded card in line with the page content, not a full-width band. */
+.claim-band {
+  width: min(calc(var(--max) - 2 * clamp(18px, 3vw, 40px)), calc(100% - 2 * clamp(18px, 3vw, 40px)));
+  margin: clamp(22px, 3vw, 36px) auto 0;
+  border-radius: 24px !important;
+  padding: clamp(26px, 3vw, 40px) 0 clamp(26px, 3vw, 36px) !important;
+  box-shadow: 0 18px 40px rgba(14, 34, 54, .18);
+}
+.claim-band .wrap { padding: 0 clamp(16px, 3vw, 36px); }

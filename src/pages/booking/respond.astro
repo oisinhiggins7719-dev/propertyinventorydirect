@@ -27,6 +27,13 @@ if (b?.report_path) {
   const { data } = await supabaseAdmin().storage.from('reports').createSignedUrl(b.report_path, 7 * 864e5 / 1000);
   reportLink = data?.signedUrl ?? reportLink;
 }
+// The clerk sees their whole schedule while deciding (customers don't).
+let schedule: any[] = [];
+if (b && role === 'clerk') {
+  const { data } = await supabaseAdmin().from('bookings').select('id,service,key_date,proposed_date,status,postcode,name,company,details')
+    .eq('listing_id', b.listing_id).in('status', ['requested', 'proposed', 'confirmed']).limit(500);
+  schedule = (data ?? []).map((x: any) => ({ id: x.id, date: (x.status === 'proposed' && x.proposed_date) || x.key_date, time: x.details?.visit_time, title: `${x.postcode ?? ''} ${x.company || x.name}`.trim(), sub: x.service, status: x.status, highlight: x.id === b.id })).filter((x) => x.date);
+}
 const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email', 'phone'].includes(k) || (role === 'clerk' && ['email', 'phone'].includes(k) && b.details?.[k])) : [];
 ---
 <Base title="Booking request | Property Inventory Direct" description="Respond to a booking request.">
@@ -99,6 +106,15 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
           </>}
         </div>
       </div>
+      {role === 'clerk' && (
+        <div class="wrap" style="max-width:1100px;margin-top:22px">
+          <div class="card rsp-cal">
+            <h3 style="margin:0 0 4px">Your schedule</h3>
+            <p class="muted" style="margin:0 0 12px">This request is outlined in red.</p>
+            <div data-sched={JSON.stringify(schedule)} data-start={(b.status === 'proposed' && b.proposed_date) || b.key_date || ''}></div>
+          </div>
+        </div>
+      )}
     </section>
   )}
 </Base>
@@ -121,6 +137,7 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
   .rsp-report { display: grid; gap: 8px; justify-items: start; background: #e9f6ef; border-radius: 14px; padding: 16px; margin: 14px 0; }
   .rsp-sendreport { border-top: 1px solid var(--line); padding-top: 16px; }
   .rsp-sendreport input[type=url] { font: inherit; padding: 11px 13px; border: 1px solid #c8d3df; border-radius: 12px; }
+  .rsp-cal { padding: 20px; }
   .rsp-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
   .rsp-dl dt { color: var(--muted); } .rsp-dl dd { margin: 0; font-weight: 600; }
   .rsp-thread { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
@@ -130,6 +147,9 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
   @media (max-width: 860px) { .rsp { grid-template-columns: 1fr; } }
 </style>
 <script>
+  import { calendar, CAL_CSS } from '../../lib/client/calendar';
+  const sched = document.querySelector<HTMLElement>('[data-sched]');
+  if (sched) { document.head.insertAdjacentHTML('beforeend', `<style>${CAL_CSS}</style>`); calendar(sched, JSON.parse(sched.dataset.sched || '[]'), { start: sched.dataset.start || undefined }); }
   import { supabase } from '../../lib/client/auth';
   const rep = document.querySelector<HTMLFormElement>('[data-report]');
   rep?.addEventListener('submit', async (e) => {

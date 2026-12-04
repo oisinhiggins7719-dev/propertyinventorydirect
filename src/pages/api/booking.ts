@@ -106,7 +106,14 @@ class UserError extends Error {}
 export const PATCH: APIRoute = safe(async ({ request }) => {
   const user = await userFrom(request);
   if (!user) return json({ ok: false, error: 'Please log in.' }, 401);
-  const { id, action, date, note, reportUrl, reportPath } = await request.json();
+  const { id, action, date, note, reportUrl, reportPath, ids } = await request.json();
+  // Order of visits on a day (dashboard drag): saved per booking, no emails.
+  if (action === 'order' && Array.isArray(ids)) {
+    const db0 = supabaseAdmin();
+    const { data: own } = await db0.from('bookings').select('id,details,listings!inner(user_id)').in('id', ids.slice(0, 50)).eq('listings.user_id', user.id);
+    for (const b of own ?? []) await db0.from('bookings').update({ details: { ...(b.details as object ?? {}), visit_order: ids.indexOf(b.id) } }).eq('id', b.id);
+    return json({ ok: true });
+  }
   const act = ({ confirmed: 'accept', declined: 'decline' } as Record<string, Action>)[action] ?? (action as Action);
   if (!['accept', 'decline', 'propose', 'message', 'report'].includes(act)) return json({ ok: false, error: 'Unknown action.' }, 400);
   const db = supabaseAdmin();

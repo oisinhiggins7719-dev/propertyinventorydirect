@@ -53,6 +53,24 @@ const services = SERVICE_LIST;
       </div>
 
       <h2 style="margin-top:36px" id="bookings">Bookings</h2>
+      <div class="bk-tools">
+        <div class="bk-tabs" role="tablist">
+          <button type="button" class="on" data-bk-tab="requests">Requests <span data-bk-n="requests"></span></button>
+          <button type="button" data-bk-tab="confirmed">Confirmed <span data-bk-n="confirmed"></span></button>
+          <button type="button" data-bk-tab="past">Past and declined <span data-bk-n="past"></span></button>
+        </div>
+        <div class="bk-views">
+          <button type="button" class="on" data-bk-view="list">List</button>
+          <button type="button" data-bk-view="calendar">Calendar</button>
+          <button type="button" data-bk-view="map">Map</button>
+        </div>
+        <div class="bk-filters">
+          <input type="search" data-bk-q placeholder="Search name, postcode or address" aria-label="Search bookings" />
+          <select data-bk-svc aria-label="Filter by service"><option value="">All services</option></select>
+        </div>
+      </div>
+      <div class="card bk-calbox" data-bk-cal hidden></div>
+      <div class="bk-mapbox" data-bk-map hidden></div>
       <div data-bookings class="enq-list"></div>
 
       <h2 style="margin-top:36px">Recent enquiries</h2>
@@ -270,6 +288,23 @@ const services = SERVICE_LIST;
   </section>
 </Base>
 <style is:global>
+  .bk-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 0 0 14px; }
+  .bk-tabs, .bk-views { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .bk-tabs button, .bk-views button { border: 0; background: none; font: inherit; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--navy); }
+  .bk-tabs button.on, .bk-views button.on { background: var(--navy); color: #fff; }
+  .bk-tabs span:empty { display: none; }
+  .bk-tabs span { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: #e2553b; color: #fff; font-size: 12px; }
+  .bk-filters { display: flex; gap: 8px; flex: 1 1 320px; }
+  .bk-filters input { flex: 1; min-width: 0; }
+  .bk-mapbox { height: 460px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); margin: 0 0 14px; }
+  .bk-calbox { margin: 0 0 14px; }
+  .bk-day { margin: 0 0 18px; padding: 4px; border-radius: 14px; }
+  .bk-day h3 { margin: 6px 4px 10px; font-size: 1.05rem; }
+  .bk-day.drop-day { background: #e8f2fc; outline: 2px dashed #2d7dd2; }
+  .bk-row.dragging { opacity: .5; }
+  .bk-grip { cursor: grab; color: #8a99ab; margin-right: 6px; }
+  .st-proposed { background: #e3eefb; color: #1d4f8a; }
+
   .zone-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 8px; }
   .zone-row label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; }
   .zone-row input { width: 80px; }
@@ -786,23 +821,126 @@ const services = SERVICE_LIST;
     // Bookings made on the site: confirm or decline, and the customer is emailed.
     const bkBox = $('[data-bookings]');
     const LBL: Record<string, string> = { customer_type: 'Booking as', company: 'Company', access: 'Access', access_notes: 'Access notes', ready_date: 'Ready from', start_date: 'Tenancy start', handover_time: 'Handover', tenancy_type: 'Tenancy', signed: 'Signed/open', tenant1_name: 'Tenant 1', tenant1_email: 'Tenant 1 email', tenant1_phone: 'Tenant 1 phone', tenant2_name: 'Tenant 2', tenant2_email: 'Tenant 2 email', tenant2_phone: 'Tenant 2 phone', other_tenants: 'Tenants', interim_details: 'Interim details', end_date: 'Tenancy end', vacant_time: 'Vacant by', checkout_by: 'Report needed by', needed_by: 'Needed by', works_details: 'Works', lease_stage: 'Lease stage', premises_type: 'Premises', floor_area: 'Floor area (sq ft)', commercial_details: 'Premises details', bedrooms: 'Bedrooms', furnishing: 'Furnishing', addons: 'Add-ons', notes: 'Notes', estimate: 'Estimated price', pricing: 'Pricing' };
-    const bks = d.bookings ?? [];
-    bkBox.innerHTML = bks.length ? bks.map((b: any) => `<details class="enq bk-row" data-bid="${escapeHtml(b.id)}" ${b.status === 'requested' ? 'open' : ''}>
-        <summary><span class="st-${escapeHtml(b.status)}">${escapeHtml(b.status)}</span> <b>${escapeHtml(b.service)}</b>${b.key_date ? ` · ${new Date(b.key_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''} · ${escapeHtml(b.postcode || '')} · ${escapeHtml(b.company || b.name)}</summary>
+    let bks: any[] = d.bookings ?? [];
+    const { calendar, CAL_CSS } = await import('../lib/client/calendar');
+    document.head.insertAdjacentHTML('beforeend', `<style>${CAL_CSS}</style>`);
+    const today = new Date().toISOString().slice(0, 10);
+    const dayLong = (k: string) => new Date(`${k}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    const isoD = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    const when = (b: any) => (b.status === 'proposed' && b.proposed_date) || b.key_date || '';
+    const group = (b: any) => ['declined', 'cancelled'].includes(b.status) || (b.status === 'confirmed' && when(b) && when(b) < today) ? 'past' : b.status === 'confirmed' ? 'confirmed' : 'requests';
+    let tab = 'requests', view = 'list';
+    const svcSel = $<HTMLSelectElement>('[data-bk-svc]');
+    for (const sv of [...new Set(bks.map((b) => b.service))]) svcSel.insertAdjacentHTML('beforeend', `<option>${escapeHtml(sv)}</option>`);
+    const matches = (b: any) => {
+      const q = $<HTMLInputElement>('[data-bk-q]').value.trim().toLowerCase();
+      return (!svcSel.value || b.service === svcSel.value) && (!q || [b.name, b.company, b.postcode, b.address, b.email].join(' ').toLowerCase().includes(q));
+    };
+    const rowHtml = (b: any, drag = false) => `<details class="enq bk-row" data-bid="${escapeHtml(b.id)}" ${drag ? 'draggable="true"' : ''}>
+        <summary>${drag ? '<span class="bk-grip" aria-hidden="true">⠿</span>' : ''}<span class="st-${escapeHtml(b.status)}">${escapeHtml(b.status === 'proposed' ? 'new date suggested' : b.status)}</span> ${b.details?.visit_time ? `<b>${escapeHtml(b.details.visit_time)}</b> · ` : ''}<b>${escapeHtml(b.service)}</b>${when(b) && !drag ? ` · ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''} · ${escapeHtml(b.postcode || '')} · ${escapeHtml(b.company || b.name)}</summary>
         <p style="margin:8px 0"><a href="mailto:${escapeHtml(b.email)}">${escapeHtml(b.email)}</a> · <a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a><br>${escapeHtml(b.address)}</p>
-        <dl class="bk-dl">${Object.entries(LBL).filter(([k]) => b.details?.[k]).map(([k, t]) => `<dt>${t}</dt><dd>${escapeHtml(b.details[k])}</dd>`).join('')}</dl>
-        ${(b.thread ?? []).length ? `<ol class="bk-thread">${b.thread.map((m: any) => `<li class="${m.from}"><b>${m.from === 'clerk' ? 'You' : escapeHtml(b.name)}</b> · ${({ accept: 'accepted', decline: m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested', message: 'wrote', report: 'sent the report' } as any)[m.action]}${m.date ? ' ' + new Date(m.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}${m.message ? `<br>${escapeHtml(m.message)}` : ''}</li>`).join('')}</ol>` : ''}
-        ${b.status === 'requested' ? `<textarea rows="2" placeholder="Note to the customer (optional), e.g. arrival time" style="width:100%"></textarea>
-          <p style="margin:8px 0 0"><a class="btn small" href="/booking/respond/?t=${escapeHtml(b.clerk_token)}&do=accept">Accept and set the date</a> <button class="btn small ghost-dark" type="button" data-bk="declined">Decline</button></p>` : ''}
+        <dl class="bk-dl">${Object.entries(LBL).filter(([k]) => b.details?.[k]).map(([k, t]) => `<dt>${t}</dt><dd>${escapeHtml(isoD(b.details[k]) ? dayLong(b.details[k]) : b.details[k])}</dd>`).join('')}</dl>
+        ${(b.thread ?? []).length ? `<ol class="bk-thread">${b.thread.map((m: any) => `<li class="${m.from}"><b>${m.from === 'clerk' ? 'You' : escapeHtml(b.name)}</b> · ${({ accept: 'accepted', decline: m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested', message: 'wrote', report: 'sent the report' } as any)[m.action]}${m.date ? ' ' + new Date(m.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}${m.time ? ', ' + escapeHtml(m.time) : ''}${m.message ? `<br>${escapeHtml(m.message)}` : ''}</li>`).join('')}</ol>` : ''}
+        ${b.status === 'requested' ? `<p style="margin:8px 0 0"><a class="btn small" href="/booking/respond/?t=${escapeHtml(b.clerk_token)}&do=accept">Accept and set the date</a> <button class="btn small ghost-dark" type="button" data-bk="decline">Decline</button></p>` : ''}
         <p style="margin:8px 0 0"><a href="/booking/respond/?t=${escapeHtml(b.clerk_token)}">${b.status === 'confirmed' ? (b.report_sent_at ? 'Messages and report' : 'Send the report or a message') : 'Suggest another date or send a message'}</a>${b.report_sent_at ? ' · report sent' : ''}</p>
-      </details>`).join('') : '<p class="muted" style="text-align:center">No bookings yet. When someone books you on the site you get an email straight away, and it shows here.</p>';
+      </details>`;
+    const sortDay = (a: any, b: any) => (a.details?.visit_order ?? 99) - (b.details?.visit_order ?? 99) || (a.details?.visit_time || '99').localeCompare(b.details?.visit_time || '99');
+    const renderList = () => {
+      for (const g of ['requests', 'confirmed', 'past']) $(`[data-bk-n="${g}"]`).textContent = String(bks.filter((b) => group(b) === g).length || '');
+      const list = bks.filter((b) => group(b) === tab && matches(b));
+      if (!list.length) { bkBox.innerHTML = `<p class="muted" style="text-align:center">${bks.length ? 'Nothing here.' : 'No bookings yet. When someone books you on the site you get an email straight away, and it shows here.'}</p>`; return; }
+      if (tab === 'confirmed') {
+        const days = new Map<string, any[]>();
+        for (const b of list.sort((a, b) => when(a).localeCompare(when(b)))) (days.get(when(b)) ?? days.set(when(b), []).get(when(b))!).push(b);
+        bkBox.innerHTML = [...days].map(([day, items]) => `<section class="bk-day" data-day="${day}"><h3>${dayLong(day)} <span class="muted">· ${items.length} visit${items.length > 1 ? 's' : ''}</span></h3>${items.sort(sortDay).map((b) => rowHtml(b, true)).join('')}</section>`).join('')
+          + '<p class="muted" style="font-size:14px">Drag visits to change the order on a day. Dragging one onto another day suggests the new date to the customer, who is asked to re-confirm.</p>';
+      } else {
+        bkBox.innerHTML = list.sort((a, b) => tab === 'past' ? when(b).localeCompare(when(a)) : (when(a) || '9').localeCompare(when(b) || '9')).map((b) => rowHtml(b)).join('');
+      }
+    };
+    // Moving a confirmed visit to another day: warn, then email the customer to re-confirm (a suggested date).
+    const moveTo = async (id: string, day: string) => {
+      const b = bks.find((x) => x.id === id);
+      if (!b) return;
+      if (!confirm(`Move ${b.company || b.name}'s ${b.service.toLowerCase()} to ${dayLong(day)}?\n\nWe'll email them to re-confirm the new date. Until they do, it shows as "new date suggested".`)) { renderAll(); return; }
+      const r = await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action: 'propose', date: day, note: '' }) });
+      if (r.ok) { b.status = 'proposed'; b.proposed_date = day; } else alert(r.error ?? 'Could not move it.');
+      renderAll();
+    };
+    let cal: any = null, bkMap: any = null, BL: any = null, pins: any[] = [];
+    const geo = new Map<string, [number, number]>();
+    const renderMap = async () => {
+      BL ??= (await import('leaflet')).default; await import('leaflet/dist/leaflet.css');
+      const box = $('[data-bk-map]');
+      if (!bkMap) { bkMap = BL.map(box, { scrollWheelZoom: false }); BL.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(bkMap); }
+      const list = bks.filter((b) => (tab === 'past' ? group(b) === 'past' : group(b) !== 'past') && matches(b) && b.postcode);
+      const need = [...new Set(list.map((b) => b.postcode.replace(/\s+/g, '').toUpperCase()))].filter((p) => !geo.has(p));
+      if (need.length) {
+        const r = await fetch('https://api.postcodes.io/postcodes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postcodes: need.slice(0, 100) }) }).then((x) => x.json()).catch(() => null);
+        for (const x of r?.result ?? []) if (x.result) geo.set(x.query.replace(/\s+/g, '').toUpperCase(), [x.result.latitude, x.result.longitude]);
+      }
+      pins.forEach((p) => p.remove()); pins = [];
+      const col: Record<string, string> = { confirmed: '#2e9e6b', requested: '#e0a52a', proposed: '#2d7dd2' };
+      for (const b of list) {
+        const at = geo.get(b.postcode.replace(/\s+/g, '').toUpperCase());
+        if (!at) continue;
+        pins.push(BL.circleMarker(at, { radius: 8, color: '#fff', weight: 2, fillColor: col[b.status] ?? '#888', fillOpacity: 1 })
+          .bindPopup(`<b>${escapeHtml(b.company || b.name)}</b><br>${escapeHtml(b.service)}<br>${when(b) ? dayLong(when(b)) : ''}${b.details?.visit_time ? ', ' + escapeHtml(b.details.visit_time) : ''}<br>${escapeHtml(b.address)}`).addTo(bkMap));
+      }
+      setTimeout(() => { bkMap.invalidateSize(); if (pins.length) bkMap.fitBounds(BL.featureGroup(pins).getBounds(), { padding: [30, 30], maxZoom: 13 }); else bkMap.setView([54.2, -2], 6); }, 30);
+    };
+    const renderAll = () => {
+      renderList();
+      const events = bks.filter((b) => when(b) && matches(b) && !['declined', 'cancelled'].includes(b.status)).map((b) => ({ id: b.id, date: when(b), time: b.details?.visit_time, title: `${b.postcode || ''} ${b.company || b.name}`.trim(), sub: b.service, status: b.status }));
+      if (view === 'calendar') { if (!cal) cal = calendar($('[data-bk-cal]'), events, { draggable: true, onMove: moveTo, onPick: (id) => { const b = bks.find((x) => x.id === id); if (!b) return; tab = group(b); setView('list'); setTab(); const row = bkBox.querySelector<HTMLDetailsElement>(`[data-bid="${id}"]`); if (row) { row.open = true; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } }); else cal.setEvents(events); }
+      if (view === 'map') renderMap();
+    };
+    const setTab = () => document.querySelectorAll<HTMLElement>('[data-bk-tab]').forEach((x) => x.classList.toggle('on', x.dataset.bkTab === tab));
+    const setView = (v: string) => {
+      view = v;
+      document.querySelectorAll<HTMLElement>('[data-bk-view]').forEach((x) => x.classList.toggle('on', x.dataset.bkView === v));
+      $('[data-bk-cal]').hidden = v !== 'calendar'; $('[data-bk-map]').hidden = v !== 'map'; bkBox.hidden = v !== 'list';
+      renderAll();
+    };
+    document.querySelectorAll<HTMLElement>('[data-bk-tab]').forEach((x) => x.addEventListener('click', () => { tab = x.dataset.bkTab!; setTab(); if (view === 'calendar') setView('list'); else renderAll(); }));
+    document.querySelectorAll<HTMLElement>('[data-bk-view]').forEach((x) => x.addEventListener('click', () => setView(x.dataset.bkView!)));
+    $('[data-bk-q]').addEventListener('input', renderAll); svcSel.addEventListener('change', renderAll);
+    // Drag within a day to reorder; onto another day to suggest that date.
+    let dragId = '';
+    bkBox.addEventListener('dragstart', (e) => { const r = (e.target as HTMLElement).closest<HTMLElement>('[data-bid][draggable]'); if (r) { dragId = r.dataset.bid!; r.classList.add('dragging'); } });
+    bkBox.addEventListener('dragend', () => bkBox.querySelectorAll('.dragging,.drop-day').forEach((x) => x.classList.remove('dragging', 'drop-day')));
+    bkBox.addEventListener('dragover', (e) => {
+      const day = (e.target as HTMLElement).closest<HTMLElement>('.bk-day');
+      if (!day || !dragId) return;
+      e.preventDefault();
+      bkBox.querySelectorAll('.drop-day').forEach((x) => x !== day && x.classList.remove('drop-day')); day.classList.add('drop-day');
+      const over = (e.target as HTMLElement).closest<HTMLElement>('[data-bid]');
+      const dragged = bkBox.querySelector<HTMLElement>(`[data-bid="${dragId}"]`)!;
+      if (over && over !== dragged && over.parentElement === dragged.parentElement) {
+        const rect = over.getBoundingClientRect();
+        over.parentElement!.insertBefore(dragged, e.clientY < rect.top + rect.height / 2 ? over : over.nextSibling);
+      }
+    });
+    bkBox.addEventListener('drop', async (e) => {
+      const day = (e.target as HTMLElement).closest<HTMLElement>('.bk-day');
+      if (!day || !dragId) return;
+      e.preventDefault();
+      const id = dragId; dragId = '';
+      const b = bks.find((x) => x.id === id)!;
+      if (day.dataset.day !== when(b)) return moveTo(id, day.dataset.day!);
+      const ids = [...day.querySelectorAll<HTMLElement>('[data-bid]')].map((x) => x.dataset.bid!);
+      ids.forEach((x, i) => { const bb = bks.find((y) => y.id === x); if (bb) bb.details = { ...(bb.details ?? {}), visit_order: i }; });
+      await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'order', ids }) });
+    });
+    renderAll();
     bkBox.addEventListener('click', async (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-bk]');
       if (!b) return;
       const row = b.closest<HTMLElement>('[data-bid]')!;
+      if (!confirm('Decline this booking request? The customer is emailed.')) return;
       b.disabled = true;
-      const r = await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: row.dataset.bid, status: b.dataset.bk, note: row.querySelector('textarea')?.value ?? '' }) });
-      if (r.ok) { row.querySelector('summary span')!.textContent = r.status; b.parentElement!.outerHTML = `<p class="muted">${b.dataset.bk === 'confirmed' ? 'Accepted' : 'Declined'}. The customer has been emailed.</p>`; }
+      const r = await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: row.dataset.bid, action: 'decline', note: '' }) });
+      if (r.ok) { const bb = bks.find((x) => x.id === row.dataset.bid); if (bb) bb.status = 'declined'; renderAll(); }
       else { alert(r.error ?? 'Could not update it.'); b.disabled = false; }
     });
     if (location.hash === '#bookings') document.getElementById('bookings')?.scrollIntoView();
