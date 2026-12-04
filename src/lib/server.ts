@@ -71,6 +71,14 @@ export async function clerkEmailOn(kind: string) {
   return (await mailSettings()).clerk?.[k] !== false;
 }
 
+/** A plain-text copy of an HTML email: spam filters trust emails that have both. */
+export function toText(html: string) {
+  return html.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, '$2 ($1)')
+    .replace(/<(br|\/p|\/h\d|\/tr|\/li|\/div|\/blockquote)[^>]*>/gi, '\n').replace(/<\/td>/gi, '  ').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 export async function sendEmail(opts: { to: string | string[]; subject: string; html: string; replyTo?: string; thread?: string }) {
   const to = Array.isArray(opts.to) ? opts.to : [opts.to];
   const ms = await mailSettings();
@@ -84,7 +92,7 @@ export async function sendEmail(opts: { to: string | string[]; subject: string; 
       method: 'POST',
       headers: { 'api-key': brevo, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        sender: from, to: to.map((email) => ({ email })), subject: opts.subject, htmlContent: opts.html,
+        sender: from, to: to.map((email) => ({ email })), subject: opts.subject, htmlContent: opts.html, textContent: toText(opts.html),
         ...(opts.replyTo ? { replyTo: { email: opts.replyTo } } : {}),
         // One booking, one thread: every email about it references the same id.
         ...(opts.thread ? { headers: { 'In-Reply-To': `<${opts.thread}@propertyinventorydirect.co.uk>`, References: `<${opts.thread}@propertyinventorydirect.co.uk>` } } : {}),

@@ -109,7 +109,7 @@ function cleanPricing(v: any) {
   const link = txt(iv.pay_link, 300);
   (out as any).invoice_settings = {
     address: txt(iv.address, 300), vat: txt(iv.vat, 30), terms: Math.max(0, Math.min(90, Math.round(Number(iv.terms) || 14))),
-    prefix: txt(iv.prefix, 12) || 'INV-', next: Math.max(1, Math.round(Number(iv.next) || 1)),
+    prefix: txt(iv.prefix, 12), next: Math.max(1, Math.round(Number(iv.next) || 1)),
     bank_name: txt(iv.bank_name, 80), sort_code: txt(iv.sort_code, 12).replace(/[^0-9-]/g, ''), account_no: txt(iv.account_no, 12).replace(/\D/g, ''),
     pay_link: /^https:\/\//.test(link) ? link : '', pay_note: txt(iv.pay_note, 300),
   };

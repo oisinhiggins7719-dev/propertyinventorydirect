@@ -229,7 +229,7 @@ const services = SERVICE_LIST;
           <label>Business address<textarea rows="3" maxlength="300" data-iv="address" placeholder="Street, town, postcode"></textarea></label>
           <div class="price-row" style="grid-template-columns:1fr 1fr 1fr">
             <label style="margin:0">Payment terms (days)<input type="number" min="0" max="90" data-iv="terms" placeholder="14" /></label>
-            <label style="margin:0">Invoice number prefix<input maxlength="12" data-iv="prefix" placeholder="INV-" /></label>
+            <label style="margin:0">Invoice number prefix<input maxlength="12" data-iv="prefix" data-iv-prefix placeholder="First 3 letters of your business" /></label>
             <label style="margin:0">Next invoice number<input type="number" min="1" data-iv="next" placeholder="1" /></label>
           </div>
           <label>VAT number (if registered)<input maxlength="30" data-iv="vat" /></label>
@@ -379,6 +379,9 @@ const services = SERVICE_LIST;
   .inv-form input { width: 120px; padding: 6px 8px; border: 1px solid #c8d3df; border-radius: 8px; font: inherit; }
   .inv-box .paid { color: #17603d; font-weight: 700; } .inv-box .unpaid { color: #a0522d; font-weight: 700; }
   .inv-box .link { background: none; border: 0; padding: 0; color: var(--tag-blue); text-decoration: underline; cursor: pointer; font: inherit; }
+  .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0; font-size: 14px; }
+  .pager .btn:disabled { opacity: .4; cursor: default; }
+  .row-cost { color: var(--navy); white-space: nowrap; }
   .inv-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
   .inv-pick { display: flex; gap: 10px; align-items: flex-start; }
   .inv-pick > input { width: 20px; height: 20px; margin-top: 18px; flex: none; }
@@ -811,6 +814,7 @@ const services = SERVICE_LIST;
     const optSync = () => { for (const [on, inp] of [['[data-compliance-on]', '[data-compliance]'], ['[data-nextday-on]', '[data-nextday]']]) $<HTMLInputElement>(inp).disabled = !$<HTMLInputElement>(on).checked; };
     $<HTMLInputElement>('[data-compliance-on]').checked = !pricing.compliance_off;
     for (const i of document.querySelectorAll<HTMLInputElement>('[data-iv]')) i.value = String(pricing.invoice_settings?.[i.dataset.iv!] ?? '');
+    const pfx = document.querySelector<HTMLInputElement>('[data-iv-prefix]'); if (pfx) pfx.placeholder = `${String(l.business_name).replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase()} (so invoices run ${String(l.business_name).replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase()}00001, 00002…)`;
     $<HTMLTextAreaElement>('[data-compliance-info]').value = pricing.compliance_info || (document.getElementById('compliance-default')?.textContent ?? '');
     $<HTMLInputElement>('[data-nextday-on]').checked = !pricing.next_day_off;
     optSync();
@@ -1047,7 +1051,7 @@ const services = SERVICE_LIST;
       return `<div class="inv-box inv-form"><b>Mark as invoiced</b><label>Amount £<input type="number" step="0.01" min="0" data-inv-amount value="${quoted(b)}" /></label><label>Invoice ref<input data-inv-ref maxlength="40" placeholder="optional" /></label><label>Date<input type="date" data-inv-date value="${today}" /></label><button type="button" class="btn small" data-inv="invoice">Mark invoiced</button><button type="button" class="btn small ghost-dark" data-inv-one="${escapeHtml(b.id)}">Create and send an invoice</button></div>`;
     };
     const rowHtml = (b: any, drag = false) => `<details class="enq bk-row" data-bid="${escapeHtml(b.id)}" ${drag ? 'draggable="true"' : ''}>
-        <summary>${drag ? '<span class="bk-grip" aria-hidden="true">⠿</span>' : ''}<span class="st-${escapeHtml(b.status)}">${escapeHtml(b.status === 'proposed' ? 'new date suggested' : b.status)}</span> ${b.details?.visit_time ? `<b>${escapeHtml(b.details.visit_time)}</b> · ` : ''}<b>${escapeHtml(b.service)}</b>${when(b) && !drag ? ` · ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''} · ${escapeHtml(b.postcode || '')} · ${escapeHtml(b.company || b.name)}</summary>
+        <summary>${drag ? '<span class="bk-grip" aria-hidden="true">⠿</span>' : ''}<span class="st-${escapeHtml(b.status)}">${escapeHtml(b.status === 'proposed' ? 'new date suggested' : b.status)}</span> ${b.details?.visit_time ? `<b>${escapeHtml(b.details.visit_time)}</b> · ` : ''}<b>${escapeHtml(b.service)}</b>${when(b) && !drag ? ` · ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''} · ${escapeHtml(b.postcode || '')} · ${escapeHtml(b.company || b.name)}${inv(b) ? ` · <b class="row-cost">${money(Number(inv(b).amount) || 0)}</b>${inv(b).ref ? ` <span class="muted">${escapeHtml(inv(b).ref)}</span>` : ''}` : quoted(b) !== '' ? ` · <b class="row-cost">${money(Number(quoted(b)))}</b>` : ''}</summary>
         <p style="margin:8px 0"><a href="mailto:${escapeHtml(b.email)}">${escapeHtml(b.email)}</a> · <a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a><br>${escapeHtml(b.address)}</p>
         <dl class="bk-dl">${Object.entries(LBL).filter(([k]) => b.details?.[k]).map(([k, t]) => `<dt>${t}</dt><dd>${escapeHtml(isoD(b.details[k]) ? dayLong(b.details[k]) : b.details[k])}</dd>`).join('')}</dl>
         ${(b.thread ?? []).length ? `<ol class="bk-thread">${b.thread.map((m: any) => `<li class="${m.from}"><b>${m.from === 'clerk' ? 'You' : escapeHtml(b.name)}</b> · ${({ accept: 'accepted', decline: m.from === 'client' ? 'cancelled' : 'declined', propose: 'suggested', message: 'wrote', report: 'sent the report', price: 'proposed a new price', price_accept: 'accepted the new price', price_reject: 'rejected the new price' } as any)[m.action]}${m.date ? ' ' + new Date(m.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}${m.time ? ', ' + escapeHtml(m.time) : ''}${m.message ? `<br>${escapeHtml(m.message)}` : ''}</li>`).join('')}</ol>` : ''}
@@ -1057,7 +1061,14 @@ const services = SERVICE_LIST;
         ${invHtml(b)}
       </details>`;
     const sortDay = (a: any, b: any) => (a.details?.visit_order ?? 99) - (b.details?.visit_order ?? 99) || (a.details?.visit_time || '99').localeCompare(b.details?.visit_time || '99');
+    // 20 per page on every list, with previous/next underneath.
+    const PER = 20;
+    let page = 0, lastKey = '';
+    const pageOf = <T,>(list: T[]) => { const pages = Math.max(1, Math.ceil(list.length / PER)); if (page >= pages) page = pages - 1; return list.slice(page * PER, page * PER + PER); };
+    const pager = (n: number) => n <= PER ? '' : `<nav class="pager" aria-label="More bookings"><button type="button" class="btn small ghost-dark" data-page="-1" ${page === 0 ? 'disabled' : ''}>← Previous</button><span>${page * PER + 1}–${Math.min(n, page * PER + PER)} of ${n}</span><button type="button" class="btn small ghost-dark" data-page="1" ${(page + 1) * PER >= n ? 'disabled' : ''}>Next →</button></nav>`;
     const renderList = () => {
+      const key = [tab, $<HTMLInputElement>('[data-bk-q]').value, svcSel.value, areaSel.value, clientSel.value].join('|');
+      if (key !== lastKey) { page = 0; lastKey = key; }
       for (const g of ['requests', 'confirmed', 'past']) $(`[data-bk-n="${g}"]`).textContent = String(bks.filter((b) => group(b) === g).length || '');
       $('[data-bk-n="toinvoice"]').textContent = String(bks.filter(toInvoice).length || '');
       if (tab === 'toinvoice' || tab === 'invoiced') {
@@ -1067,26 +1078,29 @@ const services = SERVICE_LIST;
           const total = list.reduce((t, b) => t + (Number(quoted(b)) || 0), 0);
           bkBox.innerHTML = `<div class="inv-bar"><p class="inv-sum">${list.length} job${list.length > 1 ? 's' : ''} to invoice · about ${money(total)} at quoted prices</p><button type="button" class="btn small" data-inv-create disabled>Create invoice for selected</button></div>
             <p class="muted" style="font-size:13px;margin:-4px 0 10px">Tick one job, or several for the same client, to put them on one invoice.</p>`
-            + list.sort((a, b) => when(a).localeCompare(when(b))).map((b) => `<div class="inv-pick"><input type="checkbox" data-pick="${escapeHtml(b.id)}" aria-label="Select this job" />${rowHtml(b)}</div>`).join('');
+            + pageOf(list.sort((a, b) => when(a).localeCompare(when(b)))).map((b) => `<div class="inv-pick"><input type="checkbox" data-pick="${escapeHtml(b.id)}" aria-label="Select this job" />${rowHtml(b)}</div>`).join('') + pager(list.length);
           return;
         }
         const months = new Map<string, any[]>();
-        for (const b of list.sort((a, b) => inv(b).date.localeCompare(inv(a).date))) { const k = inv(b).date.slice(0, 7); (months.get(k) ?? months.set(k, []).get(k)!).push(b); }
+        for (const b of pageOf(list.sort((a, b) => inv(b).date.localeCompare(inv(a).date)))) { const k = inv(b).date.slice(0, 7); (months.get(k) ?? months.set(k, []).get(k)!).push(b); }
         bkBox.innerHTML = [...months].map(([m, items]) => {
           const tot = items.reduce((t, b) => t + (Number(inv(b).amount) || 0), 0), paid = items.filter((b) => inv(b).paid).reduce((t, b) => t + (Number(inv(b).amount) || 0), 0);
-          return `<section class="bk-day"><h3>${new Date(`${m}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} <span class="muted">· ${items.length} invoice${items.length > 1 ? 's' : ''} · ${money(tot)} invoiced · ${money(paid)} paid · ${money(tot - paid)} outstanding</span></h3>${items.map((b) => rowHtml(b)).join('')}</section>`;
-        }).join('');
+          const all = list.filter((b) => inv(b).date.slice(0, 7) === m);
+          const T = all.reduce((t, b) => t + (Number(inv(b).amount) || 0), 0), P = all.filter((b) => inv(b).paid).reduce((t, b) => t + (Number(inv(b).amount) || 0), 0);
+          void tot; void paid;
+          return `<section class="bk-day"><h3>${new Date(`${m}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} <span class="muted">· ${all.length} invoice${all.length > 1 ? 's' : ''} · ${money(T)} invoiced · ${money(P)} paid · ${money(T - P)} outstanding</span></h3>${items.map((b) => rowHtml(b)).join('')}</section>`;
+        }).join('') + pager(list.length);
         return;
       }
       const list = bks.filter((b) => group(b) === tab && matches(b));
       if (!list.length) { bkBox.innerHTML = `<p class="muted" style="text-align:center">${bks.length ? 'Nothing here.' : 'No bookings yet. When someone books you on the site you get an email straight away, and it shows here.'}</p>`; return; }
       if (tab === 'confirmed') {
         const days = new Map<string, any[]>();
-        for (const b of list.sort((a, b) => when(a).localeCompare(when(b)))) (days.get(when(b)) ?? days.set(when(b), []).get(when(b))!).push(b);
+        for (const b of pageOf(list.sort((a, b) => when(a).localeCompare(when(b))))) (days.get(when(b)) ?? days.set(when(b), []).get(when(b))!).push(b);
         bkBox.innerHTML = [...days].map(([day, items]) => `<section class="bk-day" data-day="${day}"><h3>${dayLong(day)} <span class="muted">· ${items.length} visit${items.length > 1 ? 's' : ''}</span></h3>${items.sort(sortDay).map((b) => rowHtml(b, true)).join('')}</section>`).join('')
-          + '<p class="muted" style="font-size:14px">Drag visits to change the order on a day. Dragging one onto another day suggests the new date to the customer, who is asked to re-confirm.</p>';
+          + pager(list.length) + '<p class="muted" style="font-size:14px">Drag visits to change the order on a day. Dragging one onto another day suggests the new date to the customer, who is asked to re-confirm.</p>';
       } else {
-        bkBox.innerHTML = list.sort((a, b) => tab === 'past' ? when(b).localeCompare(when(a)) : (when(a) || '9').localeCompare(when(b) || '9')).map((b) => rowHtml(b)).join('');
+        bkBox.innerHTML = pageOf(list.sort((a, b) => tab === 'past' ? when(b).localeCompare(when(a)) : (when(a) || '9').localeCompare(when(b) || '9'))).map((b) => rowHtml(b)).join('') + pager(list.length);
       }
     };
     // Moving a confirmed visit to another day: warn, then email the customer to re-confirm (a suggested date).
@@ -1140,6 +1154,8 @@ const services = SERVICE_LIST;
     const { invoiceHtml, paymentText } = await import('../lib/invoice');
     const dlg = $<HTMLDialogElement>('[data-inv-dlg]');
     const ivs = () => (l.pricing?.invoice_settings ?? {}) as any;
+    // Invoice numbers start from the first three letters of the business, e.g. EBO00001.
+    const ivPrefix = () => ivs().prefix || (String(l.business_name).replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || 'INV');
     let ivJobs: any[] = [];
     const ivData = () => {
       const s = ivs();
@@ -1156,7 +1172,7 @@ const services = SERVICE_LIST;
     const openInvoice = (jobs: any[]) => {
       ivJobs = jobs;
       const s = ivs();
-      $<HTMLInputElement>('[data-iv-num]').value = `${s.prefix || 'INV-'}${String(Number(s.next) || 1).padStart(4, '0')}`;
+      $<HTMLInputElement>('[data-iv-num]').value = `${ivPrefix()}${String(Number(s.next) || 1).padStart(5, '0')}`;
       $<HTMLInputElement>('[data-iv-date]').value = today;
       $<HTMLTextAreaElement>('[data-iv-note]').value = '';
       $('[data-iv-lines]').innerHTML = `<b class="iv-h">Lines</b>` + jobs.map((b) => `<div class="iv-line" data-iv-line="${escapeHtml(b.id)}"><input data-d value="${escapeHtml(`${b.service}${b.details?.bedrooms ? ` (${b.details.bedrooms === 'Studio' ? 'studio' : b.details.bedrooms + ' bed'})` : ''}, ${b.address}${when(b) ? `, ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}`)}" /><span>£</span><input type="number" step="0.01" min="0" data-a value="${quoted(b)}" /></div>`).join('');
@@ -1240,6 +1256,7 @@ const services = SERVICE_LIST;
       await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'order', ids }) });
     });
     renderAll();
+    bkBox.addEventListener('click', (e) => { const p = (e.target as HTMLElement).closest<HTMLElement>('[data-page]'); if (!p) return; page += Number(p.dataset.page); renderList(); document.getElementById('bookings')?.scrollIntoView({ behavior: 'smooth' }); });
     bkBox.addEventListener('click', async (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-bk]');
       if (!b) return;
@@ -1431,11 +1448,13 @@ const services = SERVICE_LIST;
     }
 
     const list = $('[data-enquiries]');
-    let enqs = enq.slice(0, 50);
-    const drawEnq = () => { list.innerHTML = enqs.length ? enqs.map((e: any) => `<div class="enq" data-eid="${escapeHtml(e.id)}"><button type="button" class="enq-del" data-enq-del aria-label="Delete this enquiry">Delete</button><b>${escapeHtml(e.postcode)}</b>${[e.visit_type, e.bedrooms ? `${e.bedrooms} bed` : ''].filter(Boolean).map((x: string) => ` · ${escapeHtml(x)}`).join('')} · ${new Date(e.created_at).toLocaleDateString('en-GB')}<br>
+    let enqs = enq.slice(0, 500), epage = 0;
+    const drawEnq = () => { const pages = Math.max(1, Math.ceil(enqs.length / 20)); if (epage >= pages) epage = pages - 1; list.innerHTML = enqs.length ? enqs.slice(epage * 20, epage * 20 + 20).map((e: any) => `<div class="enq" data-eid="${escapeHtml(e.id)}"><button type="button" class="enq-del" data-enq-del aria-label="Delete this enquiry">Delete</button><b>${escapeHtml(e.postcode)}</b>${[e.visit_type, e.bedrooms ? `${e.bedrooms} bed` : ''].filter(Boolean).map((x: string) => ` · ${escapeHtml(x)}`).join('')} · ${new Date(e.created_at).toLocaleDateString('en-GB')}<br>
       <a href="mailto:${escapeHtml(e.email)}">${escapeHtml(e.email)}</a>${e.phone ? ` · <a href="tel:${escapeHtml(e.phone)}">${escapeHtml(e.phone)}</a>` : ''}${e.message ? `<br><span class="muted">${escapeHtml(e.message)}</span>` : ''}</div>`).join('')
-      : '<p class="muted" style="text-align:center">No enquiries yet. They also arrive by email.</p>'; };
+      : '<p class="muted" style="text-align:center">No enquiries yet. They also arrive by email.</p>';
+      if (enqs.length > 20) list.insertAdjacentHTML('beforeend', `<nav class="pager"><button type="button" class="btn small ghost-dark" data-epage="-1" ${epage === 0 ? 'disabled' : ''}>← Previous</button><span>${epage * 20 + 1}–${Math.min(enqs.length, epage * 20 + 20)} of ${enqs.length}</span><button type="button" class="btn small ghost-dark" data-epage="1" ${(epage + 1) * 20 >= enqs.length ? 'disabled' : ''}>Next →</button></nav>`); };
     drawEnq();
+    list.addEventListener('click', (ev) => { const p = (ev.target as HTMLElement).closest<HTMLElement>('[data-epage]'); if (p) { epage += Number(p.dataset.epage); drawEnq(); } });
     list.addEventListener('click', async (ev) => {
       const b = (ev.target as HTMLElement).closest('[data-enq-del]');
       if (!b) return;

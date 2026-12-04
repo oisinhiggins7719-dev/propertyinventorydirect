@@ -24,7 +24,8 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const terms = Math.max(0, Math.min(90, Number(s.terms) || 14));
   const due = new Date(Date.parse(`${date}T12:00:00Z`) + terms * 864e5).toISOString().slice(0, 10);
   const next = Math.max(1, Number(s.next) || 1);
-  const number = String(body.number || `${s.prefix || 'INV-'}${String(next).padStart(4, '0')}`).slice(0, 30);
+  const prefix = s.prefix || (String(l.business_name).replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || 'INV');
+  const number = String(body.number || `${prefix}${String(next).padStart(5, '0')}`).slice(0, 30);
   const data: InvoiceData = {
     number, date, due,
     from: { business: l.business_name, name: l.contact_name, email: l.email, phone: l.phone, address: s.address ?? '', vat: s.vat || undefined, logo: l.logo_url || undefined },

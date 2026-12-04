@@ -29,6 +29,12 @@ if (b?.report_path) {
 }
 const pc = (b?.details as any)?.price_change ?? null;
 const quoted = String(b?.details?.estimate ?? '').match(/£\s*(\d+(?:\.\d+)?)/)?.[1];
+// Best window for an inventory: from the day the property is ready to the day before the tenancy starts.
+const isoOk = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const dayBefore = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+const win = b && isoOk(b.details?.start_date) ? { from: isoOk(b.details?.ready_date) ? b.details.ready_date : today, to: dayBefore(b.details.start_date) }
+  : b && isoOk(b.details?.checkout_by) ? { from: isOk(b.details?.end_date) ? b.details.end_date : today, to: b.details.checkout_by } : null;
+function isOk(v: unknown) { return isoOk(v); }
 // The clerk sees their whole schedule while deciding (customers don't).
 let schedule: any[] = [];
 if (b && role === 'clerk') {
@@ -69,9 +75,10 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
                 <button type="button" data-act="decline">{role === 'clerk' ? 'Decline' : 'Cancel request'}</button>
               </div>
               <input type="hidden" name="action" />
-              <div class="rsp-when" data-for="date" hidden>
+              <div class="rsp-when" data-for="date" hidden data-win={win ? JSON.stringify(win) : ''}>
                 <label>Date<input type="date" name="date" min={today} value={(b.status === 'proposed' && b.proposed_date) || b.key_date || ''} /></label>
                 <label data-for="time" hidden>Time <span class="muted">(optional)</span><input type="time" name="time" /></label>
+                <p class="rsp-win" data-win-msg hidden></p>
               </div>
               <label data-for="price" hidden>New total price (£)<input type="number" name="price" min="1" step="0.01" placeholder={quoted ?? 'e.g. 120'} /></label>
               <label>Message <span class="muted" data-msg-hint>(optional for accept and decline)</span><textarea name="message" rows="4" placeholder={role === 'clerk' ? "e.g. I can't do tomorrow, does Thursday work? I'll be there for 10am." : 'e.g. Thursday is fine, the keys are in the lockbox.'}></textarea></label>
@@ -92,7 +99,7 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
               <input type="hidden" name="t" value={token} />
               <input type="hidden" name="action" value="report" />
               <input type="hidden" name="report_path" />
-              <label>Upload the PDF<input type="file" accept="application/pdf" data-report-file /></label>
+              <div class="rsp-file"><span>Upload the PDF</span><label class="btn small ghost-dark">Choose a PDF<input type="file" accept="application/pdf" data-report-file hidden /></label><span class="muted" data-file-name>No file chosen</span></div>
               <label>Or paste a link to it (e.g. from your inventory software)<input type="url" name="report_url" placeholder="https://" /></label>
               <label>Message (optional)<textarea name="message" rows="3" placeholder="e.g. Report attached. Tenant has 7 days to add comments."></textarea></label>
               <button class="btn" type="submit">Send report</button>
@@ -114,11 +121,18 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
         </div>
       </div>
       {role === 'clerk' && (
+        <nav class="wrap rsp-nav" aria-label="Back to your dashboard">
+          <a class="btn small ghost-dark" href="/dashboard/">← Your dashboard</a>
+          <a class="btn small ghost-dark" href="/dashboard/#bookings">All bookings</a>
+          <a class="btn small ghost-dark" href="/dashboard/#community">Community</a>
+        </nav>
+      )}
+      {role === 'clerk' && (
         <div class="wrap" style="max-width:1100px;margin-top:22px">
           <div class="card rsp-cal">
             <h3 style="margin:0 0 4px">Your schedule</h3>
-            <p class="muted" style="margin:0 0 12px">This request is outlined in red.</p>
-            <div data-sched={JSON.stringify(schedule)} data-start={(b.status === 'proposed' && b.proposed_date) || b.key_date || ''}></div>
+            <p class="muted" style="margin:0 0 12px">This request is outlined in red.{win && ' Green days are the best window: from when the property is ready to the day before the tenancy starts.'} Click a day to see what's on.</p>
+            <div data-sched={JSON.stringify(schedule)} data-start={(b.status === 'proposed' && b.proposed_date) || b.key_date || ''} data-win={win ? JSON.stringify(win) : ''}></div>
           </div>
         </div>
       )}
@@ -145,6 +159,11 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
   .rsp-sendreport { border-top: 1px solid var(--line); padding-top: 16px; }
   .rsp-sendreport input[type=url] { font: inherit; padding: 11px 13px; border: 1px solid #c8d3df; border-radius: 12px; }
   .rsp-cal { padding: 20px; }
+  .rsp-nav { max-width: 1100px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .rsp-win { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 14px; }
+  .rsp-win.ok { background: #e9f6ef; color: #17603d; } .rsp-win.warn { background: #fff4e0; color: #7a5200; }
+  .rsp-file { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 600; }
+  .rsp-file .btn { margin: 0; cursor: pointer; }
   .rsp-price { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #fff4e0; border: 1px solid #f6d49a; }
   .rsp-price p { margin: 6px 0 0; }
   .rsp-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
@@ -158,7 +177,12 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
 <script>
   import { calendar, CAL_CSS } from '../../lib/client/calendar';
   const sched = document.querySelector<HTMLElement>('[data-sched]');
-  if (sched) { document.head.insertAdjacentHTML('beforeend', `<style>${CAL_CSS}</style>`); calendar(sched, JSON.parse(sched.dataset.sched || '[]'), { start: sched.dataset.start || undefined }); }
+  if (sched) {
+    document.head.insertAdjacentHTML('beforeend', `<style>${CAL_CSS}</style>`);
+    const cal = calendar(sched, JSON.parse(sched.dataset.sched || '[]'), { start: sched.dataset.start || undefined, window: sched.dataset.win ? JSON.parse(sched.dataset.win) : undefined });
+    // Picking a day on the calendar fills in the date (when accepting or suggesting a date).
+    cal.onDay((d) => { const i = document.querySelector<HTMLInputElement>('[data-rsp] [name=date]'); if (i && !i.closest('[hidden]')) { i.value = d; i.dispatchEvent(new Event('change', { bubbles: true })); } });
+  }
   import { supabase } from '../../lib/client/auth';
   const rep = document.querySelector<HTMLFormElement>('[data-report]');
   rep?.addEventListener('submit', async (e) => {
@@ -180,12 +204,32 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
   });
   const form = document.querySelector<HTMLFormElement>('[data-rsp]');
   if (form) {
+    // Warn when the chosen date falls outside the best window for the job.
+    const whenBox = form.querySelector<HTMLElement>('[data-for=date]');
+    const W = whenBox?.dataset.win ? JSON.parse(whenBox.dataset.win) : null;
+    const fmt = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    const checkWin = () => {
+      const m = form.querySelector<HTMLElement>('[data-win-msg]'); const v = (form.elements.namedItem('date') as HTMLInputElement)?.value;
+      if (!m || !W || !v) { if (m) m.hidden = true; return; }
+      const ok = v >= W.from && v <= W.to;
+      m.hidden = false; m.className = `rsp-win ${ok ? 'ok' : 'warn'}`;
+      m.textContent = ok ? `In the best window (${fmt(W.from)} to ${fmt(W.to)}).` : `Outside the best window (${fmt(W.from)} to ${fmt(W.to)}): ${v < W.from ? 'the property may not be ready yet' : 'this is on or after the tenancy start date'}. Check with the customer before confirming.`;
+    };
+    form.addEventListener('input', checkWin); form.addEventListener('change', checkWin);
+    const fileIn = form.querySelector<HTMLInputElement>('[data-report-file]');
+    fileIn?.addEventListener('change', () => { const n = form.querySelector('[data-file-name]'); if (n) n.textContent = fileIn.files?.[0]?.name ?? 'No file chosen'; });
     const go = form.querySelector<HTMLButtonElement>('[data-go]')!;
     const msg = form.querySelector<HTMLElement>('[data-msg]')!;
     const labels: Record<string, string> = { price: 'Send the new price', price_accept: 'Accept the new price', price_reject: 'Reject the new price', accept: 'Confirm booking', propose: 'Send the new date', message: 'Send message', decline: 'Confirm' };
     const pick = (act: string) => {
       form.querySelectorAll<HTMLElement>('[data-act]').forEach((b) => b.classList.toggle('on', b.dataset.act === act));
       (form.elements.namedItem('action') as HTMLInputElement).value = act;
+      // Example message for each choice.
+      const role = form.dataset.role;
+      const eg: Record<string, string> = role === 'clerk'
+        ? { accept: "e.g. Booked in. I'll collect the keys from your office at 9am.", propose: "e.g. I'm fully booked that day. Would Thursday work instead?", price: 'e.g. The property has a large garden room and outbuildings, which adds about an hour to the inventory.', message: 'e.g. Could you confirm whether the property will be furnished?', decline: "e.g. Sorry, I'm away that week and can't take this one." }
+        : { accept: "e.g. Thursday's fine, the keys are in the lockbox.", propose: "e.g. Could you do Friday morning instead? The cleaners are in on Thursday.", price_accept: 'e.g. That makes sense, go ahead.', price_reject: "e.g. That's more than we budgeted. Could you do it at the original price?", message: 'e.g. The tenant moves in at 2pm, so any time before then is fine.', decline: "e.g. Sorry, the tenancy has fallen through so we no longer need this." };
+      form.querySelector<HTMLTextAreaElement>('textarea[name=message]')!.placeholder = eg[act] ?? '';
       // Accepting (clerk) confirms a date and optional time; suggesting needs a new date.
       const clerkAccept = act === 'accept' && form.dataset.role === 'clerk';
       form.querySelector<HTMLElement>('[data-for=date]')!.hidden = !(act === 'propose' || clerkAccept);
@@ -199,6 +243,7 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
       if (act === 'propose') dateEl.value = '';
       else if (clerkAccept && !dateEl.value) dateEl.value = dateEl.defaultValue;
       go.disabled = false; go.textContent = labels[act];
+      checkWin();
     };
     form.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-act]'); if (b) pick(b.dataset.act!); });
     const want = new URLSearchParams(location.search).get('do');
