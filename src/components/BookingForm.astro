@@ -76,7 +76,9 @@ const zones = zonesFor(sa, l.pricing as any);
       </fieldset>
 
       <div class="bk-grid">
-        <label data-when={showFor('ready_date')}>Property ready from<input type="date" name="ready_date" required /><small>Cleaned, empty if applicable, and ready to inspect.</small></label>
+        <div class="bk-field" data-when={showFor('ready_date')}><label>Property ready from<input type="date" name="ready_date" required /></label><small>Cleaned, empty if applicable, and ready to inspect.</small>
+          <details class="bk-more"><summary>Getting the property ready</summary><small>{READY_HELP}</small></details>
+          <p class="bk-light" data-ready-light hidden></p></div>
         <label data-when={showFor('start_date')}>Tenancy start date<input type="date" name="start_date" required /></label>
         <label data-when={showFor('handover_time')}>Handover time (optional)<input type="time" name="handover_time" data-optional /><small>Only if it's already been arranged with the tenant.</small></label>
         <label data-when={showFor('end_date')}>Tenancy end date<input type="date" name="end_date" required /></label>
@@ -89,7 +91,6 @@ const zones = zonesFor(sa, l.pricing as any);
         <label data-when={showFor('bedrooms')}>How many bedrooms?<select name="bedrooms" required><option value="">Choose</option>{BEDROOMS.map((b) => <option>{b}</option>)}</select></label>
         <label data-when={showFor('furnishing')}>Furnishing<select name="furnishing" required data-furn data-furn-text={JSON.stringify({"Non furnished": "White goods and fitted furniture only.", "Part furnished": "Plus bed frames, dining table and chairs, sofa and so on.", "Fully furnished": "Plus mattresses, microwave, kettle, bins and so on."})}><option value="">Choose</option>{FURNISHING.map((b) => <option>{b}</option>)}</select><small data-furn-help>Pick one to see what it covers.</small></label>
       </div>
-      <details class="bk-more" data-when={showFor('ready_date')}><summary>Getting the property ready</summary><small>{READY_HELP}</small></details>
       <label data-when={showFor('interim_details')}>Interim inspection details<textarea name="interim_details" rows="3" required></textarea><small>{INTERIM_HELP}</small></label>
       <label data-when={showFor('commercial_details')}>About the premises<textarea name="commercial_details" rows="3" required placeholder="e.g. ground-floor shop with rear store, fitted out; tenant leaving end of March"></textarea><small>Floors, fit-out, anything the clerk should know (asbestos register, alarm, out-of-hours access).</small></label>
       <label data-when={showFor('works_details')}>What works have been done?<textarea name="works_details" rows="3" required placeholder="e.g. new kitchen and redecoration throughout"></textarea></label>
@@ -182,6 +183,13 @@ const zones = zonesFor(sa, l.pricing as any);
   .bk-tile { position: relative; cursor: pointer; }
   .bk-tile input { position: absolute; opacity: 0; }
   .bk-step { align-content: start; }
+  .bk-field { display: grid; gap: 4px; align-content: start; }
+  .bk-field > small { color: var(--muted); }
+  .bk-light { margin: 4px 0 0; padding: 8px 10px 8px 30px; border-radius: 10px; font-size: 13px; line-height: 1.4; position: relative; }
+  .bk-light::before { content: ""; position: absolute; left: 10px; top: 11px; width: 11px; height: 11px; border-radius: 50%; }
+  .bk-light.red { background: #fdeeea; color: #8a2a17; } .bk-light.red::before { background: #d64527; }
+  .bk-light.amber { background: #fff4e0; color: #7a5200; } .bk-light.amber::before { background: #f2a024; }
+  .bk-light.green { background: #e9f6ef; color: #17603d; } .bk-light.green::before { background: #2e9e6b; }
   .bk-off, [data-addon-name][hidden] { display: none !important; }
   .bk-travel { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   .bk-tmap { height: 220px; }
@@ -248,6 +256,20 @@ const zones = zonesFor(sa, l.pricing as any);
         return el && !el.closest('[data-hide]') && el.value && el.value <= limit;
       });
       form.querySelector('[data-urgent]')!.toggleAttribute('data-hide', !urgent);
+      // Time between the property being ready and the tenancy starting: red 1 day or less, amber 2, green 3+.
+      const light = form.querySelector<HTMLElement>('[data-ready-light]');
+      const rd = form.querySelector<HTMLInputElement>('[name=ready_date]')?.value, sd = form.querySelector<HTMLInputElement>('[name=start_date]')?.value;
+      if (light) {
+        const gap = rd && sd ? Math.round((Date.parse(sd) - Date.parse(rd)) / 864e5) : NaN;
+        light.hidden = Number.isNaN(gap);
+        if (!Number.isNaN(gap)) {
+          const [cls, txt] = gap < 0 ? ['red', 'The property is ready after the tenancy starts. Please check the dates.']
+            : gap <= 1 ? ['red', `Tight: ${gap === 0 ? 'the same day' : 'just 1 day'} for the clerk to do the inventory and finish the report. Can the property be ready earlier?`]
+            : gap === 2 ? ['amber', '2 days for the clerk to do the inventory and finish the report. Possible, but a day or two more makes it much easier to fit you in.']
+            : ['green', `${gap} days before the tenancy starts: plenty of time for the clerk to fit you in.`];
+          light.className = `bk-light ${cls}`; light.textContent = txt;
+        }
+      }
       for (const input of form.querySelectorAll<HTMLInputElement>('input,select,textarea')) {
         if (input.type === 'hidden' || input.name === 'website_hp') continue;
         input.disabled = !!input.closest('[data-hide]');

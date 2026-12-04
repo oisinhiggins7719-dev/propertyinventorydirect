@@ -18,7 +18,14 @@ import Base from '../layouts/Base.astro';
         <label>6-digit code from your authenticator app<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></label>
         <button class="btn" type="submit">Continue</button>
         <p class="muted" data-mfa-msg></p>
+        <button type="button" class="mfa-lost" data-mfa-lost hidden>Lost your phone? Use a recovery code</button>
       </form>
+      <div class="mfa rec-codes" data-rec-show hidden>
+        <h2>Save your recovery codes</h2>
+        <p>If you lose your phone, each of these lets you back in once. Keep them somewhere safe, away from your phone: a password manager, or printed and filed. You won't see them again.</p>
+        <pre data-rec-list></pre>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small ghost-dark" data-rec-copy>Copy</button><button type="button" class="btn small ghost-dark" data-rec-dl>Download</button><button type="button" class="btn small" data-rec-done>I've saved them</button></div>
+      </div>
       <div data-sec="overview" hidden>
         <div data-stats><p class="muted">Loading…</p></div>
       </div>
@@ -45,10 +52,13 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="card" style="padding:20px;margin-top:16px">
           <h3 style="margin-top:0">Admin access</h3>
-          <p class="muted">Admins sign in with an emailed link and a code from an authenticator app. Anyone you add here is emailed a link to the admin panel.</p>
+          <p class="muted">Admins sign in with an emailed link and a code from an authenticator app. Anyone you add here is emailed a link to the admin panel. Each admin gets their own recovery codes when they set up the app.</p>
           <ul class="admin-list" data-admins></ul>
+          <h4 style="margin:18px 0 4px">Your recovery codes</h4>
+          <p class="muted" style="margin:0 0 8px" data-rec-status>Loading…</p>
+          <button type="button" class="btn small ghost-dark" data-rec-new>Make a new set of recovery codes</button>
           <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input type="email" data-admin-new placeholder="their.email@example.com" style="flex:1;min-width:220px" /><button type="button" class="btn small" data-admin-add>Make admin</button></div>
-          <p class="muted" style="font-size:13px;margin-top:12px">Owner accounts (marked) are set in Vercel as ADMIN_EMAILS and can't be removed here. Admin notification emails go to owner accounts only. If someone loses their phone, remove their authenticator in Supabase → Authentication → Users → MFA factors, then they set it up again.</p>
+          <p class="muted" style="font-size:13px;margin-top:12px">Owner accounts (marked) are set in Vercel as ADMIN_EMAILS and can't be removed here. Admin notification emails go to owner accounts only. If someone loses their phone and their recovery codes, remove their authenticator in Supabase → Authentication → Users → MFA factors, then they set it up again.</p>
         </div>
       </div>
       <div data-sec="clerks">
@@ -143,6 +153,9 @@ import Base from '../layouts/Base.astro';
 .mfa label { display: grid; gap: 6px; font-weight: 600; }
 .mfa input { font: inherit; font-size: 1.3rem; letter-spacing: .3em; padding: 10px 12px; border: 1px solid #c8d3df; border-radius: 10px; }
 .mfa code { word-break: break-all; }
+.mfa-lost { background: none; border: 0; padding: 0; color: var(--tag-blue); text-decoration: underline; cursor: pointer; font: inherit; font-size: 14px; justify-self: start; }
+.rec-codes { margin-top: 16px; }
+.rec-codes pre { background: #f3f7fb; border-radius: 10px; padding: 14px; font-size: 17px; letter-spacing: .06em; columns: 2; margin: 0; }
 
   .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
   .admin-tabs a { color: #fff; background: rgba(255,255,255,.14); padding: 7px 16px; border-radius: 999px; text-decoration: none; font-weight: 600; }
@@ -162,6 +175,9 @@ import Base from '../layouts/Base.astro';
   .app { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; text-align: left; }
   .app h3 { margin: 0 0 4px; }
   .app .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .crow .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  .crow .row.acct { padding-top: 12px; border-top: 1px solid var(--line); }
+  .crow .row.acct b { margin-right: 4px; font-size: 14px; color: var(--muted); }
   .app textarea { width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #c8d3df; border-radius: 8px; font: inherit; }
   .st { font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: #eef2f6; }
   .mail label, .app > label, .pair2 label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; margin-top: 10px; }
@@ -206,6 +222,20 @@ import Base from '../layouts/Base.astro';
   if (!sess.session) { location.href = '/login/?next=admin'; await new Promise(() => {}); }
   addLogout(who);
 
+  // Recovery codes: shown once, after setting up the authenticator or making a new set in Settings.
+  async function showRecoveryCodes() {
+    const r = await api('/api/admin/recovery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'generate' }) });
+    if (!r.ok) { alert(r.error ?? 'Could not make recovery codes. Make some in Settings.'); return; }
+    const box = document.querySelector<HTMLElement>('[data-rec-show]')!;
+    const text = r.codes.join('\n');
+    box.querySelector('[data-rec-list]')!.textContent = text;
+    box.hidden = false;
+    box.scrollIntoView({ block: 'center' });
+    box.querySelector('[data-rec-copy]')!.addEventListener('click', () => navigator.clipboard.writeText(text));
+    box.querySelector('[data-rec-dl]')!.addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`Property Inventory Direct admin recovery codes\nEach works once.\n\n${text}\n`], { type: 'text/plain' })); a.download = 'pid-admin-recovery-codes.txt'; a.click(); });
+    await new Promise<void>((done) => box.querySelector('[data-rec-done]')!.addEventListener('click', () => { box.hidden = true; done(); }));
+  }
+
   // Two-step sign-in: the admin panel (and every admin API) needs an authenticator-app code on top of the email link.
   await (async function mfaGate() {
     const me = await api('/api/me');
@@ -221,6 +251,7 @@ import Base from '../layouts/Base.astro';
     const msg = form.querySelector<HTMLElement>('[data-mfa-msg]')!;
     const { data: fl } = await supabase.auth.mfa.listFactors();
     let factorId = fl?.totp?.[0]?.id;
+    const isNew = !factorId;
     if (!factorId) {
       // First time: set up an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password...).
       for (const f of fl?.all ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id });
@@ -232,6 +263,17 @@ import Base from '../layouts/Base.astro';
       form.querySelector<HTMLElement>('[data-mfa-qr]')!.innerHTML = `<img src="${h(en.totp.qr_code)}" alt="QR code for your authenticator app" width="200" height="200" /><p class="muted">Can't scan? Enter this key instead: <code>${h(en.totp.secret)}</code></p>`;
     } else {
       intro.textContent = 'Open your authenticator app and type the 6-digit code for Property Inventory Direct.';
+      const lost = form.querySelector<HTMLButtonElement>('[data-mfa-lost]')!;
+      lost.hidden = false;
+      lost.addEventListener('click', async () => {
+        const code = prompt('Enter one of your recovery codes (e.g. ABCD-EFGH):');
+        if (!code) return;
+        msg.textContent = 'Checking…';
+        const r = await api('/api/admin/recovery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'use', code }) });
+        if (!r.ok) { msg.textContent = r.error ?? 'That didn\'t work.'; return; }
+        alert(`Recovery code accepted (${r.left} left). Your old authenticator has been removed: set up the app on your new phone next.`);
+        location.reload();
+      });
     }
     form.hidden = false;
     form.querySelector<HTMLInputElement>('[name=code]')!.focus();
@@ -241,7 +283,9 @@ import Base from '../layouts/Base.astro';
       const code = (form.querySelector<HTMLInputElement>('[name=code]')!.value || '').replace(/\D/g, '');
       const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factorId!, code });
       if (error) { msg.textContent = 'That code didn\'t work. Check the time on your phone and try the newest code.'; return; }
-      form.hidden = true; secs.forEach((s) => (s.style.display = '')); if (tabs) tabs.style.display = '';
+      form.hidden = true;
+      if (isNew) await showRecoveryCodes();
+      secs.forEach((s) => (s.style.display = '')); if (tabs) tabs.style.display = '';
       done();
     }));
   })();
@@ -394,7 +438,7 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="flags">${flag(c.profile.photo, 'headshot')}${flag(c.profile.logo, 'logo')}${flag(c.profile.bio, 'bio')}${flag(c.profile.prices, 'prices')}${flag(c.profile.samples, 'samples')}${flag(c.profile.insurance, 'insurance')}${flag(c.profile.booking, 'booking link')}${flag(c.profile.area, 'service area')}</div>
         <div class="row"><a class="btn small ghost-dark" href="#reviews" data-see-reviews="${h(c.business)}">See their reviews</a><a class="btn small ghost-dark" href="#email" data-email-one="${h(c.email)}">Email them</a></div>
-        <div class="row acct"><b>Login:</b><button type="button" class="btn small ghost-dark" data-acct="login_link" data-acct-email="${h(c.email)}">Send a login link</button><button type="button" class="btn small ghost-dark" data-acct="change_email" data-acct-email="${h(c.email)}">Change login email</button><button type="button" class="btn small ghost-dark" data-acct="suspend" data-acct-email="${h(c.email)}">Suspend login</button><button type="button" class="btn small ghost-dark" data-acct="restore" data-acct-email="${h(c.email)}">Restore login</button></div>
+        <div class="row acct"><b>Their login</b><button type="button" class="btn small ghost-dark" data-acct="login_link" data-acct-email="${h(c.email)}">Send a login link</button><button type="button" class="btn small ghost-dark" data-acct="change_email" data-acct-email="${h(c.email)}">Change login email</button><button type="button" class="btn small ghost-dark" data-acct="suspend" data-acct-email="${h(c.email)}">Suspend login</button><button type="button" class="btn small ghost-dark" data-acct="restore" data-acct-email="${h(c.email)}">Restore login</button></div>
       </div></details>`).join('') || '<p class="muted" style="text-align:center">No clerks match.</p>';
     };
     document.querySelector('[data-cq]')!.addEventListener('input', drawClerks);
@@ -513,7 +557,7 @@ import Base from '../layouts/Base.astro';
     const max = Math.max(1, ...s.weeks.flatMap((w: any) => [w.enquiries, w.bookings, w.claims]));
     box.innerHTML = `<div class="stat-grid">
         ${tile(`${n(s.areas.claimed)} <i>of ${n(s.areas.total)}</i>`, 'areas claimed', `${n(s.areas.rented)} rented homes covered · £${n(s.areas.yearTwo)} a year at year-two prices`)}
-        ${tile(n(s.clerks.live), 'live clerks', `${n(s.clerks.loggedIn)} have logged in · ${n(s.clerks.complete)} complete profiles · ${n(s.clerks.new30)} new in 30 days`)}
+        ${tile(n(s.clerks.live), 'live clerks', `${n(s.clerks.areas)} areas between them · ${n(s.clerks.moved)} moved over from the old site · ${n(s.clerks.new30)} new sign-ups in 30 days · ${n(s.clerks.loggedIn)} have logged in · ${n(s.clerks.complete)} complete profiles`)}
         ${tile(n(s.enquiries.d30), 'enquiries, 30 days', `${n(s.enquiries.d7)} this week · ${n(s.enquiries.unclaimed30)} on unclaimed pages`)}
         ${tile(n(s.bookings.d30), 'booking requests, 30 days', `${n(s.bookings.requested)} waiting · ${n(s.bookings.confirmed)} confirmed · ${n(s.bookings.declined)} declined`)}
         ${tile(n(s.clicks.d30), 'profile taps, 30 days', s.clicks.byKind.map(([k, v]: any) => `${v} ${k}`).join(' · '))}
@@ -548,6 +592,10 @@ import Base from '../layouts/Base.astro';
       const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mail: { from_name: fn.value, reply_to: rt.value } }) });
       alert(s.ok ? 'Saved.' : s.error ?? 'Could not save.');
     });
+    const recStatus = document.querySelector<HTMLElement>('[data-rec-status]')!;
+    const rec = await api('/api/admin/recovery');
+    recStatus.textContent = rec.ok ? (rec.left ? `${rec.left} unused recovery code${rec.left === 1 ? '' : 's'} left.` : 'You have no recovery codes. Make a set so you can get back in if you lose your phone.') : '';
+    document.querySelector('[data-rec-new]')!.addEventListener('click', async () => { if (!confirm('Make a new set? Your old recovery codes will stop working.')) return; await showRecoveryCodes(); location.reload(); });
     const al = document.querySelector<HTMLElement>('[data-admins]')!;
     const drawAdmins = (a: any) => { al.innerHTML = [...a.owners.map((e: string) => `<li><b>${h(e)}</b> <span class="tag teal">Owner</span></li>`), ...a.extra.map((e: string) => `<li><b>${h(e)}</b> <button type="button" class="btn small ghost-dark" data-admin-rm="${h(e)}">Remove</button></li>`)].join(''); };
     drawAdmins(r.admins);
