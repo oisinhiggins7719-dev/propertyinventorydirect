@@ -1,5 +1,6 @@
 ---
 import { COMPLIANCE_HELP } from '../lib/booking';
+import { FORUM_SECTIONS } from '../lib/forum';
 import Base from '../layouts/Base.astro';
 import { loadData } from '../lib/data';
 const areaNames = Object.fromEntries(loadData().territories.map((t) => [t.id, t.name]));
@@ -17,6 +18,7 @@ const services = SERVICE_LIST;
       <script type="application/json" id="area-prices" set:html={JSON.stringify(areaPrices)} />
       <script type="application/json" id="area-towns" set:html={JSON.stringify(areaTowns)} />
       <template id="compliance-default">{COMPLIANCE_HELP}</template>
+      <script type="application/json" id="fm-sections" set:html={JSON.stringify(FORUM_SECTIONS)} />
     </div>
   </div>
   <section>
@@ -25,6 +27,7 @@ const services = SERVICE_LIST;
       <nav class="dash-tabs" role="tablist">
         <button type="button" class="on" data-view-btn="activity">Bookings and enquiries</button>
         <button type="button" data-view-btn="edit">Edit listing</button>
+        <button type="button" data-view-btn="community">Community</button>
         <a class="dash-tab-link" data-profile-link target="_blank">View my profile ↗</a>
       </nav>
       <div data-view="activity">
@@ -105,6 +108,13 @@ const services = SERVICE_LIST;
       <p style="text-align:center"><input data-review-link readonly style="width:min(100%,520px);text-align:center;padding:10px 14px;border:1px solid #c8d3df;border-radius:999px;font:inherit;font-size:14px;background:#fff;margin-bottom:8px" /> <button class="btn small ghost-dark" type="button" data-copy>Copy link</button></p>
       <div data-reviews class="enq-list"></div>
 
+      </div>
+      <div data-view="community" hidden>
+        <div class="fm-head">
+          <div><h2 style="margin:0">Clerk community</h2><p class="muted" style="margin:4px 0 0">Ask questions, find cover and share what works, with other independent clerks.</p></div>
+          <div class="fm-tools"><input type="search" data-fm-q placeholder="Search the community" aria-label="Search the community" /><button type="button" class="btn small" data-fm-new>New post</button></div>
+        </div>
+        <div data-fm></div>
       </div>
       <div data-view="edit" hidden>
       <h2 style="margin-top:36px">Your listing</h2>
@@ -468,6 +478,29 @@ const services = SERVICE_LIST;
   .dbs-fields label { margin: 0; font-size: 13px; }
   .dbs-fields select { padding: 9px 12px; border: 1px solid #c8d3df; border-radius: 10px; font: inherit; }
   .opt-addon { display: grid; grid-template-columns: 1fr 180px; gap: 6px 14px; align-items: end; padding: 12px 0; border-top: 1px solid var(--line); }
+  .fm-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: end; margin: 0 0 16px; }
+  .fm-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fm-tools input { font: inherit; height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; min-width: 240px; }
+  .fm-sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .fm-sec { display: grid; gap: 4px; text-align: left; padding: 16px; cursor: pointer; font: inherit; color: inherit; border: 1px solid var(--line); }
+  .fm-sec:hover { border-color: var(--tag-blue); }
+  .fm-sec b { color: var(--navy); font-size: 1.05rem; } .fm-sec span { font-size: 14px; color: #44546a; }
+  .fm-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .fm-t { display: grid; gap: 3px; width: 100%; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; color: inherit; }
+  .fm-t:hover { border-color: var(--tag-blue); }
+  .fm-t .muted { font-size: 13px; }
+  .fm-pin { font-size: 11px; font-weight: 800; color: #b7791f; text-transform: uppercase; letter-spacing: .05em; }
+  .fm-cover { justify-self: start; display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #fff4e0; color: #7a5200; margin: 2px 0; }
+  .fm-cover.done { background: #e9f6ef; color: #17603d; }
+  .fm-crumb { margin: 0 0 10px; } .fm-crumb .link, .fm-by .link { background: none; border: 0; padding: 0; color: var(--tag-blue); text-decoration: underline; cursor: pointer; font: inherit; }
+  .fm-post { padding: 16px 18px; margin: 0 0 10px; } .fm-post h3 { margin: 0 0 6px; }
+  .fm-reply { margin-left: clamp(0px, 4vw, 32px); }
+  .fm-body { white-space: pre-line; margin: 10px 0 6px; } .fm-by { font-size: 13px; margin: 0; }
+  .fm-tools-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .fm-form { padding: 16px 18px; display: grid; gap: 10px; }
+  .fm-form label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+  .fm-form input, .fm-form textarea, .fm-form select { font: inherit; padding: 8px 10px; border: 1px solid #c8d3df; border-radius: 8px; }
+  .fm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000; max-width: min(560px, calc(100vw - 32px)); background: var(--navy); color: #fff; padding: 14px 18px; border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.25); font-size: 15px; transition: opacity .5s; }
   .toast.out { opacity: 0; }
   .opt-wide { grid-column: 1 / -1; margin: 0 !important; font-weight: 500; font-size: 14px; }
@@ -647,7 +680,16 @@ const services = SERVICE_LIST;
   }
   const d = await api('/api/me');
   // The admin account (help@) has no listing of its own: send it straight to the admin panel.
-  if (d.ok && d.admin && !d.listings?.length && !(d.applications ?? []).length) { location.replace('/admin/'); await new Promise(() => {}); }
+  if (d.ok && d.admin && !d.listings?.length && !(d.applications ?? []).length) {
+    // The admin account has no listing: it only uses the community here, to post announcements and moderate.
+    if (location.hash !== '#community') { location.replace('/admin/'); await new Promise(() => {}); }
+    who.textContent = `Logged in as ${d.email} (admin)`;
+    document.querySelector<HTMLElement>('[data-dash]')!.hidden = false;
+    document.querySelectorAll<HTMLElement>('[data-view-btn="activity"],[data-view-btn="edit"],[data-profile-link]').forEach((x) => (x.hidden = true));
+    document.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== 'community'));
+    document.querySelector<HTMLElement>('[data-view-btn="community"]')?.classList.add('on');
+    await new Promise(() => {});
+  }
   if (!d.ok) {
     who.textContent = d.error ?? 'Something went wrong.';
   } else if (!d.listings?.length) {
@@ -1409,8 +1451,100 @@ const services = SERVICE_LIST;
     document.querySelectorAll<HTMLElement>('[data-view-btn]').forEach((b) => b.classList.toggle('on', b.dataset.viewBtn === v));
     if (v === 'edit') setTimeout(() => { window.dispatchEvent(new Event('resize')); (window as any).__saRedraw?.(); }, 30);
   };
-  document.querySelectorAll<HTMLElement>('[data-view-btn]').forEach((b) => b.addEventListener('click', () => { showView(b.dataset.viewBtn!); history.replaceState(null, '', b.dataset.viewBtn === 'edit' ? '#edit' : '#'); }));
+  document.querySelectorAll<HTMLElement>('[data-view-btn]').forEach((b) => b.addEventListener('click', () => { showView(b.dataset.viewBtn!); history.replaceState(null, '', b.dataset.viewBtn === 'activity' ? '#' : `#${b.dataset.viewBtn}`); }));
   document.querySelectorAll<HTMLAnchorElement>('[data-edit-listing]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showView('edit'); }));
   if (['#edit', '#areas'].includes(location.hash)) showView('edit');
+  if (location.hash === '#community') showView('community');
   document.querySelector('[data-logout]')?.addEventListener('click', async () => { await supabase.auth.signOut(); location.href = '/'; });
+</script>
+<script>
+  import { api, escapeHtml } from '../lib/client/auth';
+  // Community forum: sections → threads → thread with replies; cover requests carry date, place and fee.
+  (() => {
+    const box = document.querySelector<HTMLElement>('[data-fm]');
+    if (!box) return;
+    const SECTIONS: any[] = JSON.parse(document.getElementById('fm-sections')!.textContent || '[]');
+    const h = escapeHtml;
+    const ago = (d: string) => { const m = (Date.now() - Date.parse(d)) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+    const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    let state: { section?: string; thread?: string; admin?: boolean; me?: string } = {};
+    const coverTag = (c: any) => c ? `<span class="fm-cover ${c.status === 'covered' ? 'done' : ''}">${c.status === 'covered' ? 'Covered' : 'Cover needed'}${c.date ? ` · ${day(c.date)}` : ''}${c.place ? ` · ${h(c.place)}` : ''}${c.fee ? ` · ${h(c.fee)}` : ''}</span>` : '';
+    const sectionName = (id: string) => SECTIONS.find((s) => s.id === id)?.name ?? id;
+    const go = async (next: typeof state) => {
+      state = { ...state, ...next };
+      if (state.thread) return showThread(state.thread);
+      const q = document.querySelector<HTMLInputElement>('[data-fm-q]')!.value.trim();
+      const r = await api(`/api/forum?${new URLSearchParams({ ...(state.section ? { section: state.section } : {}), ...(q ? { q } : {}) })}`);
+      if (!r.ok) { box.innerHTML = `<p class="muted">${h(r.error ?? 'Could not load the community.')}</p>`; return; }
+      state.admin = r.admin; state.me = r.me;
+      const list = (r.threads as any[]).map((t) => `<li><button type="button" class="fm-t" data-fm-thread="${h(t.id)}">${t.pinned ? '<span class="fm-pin">Pinned</span>' : ''}<b>${h(t.title)}</b>${coverTag(t.cover)}<span class="muted">${state.section ? '' : `${h(sectionName(t.section))} · `}${h(t.author)} · ${t.replies} repl${t.replies === 1 ? 'y' : 'ies'} · ${ago(t.last_post_at)}</span></button></li>`).join('');
+      if (!state.section && !q) {
+        box.innerHTML = `<div class="fm-sections">${SECTIONS.map((s) => `<button type="button" class="card fm-sec" data-fm-sec="${s.id}"><b>${h(s.name)}</b><span>${h(s.blurb)}</span><small class="muted">${r.counts[s.id]?.threads ?? 0} post${r.counts[s.id]?.threads === 1 ? '' : 's'}${r.counts[s.id]?.latest ? ` · latest ${ago(r.counts[s.id].latest)}` : ''}</small></button>`).join('')}</div>
+          <h3 style="margin:22px 0 8px">Latest</h3><ul class="fm-list">${list || '<li class="muted">Nothing yet. Start the first conversation.</li>'}</ul>`;
+      } else {
+        const s = SECTIONS.find((x) => x.id === state.section);
+        box.innerHTML = `<p class="fm-crumb"><button type="button" class="link" data-fm-home>Community</button>${s ? ` › ${h(s.name)}` : ` › Search`}</p>${s ? `<p class="muted">${h(s.blurb)}</p>` : ''}<ul class="fm-list">${list || '<li class="muted">No posts here yet.</li>'}</ul>`;
+      }
+    };
+    const showThread = async (id: string) => {
+      const r = await api(`/api/forum?thread=${encodeURIComponent(id)}`);
+      if (!r.ok) { box.innerHTML = `<p class="muted">${h(r.error ?? 'Could not load it.')}</p>`; return; }
+      const t = r.thread, mine = t.user_id === r.me;
+      const tools = [t.cover && (mine || r.admin) ? `<button type="button" class="btn small ghost-dark" data-fm-act="covered">${t.cover.status === 'covered' ? 'Reopen' : 'Mark as covered'}</button>` : '',
+        mine || r.admin ? `<button type="button" class="btn small ghost-dark" data-fm-act="delete">Delete post</button>` : '',
+        r.admin ? `<button type="button" class="btn small ghost-dark" data-fm-act="pin">${t.pinned ? 'Unpin' : 'Pin'}</button><button type="button" class="btn small ghost-dark" data-fm-act="lock">${t.locked ? 'Reopen replies' : 'Close replies'}</button>` : ''].join('');
+      box.innerHTML = `<p class="fm-crumb"><button type="button" class="link" data-fm-home>Community</button> › <button type="button" class="link" data-fm-sec="${h(t.section)}">${h(sectionName(t.section))}</button></p>
+        <article class="card fm-post"><h3>${h(t.title)}</h3>${coverTag(t.cover)}${t.cover?.service ? `<p class="muted" style="margin:4px 0 0">${h(t.cover.service)}</p>` : ''}<p class="fm-body">${h(t.body)}</p><p class="muted fm-by">${h(t.author)} · ${ago(t.created_at)}</p>${tools ? `<div class="fm-tools-row">${tools}</div>` : ''}</article>
+        ${(r.posts as any[]).map((p) => `<article class="card fm-post fm-reply"><p class="fm-body">${h(p.body)}</p><p class="muted fm-by">${h(p.author)} · ${ago(p.created_at)}${r.admin ? ` · <button type="button" class="link" data-fm-delpost="${h(p.id)}">remove</button>` : ''}</p></article>`).join('')}
+        ${t.locked && !r.admin ? '<p class="muted">Replies are closed.</p>' : `<form class="card fm-form" data-fm-reply><label>Your reply<textarea name="body" rows="4" maxlength="6000" required placeholder="${t.cover ? 'e.g. I can cover this. I\'m 10 minutes away and free that morning.' : ''}"></textarea></label><button class="btn small">Post reply</button></form>`}`;
+    };
+    const newPost = (section?: string) => {
+      const opts = SECTIONS.filter((s) => !s.adminOnly || state.admin).map((s) => `<option value="${s.id}" ${s.id === (section ?? state.section) ? 'selected' : ''}>${h(s.name)}</option>`).join('');
+      box.innerHTML = `<p class="fm-crumb"><button type="button" class="link" data-fm-home>Community</button> › New post</p>
+        <form class="card fm-form" data-fm-create>
+          <label>Section<select name="section" required>${opts}</select></label>
+          <div class="fm-cover-fields" hidden><div class="fm-grid"><label>Date needed<input type="date" name="date" /></label><label>Where<input name="place" maxlength="80" placeholder="e.g. Harrogate HG1" /></label><label>Job<input name="service" maxlength="60" placeholder="e.g. 3-bed check-out" /></label><label>Fee offered<input name="fee" maxlength="40" placeholder="e.g. £90" /></label></div></div>
+          <label>Title<input name="title" maxlength="140" required /></label>
+          <label>Message<textarea name="body" rows="6" maxlength="6000" required></textarea></label>
+          <p class="muted" style="font-size:13px">Posted as your business name. Keep it professional and never share tenants' or landlords' personal details.</p>
+          <button class="btn small">Post</button></form>`;
+      const f = box.querySelector<HTMLFormElement>('[data-fm-create]')!;
+      const sync = () => { box.querySelector<HTMLElement>('.fm-cover-fields')!.hidden = f.section.value !== 'cover'; };
+      f.section.addEventListener('change', sync); sync();
+    };
+    box.addEventListener('click', async (e) => {
+      const el = e.target as HTMLElement;
+      const sec = el.closest<HTMLElement>('[data-fm-sec]'); if (sec) return go({ section: sec.dataset.fmSec, thread: undefined });
+      if (el.closest('[data-fm-home]')) { document.querySelector<HTMLInputElement>('[data-fm-q]')!.value = ''; return go({ section: undefined, thread: undefined }); }
+      const th = el.closest<HTMLElement>('[data-fm-thread]'); if (th) return go({ thread: th.dataset.fmThread });
+      const act = el.closest<HTMLElement>('[data-fm-act]');
+      if (act) {
+        if (act.dataset.fmAct === 'delete' && !confirm('Delete this post and its replies?')) return;
+        const r = await api('/api/forum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: act.dataset.fmAct, thread: state.thread }) });
+        if (!r.ok) return alert(r.error ?? 'Failed.');
+        return act.dataset.fmAct === 'delete' ? go({ thread: undefined }) : showThread(state.thread!);
+      }
+      const dp = el.closest<HTMLElement>('[data-fm-delpost]');
+      if (dp && confirm('Remove this reply?')) { await api('/api/forum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete_post', thread: state.thread, post: dp.dataset.fmDelpost }) }); showThread(state.thread!); }
+    });
+    box.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target as HTMLFormElement;
+      const btn = f.querySelector('button')!; btn.disabled = true;
+      if (f.matches('[data-fm-reply]')) {
+        const r = await api('/api/forum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reply', thread: state.thread, body: f.body.value }) });
+        if (!r.ok) { alert(r.error ?? 'Failed.'); btn.disabled = false; return; }
+        return showThread(state.thread!);
+      }
+      const r = await api('/api/forum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'thread', section: f.section.value, title: f.title.value, body: f.body.value, cover: { date: f.date?.value, place: f.place?.value, service: f.service?.value, fee: f.fee?.value } }) });
+      if (!r.ok) { alert(r.error ?? 'Failed.'); btn.disabled = false; return; }
+      go({ section: f.section.value, thread: r.id });
+    });
+    document.querySelector('[data-fm-new]')!.addEventListener('click', () => newPost());
+    let qt: any; document.querySelector('[data-fm-q]')!.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => go({ thread: undefined }), 300); });
+    let loaded = false;
+    document.querySelectorAll<HTMLElement>('[data-view-btn="community"]').forEach((b) => b.addEventListener('click', () => { if (!loaded) { loaded = true; go({}); } }));
+    if (location.hash === '#community') { loaded = true; go({}); }
+  })();
+
 </script>
