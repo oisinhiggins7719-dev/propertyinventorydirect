@@ -26,6 +26,7 @@ const services = SERVICE_LIST;
     <div class="wrap dash" data-dash hidden>
       <nav class="dash-tabs" role="tablist">
         <button type="button" class="on" data-view-btn="activity">Bookings and enquiries</button>
+        <button type="button" data-view-btn="invoicing">Invoicing <span class="nav-n" data-inv-navn></span></button>
         <button type="button" data-view-btn="edit">Edit listing</button>
         <button type="button" data-view-btn="community">Community</button>
         <a class="dash-tab-link" data-profile-link target="_blank">View my profile ↗</a>
@@ -58,13 +59,14 @@ const services = SERVICE_LIST;
       </div>
 
       <h2 style="margin-top:36px" id="bookings">Bookings</h2>
+      <div data-bk-home><div data-bk-block>
       <div class="bk-tools">
         <div class="bk-tabs" role="tablist">
-          <button type="button" class="on" data-bk-tab="requests">Requests <span data-bk-n="requests"></span></button>
-          <button type="button" data-bk-tab="confirmed">Confirmed <span data-bk-n="confirmed"></span></button>
-          <button type="button" data-bk-tab="past">Past and declined <span data-bk-n="past"></span></button>
-          <button type="button" data-bk-tab="toinvoice">To invoice <span data-bk-n="toinvoice"></span></button>
-          <button type="button" data-bk-tab="invoiced">Invoiced</button>
+          <button type="button" class="on" data-bk-tab="requests" data-bk-for="bk">Requests <span data-bk-n="requests"></span></button>
+          <button type="button" data-bk-tab="confirmed" data-bk-for="bk">Confirmed <span data-bk-n="confirmed"></span></button>
+          <button type="button" data-bk-tab="past" data-bk-for="bk">Past and declined <span data-bk-n="past"></span></button>
+          <button type="button" data-bk-tab="toinvoice" data-bk-for="inv" hidden>To invoice <span data-bk-n="toinvoice"></span></button>
+          <button type="button" data-bk-tab="invoiced" data-bk-for="inv" hidden>Invoiced</button>
         </div>
         <div class="bk-views">
           <button type="button" class="on" data-bk-view="list">List</button>
@@ -80,6 +82,7 @@ const services = SERVICE_LIST;
       <div class="card bk-calbox" data-bk-cal hidden></div>
       <div class="bk-mapwrap" data-bk-mapwrap hidden><p class="bk-mapcap" data-bk-mapcap></p><div class="bk-mapbox" data-bk-map></div></div>
       <div data-bookings class="enq-list"></div>
+      </div></div>
       <dialog class="inv-dlg" data-inv-dlg>
         <div class="inv-dlg-grid">
           <div class="inv-edit">
@@ -107,6 +110,37 @@ const services = SERVICE_LIST;
       <p style="text-align:center"><input data-review-link readonly style="width:min(100%,520px);text-align:center;padding:10px 14px;border:1px solid #c8d3df;border-radius:999px;font:inherit;font-size:14px;background:#fff;margin-bottom:8px" /> <button class="btn small ghost-dark" type="button" data-copy>Copy link</button></p>
       <div data-reviews class="enq-list"></div>
 
+      </div>
+      <div data-view="invoicing" hidden>
+        <h2 style="margin-top:8px">Invoicing</h2>
+        <p class="lead" style="margin-bottom:14px">Jobs waiting to be invoiced, everything you've invoiced month by month, and the details printed on your invoices.</p>
+        <div data-inv-slot></div>
+        <h2 style="margin-top:36px" id="invoice-settings">Invoice settings</h2>
+        <form class="enquiry card ivs-form" data-ivs-form>
+          <div class="ivs-banner" data-ivs-banner hidden></div>
+        <fieldset class="prices inv-settings">
+          <legend>Invoice settings</legend>
+          <p class="muted">Printed on the invoices you create from your bookings. Only you and the clients you invoice see these.</p>
+          <label>Business address<textarea rows="3" maxlength="300" data-iv="address" placeholder="Street, town, postcode"></textarea></label>
+          <div class="price-row" style="grid-template-columns:1fr 1fr 1fr">
+            <label style="margin:0">Payment terms (days)<input type="number" min="0" max="90" data-iv="terms" placeholder="14" /></label>
+            <label style="margin:0">Invoice number prefix<input maxlength="12" data-iv="prefix" data-iv-prefix placeholder="First 3 letters of your business" /></label>
+            <label style="margin:0">Next invoice number<input type="number" min="1" data-iv="next" placeholder="1" /></label>
+          </div>
+          <label>VAT number (if registered)<input maxlength="30" data-iv="vat" /></label>
+          <h4>Bank transfer (BACS)</h4>
+          <div class="price-row" style="grid-template-columns:1.4fr 1fr 1fr">
+            <label style="margin:0">Account name<input maxlength="80" data-iv="bank_name" autocomplete="off" /></label>
+            <label style="margin:0">Sort code<input maxlength="8" data-iv="sort_code" placeholder="00-00-00" autocomplete="off" /></label>
+            <label style="margin:0">Account number<input maxlength="8" data-iv="account_no" inputmode="numeric" autocomplete="off" /></label>
+          </div>
+          <h4>Online payment link (optional)</h4>
+          <label>Payment link<input data-iv="pay_link" placeholder="https://" /></label>
+          <details class="bk-more"><summary>What's a payment link?</summary><p class="muted">A web address where clients pay by card in a couple of clicks, so you're paid faster than waiting for a bank transfer. Stripe Payment Links, SumUp, Square, PayPal.me, Monzo Business and Starling all offer one: you create it in their app, then paste it here. It appears on your invoices as a "Pay online" button. They charge a small fee per payment (usually around 1.5% to 3%); bank transfer stays free.</p></details>
+          <label>Anything else on payment (optional)<input maxlength="300" data-iv="pay_note" placeholder="e.g. Cheques payable to Ebor Property Co" /></label>
+        </fieldset>
+          <div class="ivs-actions"><button class="btn" type="submit" data-ivs-save>Save invoice settings</button><span class="muted" data-ivs-msg></span></div>
+        </form>
       </div>
       <div data-view="community" hidden>
         <div class="fm-head">
@@ -222,27 +256,6 @@ const services = SERVICE_LIST;
           </label>
           <label>Full price list link (optional)<input name="pricing_url" placeholder="https://" /></label>
         </fieldset>
-        <fieldset class="prices inv-settings">
-          <legend>Invoicing</legend>
-          <p class="muted">Printed on the invoices you create from your bookings. Only you and the clients you invoice see these.</p>
-          <label>Business address<textarea rows="3" maxlength="300" data-iv="address" placeholder="Street, town, postcode"></textarea></label>
-          <div class="price-row" style="grid-template-columns:1fr 1fr 1fr">
-            <label style="margin:0">Payment terms (days)<input type="number" min="0" max="90" data-iv="terms" placeholder="14" /></label>
-            <label style="margin:0">Invoice number prefix<input maxlength="12" data-iv="prefix" data-iv-prefix placeholder="First 3 letters of your business" /></label>
-            <label style="margin:0">Next invoice number<input type="number" min="1" data-iv="next" placeholder="1" /></label>
-          </div>
-          <label>VAT number (if registered)<input maxlength="30" data-iv="vat" /></label>
-          <h4>Bank transfer (BACS)</h4>
-          <div class="price-row" style="grid-template-columns:1.4fr 1fr 1fr">
-            <label style="margin:0">Account name<input maxlength="80" data-iv="bank_name" autocomplete="off" /></label>
-            <label style="margin:0">Sort code<input maxlength="8" data-iv="sort_code" placeholder="00-00-00" autocomplete="off" /></label>
-            <label style="margin:0">Account number<input maxlength="8" data-iv="account_no" inputmode="numeric" autocomplete="off" /></label>
-          </div>
-          <h4>Online payment link (optional)</h4>
-          <label>Payment link<input data-iv="pay_link" placeholder="https://" /></label>
-          <details class="bk-more"><summary>What's a payment link?</summary><p class="muted">A web address where clients pay by card in a couple of clicks, so you're paid faster than waiting for a bank transfer. Stripe Payment Links, SumUp, Square, PayPal.me, Monzo Business and Starling all offer one: you create it in their app, then paste it here. It appears on your invoices as a "Pay online" button. They charge a small fee per payment (usually around 1.5% to 3%); bank transfer stays free.</p></details>
-          <label>Anything else on payment (optional)<input maxlength="300" data-iv="pay_note" placeholder="e.g. Cheques payable to Ebor Property Co" /></label>
-        </fieldset>
         <fieldset class="prices">
           <legend>Where you work</legend>
           <p class="muted">Your base and how far you're happy to travel. It's drawn as a circle on a map on your profile.</p>
@@ -356,6 +369,13 @@ const services = SERVICE_LIST;
   </section>
 </Base>
 <style is:global>
+  [data-bk-for][hidden], .bk-views[hidden] { display: none !important; }
+  .nav-n:empty { display: none; } .nav-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: #d9534f; color: #fff; font-size: 12px; font-weight: 800; }
+  .ivs-form .prices { border: 0; padding: 0; margin: 0; }
+  .ivs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; }
+  .ivs-banner { background: #fff4dc; border: 1px solid #f2c46b; color: #6b4a00; border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  .ivs-banner b { display: block; margin-bottom: 2px; color: #4d3500; }
+  .ivs-miss { box-shadow: 0 0 0 2px #f2a024; border-radius: 8px; }
   .fm-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
   .copy-btn { margin-left: 6px; border: 1px solid #c9d6e4; background: #fff; color: #13294b; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; vertical-align: middle; }
   .copy-btn:hover { background: #eef4fa; }
@@ -932,7 +952,18 @@ const services = SERVICE_LIST;
       msg.hidden = false; msg.textContent = 'Saving…';
       const r = await api('/api/me', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       msg.textContent = r.ok ? 'Saved. Your pages update within a few minutes.' : r.error ?? 'Could not save.';
-      if (r.ok) { setDirty(false); setTimeout(() => { msg.hidden = true; }, 4000); }
+      if (r.ok) { l.pricing = body.pricing; setDirty(false); setTimeout(() => { msg.hidden = true; }, 4000); }
+    });
+    // Invoice settings live on the Invoicing tab with their own save button.
+    $<HTMLFormElement>('[data-ivs-form]').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = $('[data-ivs-msg]'), btn = $<HTMLButtonElement>('[data-ivs-save]');
+      const pricing = { ...(l.pricing ?? {}), invoice_settings: readPricing().invoice_settings };
+      btn.disabled = true; out.textContent = 'Saving…';
+      const r = await api('/api/me', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pricing }) });
+      btn.disabled = false;
+      out.textContent = r.ok ? 'Saved.' : r.error ?? 'Could not save.';
+      if (r.ok) { l.pricing = pricing; toast('Invoice settings saved'); (window as any).__ivSaved?.(); setTimeout(() => { out.textContent = ''; }, 3000); }
     });
     $<HTMLInputElement>('[data-logo-file]').addEventListener('change', async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
@@ -1077,7 +1108,7 @@ const services = SERVICE_LIST;
       const key = [tab, $<HTMLInputElement>('[data-bk-q]').value, svcSel.value, areaSel.value, clientSel.value].join('|');
       if (key !== lastKey) { page = 0; lastKey = key; }
       for (const g of ['requests', 'confirmed']) $(`[data-bk-n="${g}"]`).textContent = String(bks.filter((b) => group(b) === g).length || '');
-      $('[data-bk-n="toinvoice"]').textContent = String(bks.filter(toInvoice).length || '');
+      $('[data-bk-n="toinvoice"]').textContent = $('[data-inv-navn]').textContent = String(bks.filter(toInvoice).length || '');
       if (tab === 'toinvoice' || tab === 'invoiced') {
         const list = bks.filter((b) => (tab === 'toinvoice' ? toInvoice(b) : !!inv(b)) && matches(b));
         if (!list.length) { bkBox.innerHTML = `<p class="muted" style="text-align:center">${tab === 'toinvoice' ? 'Nothing waiting to be invoiced.' : 'No invoiced jobs yet.'}</p>`; return; }
@@ -1165,11 +1196,24 @@ const services = SERVICE_LIST;
     };
     document.querySelectorAll<HTMLElement>('[data-bk-tab]').forEach((x) => x.addEventListener('click', () => { tab = x.dataset.bkTab!; setTab(); if (view === 'calendar') setView('list'); else renderAll(); }));
     document.querySelectorAll<HTMLElement>('[data-bk-view]').forEach((x) => x.addEventListener('click', () => setView(x.dataset.bkView!)));
+    // The same list and filters serve two tabs: Bookings, and Invoicing (To invoice / Invoiced).
+    (window as any).__bkMode = (m: 'bk' | 'inv') => {
+      (m === 'inv' ? $('[data-inv-slot]') : $('[data-bk-home]')).append($('[data-bk-block]'));
+      document.querySelectorAll<HTMLElement>('[data-bk-for]').forEach((x) => (x.hidden = x.dataset.bkFor !== m));
+      $('.bk-views').hidden = m === 'inv';
+      const isInv = tab === 'toinvoice' || tab === 'invoiced';
+      if (m === 'inv' && !isInv) tab = 'toinvoice';
+      if (m === 'bk' && isInv) tab = 'requests';
+      setTab();
+      if (view !== 'list') setView('list'); else renderAll();
+    };
+    if (location.hash === '#invoicing') (window as any).__bkMode('inv');
     $('[data-bk-mapwrap]').addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('[data-map-month]')) return; mapDay = ''; document.querySelectorAll('.cal-sel').forEach((x) => x.classList.remove('cal-sel')); const d = $('[data-cal-detail]'); if (d) d.hidden = true; renderMap(); });
     $('[data-bk-q]').addEventListener('input', renderAll); svcSel.addEventListener('change', renderAll); areaSel.addEventListener('change', renderAll); clientSel.addEventListener('change', renderAll);
     // Invoice builder: pick jobs, edit lines, preview, then send, save or print.
     const { invoiceHtml, paymentText } = await import('../lib/invoice');
     const dlg = $<HTMLDialogElement>('[data-inv-dlg]');
+    document.body.append(dlg); // works from either tab (Bookings or Invoicing)
     const ivs = () => (l.pricing?.invoice_settings ?? {}) as any;
     // Invoice numbers start from the first three letters of the business, e.g. EBO00001.
     const ivPrefix = () => ivs().prefix || (String(l.business_name).replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || 'INV');
@@ -1186,25 +1230,48 @@ const services = SERVICE_LIST;
         note: $<HTMLTextAreaElement>('[data-iv-note]').value } };
     };
     const ivPreview = () => { $<HTMLIFrameElement>('[data-iv-preview]').srcdoc = invoiceHtml(ivData().data as any); };
-    const openInvoice = (jobs: any[]) => {
-      ivJobs = jobs;
+    // Before an invoice goes out, make sure it will say who it's from and how to pay.
+    let pendingJobs: any[] | null = null;
+    const ivMissing = (s: any) => [!s.address && ['address', 'your business address'], !(s.account_no || s.pay_link) && ['pay', 'how clients pay you (bank details or a payment link)']].filter(Boolean) as [string, string][];
+    const askForDetails = (jobs: any[], miss: [string, string][]) => {
+      pendingJobs = jobs;
+      const ban = $('[data-ivs-banner]');
+      ban.innerHTML = `<b>Add your invoice details first</b>Your invoice still needs ${miss.map((m) => m[1]).join(' and ')}. Fill them in below and press <i>Save and carry on</i>. <button type="button" class="link" data-ivs-skip>Skip for now</button>`;
+      ban.hidden = false;
+      document.querySelectorAll('.ivs-miss').forEach((x) => x.classList.remove('ivs-miss'));
+      for (const [k] of miss) (k === 'address' ? ['address'] : ['bank_name', 'sort_code', 'account_no', 'pay_link']).forEach((f) => document.querySelector(`[data-iv="${f}"]`)?.classList.add('ivs-miss'));
+      $('[data-ivs-save]').textContent = 'Save and carry on to the invoice';
+      (window as any).__showView?.('invoicing');
+      setTimeout(() => $('#invoice-settings').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    };
+    (window as any).__ivSaved = () => {
+      $('[data-ivs-banner]').hidden = true; $('[data-ivs-save]').textContent = 'Save invoice settings';
+      document.querySelectorAll('.ivs-miss').forEach((x) => x.classList.remove('ivs-miss'));
+      if (pendingJobs) { const j = pendingJobs; pendingJobs = null; openInvoice(j, true); }
+    };
+    $('[data-ivs-banner]').addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('[data-ivs-skip]') || !pendingJobs) return; const j = pendingJobs; pendingJobs = null; $('[data-ivs-banner]').hidden = true; openInvoice(j, true); });
+    const openInvoice = (jobs: any[], skipCheck = false) => {
       const s = ivs();
+      const miss = ivMissing(s);
+      if (miss.length && !skipCheck) return askForDetails(jobs, miss);
+      ivJobs = jobs;
       $<HTMLInputElement>('[data-iv-num]').value = `${ivPrefix()}${String(Number(s.next) || 1).padStart(5, '0')}`;
       $<HTMLInputElement>('[data-iv-date]').value = today;
       $<HTMLTextAreaElement>('[data-iv-note]').value = '';
       $('[data-iv-lines]').innerHTML = `<b class="iv-h">Lines</b>` + jobs.map((b) => `<div class="iv-line" data-iv-line="${escapeHtml(b.id)}"><input data-d value="${escapeHtml(`${b.service}${b.details?.bedrooms ? ` (${b.details.bedrooms === 'Studio' ? 'studio' : b.details.bedrooms + ' bed'})` : ''}, ${b.address}${when(b) ? `, ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}`)}" /><span>£</span><input type="number" step="0.01" min="0" data-a value="${quoted(b)}" /></div>`).join('');
-      const missing = [!s.address && 'your business address', !(s.account_no || s.pay_link) && 'how to pay (bank details or a payment link)'].filter(Boolean);
-      $('[data-iv-hint]').innerHTML = missing.length ? `Add ${missing.join(' and ')} under <a href="#edit" data-edit-listing>Edit listing → Invoicing</a> so they show on the invoice.` : `Sent to ${escapeHtml(jobs[0].email)}, with a copy to you.`;
+      $('[data-iv-hint]').innerHTML = miss.length ? `<b>Missing:</b> ${miss.map((m) => m[1]).join(' and ')}. <button type="button" class="link" data-iv-fix>Add them in Invoice settings</button>` : `Sent to ${escapeHtml(jobs[0].email)}, with a copy to you.`;
       $('[data-iv-msg]').textContent = '';
       ivPreview(); dlg.showModal();
     };
     dlg.addEventListener('input', ivPreview);
     dlg.querySelector('[data-iv-close]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('[data-iv-fix]')) return; dlg.close(); askForDetails(ivJobs, ivMissing(ivs())); });
     dlg.querySelector('[data-iv-print]')!.addEventListener('click', () => { const w = $<HTMLIFrameElement>('[data-iv-preview]').contentWindow; w?.focus(); w?.print(); });
     dlg.querySelectorAll<HTMLButtonElement>('[data-iv-go]').forEach((btn) => btn.addEventListener('click', async () => {
       const send = btn.dataset.ivGo === 'send';
       const { lines, data } = ivData();
       if (lines.some((x) => !(x.amount > 0))) { $('[data-iv-msg]').textContent = 'Every line needs an amount.'; return; }
+      if (send && ivMissing(ivs()).length && !confirm(`This invoice doesn't have ${ivMissing(ivs()).map((m) => m[1]).join(' or ')} on it yet. Send it anyway?`)) return;
       if (send && !confirm(`Send invoice ${data.number} for £${lines.reduce((t, x) => t + x.amount, 0).toFixed(2)} to ${ivJobs[0].email}?`)) return;
       btn.disabled = true; $('[data-iv-msg]').textContent = send ? 'Sending…' : 'Saving…';
       const r = await api('/api/invoice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines, number: data.number, date: data.date, note: data.note, send }) });
@@ -1212,6 +1279,7 @@ const services = SERVICE_LIST;
       if (!r.ok) { $('[data-iv-msg]').textContent = r.error ?? 'Could not create it.'; return; }
       for (const x of lines) { const b = bks.find((y) => y.id === x.id); if (b) b.details = { ...(b.details ?? {}), invoice: { amount: x.amount, ref: r.number, date: data.date, paid: null, sent: send } }; }
       l.pricing = { ...(l.pricing ?? {}), invoice_settings: { ...ivs(), next: (Number(ivs().next) || 1) + 1 } };
+      const nx = document.querySelector<HTMLInputElement>('[data-iv="next"]'); if (nx) nx.value = String(ivs().next);
       dlg.close(); toast(send ? `Invoice ${r.number} sent to ${ivJobs[0].email}. You've been copied in.` : `Invoice ${r.number} saved and the jobs marked invoiced.`);
       renderAll();
     }));
@@ -1487,6 +1555,7 @@ const services = SERVICE_LIST;
   }
   // Two views: day-to-day activity, and the listing editor (with its live preview).
   const showView = (v: string) => {
+    if (v === 'invoicing' || v === 'activity') (window as any).__bkMode?.(v === 'invoicing' ? 'inv' : 'bk');
     document.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== v));
     document.querySelectorAll<HTMLElement>('[data-view-btn]').forEach((b) => b.classList.toggle('on', b.dataset.viewBtn === v));
     if (v === 'edit') setTimeout(() => { window.dispatchEvent(new Event('resize')); (window as any).__saRedraw?.(); }, 30);
@@ -1495,6 +1564,8 @@ const services = SERVICE_LIST;
   document.querySelectorAll<HTMLAnchorElement>('[data-edit-listing]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showView('edit'); }));
   if (['#edit', '#areas'].includes(location.hash)) showView('edit');
   if (location.hash === '#community') showView('community');
+  if (location.hash === '#invoicing') showView('invoicing');
+  (window as any).__showView = (v: string) => { showView(v); history.replaceState(null, '', v === 'activity' ? '#' : `#${v}`); };
   document.querySelector('[data-logout]')?.addEventListener('click', async () => { await supabase.auth.signOut(); location.href = '/'; });
 </script>
 <script>

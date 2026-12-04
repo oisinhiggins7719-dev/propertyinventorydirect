@@ -14,8 +14,9 @@ export function invoiceHtml(d: InvoiceData, standalone = true) {
   const total = d.lines.reduce((t, l) => t + l.amount, 0);
   // Site branding: navy band with the amber rule, the clerk's own logo and details beneath.
   const body = `<div style="font-family:Arial,Helvetica,sans-serif;color:#13294b;max-width:720px;margin:0 auto;background:#fff;border:1px solid #dbe4ee;border-radius:14px;overflow:hidden">
-  <div style="background:#123459;color:#fff;padding:18px 28px;border-bottom:4px solid #f2a024;display:flex;justify-content:space-between;align-items:center">
-    <span style="font-size:20px;font-weight:800;letter-spacing:.04em">INVOICE</span><span style="font-size:13px;opacity:.85">${esc(d.number)}</span></div>
+  <table role="presentation" style="width:100%;border-collapse:collapse;background:#123459;color:#fff;border-bottom:4px solid #f2a024"><tr>
+    <td style="padding:18px 28px;vertical-align:middle"><img src="https://propertyinventorydirect.co.uk/brand/invoice-logo.png" alt="Property Inventory Direct" width="234" height="36" style="display:block;height:36px;width:234px;max-width:100%;border:0"></td>
+    <td style="padding:18px 28px;vertical-align:middle;text-align:right;line-height:1.25;white-space:nowrap"><div style="font-size:20px;font-weight:800;letter-spacing:.04em">INVOICE</div><div style="font-size:13px;opacity:.85">${esc(d.number)}</div></td></tr></table>
   <div style="padding:26px 28px 28px">
   <table role="presentation" style="width:100%;border-collapse:collapse"><tr>
     <td style="vertical-align:top">${d.from.logo ? `<img src="${esc(d.from.logo)}" alt="" style="height:64px;width:auto;max-width:200px;border-radius:8px;display:block;margin:0 0 10px">` : ''}<div style="font-size:22px;font-weight:700">${esc(d.from.business)}</div>
