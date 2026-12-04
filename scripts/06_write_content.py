@@ -9,7 +9,7 @@ Each page is written from its own data profile (data/build/page_profiles.json):
 Output: data/content/pages.json  { "<county>/<slug>": {h1, lead, title, description, html, services, labels} }
 Run:    python3 scripts/06_write_content.py
 """
-import json, math, random, re, hashlib
+import json, math, os, random, re, hashlib
 from collections import defaultdict
 
 B = "data/build"
@@ -22,17 +22,30 @@ import re as _re
 _by_t = {}
 for _p in pages: _by_t.setdefault(_p["territory"], []).append(_p)
 def _clean(n): return _re.sub(r"\s*\([^)]*\)$", "", n)
+KNOWN = set(json.load(open(f"{B}/known_names.json"))) if os.path.exists(f"{B}/known_names.json") else set()
+def _known_norm(n):
+    n = _re.sub(r"\s*\(.*?\)", "", str(n)).lower().replace("'", "").replace("\u2019", "")
+    n = _re.sub(r"\bst\.?\s", "st ", n).replace("-", " ")
+    return _re.sub(r"\s+", " ", n).strip()
 PUBLIC_AREA = {}
 for _t, _ps in _by_t.items():
     if _ps[0]["ttype"] == "city or town":
         PUBLIC_AREA[_t] = _ps[0]["territoryName"]; continue
     _names = []
-    for _q in sorted(_ps, key=lambda q: -(q["privateRented"] or 0)):
+    # Names people use first (Mayfair, Soho over Bryanston); never the city itself ("Manchester and ...").
+    _rank = lambda q: (_clean(q["name"]).lower() == (q["council"] or "").split(",")[0].lower(),
+                       _known_norm(q["name"]) not in KNOWN, -(q["privateRented"] or 0))
+    for _q in sorted(_ps, key=_rank):
         _n = _clean(_q["name"])
         if _n not in _names: _names.append(_n)
     PUBLIC_AREA[_t] = " and ".join(_names[:2]) if _names else _ps[0]["territoryName"]
 
 PROF = prof_all["pages"]
+
+def _rarea(a):
+    """ONS rent areas read naturally: "Bristol, City of" -> "Bristol", "Kingston upon Hull, City of" -> "Hull"."""
+    a = re.sub(r",\s*City of$", "", a or "")
+    return {"Kingston upon Hull": "Hull"}.get(a, a)
 NAT_AGE = prof_all["national"]["age"]
 
 # ---------------------------------------------------------------- national baselines (England and Wales, from our own district data)
@@ -199,7 +212,7 @@ class Page:
             "NEW15": pct(f["new2015"]), "NEWVS": vs(max(f["new2000"], .1), NAT["new2000"]),
             "RENT": money(rent["all"]) if rent.get("all") else "", "R1": money(rent["b1"]) if rent.get("b1") else "",
             "R2": money(rent["b2"]) if rent.get("b2") else "", "R3": money(rent["b3"]) if rent.get("b3") else "",
-            "RAREA": rent.get("area", ""), "RCH": f"{abs(rent['change']):.1f}%" if rent.get("change") is not None else "",
+            "RAREA": _rarea(rent.get("area", "")), "RCH": f"{abs(rent['change']):.1f}%" if rent.get("change") is not None else "",
             "DEP": money(dep) if dep else "",
             "N1": clean(n[0]["name"]), "N1K": kmtxt(n[0]['km']), "N1A": kmabout(n[0]['km']), "N1D": n[0]["dir"], "N2": clean(n[1]["name"]), "N2K": kmtxt(n[1]['km']), "N2D": n[1]["dir"],
             "N3": clean(n[2]["name"]), "N3K": kmtxt(n[2]['km']), "N3D": n[2]["dir"],
@@ -456,10 +469,10 @@ class Page:
                     if self.wales else
                     "[In {N}, a five-week deposit, the legal maximum, is about {DEP}|For a {N} let, five weeks' rent comes to roughly {DEP}|{NS} deposits, capped at five weeks' rent, come to about {DEP}|At the five-week cap, a {N} deposit works out at around {DEP}]")
         s1 = self.say(
-            "[ONS figures put|The ONS puts|Official ONS figures show] [the average private rent|average private rent|typical rent] [in {RAREA}|across {RAREA}] at {RENT} a month[, with one-bed homes at {R1} and three-beds at {R3}|; one-beds average {R1} and two-beds {R2}|]."
-            if F["R1"] and F["R3"] else "[ONS figures put|The ONS puts] [average private rent|typical rent] [in {RAREA}|across {RAREA}] at {RENT} a month.",
-            "[Private rents in {RAREA} average|Tenants in {RAREA} pay on average] {RENT} a month[ according to the ONS|, by ONS figures|], [{R2} for a two-bed|two-beds averaging {R2}|with a two-bed at {R2}]." if F["R2"] else
-            "[Private rents in {RAREA} average|Tenants in {RAREA} pay on average] {RENT} a month.",
+            "[ONS figures put|The ONS puts|Official ONS figures show] [the average private rent|average private rent|typical rent] [in {RAREA}|across {RAREA}|for {RAREA}, which takes in {N},] at {RENT} a month[, with one-bed homes at {R1} and three-beds at {R3}|; one-beds average {R1} and two-beds {R2}|]."
+            if F["R1"] and F["R3"] else "[ONS figures put|The ONS puts] [average private rent|typical rent] [in {RAREA}|across {RAREA}|for {RAREA}, which takes in {N},] at {RENT} a month.",
+            "[Private rents in {RAREA} average|Tenants in {RAREA} pay on average|{N} sits in {RAREA}, where private rents average|Landlords around {N} are looking at an {RAREA} average of] {RENT} a month[ according to the ONS|, by ONS figures|], [{R2} for a two-bed|two-beds averaging {R2}|with a two-bed at {R2}]." if F["R2"] else
+            "[Private rents in {RAREA} average|Tenants in {RAREA} pay on average|{N} sits in {RAREA}, where private rents average|Landlords around {N} are looking at an {RAREA} average of] {RENT} a month.",
         )
         s2 = self.say(dep_rule + "[ – money the check-out decides|, and the check-out decides how much goes back|. The inventory decides how much is returned|].")
         return h, self.para(s1, s2)

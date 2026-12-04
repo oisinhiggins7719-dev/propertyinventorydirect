@@ -1,10 +1,15 @@
 place23cd,neighbourhood,territory_id,council,district_main,districts,households,private_rented,prs_pct,social_rented,student_pct,flats_pct,terraced_pct,lat,long
 IPN0126464,Aberdeen,aberdeen-east,Aberdeen City,AB24,AB10 AB11 AB12 AB24 AB25,6445,3179,49.3,1421,39.4,95.0,2.1,57.149835,-2.093767
+IPN0019742,Danestone,aberdeen-east,Aberdeen City,AB22,AB16 AB21 AB22 AB24,6702,652,9.7,1552,6.0,38.6,12.8,57.180188,-2.142441
 IPN0096443,Ferryhill,aberdeen-east,Aberdeen City,AB11,AB10 AB11,6623,2897,43.7,498,16.9,81.1,7.9,57.13681,-2.105332
 IPN0027719,Gilcomston,aberdeen-east,Aberdeen City,AB25,AB10 AB11 AB25,4799,2181,45.4,1264,34.3,95.0,2.2,57.148619,-2.109663
 IPN0039304,Kittybrewster,aberdeen-east,Aberdeen City,AB25,AB24 AB25,4985,1747,35.0,1013,26.4,78.1,8.6,57.161925,-2.116596
+IPN0045812,Mannofield,aberdeen-east,Aberdeen City,AB10,AB10 AB12 AB15,9698,1855,19.1,1267,11.2,41.9,15.5,57.131333,-2.139495
+IPN0046464,Mastrick,aberdeen-east,Aberdeen City,AB16,AB15 AB16,10952,770,7.0,4481,6.3,31.1,39.1,57.155838,-2.162579
 IPN0052941,Old Aberdeen,aberdeen-east,Aberdeen City,AB24,AB24,4281,1196,27.9,1995,39.3,87.4,4.5,57.16686,-2.102325
 IPN0060107,Rosemount,aberdeen-east,Aberdeen City,AB25,AB10 AB15 AB25,5519,1904,34.5,434,13.6,71.6,15.4,57.149781,-2.116062
+IPN0071741,Torry,aberdeen-east,Aberdeen City,AB11,AB11,5862,1092,18.6,2280,8.2,71.8,10.2,57.136676,-2.080005
+IPN0010708,Bucksburn,aberdeen-west,Aberdeen City,AB21,AB16 AB21,6583,880,13.4,1759,5.9,34.8,30.3,57.177549,-2.170316
 IPN0084184,Barking,barking-and-dagenham,Barking and Dagenham,IG11,IG11,8394,3001,35.8,2856,13.0,70.2,19.6,51.538171,0.078951
 IPN0004763,Becontree,barking-and-dagenham,Barking and Dagenham,RM8,RM8 RM9,6245,1279,20.5,2131,10.4,14.1,54.2,51.548621,0.13405
 IPN0004765,Becontree Heath,barking-and-dagenham,Barking and Dagenham,RM10,RM10 RM9,4701,959,20.4,1736,9.5,13.4,58.4,51.546227,0.136621
@@ -18,22 +23,30 @@ IPN0007853,Bounds Green,barnet-north-east,Haringey,N11,N11 N22,4311,1243,28.8,90
 IPN0016618,Colney Hatch,barnet-north-east,Barnet,N11,N10 N11 N12,4321,1503,34.8,649,8.5,53.8,23.3,51.609606,-0.153595
 IPN0022331,East Barnet,barnet-north-east,Barnet,EN4,EN4 EN5 N20,4709,929,19.7,258,7.5,23.1,20.6,51.638487,-0.16037
 IPN0024725,Fallow Corner,barnet-north-east,Barnet,N12,N12 N2 N3,2910,935,32.1,614,10.0,58.0,14.6,51.608192,-0.178204
+IPN0026715,Friern Barnet,barnet-north-east,Barnet,N11,N11 N12 N20,6905,1977,28.6,846,8.1,44.6,21.8,51.61738,-0.161946
+IPN0033635,High Barnet,barnet-north-east,Barnet,EN5,EN5,5836,1397,23.9,641,6.6,35.5,19.2,51.656903,-0.207422
 IPN0050065,New Barnet,barnet-north-east,Barnet,EN5,EN4 EN5 N20,7557,2534,33.5,753,7.1,52.9,9.6,51.647329,-0.179526
+IPN0050821,New Southgate,barnet-north-east,Enfield,N11,N11 N14,4004,1112,27.8,388,7.3,35.7,16.1,51.618215,-0.129411
 IPN0051852,North Finchley,barnet-north-east,Barnet,N12,N12,4542,2187,48.2,324,7.9,65.9,17.7,51.613345,-0.177665
 IPN0077788,Whetstone,barnet-north-east,Barnet,N20,N12 N20,4029,1226,30.4,235,6.3,44.3,12.4,51.629299,-0.176636
 IPN0080141,Woodside Park,barnet-north-east,Barnet,N12,N12 N20 N3 NW7,3997,1040,26.0,325,7.2,38.8,11.2,51.61767,-0.190449
 IPN0007562,Borehamwood,barnet-north-west,Hertsmere,WD6,WD6,5633,1409,25.0,1066,6.9,35.7,32.3,51.65699,-0.28974
+IPN0075994,Well End,barnet-north-west,Hertsmere,WD6,WD6,5485,976,17.8,1453,6.7,34.7,26.2,51.668777,-0.25965
 IPN0014544,Child's Hill,barnet-south-east,Barnet,NW11,NW11 NW2 NW3,4059,1778,43.8,540,9.4,65.9,8.0,51.566648,-0.195737
 IPN0014901,Church End (N3),barnet-south-east,Barnet,N3,N2 N3 NW7,5864,2466,42.1,426,6.9,63.2,7.2,51.6003,-0.192367
 IPN0022625,East Finchley,barnet-south-east,Barnet,N2,N2,5460,1737,31.8,995,7.3,62.5,16.6,51.588747,-0.171042
 IPN0025519,Finchley,barnet-south-east,Barnet,N3,N2 N3,3742,1288,34.4,388,7.7,44.4,29.4,51.60335,-0.184896
+IPN0026256,Fortis Green,barnet-south-east,Haringey,N10,N10 N2 N6,4804,1408,29.3,372,6.9,49.0,29.7,51.587147,-0.153856
 IPN0028372,Golders Green,barnet-south-east,Barnet,NW11,NW11,6687,2937,43.9,492,9.7,49.9,10.0,51.579768,-0.200991
 IPN0033103,Hendon,barnet-south-east,Barnet,NW4,NW11 NW4,4961,2576,51.9,622,14.3,65.3,6.7,51.582334,-0.221818
 IPN0035000,Holders Hill,barnet-south-east,Barnet,NW4,N3 NW4 NW7,6036,1996,33.1,355,9.8,51.3,7.2,51.596154,-0.214059
+IPN0076881,West Hendon,barnet-south-east,Barnet,NW4,NW2 NW4 NW9,2369,1041,43.9,203,9.8,37.4,18.7,51.577028,-0.227798
 IPN0016505,Colindale,barnet-south-west,Barnet,NW9,NW4 NW9,7785,3330,42.8,1271,12.5,73.8,6.8,51.592642,-0.249568
+IPN0023412,Edgware,barnet-south-west,Barnet,HA8,HA8 NW7,12349,3598,29.1,1442,8.6,33.3,12.3,51.618586,-0.270962
 IPN0028796,Grahame Park,barnet-south-west,Barnet,NW9,NW4 NW7 NW9,6231,1946,31.2,2249,11.8,69.5,15.7,51.601051,-0.246617
 IPN0038503,Kingsbury,barnet-south-west,Brent,NW9,NW9,6165,1972,32.0,758,9.7,30.9,19.9,51.579311,-0.260184
 IPN0042241,Little Stanmore,barnet-south-west,Harrow,HA8,HA7 HA8,3674,1336,36.4,423,9.8,39.6,9.7,51.605735,-0.283725
+IPN0047757,Mill Hill (NW7),barnet-south-west,Barnet,NW7,HA8 NW7 NW9,6976,1725,24.7,870,9.2,31.5,14.4,51.616242,-0.234216
 IPN0067368,Stone Grove,barnet-south-west,Barnet,HA8,HA7 HA8,3039,931,30.6,272,8.2,44.7,5.7,51.616122,-0.283145
 IPN0070034,The Hale,barnet-south-west,Barnet,NW7,HA8 NW7,3423,952,27.8,111,8.0,29.8,5.6,51.616629,-0.260203
 IPN0070109,The Hyde,barnet-south-west,Barnet,NW9,NW4 NW9,4607,1824,39.6,662,9.5,58.4,11.6,51.583986,-0.241961
@@ -57,13 +70,34 @@ N08000345,Rosetta,belfast-south-west,Belfast,BT7,BT7,2564,544,21.2,308,7.4,29.3,
 N08000352,Stranmillis,belfast-south-west,Belfast,BT9,BT9,2761,904,32.7,29,44.4,21.4,17.6,54.57145237209303,-5.938915170542636
 N08000358,Windsor (BT9),belfast-south-west,Belfast,BT9,BT9,4960,3054,61.6,502,35.2,49.5,36.3,54.58117586792453,-5.947914023584906
 N08000360,Woodvale,belfast-south-west,Belfast,BT13,BT13,2612,734,28.1,1175,6.8,12.8,55.4,54.6068783445946,-5.960923182432433
+IPN0005179,Belvedere,bexley,Bexley,DA17,DA17 DA18 DA8,6084,1619,26.6,1256,8.6,38.6,34.5,51.488326,0.155521
+IPN0005633,Bexleyheath,bexley,Bexley,DA7,DA5 DA6 DA7,5315,848,16.0,413,5.3,27.7,17.0,51.456666,0.141072
+IPN0006485,Blackfen,bexley,Bexley,DA15,DA15 DA16,6772,745,11.0,197,5.7,8.0,40.6,51.447998,0.09821
+IPN0023129,East Wickham,bexley,Bexley,DA16,DA16 SE18 SE2,5399,731,13.5,1125,6.8,19.4,28.2,51.472644,0.102941
+IPN0024152,Erith,bexley,Bexley,DA8,DA8,2863,667,23.3,990,8.5,56.8,24.7,51.483368,0.180492
+IPN0040983,Lessness Heath,bexley,Bexley,DA17,DA17 DA7 DA8,4611,612,13.3,487,6.7,20.7,20.8,51.480741,0.152282
+IPN0063346,Sidcup,bexley,Bexley,DA14,DA14 DA15,4436,1198,27.0,671,11.1,64.2,11.1,51.427241,0.102294
+IPN0076020,Welling,bexley,Bexley,DA16,DA16,4869,822,16.9,363,6.8,18.4,12.6,51.462618,0.110399
+IPN0010653,Buckland End,birmingham-east,Birmingham,B36,B33 B34 B36,7904,1129,14.3,2178,10.7,20.7,21.0,52.499998,-1.793718
+IPN0090174,Chelmsley Wood,birmingham-east,Solihull,B37,B37,4981,706,14.2,2126,5.6,37.4,36.1,52.479729,-1.73259
+IPN0096803,Fordbridge,birmingham-east,Solihull,B37,B33 B37,5427,666,12.3,2179,5.7,31.7,35.7,52.482471,-1.744589
+IPN0103520,Kingshurst,birmingham-east,Solihull,B36,B36 B37,6247,708,11.3,2339,6.7,25.3,35.6,52.496833,-1.746995
+IPN0039300,Kitt's Green,birmingham-east,Birmingham,B33,B26 B33 B34,6816,1126,16.5,2351,9.0,14.9,36.7,52.483878,-1.778479
+IPN0062636,Sheldon,birmingham-east,Birmingham,B26,B26 B33,8799,1434,16.3,1709,7.5,18.0,14.2,52.458168,-1.778756
+IPN0066267,Stechford,birmingham-east,Birmingham,B33,B26 B33 B34 B8,5677,1164,20.5,1630,11.0,23.6,25.0,52.482855,-1.810734
 IPN0024139,Erdington,birmingham-north,Birmingham,B24,B23 B24,3392,967,28.5,392,6.5,26.7,19.8,52.520552,-1.82973
 IPN0028989,Gravelly Hill,birmingham-north,Birmingham,B23,B23 B24,6261,2226,35.6,1510,9.2,42.6,25.2,52.516352,-1.848462
+IPN0038664,Kingstanding,birmingham-north,Birmingham,B44,B23 B44 B6,11039,2106,19.1,2613,8.8,15.5,28.7,52.545963,-1.87682
+IPN0055730,Perry Barr,birmingham-north,Birmingham,B20,B20 B42 B44,5341,1354,25.4,661,10.9,21.0,12.0,52.52487,-1.914612
 IPN0063142,Short Heath,birmingham-north,Birmingham,B23,B23,5560,1291,23.2,1416,7.4,28.0,28.9,52.53505,-1.846775
 IPN0067038,Stockland Green,birmingham-north,Birmingham,B23,B23,3913,1090,27.9,571,8.4,26.6,23.6,52.524105,-1.865532
+IPN0071863,Tower Hill,birmingham-north,Birmingham,B42,B20 B42 B44,7013,1452,20.7,428,7.8,6.8,23.4,52.534583,-1.92108
 IPN0007546,Bordesley Green,birmingham-north-east,Birmingham,B9,B10 B9,4723,1390,29.4,748,16.7,9.4,64.5,52.476077,-1.848012
+IPN0049684,Nechells,birmingham-north-east,Birmingham,B23,B23 B24 B7,5038,1455,28.9,1353,10.9,29.1,34.1,52.503686,-1.856314
 IPN0061173,Saltley,birmingham-north-east,Birmingham,B8,B8 B9,3516,931,26.5,696,16.1,11.1,54.0,52.487408,-1.850918
 IPN0063922,Small Heath,birmingham-north-east,Birmingham,B10,B10 B11,2868,976,34.0,584,15.0,18.7,56.5,52.465388,-1.855408
+IPN0075190,Ward End,birmingham-north-east,Birmingham,B8,B36 B8,5039,1087,21.6,1199,14.9,13.5,37.1,52.492243,-1.836321
+IPN0080898,Yardley,birmingham-north-east,Birmingham,B26,B10 B25 B26 B33 B9,9696,1818,18.8,1545,9.4,15.6,22.8,52.470631,-1.811817
 IPN0006019,Birchfield,birmingham-north-west,Birmingham,B20,B20 B6,4533,1201,26.5,1148,14.5,19.3,50.7,52.509299,-1.892983
 IPN0006151,Birmingham,birmingham-north-west,Birmingham,B3,B1 B19 B2 B3 B4 B5,4257,2834,66.6,703,21.0,98.8,0.7,52.479299,-1.902936
 IPN0009955,Brookfields (B18),birmingham-north-west,Birmingham,B18,B1 B18 B3,2422,1430,59.0,402,11.8,80.6,14.0,52.488642,-1.91748
@@ -71,49 +105,110 @@ IPN0010296,Brown's Green,birmingham-north-west,Birmingham,B20,B20,3003,931,31.0,
 IPN0012096,Calthorpe Fields,birmingham-north-west,Birmingham,B15,B15 B16,2014,910,45.2,400,17.8,71.8,6.3,52.468055,-1.918401
 IPN0012360,Cannon Hill,birmingham-north-west,Birmingham,B5,B12 B13 B29 B5,2628,973,37.0,494,18.6,50.2,24.2,52.449884,-1.903868
 IPN0013604,Chad Valley,birmingham-north-west,Birmingham,B15,B15 B16 B17,2939,1111,37.8,321,19.2,56.1,10.9,52.465727,-1.93283
+IPN0023361,Edgbaston,birmingham-north-west,Birmingham,B15,B15 B5,3362,1084,32.2,543,42.9,54.1,10.6,52.460596,-1.9218
 IPN0031296,Handsworth,birmingham-north-west,Birmingham,B21,B20 B21,4104,1111,27.1,801,12.8,10.0,38.9,52.516437,-1.946016
 IPN0039687,Ladywood,birmingham-north-west,Birmingham,B16,B1 B15 B16 B18,5357,2553,47.7,1781,14.9,88.0,6.6,52.480641,-1.917936
 IPN0040686,Lee Bank,birmingham-north-west,Birmingham,B15,B1 B15 B5,6577,3254,49.5,2042,28.0,86.3,6.3,52.471912,-1.907059
+IPN0045020,Lozells,birmingham-north-west,Birmingham,B19,B19 B20 B21 B6,6867,1323,19.3,2960,14.1,27.2,43.0,52.50194,-1.908469
+IPN0066459,St. George,birmingham-north-west,Birmingham,B19,B18 B19 B3 B4 B6,4482,1196,26.7,2475,41.4,77.2,12.4,52.494386,-1.905686
 IPN0068257,Summerfield,birmingham-north-west,Birmingham,B16,B16,2893,1393,48.2,515,19.7,54.2,14.8,52.482271,-1.93737
+IPN0079190,Winson Green,birmingham-north-west,Birmingham,B18,B16 B18 B21,6934,2244,32.4,2077,14.1,23.1,44.8,52.492786,-1.931611
+IPN0082140,Acocks Green,birmingham-south-east,Birmingham,B27,B26 B27,7360,1853,25.2,1684,7.8,29.2,29.4,52.445743,-1.82715
 IPN0003454,Balsall Heath,birmingham-south-east,Birmingham,B12,B12 B13 B5,5271,1328,25.2,1986,13.9,36.3,40.3,52.456701,-1.885752
+IPN0005835,Billesley,birmingham-south-east,Birmingham,B13,B13 B14 B28,4420,695,15.7,1165,8.9,20.9,30.3,52.426291,-1.864064
+IPN0020544,Digbeth,birmingham-south-east,Birmingham,B5,B12 B2 B3 B4 B5 B9,2675,1785,66.7,513,49.4,86.9,5.2,52.475941,-1.887322
+IPN0030868,Hall Green (B28),birmingham-south-east,Birmingham,B28,B27 B28,6054,1035,17.1,736,10.1,10.1,22.5,52.427879,-1.839352
+IPN0038563,King's Heath (B14),birmingham-south-east,Birmingham,B14,B13 B14 B30,7605,1331,17.5,814,7.1,14.6,36.1,52.431271,-1.899495
 IPN0048766,Moseley,birmingham-south-east,Birmingham,B13,B13 B14,3324,1058,31.8,489,7.3,48.3,20.2,52.441957,-1.885642
 IPN0063227,Showell Green,birmingham-south-east,Birmingham,B11,B11 B12 B13,4478,1253,28.0,835,14.0,23.0,46.8,52.451112,-1.870905
+IPN0065116,Sparkbrook,birmingham-south-east,Birmingham,B11,B10 B11 B12 B9,3973,800,20.1,1613,15.9,30.2,44.2,52.465496,-1.871305
 IPN0065125,Sparkhill,birmingham-south-east,Birmingham,B11,B11,3271,1116,34.1,263,15.2,8.6,61.1,52.449566,-1.856048
+IPN0065325,Springfield (B13),birmingham-south-east,Birmingham,B13,B13 B28,3112,618,19.9,429,9.9,20.2,16.8,52.433031,-1.861543
+IPN0073452,Tyseley,birmingham-south-east,Birmingham,B25,B10 B11 B25 B27,3623,1091,30.1,792,11.2,15.3,47.4,52.456458,-1.83248
+IPN0075382,Warstock,birmingham-south-east,Birmingham,B14,B14 B28,8096,1179,14.6,2137,7.0,19.7,32.5,52.41151,-1.862669
 IPN0007860,Bournbrook,birmingham-south-west,Birmingham,B29,B29 B5,2679,1710,63.8,331,74.5,18.1,50.7,52.442348,-1.924627
+IPN0017505,Cotteridge,birmingham-south-west,Birmingham,B30,B30 B38,5603,1168,20.8,936,6.0,22.6,34.1,52.421947,-1.934955
+IPN0038639,King's Norton,birmingham-south-west,Birmingham,B38,B30 B31 B38,7762,917,11.8,2418,7.8,23.4,22.2,52.404962,-1.948208
 IPN0043581,Longbridge,birmingham-south-west,Birmingham,B31,B31 B45,6598,1061,16.1,1324,6.0,22.5,24.3,52.39742,-1.983488
+IPN0058851,Rednal,birmingham-south-west,Birmingham,B31,B31 B45,5411,840,15.5,1230,6.0,24.1,20.9,52.385824,-1.998331
+IPN0060560,Rubery,birmingham-south-west,Birmingham,B45,B31 B32 B45,10332,1384,13.4,2656,6.7,14.0,29.4,52.397204,-2.01482
+IPN0062153,Selly Oak,birmingham-south-west,Birmingham,B29,B15 B17 B29 B31,5198,1607,30.9,1193,33.8,33.0,18.3,52.438405,-1.948758
 IPN0062155,Selly Park,birmingham-south-west,Birmingham,B29,B29,2134,985,46.2,207,53.8,11.2,48.8,52.439201,-1.924044
+IPN0066582,Stirchley,birmingham-south-west,Birmingham,B14,B14 B30,7786,1433,18.4,1676,7.5,21.3,34.1,52.427598,-1.915534
+IPN0076215,Weoley Castle,birmingham-south-west,Birmingham,B29,B17 B29,4348,758,17.4,1383,8.9,8.8,36.8,52.438861,-1.966852
+IPN0076874,West Heath (B31),birmingham-south-west,Birmingham,B31,B31 B38,7264,935,12.9,2222,6.5,19.8,32.6,52.393959,-1.949704
 IPN0012433,Cape Hill,birmingham-west,Sandwell,B17,B16 B17,2509,1022,40.7,223,12.5,25.6,29.8,52.48567,-1.960057
 IPN0031401,Harborne,birmingham-west,Birmingham,B17,B17,5474,1512,27.6,880,11.0,31.4,33.4,52.459177,-1.961244
+IPN0058119,Quinton,birmingham-west,Dudley,B68,B32 B68,8497,1255,14.8,1364,7.2,12.3,18.6,52.459183,-2.01452
 IPN0001496,Anchorsholme,blackpool-north,Blackpool,FY5,FY5,3863,1154,29.9,50,5.0,18.9,10.1,53.87017,-3.038674
+IPN0006348,Bispham,blackpool-north,Blackpool,FY5,FY2 FY5,18299,4124,22.5,1459,4.9,18.1,12.4,53.852118,-3.047349
 IPN0015332,Claremont,blackpool-south,Blackpool,FY1,FY1 FY2,4329,2116,48.9,453,5.6,37.8,36.8,53.830571,-3.044533
 IPN0029446,Great Marton,blackpool-south,Blackpool,FY3,FY1 FY3 FY4,5508,1606,29.2,142,5.4,8.9,40.4,53.803879,-3.027516
 IPN0032281,Hawes Side,blackpool-south,Blackpool,FY4,FY1 FY4,4470,1613,36.1,454,5.8,13.5,44.5,53.798332,-3.030827
+IPN0040492,Layton,blackpool-south,Blackpool,FY4,FY1 FY2 FY3 FY4,33504,11555,34.5,3120,5.5,19.9,34.3,53.82533,-3.026931
+IPN0050870,Newton (FY4),blackpool-south,Fylde,FY4,FY3 FY4,9411,1810,19.2,1327,5.0,11.7,27.9,53.822416,-2.999515
 IPN0058070,Queenstown,blackpool-south,Blackpool,FY1,FY1 FY3,4825,2194,45.5,743,6.1,30.3,44.2,53.825694,-3.036815
 IPN0059037,Revoe,blackpool-south,Blackpool,FY1,FY1 FY3 FY4,8312,4468,53.8,703,5.8,40.2,36.0,53.80718,-3.046989
 IPN0067494,Stony Hill,blackpool-south,Blackpool,FY4,FY4,5790,1557,26.9,225,5.0,21.1,20.0,53.781555,-3.047869
+IPN0030897,Halliwell,bolton-bolton-north-west,Bolton,BL1,BL1,10246,2562,25.0,2763,9.1,19.7,54.4,53.593879,-2.440374
 IPN0101904,Horwich,bolton-bolton-north-west,Bolton,BL6,BL6,5648,1029,18.2,1006,5.1,12.4,42.4,53.599709,-2.545909
+IPN0065326,Springfield (BL3),bolton-bolton-north-west,Bolton,BL3,BL1 BL2 BL3,8332,2522,30.3,2371,12.1,24.4,46.3,53.573732,-2.419023
+IPN0071588,Tonge Fold,bolton-bolton-north-west,Bolton,BL2,BL2 BL3,2948,614,20.8,472,6.1,10.1,48.3,53.579167,-2.406994
+IPN0071590,Tonge Moor,bolton-bolton-north-west,Bolton,BL2,BL1 BL2,4155,966,23.2,1334,7.2,18.7,36.5,53.592171,-2.415428
 IPN0074556,Victory,bolton-bolton-north-west,Bolton,BL1,BL1,2569,953,37.1,813,9.5,29.4,51.5,53.583515,-2.447819
 IPN0007650,Boscombe,bournemouth-south-west,"Bournemouth, Christchurch an",BH5,BH1 BH5 BH7,3803,2039,53.6,210,6.5,88.4,1.3,50.722724,-1.833342
 IPN0007881,Bournemouth,bournemouth-south-west,"Bournemouth, Christchurch an",BH1,BH1 BH2,2966,1932,65.1,195,17.6,97.1,0.7,50.720961,-1.876681
 IPN0020020,Dean Park,bournemouth-south-west,"Bournemouth, Christchurch an",BH8,BH1 BH2 BH3 BH8,4698,2111,44.9,530,31.4,78.4,3.3,50.72911,-1.86966
 IPN0022442,East Cliff,bournemouth-south-west,"Bournemouth, Christchurch an",BH1,BH1 BH8,2961,1609,54.3,221,33.7,94.7,0.9,50.720778,-1.85804
+IPN0024085,Ensbury Park,bournemouth-south-west,"Bournemouth, Christchurch an",BH10,BH10 BH11 BH9,4831,1072,22.2,428,11.4,20.3,6.0,50.752199,-1.892348
+IPN0036835,Iford,bournemouth-south-west,"Bournemouth, Christchurch an",BH23,BH23 BH6 BH7,5014,857,17.1,171,5.8,19.9,2.4,50.738795,-1.815996
 IPN0048383,Moordown,bournemouth-south-west,"Bournemouth, Christchurch an",BH9,BH9,4303,1014,23.6,268,11.8,21.7,4.2,50.752534,-1.867399
 IPN0056557,Pokesdown,bournemouth-south-west,"Bournemouth, Christchurch an",BH7,BH5 BH6 BH7,3494,1346,38.5,265,10.1,51.4,6.3,50.729907,-1.82524
+IPN0064400,Southbourne,bournemouth-south-west,"Bournemouth, Christchurch an",BH6,BH6,3876,961,24.8,149,4.3,53.4,1.5,50.724369,-1.793244
 IPN0065320,Springbourne,bournemouth-south-west,"Bournemouth, Christchurch an",BH1,BH1 BH5 BH7 BH8,7791,3986,51.2,982,9.6,63.0,10.2,50.730929,-1.849323
+IPN0073003,Tuckton,bournemouth-south-west,"Bournemouth, Christchurch an",BH23,BH23 BH6,7843,1230,15.7,1170,5.3,22.8,16.1,50.733365,-1.794763
 IPN0076896,West Hill (BH2),bournemouth-south-west,"Bournemouth, Christchurch an",BH2,BH2 BH4,3820,2219,58.1,164,6.0,93.5,2.7,50.718651,-1.887042
 IPN0077362,West Southbourne,bournemouth-south-west,"Bournemouth, Christchurch an",BH6,BH5 BH6,4582,1426,31.1,318,6.0,55.2,2.7,50.728087,-1.811504
 IPN0076358,Westbourne,bournemouth-south-west,"Bournemouth, Christchurch an",BH4,BH2 BH4,2680,1108,41.3,270,2.9,90.0,4.1,50.719023,-1.900356
+IPN0078402,Wick (BH23),bournemouth-south-west,"Bournemouth, Christchurch an",BH23,BH23 BH6,9345,1281,13.7,1570,4.1,19.3,21.7,50.727591,-1.779912
 IPN0079276,Winton,bournemouth-south-west,"Bournemouth, Christchurch an",BH9,BH3 BH8 BH9,5803,2735,47.1,386,32.0,47.6,2.0,50.739146,-1.877923
+IPN0003769,Barkerend,bradford-east,Bradford,BD3,BD1 BD2 BD3,3490,1179,33.8,868,13.6,26.6,57.6,53.795466,-1.737186
+IPN0007336,Bolton (BD2),bradford-east,Bradford,BD2,BD18 BD2 BD3 BD8,4549,1043,22.9,441,8.5,6.4,16.6,53.814005,-1.748157
+IPN0008052,Bowling,bradford-east,Bradford,BD4,BD4,2894,1031,35.6,478,9.8,11.6,51.7,53.782837,-1.732651
+IPN0008310,Bradford Moor,bradford-east,Bradford,BD3,BD3,2508,744,29.7,237,13.8,5.3,70.5,53.796768,-1.716835
 IPN0022381,Eastbrook,bradford-east,Bradford,BD1,BD1,1294,1048,81.0,195,12.1,98.6,0.6,53.793955,-1.745089
+IPN0023278,Eccleshill,bradford-east,Bradford,BD2,BD10 BD2,4949,1091,22.0,549,6.2,13.4,28.8,53.820157,-1.725336
+IPN0024576,Fagley,bradford-east,Bradford,BD2,BD10 BD2 BD3,3942,881,22.3,843,11.4,10.0,32.6,53.807374,-1.716764
+IPN0039719,Laisterdyke,bradford-east,Bradford,BD4,BD3 BD4,3838,910,23.7,1310,8.4,25.3,39.2,53.792274,-1.716865
+IPN0071599,Tong Street,bradford-east,Bradford,BD4,BD4,4218,907,21.5,1774,7.7,20.7,24.9,53.770153,-1.712158
 IPN0075159,Wapping (BD3),bradford-east,Bradford,BD3,BD1 BD3,2001,1072,53.6,395,13.5,52.1,37.4,53.799442,-1.746877
+IPN0001086,Allerton,bradford-north-west,Bradford,BD15,BD15 BD8 BD9,5782,1244,21.5,1267,10.7,10.4,16.5,53.803707,-1.81943
+IPN0026789,Frizinghall,bradford-north-west,Bradford,BD18,BD18 BD9,3420,890,26.0,507,10.6,24.0,37.0,53.823051,-1.777724
 IPN0045800,Manningham,bradford-north-west,Bradford,BD9,BD8 BD9,2902,921,31.7,397,13.6,22.1,67.7,53.80661,-1.781304
+IPN0061104,Saltaire,bradford-north-west,Bradford,BD17,BD17 BD18,4750,1448,30.5,750,4.7,33.1,34.9,53.837622,-1.783421
+IPN0003563,Bankfoot,bradford-south-west,Bradford,BD6,BD12 BD5 BD6,3267,742,22.7,492,8.2,10.7,34.3,53.768558,-1.764054
+IPN0011603,Buttershaw,bradford-south-west,Bradford,BD6,BD6 BD7,6076,1338,22.0,1173,6.9,6.9,16.8,53.760889,-1.797467
+IPN0015479,Clayton (BD14),bradford-south-west,Bradford,BD14,BD13 BD14 BD6 BD7,5783,1287,22.3,602,8.3,12.5,32.8,53.782041,-1.816184
 IPN0027834,Girlington,bradford-south-west,Bradford,BD8,BD8 BD9,2701,956,35.4,272,13.3,15.7,56.6,53.802931,-1.785119
+IPN0029397,Great Horton,bradford-south-west,Bradford,BD7,BD7,5093,1632,32.0,712,11.5,12.1,44.8,53.78271,-1.786132
+IPN0041210,Lidget Green,bradford-south-west,Bradford,BD7,BD7 BD8,3405,1224,35.9,285,16.7,10.3,68.7,53.790258,-1.785183
+IPN0041960,Little Horton,bradford-south-west,Bradford,BD5,BD5 BD7,4872,1661,34.1,1136,16.5,18.1,52.1,53.779625,-1.770062
+IPN0044907,Low Moor,bradford-south-west,Bradford,BD12,BD12 BD6,4059,801,19.7,519,5.2,10.9,31.9,53.751477,-1.762027
+IPN0044360,Lower Grange,bradford-south-west,Bradford,BD8,BD13 BD14 BD15 BD8,3077,724,23.5,550,7.9,8.4,17.6,53.79453,-1.813245
+IPN0076372,West Bowling,bradford-south-west,Bradford,BD5,BD5,4103,1245,30.3,1254,11.5,24.5,44.0,53.776626,-1.753387
+IPN0078393,Wibsey,bradford-south-west,Bradford,BD6,BD5 BD6 BD7,4710,1106,23.5,359,6.8,5.1,42.8,53.768489,-1.775129
+IPN0080772,Wyke,bradford-south-west,Bradford,BD12,BD12,3180,610,19.2,529,5.5,6.7,28.7,53.737563,-1.770898
 IPN0013763,Chapel End,brent-central,Brent,NW10,NW10 NW2,2030,965,47.5,470,8.4,76.0,12.9,51.546109,-0.234769
 IPN0014911,Church End (NW10),brent-central,Brent,NW10,NW10,3873,1061,27.4,1909,11.4,59.9,25.4,51.547426,-0.248824
 IPN0016538,College Park,brent-central,Hammersmith and Fulham,NW10,NW10,2660,1006,37.8,589,8.2,68.5,20.9,51.53085,-0.236658
 IPN0018099,Craven Park,brent-central,Brent,NW10,HA9 NW10 NW2 NW9,3318,1422,42.9,898,10.6,55.2,14.9,51.559453,-0.255171
 IPN0021553,Dudden Hill,brent-central,Brent,NW10,NW10 NW2,2849,978,34.3,518,11.5,43.2,21.4,51.555233,-0.239349
 IPN0031613,Harlesden,brent-central,Brent,NW10,NW10,6425,2522,39.3,2420,10.4,79.0,10.7,51.538225,-0.248774
+IPN0037857,Kensal Green,brent-central,Brent,NW10,NW10 NW6 W10,8991,2683,29.8,2300,7.8,56.5,30.0,51.53069,-0.225432
+IPN0049657,Neasden,brent-central,Brent,NW10,HA9 NW10 NW2 NW9,6566,2399,36.5,2072,12.6,53.8,19.8,51.555526,-0.263256
+IPN0053201,Old Oak Common,brent-central,Hammersmith and Fulham,W3,NW10 W12 W3,2275,1181,51.9,386,37.7,63.1,22.7,51.525073,-0.249034
+IPN0054494,Park Royal,brent-central,Brent,NW10,NW10 W5,3273,1500,45.8,347,8.9,66.3,7.4,51.530942,-0.280441
+IPN0067324,Stonebridge,brent-central,Brent,NW10,NW10,3567,695,19.5,2229,12.1,66.4,21.1,51.537551,-0.26394
 IPN0008935,Brent Cross,brent-east,Barnet,NW2,NW11 NW2,2344,942,40.2,506,10.2,42.0,20.0,51.572853,-0.219302
 IPN0009885,Brondesbury,brent-east,Brent,NW2,NW2 NW6,7943,3596,45.3,1983,9.2,88.4,2.7,51.548905,-0.211584
 IPN0018291,Cricklewood,brent-east,Barnet,NW2,NW11 NW2,5559,2785,50.1,762,10.0,61.4,11.5,51.560492,-0.213048
@@ -122,6 +217,7 @@ IPN0076092,Welsh Harp,brent-east,Brent,NW2,NW10 NW2 NW9,3087,1241,40.2,378,11.9,
 IPN0078723,Willesden,brent-east,Brent,NW2,NW10 NW2,3463,1581,45.7,994,10.4,71.1,17.6,51.547479,-0.236158
 IPN0001218,Alperton,brent-west,Brent,HA0,HA0,4906,1739,35.4,693,9.8,41.8,24.1,51.541183,-0.29697
 IPN0022813,East Lane,brent-west,Brent,HA9,HA0 HA9,3289,1383,42.0,552,10.1,49.7,14.5,51.56245,-0.306275
+IPN0052261,North Wembley,brent-west,Brent,HA0,HA0 HA1 HA9,3910,1169,29.9,529,10.1,31.9,7.0,51.567452,-0.312063
 IPN0068202,Sudbury,brent-west,Brent,HA0,HA0 HA1 UB6,5112,1826,35.7,670,10.9,44.0,24.3,51.556856,-0.323794
 IPN0071490,Tokyngton,brent-west,Brent,HA9,HA0 HA9 NW10,3681,1443,39.2,507,9.5,38.5,17.3,51.548206,-0.276068
 IPN0076144,Wembley,brent-west,Brent,HA0,HA0 HA9 UB6,5869,2614,44.5,994,9.8,54.6,12.5,51.552532,-0.304479
@@ -133,48 +229,83 @@ IPN0048898,Moulsecoomb,brighton-and-hove-east,Brighton and Hove,BN2,BN2,2819,910
 IPN0057460,Preston (BN1),brighton-and-hove-east,Brighton and Hove,BN1,BN1 BN3,6792,2092,30.8,362,8.8,50.6,30.0,50.841399,-0.146299
 IPN0058055,Queens Park,brighton-and-hove-east,Brighton and Hove,BN2,BN2,11074,3895,35.2,2590,16.8,59.4,34.2,50.824871,-0.125087
 IPN0060317,Roundhill,brighton-and-hove-east,Brighton and Hove,BN2,BN1 BN2,9593,4368,45.5,1248,29.9,59.6,33.8,50.836316,-0.132156
+IPN0079381,Withdean,brighton-and-hove-east,Brighton and Hove,BN1,BN1 BN3,5257,932,17.7,241,6.7,29.3,4.1,50.854044,-0.149776
 IPN0000960,Aldrington,brighton-and-hove-west,Brighton and Hove,BN3,BN3,5617,1470,26.2,720,6.6,50.5,14.0,50.830306,-0.196015
 IPN0010379,Brunswick,brighton-and-hove-west,Brighton and Hove,BN3,BN1 BN3,4915,2943,59.9,189,8.8,91.9,5.4,50.824063,-0.159055
+IPN0025636,Fishersgate,brighton-and-hove-west,Adur,BN41,BN3 BN41 BN42,4947,1161,23.5,876,6.6,35.3,33.5,50.832097,-0.223084
+IPN0031323,Hangleton,brighton-and-hove-west,Brighton and Hove,BN3,BN3 BN41,9299,1282,13.8,1843,6.2,21.4,17.6,50.846971,-0.203611
 IPN0036096,Hove,brighton-and-hove-west,Brighton and Hove,BN3,BN3,12904,6369,49.4,935,6.0,84.0,9.2,50.827771,-0.17122
 IPN0076349,West Blatchington,brighton-and-hove-west,Brighton and Hove,BN3,BN3,5363,979,18.3,537,7.4,22.7,14.6,50.843952,-0.182846
 IPN0002306,Ashley Down,bristol-north,"Bristol, City of",BS7,BS2 BS7,4152,1309,31.5,219,16.7,32.8,50.1,51.477545,-2.583262
+IPN0006302,Bishopston,bristol-north,"Bristol, City of",BS7,BS6 BS7,4542,1129,24.9,176,14.5,25.8,50.9,51.476941,-2.59607
+IPN0008947,Brentry,bristol-north,"Bristol, City of",BS10,BS10,4093,644,15.7,1287,5.3,36.5,24.3,51.507611,-2.611887
 IPN0035709,Horfield,bristol-north,"Bristol, City of",BS7,BS10 BS7,4515,1316,29.1,556,18.7,17.8,50.1,51.488712,-2.579659
 IPN0052226,Northville,bristol-north,South Gloucestershire,BS7,BS16 BS34 BS7,4635,1350,29.1,1003,18.0,22.0,27.5,51.501962,-2.5732
+IPN0063025,Shirehampton,bristol-north,"Bristol, City of",BS11,BS11 BS8,4728,686,14.5,1182,5.2,20.0,30.2,51.485948,-2.676119
+IPN0064780,Southmead,bristol-north,"Bristol, City of",BS10,BS10 BS7,4259,848,19.9,1407,9.1,16.1,26.4,51.504423,-2.602335
+IPN0015454,Clay Hill (BS5),bristol-north-east,"Bristol, City of",BS5,BS16 BS5,3168,786,24.8,499,7.1,25.8,39.7,51.469195,-2.543276
 IPN0017444,Cotham,bristol-north-east,"Bristol, City of",BS6,BS2 BS6,1982,1025,51.7,177,36.9,69.5,15.0,51.462798,-2.601067
 IPN0048340,Montpelier (BS6),bristol-north-east,"Bristol, City of",BS6,BS6 BS7,2389,1109,46.4,142,26.3,58.9,14.5,51.469436,-2.586614
 IPN0058816,Redland,bristol-north-east,"Bristol, City of",BS6,BS6,2331,1037,44.5,85,19.1,64.9,9.7,51.471416,-2.603917
+IPN0066460,St George,bristol-north-east,"Bristol, City of",BS5,BS15 BS4 BS5,10362,2541,24.5,1309,5.7,24.8,42.0,51.459536,-2.53179
+IPN0065497,St. Agnes,bristol-north-east,"Bristol, City of",BS2,BS2 BS5 BS6 BS7,7316,2646,36.2,2042,15.4,57.2,32.4,51.468008,-2.584436
 IPN0067258,Stokes Croft,bristol-north-east,"Bristol, City of",BS2,BS1 BS2 BS6,3955,1970,49.8,980,28.5,85.4,8.7,51.462134,-2.590262
+IPN0076428,Westbury Park,bristol-north-east,"Bristol, City of",BS6,BS6 BS9,3492,745,21.3,243,9.5,37.8,25.6,51.479208,-2.60978
+IPN0077998,Whitehall,bristol-north-east,"Bristol, City of",BS5,BS16 BS2 BS5,10329,3474,33.6,1711,8.2,29.7,59.0,51.464524,-2.561358
 IPN0080218,Woolcott Park,bristol-north-east,"Bristol, City of",BS6,BS6 BS8,3769,2064,54.8,159,37.3,69.1,16.0,51.466538,-2.608171
 IPN0004842,Bedminster,bristol-south,"Bristol, City of",BS3,BS3,3765,1226,32.6,448,5.5,37.5,50.2,51.438242,-2.60276
+IPN0006324,Bishopsworth,bristol-south,"Bristol, City of",BS13,BS13 BS41,4680,709,15.1,893,5.0,24.4,24.7,51.413696,-2.619692
+IPN0009357,Brislington,bristol-south,"Bristol, City of",BS4,BS4,7925,1408,17.8,1120,4.9,21.6,45.6,51.436379,-2.542455
 IPN0087526,Bristol,bristol-south,"Bristol, City of",BS1,BS1,1346,1019,75.7,80,73.1,94.5,3.3,51.453132,-2.600983
 IPN0014357,Chessel Street,bristol-south,"Bristol, City of",BS3,BS1 BS3,3666,1145,31.2,411,6.6,36.7,53.5,51.443154,-2.609299
 IPN0015699,Clifton,bristol-south,"Bristol, City of",BS8,BS8,2181,1063,48.7,118,21.1,77.3,10.7,51.460637,-2.619032
+IPN0031813,Hartcliffe,bristol-south,"Bristol, City of",BS4,BS14 BS3 BS4,6593,796,12.1,2433,6.8,9.7,25.0,51.424397,-2.584597
+IPN0033166,Hengrove,bristol-south,"Bristol, City of",BS14,BS13 BS14 BS4,7860,998,12.7,1031,4.8,13.0,27.4,51.417742,-2.566536
 IPN0035989,Hotwells,bristol-south,"Bristol, City of",BS8,BS1 BS8,2272,1093,48.1,152,19.4,70.4,25.2,51.450746,-2.618898
 IPN0064970,Southville,bristol-south,"Bristol, City of",BS3,BS1 BS3,2486,1025,41.2,375,8.0,64.6,28.9,51.444363,-2.601545
 IPN0069525,Temple,bristol-south,"Bristol, City of",BS1,BS1 BS2,1659,1052,63.4,272,40.7,97.6,1.2,51.452723,-2.584241
+IPN0071799,Totterdown,bristol-south,"Bristol, City of",BS4,BS3 BS4,5871,1565,26.7,472,5.7,30.1,50.5,51.440994,-2.57402
 IPN0074542,Victoria Park (BS8),bristol-south,"Bristol, City of",BS8,BS8,1616,1030,63.7,118,38.0,88.6,6.8,51.458341,-2.61094
+IPN0079017,Windmill Hill,bristol-south,"Bristol, City of",BS3,BS1 BS3 BS4,4246,925,21.8,925,6.3,30.5,46.9,51.43976,-2.587097
+IPN0079454,Withywood,bristol-south,"Bristol, City of",BS13,BS13 BS40 BS41,6905,699,10.1,3376,6.1,30.9,31.5,51.4076,-2.616158
 IPN0001531,Anerley,bromley-north-west,Bromley,SE20,SE19 SE20 SE25,6165,1565,25.4,1605,6.4,68.1,20.1,51.408995,-0.065346
 IPN0004702,Beckenham,bromley-north-west,Bromley,BR3,BR3,5043,1712,33.9,335,4.5,66.2,15.8,51.410072,-0.022161
+IPN0005688,Bickley,bromley-north-west,Bromley,BR1,BR1 BR2 BR7,4791,712,14.9,293,6.4,20.8,18.6,51.40306,0.045829
+IPN0009829,Bromley Common,bromley-north-west,Bromley,BR2,BR1 BR2,5846,735,12.6,1006,6.2,24.6,25.6,51.382368,0.046345
+IPN0021157,Downham,bromley-north-west,Lewisham,BR1,BR1 BR2 SE6,6214,1110,17.9,2030,9.4,21.9,48.7,51.423623,0.000719
 IPN0023788,Elmers End,bromley-north-west,Bromley,BR3,BR3 CR0 SE20 SE25,6743,1180,17.5,841,5.7,30.0,37.9,51.402945,-0.047629
+IPN0023821,Elmstead,bromley-north-west,Bromley,BR7,BR1 BR7 SE9,5344,758,14.2,1097,6.1,19.9,32.8,51.41926,0.045115
 IPN0050201,New Bromley,bromley-north-west,Bromley,BR1,BR1,2462,1080,43.9,186,5.9,68.0,14.9,51.407128,0.018691
 IPN0055029,Penge,bromley-north-west,Bromley,SE20,BR3 SE20 SE26,5276,1327,25.2,1747,7.2,59.1,25.3,51.413818,-0.057952
+IPN0063149,Shortlands,bromley-north-west,Bromley,BR2,BR1 BR2 BR3,6530,1717,26.3,444,4.9,48.3,12.5,51.400647,0.00331
+IPN0077461,West Wickham,bromley-north-west,Bromley,BR4,BR2 BR4 CR0,6579,779,11.8,335,5.6,19.4,14.6,51.376131,-0.009254
 IPN0078533,Widmore,bromley-north-west,Bromley,BR2,BR1 BR2,4569,1177,25.8,337,5.8,33.0,33.6,51.401525,0.030665
+IPN0053485,Orpington,bromley-south-east,Bromley,BR6,BR5 BR6,9160,1140,12.4,388,5.7,11.3,16.3,51.370761,0.092522
+IPN0066841,St. Mary Cray,bromley-south-east,Bromley,BR5,BR5 BR6 BR7,13205,1747,13.2,3195,6.1,20.8,25.3,51.385433,0.101814
+IPN0102470,Impington,cambridge-cambridge-north-west,South Cambridgeshire,CB4,CB24 CB3 CB4,3475,709,20.4,851,7.0,25.2,21.8,52.247855,0.109261
 IPN0004006,Barnwell,cambridge-cambridge-south-east,Cambridge,CB1,CB1 CB5,3556,1519,42.7,474,19.4,39.0,46.7,52.205749,0.141045
 IPN0009956,Brookfields (CB1),cambridge-cambridge-south-east,Cambridge,CB1,CB1,3271,1328,40.6,504,19.9,24.8,47.2,52.196911,0.152327
 IPN0014283,Cherry Hinton,cambridge-cambridge-south-east,Cambridge,CB1,CB1,4408,1138,25.8,820,7.0,21.7,24.9,52.189208,0.176666
+IPN0097654,Girton,cambridge-cambridge-south-east,South Cambridgeshire,CB3,CB24 CB3 CB4,3897,979,25.1,563,13.6,30.0,11.6,52.241003,0.081413
+IPN0100091,Hauxton,cambridge-cambridge-south-east,South Cambridgeshire,CB22,CB2 CB22,6409,1142,17.8,1144,6.2,19.4,18.1,52.148799,0.103684
 IPN0038566,Kings Hedges,cambridge-cambridge-south-east,Cambridge,CB4,CB4,3845,985,25.6,1295,6.5,29.9,39.3,52.228295,0.131909
 IPN0050289,New Chesterton,cambridge-cambridge-south-east,Cambridge,CB4,CB3 CB4,5606,1698,30.3,804,14.6,28.2,27.0,52.217309,0.123302
 IPN0051069,Newtown (CB2),cambridge-cambridge-south-east,Cambridge,CB2,CB1 CB2,3056,1274,41.7,715,37.1,68.8,16.9,52.194362,0.124256
 IPN0111362,Orchard Park,cambridge-cambridge-south-east,South Cambridgeshire,CB4,CB24 CB3 CB4,3882,915,23.6,1286,8.0,39.1,22.4,52.232593,0.118452
 IPN0055826,Peter's Field,cambridge-cambridge-south-east,Cambridge,CB1,CB1 CB2,2090,972,46.5,276,41.2,41.1,44.1,52.202763,0.132121
 IPN0059981,Romsey Town,cambridge-cambridge-south-east,Cambridge,CB1,CB1,4567,1401,30.7,859,17.4,30.5,20.2,52.191997,0.150626
+IPN0120409,Teversham,cambridge-cambridge-south-east,South Cambridgeshire,CB1,CB1 CB5,6616,1516,22.9,1566,7.4,21.0,21.8,52.203131,0.190108
 IPN0005152,Belsize,camden-north,Camden,NW3,NW3,5346,2217,41.5,995,6.8,84.2,8.3,51.550923,-0.167511
+IPN0028688,Gospel Oak (NW3),camden-north,Camden,NW3,NW3 NW5,5905,1306,22.1,2614,9.0,83.3,11.2,51.552955,-0.153726
 IPN0031183,Hampstead,camden-north,Camden,NW3,NW3 NW6,4064,1816,44.7,533,8.3,77.2,11.3,51.555596,-0.178864
 IPN0037898,Kentish Town,camden-north,Camden,NW5,NW1 NW5,5498,1585,28.8,2076,13.0,82.0,12.6,51.551109,-0.137631
 IPN0057605,Primrose Hill,camden-north,Camden,NW5,NW1 NW3 NW5,7113,2117,29.8,2944,11.7,85.4,11.1,51.548484,-0.155349
 IPN0064659,South Hampstead,camden-north,Camden,NW3,NW3 NW6 NW8,8787,4038,46.0,1835,10.1,91.0,5.3,51.544318,-0.17643
+IPN0000975,Aldwych,camden-south-east,Camden,WC1N,WC1N WC1R WC1X,1907,675,35.4,808,24.4,90.2,7.0,51.521344,-0.116806
+IPN0007017,Bloomsbury,camden-south-east,Camden,WC1N,WC1A WC1B WC1E WC1H WC1N,3129,1123,35.9,1233,33.9,97.4,1.5,51.522392,-0.126132
 IPN0012206,Camden Town,camden-south-east,Camden,NW1,NW1,8955,3212,35.9,3377,18.8,83.8,12.0,51.539708,-0.140563
 IPN0021032,Dorset Square,camden-south-east,Westminster,NW1,NW1 W1H W1U,2279,1197,52.5,206,20.2,93.8,3.9,51.522939,-0.160707
+IPN0064253,Somers Town,camden-south-east,Camden,NW1,NW1 WC1H,5422,1151,21.2,3625,24.4,96.3,2.6,51.530572,-0.131564
 IPN0067671,St Pancras,camden-south-east,Camden,WC1H,WC1H WC1X,2765,975,35.3,1280,34.7,96.0,2.6,51.529075,-0.122254
 IPN0038158,Kilburn,camden-west,Brent,NW6,NW6,9865,3900,39.5,3093,9.0,86.2,10.8,51.537989,-0.20336
 IPN0045594,Maida Vale,camden-west,Westminster,NW6,NW6 W9,4105,1332,32.4,1794,10.3,94.9,2.5,51.530128,-0.189252
@@ -183,15 +314,30 @@ IPN0082188,Adamsdown,cardiff-east,Cardiff,CF24,CF10 CF24,2867,1428,49.8,819,51.5
 IPN0012533,Caerdydd,cardiff-east,Cardiff,CF24,CF23 CF24,5477,3185,58.2,331,45.9,32.5,60.6,51.494358,-3.172206
 IPN0089591,Cathays,cardiff-east,Cardiff,CF24,CF24,2361,1714,72.6,141,68.9,30.5,62.2,51.495807,-3.181996
 IPN0013205,Cathays Park,cardiff-east,Cardiff,CF24,CF10 CF24,1575,1178,74.8,216,71.6,73.8,19.7,51.485933,-3.178471
+IPN0093059,Cyncoed,cardiff-east,Cardiff,CF23,CF23,5165,641,12.4,698,8.7,20.7,22.6,51.518737,-3.163926
+IPN0100384,Heath,cardiff-east,Cardiff,CF14,CF14 CF23,5937,988,16.6,246,9.3,13.1,21.2,51.513723,-3.194032
+IPN0106199,Llanrumney,cardiff-east,Cardiff,CF3,CF23 CF3,5681,783,13.8,1289,6.7,15.3,24.3,51.516782,-3.131218
+IPN0055636,Penylan,cardiff-east,Cardiff,CF23,CF23 CF24,3852,694,18.0,214,17.7,25.2,20.9,51.502474,-3.160889
+IPN0112989,Pontprennau,cardiff-east,Cardiff,CF23,CF23 CF3,3747,700,18.7,275,6.6,8.5,16.6,51.53531,-3.144611
 IPN0114459,Roath,cardiff-east,Cardiff,CF23,CF23 CF24,4006,1464,36.5,441,10.2,43.3,36.9,51.495552,-3.156175
 IPN0117619,Splott,cardiff-east,Cardiff,CF24,CF24,3076,1216,39.5,857,13.4,46.7,45.2,51.484507,-3.154614
 IPN0065265,Splottlands,cardiff-east,Cardiff,CF24,CF24,3210,996,31.0,499,8.4,25.2,66.4,51.484848,-3.151944
+IPN0066894,St Mellons,cardiff-east,Cardiff,CF3,CF3,4701,751,16.0,1200,7.0,8.8,24.3,51.528117,-3.09853
+IPN0120687,Thornhill,cardiff-east,Cardiff,CF14,CF14,3655,669,18.3,153,5.8,5.0,29.7,51.541611,-3.192773
+IPN0121741,Trowbridge (CF3),cardiff-east,Cardiff,CF3,CF3,6317,813,12.9,2414,7.9,18.7,30.3,51.518923,-3.11239
+IPN0072181,Trecenydd,cardiff-north,Caerphilly,CF83,CF83,7990,1008,12.6,1218,6.0,11.0,25.7,51.578904,-3.231533
 IPN0088706,Butetown,cardiff-south,Cardiff,CF10,CF10 CF11,3288,1309,39.8,862,16.8,72.0,19.4,51.469017,-3.172378
 IPN0089158,Canton,cardiff-south,Cardiff,CF5,CF11 CF5,4614,1257,27.2,587,7.4,28.0,51.1,51.482043,-3.206367
+IPN0019114,Culverhouse Cross,cardiff-south,Cardiff,CF5,CF5,5693,769,13.5,1326,6.0,11.5,22.1,51.467212,-3.258856
+IPN0023954,Ely (CF5),cardiff-south,Cardiff,CF5,CF5,6848,936,13.7,3008,8.6,16.4,25.4,51.480067,-3.245745
+IPN0096023,Fairwater,cardiff-south,Cardiff,CF5,CF5,5029,639,12.7,1418,7.0,24.4,27.0,51.492689,-3.243496
+IPN0098193,Grangetown,cardiff-south,Cardiff,CF11,CF11,3367,1094,32.5,677,11.0,32.6,51.9,51.465441,-3.187315
 IPN0054936,Penarth Flats,cardiff-south,Cardiff,CF11,CF11 CF64,2617,1299,49.6,164,7.0,75.9,18.3,51.453591,-3.181812
 IPN0114427,Riverside,cardiff-south,Cardiff,CF11,CF11,3566,1489,41.8,690,16.5,50.2,40.2,51.477166,-3.192674
 IPN0010415,Bryanston,city-of-westminster-east,Westminster,W1H,W1H W1U W2,4136,2466,59.6,365,15.0,88.5,9.2,51.517547,-0.160924
+IPN0017657,Covent Garden,city-of-westminster-east,Westminster,WC2B,WC2A WC2B WC2E WC2H WC2N WC2R,2350,960,40.9,939,20.8,97.9,1.5,51.511905,-0.122672
 IPN0025692,Fitzrovia,city-of-westminster-east,Westminster,W1W,NW1 W1B W1G W1T W1U W1W,3737,1978,52.9,699,22.3,92.7,6.0,51.521015,-0.145317
+IPN0046592,Mayfair,city-of-westminster-east,Westminster,W1K,W1J W1K W1S W1U,1714,887,51.8,316,10.2,89.0,8.4,51.510131,-0.146812
 IPN0064186,Soho,city-of-westminster-east,Westminster,W1F,W1D W1F W1T WC2H,2213,1054,47.6,802,15.8,98.5,1.2,51.51352,-0.133703
 IPN0004501,Bayswater,city-of-westminster-north-west,Westminster,W2,W2,2984,1879,63.0,236,14.8,90.8,6.8,51.512963,-0.184168
 IPN0015041,Church Street,city-of-westminster-north-west,Westminster,NW8,NW1 NW8 W2,3620,986,27.2,1975,14.1,96.3,2.5,51.523535,-0.170053
@@ -202,17 +348,37 @@ IPN0041566,Lisson Grove,city-of-westminster-north-west,Westminster,W2,NW1 W2,285
 IPN0043913,Lord's,city-of-westminster-north-west,Westminster,NW8,NW8,2489,1242,49.9,502,15.6,94.9,1.3,51.529422,-0.1727
 IPN0045593,Maida Hill,city-of-westminster-north-west,Westminster,W9,NW6 W9,3629,1363,37.6,1284,9.8,92.1,5.3,51.527476,-0.192241
 IPN0045596,Maida Vale South,city-of-westminster-north-west,Westminster,W9,W9,2088,1021,48.9,226,6.0,91.0,7.6,51.526533,-0.189395
+IPN0046429,Marylebone,city-of-westminster-north-west,Westminster,NW8,NW1 NW8 W1U,4745,1945,41.0,1373,17.4,93.0,4.3,51.527029,-0.163425
+IPN0054026,Paddington,city-of-westminster-north-west,Westminster,W2,W2 W9,4619,1966,42.6,1271,14.9,91.9,4.8,51.519637,-0.179578
 IPN0054884,Pembridge,city-of-westminster-north-west,Kensington and Chelsea,W2,W11 W2 W8,5104,2662,52.2,521,10.1,81.6,13.8,51.511342,-0.195618
 IPN0060493,Royal Oak,city-of-westminster-north-west,Westminster,W2,W2 W9,3539,1632,46.1,981,12.5,96.0,2.1,51.518228,-0.186135
 IPN0066709,St John's Wood,city-of-westminster-north-west,Westminster,NW8,NW8,2054,1258,61.2,103,10.2,87.5,7.6,51.532185,-0.176915
+IPN0076368,Westbourne Green,city-of-westminster-north-west,Westminster,W9,W10 W11 W2 W9,14275,4382,30.7,6491,10.0,90.6,6.6,51.523892,-0.193103
+IPN0005032,Belgravia,city-of-westminster-south-east,Westminster,SW1W,SW11 SW1V SW1W,4837,1690,34.9,1806,10.3,88.8,9.9,51.493101,-0.150384
+IPN0023189,Eaton (SW1X),city-of-westminster-south-east,Westminster,SW1X,SW1W SW1X SW3,2189,1227,56.1,90,9.4,79.0,17.2,51.494506,-0.153929
 IPN0023257,Ebury Bridge,city-of-westminster-south-east,Westminster,SW1V,SW11 SW1V SW1W,3071,919,29.9,1394,11.5,93.1,6.4,51.489922,-0.148352
 IPN0056127,Pimlico,city-of-westminster-south-east,Westminster,SW1V,SW1P SW1V,6464,2381,36.8,2422,9.9,95.6,3.6,51.490627,-0.136079
 IPN0075403,Warwick,city-of-westminster-south-east,Westminster,SW1V,SW1V,3933,1328,33.8,1568,7.7,93.2,5.7,51.490706,-0.141117
+IPN0005951,Binley,coventry-east,Coventry,CV3,CV3,5584,691,12.4,702,6.1,8.8,34.0,52.396238,-1.450307
+IPN0014462,Cheylesmore,coventry-east,Coventry,CV3,CV1 CV3,5471,1111,20.3,590,8.8,12.7,30.4,52.391334,-1.500329
+IPN0067130,Stoke (CV2),coventry-east,Coventry,CV2,CV2 CV3,5313,1017,19.1,499,7.2,11.1,58.3,52.405931,-1.466356
+IPN0078706,Willenhall (CV3),coventry-east,Coventry,CV3,CV3,4094,691,16.9,1835,8.0,43.2,26.6,52.387598,-1.468046
+IPN0080187,Woodway Park,coventry-east,Coventry,CV2,CV2 CV7,3129,777,24.8,476,6.2,15.0,27.6,52.433818,-1.442912
+IPN0080786,Wyken,coventry-east,Coventry,CV2,CV2,6998,1583,22.6,796,7.4,10.6,53.3,52.420824,-1.45956
+IPN0005078,Bell Green (CV6),coventry-north,Coventry,CV6,CV2 CV6,5728,1334,23.3,1374,8.6,17.3,42.8,52.430868,-1.474145
+IPN0017576,Coundon,coventry-north,Coventry,CV6,CV5 CV6,4728,802,17.0,229,6.5,5.2,64.0,52.426277,-1.537436
 IPN0028671,Gosford Green,coventry-north,Coventry,CV1,CV1 CV3,2026,1238,61.1,333,58.9,22.4,55.0,52.40639,-1.489135
 IPN0031672,Harnall,coventry-north,Coventry,CV1,CV1 CV2,3002,1615,53.8,749,33.8,24.6,51.7,52.412435,-1.494211
+IPN0034463,Hillfields (CV1),coventry-north,Coventry,CV1,CV1 CV2 CV6,8916,3529,39.6,2943,35.9,36.4,40.9,52.413719,-1.500077
+IPN0034971,Holbrooks,coventry-north,Coventry,CV6,CV6,3340,850,25.4,272,8.4,4.0,40.3,52.444429,-1.512971
 IPN0058204,Radford (CV6),coventry-north,Coventry,CV6,CV6,4993,1478,29.6,670,8.6,10.1,54.0,52.426036,-1.522144
 IPN0065275,Spon End,coventry-north,Coventry,CV5,CV1 CV5 CV6,5152,2316,45.0,843,22.5,44.3,42.7,52.407456,-1.529548
+IPN0078256,Whitmore Park,coventry-north,Coventry,CV6,CV6,3100,851,27.5,386,9.3,5.5,52.7,52.438681,-1.514506
+IPN0012330,Canley,coventry-west,Coventry,CV4,CV4 CV5,3128,789,25.2,503,35.0,7.5,20.4,52.390798,-1.545888
 IPN0022200,Earlsdon,coventry-west,Coventry,CV5,CV3 CV5,3241,1054,32.5,209,18.5,23.9,49.3,52.399548,-1.530366
+IPN0041316,Lime Tree Park,coventry-west,Coventry,CV4,CV4 CV5,4773,899,18.8,479,8.4,12.8,37.0,52.406336,-1.565721
+IPN0071183,Tile Hill,coventry-west,Coventry,CV4,CV4 CV7,5616,788,14.0,1959,12.9,31.1,18.1,52.400478,-1.586796
+IPN0078377,Whoberley,coventry-west,Coventry,CV5,CV5,4330,728,16.8,320,7.2,12.6,61.4,52.407719,-1.55086
 IPN0052449,Norwood,croydon-north,Croydon,CR7,CR7 SE19 SE25 SW16,4754,1219,25.6,599,9.3,36.5,28.6,51.413568,-0.09751
 IPN0064832,South Norwood,croydon-north,Croydon,SE25,CR7 SE19 SE25,9992,3214,32.2,2100,8.2,54.8,26.4,51.398873,-0.078712
 IPN0070703,Thornton Heath,croydon-north,Croydon,CR7,CR0 CR4 CR7 SW16,12175,3790,31.1,2341,10.1,34.3,41.5,51.393546,-0.110559
@@ -221,24 +387,44 @@ IPN0080112,Woodside,croydon-north,Croydon,SE25,CR0 SE25,7446,1846,24.8,1504,9.0,
 IPN0000572,Addiscombe,croydon-north-east,Croydon,CR0,CR0,6393,1943,30.4,884,7.0,46.0,29.7,51.377601,-0.070262
 IPN0009481,Broad Green,croydon-north-east,Croydon,CR0,CR0 CR7,9314,3189,34.2,2435,11.1,49.9,27.1,51.384338,-0.108941
 IPN0018890,Croydon,croydon-north-east,Croydon,CR0,CR0,4802,2265,47.2,595,5.8,73.8,13.7,51.374177,-0.096758
+IPN0026146,Forestdale,croydon-north-east,Croydon,CR0,CR0 CR2,3677,719,19.6,512,6.2,34.6,33.9,51.346956,-0.042227
 IPN0062132,Selhurst,croydon-north-east,Croydon,CR0,CR0 CR7 SE25,7841,2863,36.5,1924,9.4,54.3,25.8,51.388324,-0.093527
 IPN0064487,South Croydon,croydon-north-east,Croydon,CR0,CR0,5259,3262,62.0,794,7.9,82.7,10.3,51.374441,-0.096977
 IPN0074640,Waddon,croydon-north-east,Croydon,CR0,CR0,3549,1080,30.4,586,7.3,46.8,26.8,51.372496,-0.115736
+IPN0017561,Coulsdon,croydon-south,Croydon,CR5,CR5 CR8,7696,833,10.8,917,6.0,18.2,14.3,51.31423,-0.127451
 IPN0018436,Croham Hurst,croydon-south,Croydon,CR2,CR2,5716,995,17.4,302,5.8,24.1,9.9,51.348554,-0.078462
 IPN0057823,Purley,croydon-south,Croydon,CR8,CR2 CR8,3874,962,24.8,391,6.0,42.1,14.7,51.336111,-0.117946
+IPN0061249,Sanderstead,croydon-south,Croydon,CR2,CR2 CR8,6042,768,12.7,339,5.4,18.5,5.6,51.334146,-0.079983
 IPN0070429,The Waldrons,croydon-south,Croydon,CR2,CR0 CR2,8030,3103,38.6,1409,7.0,66.8,16.5,51.366931,-0.10519
 IPN0012030,California,derby-north-west,Derby,DE22,DE1 DE22 DE23,5755,2268,39.4,1258,11.1,31.5,31.2,52.915449,-1.502506
+IPN0013589,Chaddesden,derby-north-west,Derby,DE21,DE21,13848,1987,14.3,2605,5.4,4.6,17.4,52.933571,-1.433861
+IPN0019802,Darley Abbey,derby-north-west,Derby,DE22,DE1 DE21 DE22,7423,1796,24.2,1379,11.9,30.7,26.8,52.942191,-1.480995
 IPN0041748,Little Chester,derby-north-west,Derby,DE1,DE1 DE21 DE22,5014,1528,30.5,1752,28.6,50.1,33.5,52.931508,-1.474056
+IPN0042151,Littleover,derby-north-west,Derby,DE23,DE23 DE3,6114,851,13.9,557,7.4,7.8,9.4,52.901128,-1.517537
+IPN0047208,Mickleover,derby-north-west,Derby,DE3,DE23 DE3,7036,821,11.7,401,4.6,5.4,8.0,52.901245,-1.547268
 IPN0051264,New Zealand,derby-north-west,Derby,DE22,DE1 DE22,5166,1644,31.8,1215,20.8,19.0,33.4,52.921766,-1.508383
 IPN0051481,Normanton,derby-north-west,Derby,DE23,DE23,4429,967,21.8,618,9.6,8.4,21.4,52.898782,-1.493778
 IPN0054738,Pear Tree,derby-north-west,Derby,DE23,DE23 DE24,4167,1592,38.2,886,10.1,10.7,45.1,52.901388,-1.472934
 IPN0060073,Rose Hill,derby-north-west,Derby,DE23,DE1 DE22 DE23,5577,2196,39.4,1365,9.9,33.0,44.4,52.910374,-1.472081
+IPN0065272,Spondon,derby-north-west,Derby,DE21,DE21,5750,695,12.1,801,4.5,8.2,13.9,52.916777,-1.400618
 IPN0068379,Sunny Hill,derby-north-west,Derby,DE23,DE23 DE24,5935,936,15.8,1549,6.8,12.2,23.6,52.888438,-1.492412
 IPN0070091,The Holmes (DE1),derby-north-west,Derby,DE1,DE1 DE21 DE22,2501,1228,49.1,710,18.8,48.9,23.9,52.92159,-1.467483
+IPN0001323,Alvaston,derby-south-east,Derby,DE24,DE24,2830,630,22.3,584,5.2,11.5,23.1,52.899812,-1.423894
+IPN0007844,Boulton,derby-south-east,Derby,DE24,DE24 DE73,6899,886,12.8,1508,5.8,8.4,19.1,52.889507,-1.430719
 IPN0018255,Crewton,derby-south-east,Derby,DE24,DE24,3224,921,28.6,836,6.3,12.6,30.1,52.899434,-1.438765
+IPN0053564,Osmaston,derby-south-east,Derby,DE24,DE24,2964,800,27.0,975,7.3,8.8,28.7,52.898615,-1.455871
+IPN0063525,Sinfin,derby-south-east,Derby,DE24,DE23 DE24,5671,890,15.7,1348,6.9,9.0,22.9,52.887462,-1.474589
+IPN0078842,Wilmorton,derby-south-east,Derby,DE24,DE21 DE24,1870,708,37.9,312,6.6,21.4,49.7,52.907569,-1.448325
 IPN0083124,Armthorpe,doncaster-north-east,Doncaster,DN3,DN3,4046,933,23.1,533,4.4,10.0,22.0,53.536689,-1.061486
 IPN0003257,Balby,doncaster-south-west,Doncaster,DN4,DN4,6333,1787,28.2,1420,5.4,11.2,34.8,53.505289,-1.148859
+IPN0005484,Bessacarr,doncaster-south-west,Doncaster,DN4,DN4,4922,694,14.1,443,4.6,10.1,10.6,53.499968,-1.085647
+IPN0031973,Harworth,doncaster-south-west,Bassetlaw,DN11,DN11,4139,658,15.9,766,4.4,5.3,17.8,53.423005,-1.071497
+IPN0033502,Hexthorpe,doncaster-south-west,Doncaster,DN4,DN1 DN4,2616,1081,41.3,655,4.8,19.6,50.7,53.514546,-1.148673
+IPN0037070,Intake (DN2),doncaster-south-west,Doncaster,DN2,DN1 DN2,6718,2095,31.2,989,5.7,15.1,25.1,53.527982,-1.10526
+IPN0050345,New Edlington,doncaster-south-west,Doncaster,DN12,DN12,2907,732,25.2,487,4.3,4.4,29.2,53.479446,-1.181019
+IPN0050788,New Rossington,doncaster-south-west,Doncaster,DN11,DN11,3512,698,19.9,883,4.7,5.4,41.6,53.477309,-1.073024
 IPN0070092,The Holmes (DN1),doncaster-south-west,Doncaster,DN1,DN1 DN2,3845,2073,53.9,330,5.5,35.3,32.4,53.528133,-1.125773
+IPN0000507,Acton,ealing-east,Ealing,W3,W3 W5,11296,4243,37.6,2602,8.6,74.7,9.1,51.507967,-0.270109
 IPN0000530,Acton Park,ealing-east,Ealing,W3,W3,3859,1543,40.0,762,9.1,80.1,8.7,51.507807,-0.259308
 IPN0022148,Ealing,ealing-east,Ealing,W5,W13 W5,7778,3848,49.5,874,7.4,73.8,8.3,51.513151,-0.304891
 IPN0022301,East Acton,ealing-east,Ealing,W3,W12 W3,5336,1805,33.8,1778,12.1,45.5,23.3,51.513992,-0.251866
@@ -264,13 +450,20 @@ IPN0064345,Southall Green,ealing-south-west,Ealing,UB1,UB1 UB2,2754,958,34.8,701
 IPN0076567,West Ealing,ealing-south-west,Ealing,W13,W13,3574,1184,33.1,685,6.8,57.1,21.7,51.510528,-0.322613
 IPN0000051,Abbeyhill,edinburgh-north,City of Edinburgh,EH7,EH6 EH7 EH8,7614,3154,41.4,900,18.0,93.6,4.2,55.95738,-3.169707
 IPN0087898,Broughton,edinburgh-north,City of Edinburgh,EH7,EH1 EH3 EH7,3882,1487,38.3,226,17.9,88.3,9.5,55.963836,-3.19079
+IPN0010400,Bruntsfield,edinburgh-north,City of Edinburgh,EH10,EH10 EH9,3801,1181,31.1,84,23.5,84.1,5.5,55.9334,-3.203158
 IPN0012379,Canonmills,edinburgh-north,City of Edinburgh,EH3,EH3 EH4 EH7,4890,1846,37.8,275,11.6,90.4,7.4,55.962398,-3.200133
+IPN0017941,Craigmillar,edinburgh-north,City of Edinburgh,EH16,EH15 EH16,3499,890,25.4,1023,14.8,65.8,13.1,55.930103,-3.13969
+IPN0021557,Duddingston,edinburgh-north,City of Edinburgh,EH15,EH15 EH21 EH8,10418,1114,10.7,1509,6.2,44.3,21.3,55.944807,-3.123663
 IPN0023422,Edinburgh,edinburgh-north,City of Edinburgh,EH1,EH1 EH2 EH3 EH7 EH8,4619,2187,47.3,1092,51.8,94.9,3.4,55.95334,-3.189107
+IPN0028934,Granton,edinburgh-north,City of Edinburgh,EH5,EH4 EH5,13808,2499,18.1,5149,9.4,75.0,9.9,55.981053,-3.234431
 IPN0104840,Leith,edinburgh-north,City of Edinburgh,EH6,EH6,3574,918,25.7,961,8.2,87.1,9.3,55.975458,-3.180059
+IPN0041171,Liberton,edinburgh-north,City of Edinburgh,EH16,EH16 EH17 EH9,6291,846,13.4,914,12.7,38.1,24.6,55.914819,-3.161751
 IPN0043357,Lochend,edinburgh-north,City of Edinburgh,EH7,EH6 EH7 EH8,5502,1274,23.2,939,9.5,79.0,13.1,55.962134,-3.159101
 IPN0045952,Marchmont,edinburgh-north,City of Edinburgh,EH9,EH3 EH9,2836,1364,48.1,41,47.7,93.8,2.5,55.936441,-3.194432
+IPN0051283,Niddrie,edinburgh-north,City of Edinburgh,EH16,EH15 EH16,4925,646,13.1,2017,8.3,48.8,21.8,55.932454,-3.127386
 IPN0051993,North Leith,edinburgh-north,City of Edinburgh,EH6,EH5 EH6,4134,974,23.6,469,5.5,78.9,10.7,55.978411,-3.193434
 IPN0056100,Pilrig,edinburgh-north,City of Edinburgh,EH6,EH6 EH7,6495,2640,40.6,991,19.5,91.1,6.4,55.966487,-3.181404
+IPN0059010,Restalrig,edinburgh-north,City of Edinburgh,EH7,EH6 EH7 EH8,12936,3210,24.8,2347,8.4,78.6,11.9,55.962582,-3.146748
 IPN0061749,Sciennes,edinburgh-north,City of Edinburgh,EH9,EH8 EH9,2815,939,33.4,165,35.9,76.6,6.1,55.935621,-3.189092
 IPN0064761,South Leith,edinburgh-north,City of Edinburgh,EH6,EH6,5675,1856,32.7,1232,7.9,96.4,2.4,55.975822,-3.170151
 IPN0118571,St Leonard's,edinburgh-north,City of Edinburgh,EH8,EH16 EH8 EH9,4919,2518,51.2,509,61.2,88.9,4.1,55.939777,-3.17353
@@ -278,47 +471,79 @@ IPN0071510,Tollcross,edinburgh-north,City of Edinburgh,EH3,EH1 EH10 EH3,4558,237
 IPN0123645,West End (EH3),edinburgh-north,City of Edinburgh,EH3,EH1 EH12 EH2 EH3 EH4,3116,1158,37.2,114,19.4,87.9,9.1,55.948648,-3.210437
 IPN0014984,Churchhill,edinburgh-west,City of Edinburgh,EH10,EH10 EH11,3013,1121,37.2,36,25.0,87.8,4.9,55.934011,-3.210476
 IPN0016754,Comely Bank,edinburgh-west,City of Edinburgh,EH4,EH3 EH4,3631,1217,33.5,74,7.9,87.4,9.4,55.959187,-3.221481
+IPN0017348,Corstorphine,edinburgh-west,City of Edinburgh,EH12,EH12 EH4,10444,1242,11.9,618,6.3,38.7,12.8,55.942539,-3.281414
 IPN0019633,Dalry,edinburgh-west,City of Edinburgh,EH11,EH10 EH11 EH12,5545,2605,47.0,823,22.8,94.9,3.7,55.940493,-3.222862
 IPN0026359,Fountainbridge,edinburgh-west,City of Edinburgh,EH3,EH10 EH11 EH12 EH3,3220,1519,47.2,497,40.2,92.2,4.7,55.942353,-3.212882
 IPN0028575,Gorgie,edinburgh-west,City of Edinburgh,EH11,EH11 EH14,6046,2593,42.9,764,17.1,93.4,3.8,55.936082,-3.236282
 IPN0048682,Morningside,edinburgh-west,City of Edinburgh,EH10,EH10,3804,936,24.6,74,11.2,63.6,19.9,55.923009,-3.214501
+IPN0049262,Murrayfield,edinburgh-west,City of Edinburgh,EH4,EH12 EH4,7547,890,11.8,422,6.7,42.4,16.2,55.947601,-3.246977
+IPN0053959,Oxgangs,edinburgh-west,City of Edinburgh,EH13,EH10 EH13,5493,869,15.8,972,7.5,51.1,14.5,55.906835,-3.226248
+IPN0063387,Sighthill,edinburgh-west,City of Edinburgh,EH12,EH11 EH12 EH14,3610,650,18.0,1040,9.0,60.4,20.2,55.924563,-3.297304
+IPN0066343,Stenhouse,edinburgh-west,City of Edinburgh,EH11,EH11 EH12 EH14,5375,1228,22.8,1329,13.4,75.1,11.2,55.931606,-3.257636
+IPN0076679,Wester Hailes,edinburgh-west,City of Edinburgh,EH14,EH11 EH14,6072,784,12.9,2412,9.4,67.5,12.7,55.916736,-3.285378
 IPN0011526,Bush Hill Park,enfield-north-east,Enfield,EN1,EN1 N9,4459,973,21.8,304,7.2,27.2,36.6,51.640243,-0.073585
+IPN0015456,Clay Hill (EN2),enfield-north-east,Enfield,EN2,EN2,5038,1029,20.4,736,6.6,42.8,25.1,51.670665,-0.091818
 IPN0024044,Enfield Highway,enfield-north-east,Enfield,EN3,EN1 EN3,4929,1368,27.8,1346,11.1,34.6,34.5,51.659534,-0.043849
+IPN0024047,Enfield Lock,enfield-north-east,Enfield,EN3,EN3,2732,803,29.4,653,10.9,37.3,34.3,51.669553,-0.024617
+IPN0024050,Enfield Town,enfield-north-east,Enfield,EN2,EN1 EN2,8717,2398,27.5,701,6.2,41.3,28.8,51.656388,-0.077671
 IPN0024051,Enfield Wash,enfield-north-east,Enfield,EN3,EN1 EN3,3662,1078,29.4,1024,11.7,38.7,33.2,51.668023,-0.040591
+IPN0026288,Forty Hill,enfield-north-east,Enfield,EN1,EN1 EN2,3336,793,23.8,624,8.6,41.8,36.0,51.670299,-0.069417
 IPN0056676,Ponders End,enfield-north-east,Enfield,EN3,EN3 N9,7530,2554,33.9,1574,12.3,35.0,39.1,51.64512,-0.042302
 IPN0075005,Waltham Cross,enfield-north-east,Broxbourne,EN8,EN8,4745,1187,25.0,775,7.0,34.8,35.8,51.684453,-0.028309
+IPN0019029,Cuffley,enfield-north-west,Welwyn Hatfield,EN7,EN6 EN7,8197,733,8.9,549,5.4,8.5,22.1,51.713013,-0.108132
 IPN0008028,Bowes Park,enfield-south,Enfield,N13,N11 N13 N18 N22,9020,3837,42.5,1223,7.8,58.1,24.4,51.608739,-0.114391
+IPN0023467,Edmonton,enfield-south,Enfield,N13,N13 N18 N21 N9,5911,1412,23.9,549,8.9,15.7,48.2,51.628265,-0.083485
 IPN0044305,Lower Edmonton,enfield-south,Enfield,N9,N9,8755,3186,36.4,2374,11.5,41.8,33.2,51.626573,-0.062606
 IPN0046284,Marsh Side,enfield-south,Enfield,N9,E4 N18 N9,4467,1539,34.5,1235,11.4,42.2,32.5,51.624015,-0.043934
+IPN0052770,Oakwood,enfield-south,Enfield,N14,EN2 EN4 N14 N21,7700,1896,24.6,810,7.4,36.8,12.7,51.643689,-0.122566
 IPN0053558,Osidge,enfield-south,Enfield,N14,EN4 N14,5149,1509,29.3,601,8.1,45.1,17.5,51.638538,-0.135077
 IPN0054150,Palmers Green,enfield-south,Enfield,N13,N13 N14 N21,6673,2232,33.4,404,6.8,48.1,26.5,51.622868,-0.111161
 IPN0057931,Pymmes Park,enfield-south,Enfield,N18,N13 N17 N18 N9,8405,2598,30.9,2343,11.1,34.9,37.8,51.615506,-0.073189
 IPN0064617,Southgate,enfield-south,Enfield,N14,N13 N14 N21,2605,940,36.1,76,7.6,44.7,7.4,51.630634,-0.118785
 IPN0073871,Upper Edmonton,enfield-south,Enfield,N18,N17 N18 N9,9287,3113,33.5,3500,11.8,59.5,22.5,51.613507,-0.060996
+IPN0078972,Winchmore Hill,enfield-south,Enfield,N21,N13 N21,2817,774,27.5,141,5.2,38.6,17.9,51.633891,-0.097697
 IPN0009143,Bridgeton,glasgow-north-east,Glasgow City,G40,G40 G5,4032,928,23.0,1833,14.2,80.8,14.0,55.846698,-4.22668
 IPN0020268,Dennistoun,glasgow-north-east,Glasgow City,G31,G21 G31,4944,1675,33.9,981,13.9,96.8,1.6,55.862098,-4.210973
 IPN0027314,Garnethill,glasgow-north-east,Glasgow City,G4,G2 G20 G3 G4,3200,1301,40.7,949,47.2,96.5,1.6,55.865952,-4.261473
+IPN0028543,Gorbals,glasgow-north-east,Glasgow City,G5,G41 G5,4846,1124,23.2,2032,15.5,90.3,7.0,55.848481,-4.257566
+IPN0030652,Haghill,glasgow-north-east,Glasgow City,G31,G31 G32 G33 G40,5155,739,14.3,3084,11.4,72.5,12.5,55.857989,-4.206553
 IPN0046990,Merchant City,glasgow-north-east,Glasgow City,G1,G1 G2 G4 G40,3196,1688,52.8,513,46.1,97.3,1.8,55.859576,-4.245985
 IPN0001512,Anderston,glasgow-north-west,Glasgow City,G3,G2 G3 G4,6321,2363,37.4,1693,33.6,95.7,2.4,55.863089,-4.272494
 IPN0001613,Anniesland,glasgow-north-west,Glasgow City,G13,G11 G12 G13,4260,912,21.4,505,11.9,71.2,17.1,55.89004,-4.327853
 IPN0021105,Dowanhill,glasgow-north-west,Glasgow City,G12,G11 G12 G3,2669,981,36.8,281,31.0,94.9,3.7,55.87448,-4.299345
 IPN0025594,Firhill,glasgow-north-west,Glasgow City,G20,G20 G22 G4,5689,1344,23.6,2504,31.9,90.8,5.7,55.880526,-4.269947
+IPN0028733,Govan,glasgow-north-west,Glasgow City,G51,G11 G51 G52,7781,876,11.3,4243,11.3,75.6,12.1,55.85933,-4.320726
+IPN0036739,Hyndland,glasgow-north-west,Glasgow City,G12,G11 G12,3781,924,24.4,103,11.8,83.0,12.0,55.879442,-4.305538
+IPN0036761,Ibrox,glasgow-north-west,Glasgow City,G51,G41 G51 G52,4602,876,19.0,1348,11.8,68.9,8.3,55.851706,-4.306515
 IPN0038876,Kinning Park,glasgow-north-west,Glasgow City,G51,G3 G41 G51,2679,927,34.6,487,17.0,86.9,8.3,55.853187,-4.288388
 IPN0051955,North Kelvin,glasgow-north-west,Glasgow City,G20,G12 G20 G4,6428,2453,38.2,970,31.7,93.6,4.2,55.88039,-4.284617
 IPN0054575,Partick,glasgow-north-west,Glasgow City,G11,G11 G3,5254,2054,39.1,1589,47.6,96.1,2.6,55.87083,-4.302757
 IPN0054576,Partickhill,glasgow-north-west,Glasgow City,G11,G11 G12,4560,1666,36.5,574,16.2,92.9,4.7,55.875606,-4.305454
+IPN0060567,Ruchill,glasgow-north-west,Glasgow City,G20,G20 G22,9520,2229,23.4,3520,24.2,83.6,7.8,55.887504,-4.273649
+IPN0078069,Whiteinch,glasgow-north-west,Glasgow City,G11,G11 G14 G51,5154,948,18.4,1645,10.2,77.2,15.8,55.873459,-4.334453
+IPN0081123,Yoker,glasgow-north-west,Glasgow City,G13,G13 G14 G15,7353,800,10.9,2753,7.9,60.9,19.2,55.890828,-4.374584
+IPN0013206,Cathcart,glasgow-south,Glasgow City,G44,G42 G43 G44,4663,817,17.5,507,7.7,60.0,16.5,55.816716,-4.262622
+IPN0018399,Croftfoot,glasgow-south,Glasgow City,G73,G42 G44 G45 G73,6481,902,13.9,1225,8.4,64.4,14.3,55.816992,-4.232309
 IPN0028742,Govanhill,glasgow-south,Glasgow City,G42,G41 G42,5400,1347,24.9,2505,13.6,93.3,3.4,55.837065,-4.259108
 IPN0040153,Langside,glasgow-south,Glasgow City,G41,G41 G42 G43,5194,1442,27.8,277,7.4,87.7,6.7,55.827567,-4.278006
 IPN0048963,Mount Florida,glasgow-south,Glasgow City,G42,G42 G44,4597,1146,24.9,656,7.9,88.6,7.7,55.825463,-4.257126
+IPN0056620,Pollok,glasgow-south,Glasgow City,G53,G52 G53,11107,605,5.4,4098,9.0,34.2,18.8,55.824224,-4.353408
+IPN0056621,Pollokshaws,glasgow-south,Glasgow City,G41,G41 G43,7662,1768,23.1,1245,7.7,80.8,12.0,55.82518,-4.294742
+IPN0056622,Pollokshields,glasgow-south,Glasgow City,G41,G41,5497,966,17.6,597,10.1,72.7,5.7,55.840052,-4.290539
 IPN0067786,Strathbungo,glasgow-south,Glasgow City,G41,G41 G42,3810,962,25.2,410,11.1,92.1,4.9,55.837711,-4.272849
 IPN0000073,Abbey Wood,greenwich-north-east,Greenwich,SE2,SE18 SE2 SE28,6844,1934,28.3,2127,11.4,31.2,46.9,51.490835,0.108057
 IPN0056480,Plumstead,greenwich-north-east,Greenwich,SE18,SE18,7522,2076,27.6,2483,9.0,34.4,47.1,51.482525,0.078335
 IPN0056484,Plumstead Common,greenwich-north-east,Greenwich,SE18,SE18,6775,1831,27.0,2827,11.3,59.8,27.5,51.481678,0.075416
 IPN0060474,Royal Arsenal West,greenwich-north-east,Greenwich,SE18,E16 SE18 SE28,6842,3128,45.7,1698,8.0,87.5,7.9,51.494454,0.075017
 IPN0069705,Thamesmead,greenwich-north-east,Greenwich,SE28,DA18 SE2 SE28,6797,1326,19.5,3480,11.8,51.6,32.3,51.504408,0.118858
+IPN0076873,West Heath (DA7),greenwich-north-east,Bexley,DA7,DA16 DA17 DA18 DA7 SE2,6820,763,11.2,793,6.4,15.7,14.3,51.479827,0.128476
 IPN0077391,West Thamesmead,greenwich-north-east,Greenwich,SE28,SE18 SE28,3471,1344,38.7,887,9.3,43.4,33.7,51.498105,0.088726
 IPN0080312,Woolwich,greenwich-north-east,Greenwich,SE18,SE18 SE7,5032,1156,23.0,2635,10.2,69.1,21.0,51.4875,0.051192
+IPN0023901,Eltham,greenwich-south,Greenwich,SE9,SE12 SE9,8186,1308,16.0,2345,6.6,36.7,30.4,51.449835,0.045186
+IPN0048881,Mottingham,greenwich-south,Bromley,SE9,SE12 SE9,4481,686,15.3,1301,6.5,31.6,26.6,51.43692,0.03799
+IPN0050351,New Eltham,greenwich-south,Greenwich,SE9,BR7 SE9,5967,812,13.6,1265,6.3,26.3,20.6,51.436851,0.067627
 IPN0064534,South End,greenwich-south,Greenwich,SE9,SE18 SE9,5499,998,18.1,899,5.6,27.3,41.6,51.469278,0.06463
+IPN0006525,Blackheath (SE10),greenwich-west,Lewisham,SE10,SE10 SE13 SE3 SE8,11122,3310,29.8,2813,8.6,66.6,20.0,51.469213,-8.1e-05
 IPN0006533,Blackheath Park,greenwich-west,Lewisham,SE13,SE13 SE3,4508,1235,27.4,1066,6.4,61.4,23.2,51.463693,0.006113
 IPN0006534,Blackheath Vale,greenwich-west,Lewisham,SE3,SE3,3162,1060,33.5,571,5.2,69.8,13.4,51.469379,0.007039
 IPN0013925,Charlton,greenwich-west,Greenwich,SE7,SE18 SE3 SE7,5529,1089,19.7,2285,8.7,49.4,25.3,51.484081,0.040956
@@ -327,23 +552,29 @@ IPN0038106,Kidbrooke,greenwich-west,Greenwich,SE3,SE18 SE3 SE7 SE9,7997,1636,20.
 IPN0019646,Dalston,hackney-central-1,Hackney,E8,E8,6736,1822,27.0,2919,7.7,75.3,16.2,51.544464,-0.067681
 IPN0030548,Hackney,hackney-central-1,Hackney,E8,E5 E8 E9,5861,1949,33.3,2392,9.4,89.6,7.2,51.544755,-0.055337
 IPN0035446,Homerton,hackney-central-1,Hackney,E9,E5 E9,4639,962,20.7,2692,11.4,83.5,13.1,51.547606,-0.045624
+IPN0038618,Kingsmead,hackney-central-1,Hackney,E9,E10 E17 E5 E9,5238,1294,24.7,2312,10.6,73.1,18.8,51.551972,-0.032455
 IPN0062314,Shacklewell,hackney-central-1,Hackney,E8,E5 E8 N16,4419,1347,30.5,2085,9.0,84.8,11.2,51.554635,-0.071491
+IPN0063107,Shoreditch,hackney-central-1,Hackney,N1,E2 EC1V EC2A N1,2620,1032,39.4,988,11.9,91.9,6.0,51.526634,-0.082564
 IPN0064647,South Hackney,hackney-central-1,Hackney,E9,E2 E8 E9,5199,1495,28.8,2207,8.3,75.0,18.2,51.539123,-0.048136
 IPN0015777,Clissold,hackney-central-2,Hackney,N16,N16 N5,4564,1317,28.9,1516,6.8,78.0,19.1,51.557235,-0.084163
 IPN0018100,Craven Walk,hackney-central-2,Hackney,N15,E5 N15 N16 N17,2412,1061,44.0,580,12.6,49.4,38.3,51.576455,-0.061924
 IPN0044239,Lower Clapton,hackney-central-2,Hackney,E5,E5 E9,5594,1742,31.1,2093,8.8,76.4,19.0,51.55307,-0.049718
+IPN0065331,Springfield (E17),hackney-central-2,Hackney,E17,E10 E17 E5 N15 N16,6130,1931,31.5,1689,9.5,61.8,28.7,51.570311,-0.059082
 IPN0065644,Stamford Hill,hackney-central-2,Hackney,N16,E5 N16,4794,1870,39.0,1883,11.3,81.5,12.8,51.569674,-0.074983
+IPN0067213,Stoke Newington,hackney-central-2,Hackney,N16,N16,7430,2353,31.7,2105,6.7,69.2,26.4,51.55889,-0.075437
 IPN0067215,Stoke Newington Common,hackney-central-2,Hackney,N16,E5 N16,4237,1585,37.4,1355,7.9,79.4,15.9,51.561491,-0.069557
 IPN0073816,Upper Clapton,hackney-central-2,Hackney,E5,E5 N16,5676,1955,34.4,2272,11.2,79.0,14.7,51.565866,-0.062157
 IPN0004013,Barons Court,hammersmith-and-fulham-central,Hammersmith and Fulham,W14,SW6 W14 W6,8714,3488,40.0,2813,13.1,82.0,14.9,51.489096,-0.211045
 IPN0009958,Brook Green,hammersmith-and-fulham-central,Hammersmith and Fulham,W6,W14 W6,2723,1107,40.7,706,12.6,80.1,16.2,51.495538,-0.220733
 IPN0031130,Hammersmith,hammersmith-and-fulham-central,Hammersmith and Fulham,W6,SW13 W6,4601,1744,37.9,1435,12.4,79.2,17.1,51.491145,-0.227531
 IPN0031133,Hammersmith and Fulham,hammersmith-and-fulham-central,Hammersmith and Fulham,W14,W11 W12 W14 W6,6735,2927,43.5,1681,8.4,84.0,13.4,51.498131,-0.216742
+IPN0035048,Holland Park,hammersmith-and-fulham-central,Kensington and Chelsea,W14,W11 W12 W14 W8,7307,3009,41.2,1399,8.9,79.4,16.0,51.503223,-0.203921
 IPN0053360,Olympia,hammersmith-and-fulham-central,Hammersmith and Fulham,W14,W14,3069,1526,49.7,571,12.4,94.3,3.6,51.496688,-0.210589
 IPN0058537,Ravenscourt,hammersmith-and-fulham-central,Hammersmith and Fulham,W6,W12 W6,6509,2251,34.6,1966,10.6,72.1,21.8,51.496698,-0.237977
 IPN0076974,West Kensington,hammersmith-and-fulham-central,Hammersmith and Fulham,W14,W14,2928,1308,44.7,722,12.4,94.5,4.1,51.49179,-0.210796
 IPN0062727,Shepherd's Bush,hammersmith-and-fulham-north-west,Hammersmith and Fulham,W12,W12,8127,2679,33.0,3148,10.1,77.4,16.0,51.510991,-0.23166
 IPN0065638,Stamford Brook,hammersmith-and-fulham-north-west,Hounslow,W12,W12 W4 W6,4195,1412,33.7,967,8.2,64.9,17.9,51.497383,-0.245903
+IPN0077941,White City,hammersmith-and-fulham-north-west,Hammersmith and Fulham,W12,W10 W12,2324,652,28.1,1269,11.5,85.9,7.9,51.513622,-0.227235
 IPN0026935,Fulham,hammersmith-and-fulham-south-east,Hammersmith and Fulham,SW6,SW15 SW6 W6,7636,2854,37.4,1249,10.1,64.4,27.9,51.475679,-0.215746
 IPN0054572,Parsons Green,hammersmith-and-fulham-south-east,Hammersmith and Fulham,SW6,SW6,6821,2542,37.3,1297,8.9,60.7,34.2,51.47456,-0.20139
 IPN0061370,Sands End,hammersmith-and-fulham-south-east,Hammersmith and Fulham,SW6,SW10 SW11 SW18 SW6,8832,3304,37.4,2195,7.6,86.2,11.3,51.47162,-0.185666
@@ -360,8 +591,10 @@ IPN0079681,Wood Berry,haringey-south,Hackney,N4,N15 N16 N4,5050,1949,38.6,2001,9
 IPN0018049,Cranley Gardens,haringey-west,Haringey,N10,N10 N8,3142,1170,37.2,222,6.4,61.4,22.4,51.586067,-0.143579
 IPN0018739,Crouch End,haringey-west,Haringey,N8,N6 N8,2449,959,39.2,261,4.7,79.7,13.3,51.576852,-0.129522
 IPN0031736,Harringay,haringey-west,Haringey,N8,N15 N4 N8,6206,2987,48.1,715,6.6,59.8,32.0,51.582285,-0.098324
+IPN0034052,Highgate,haringey-west,Haringey,N6,N6,3794,1189,31.3,425,7.0,58.2,18.4,51.572724,-0.152781
 IPN0035187,Holly Village,haringey-west,Haringey,N6,N6,2071,927,44.8,122,7.2,74.4,12.6,51.571736,-0.147193
 IPN0035796,Hornsey,haringey-west,Haringey,N8,N8,5553,2095,37.7,1410,7.1,75.8,17.3,51.587451,-0.117538
+IPN0049316,Muswell Hill,haringey-west,Haringey,N10,N10 N2 N22,7842,2529,32.2,940,8.8,54.6,23.7,51.595191,-0.151869
 IPN0049318,Muswell Park,haringey-west,Haringey,N10,N10 N22,4397,1332,30.3,524,9.2,57.7,22.8,51.598696,-0.146096
 IPN0051353,Noel Park,haringey-west,Haringey,N22,N13 N15 N17 N22 N8,9579,3136,32.7,2897,9.3,42.2,39.7,51.596182,-0.101295
 IPN0079847,Wood Green,haringey-west,Haringey,N22,N22,4884,1704,34.9,1739,10.0,69.3,20.5,51.599041,-0.111284
@@ -371,46 +604,78 @@ IPN0037903,Kenton,harrow-north-east,Brent,HA3,HA3 HA9,4535,1259,27.8,187,7.9,20.
 IPN0057459,Preston (HA3),harrow-north-east,Brent,HA3,HA3 HA9,4540,1390,30.6,721,9.7,26.8,9.1,51.573987,-0.295744
 IPN0058034,Queensbury,harrow-north-east,Brent,HA3,HA3 HA7 NW9,5342,1704,31.9,606,9.4,24.1,34.0,51.593286,-0.285955
 IPN0058038,Queensbury Station,harrow-north-east,Brent,HA7,HA3 HA7 HA8,2758,1194,43.3,118,9.9,33.1,20.8,51.594526,-0.285879
+IPN0065822,Stanmore,harrow-north-east,Harrow,HA7,HA3 HA7 HA8,7371,1736,23.6,1011,8.0,38.7,9.1,51.617635,-0.311226
 IPN0075816,Wealdstone,harrow-north-east,Harrow,HA3,HA1 HA3,5269,2064,39.2,844,10.1,45.3,26.5,51.594299,-0.332522
 IPN0029769,Greenhill,harrow-south-west,Harrow,HA1,HA1 HA3,3756,1647,43.8,501,12.8,57.9,14.0,51.5848,-0.328539
 IPN0031769,Harrow,harrow-south-west,Harrow,HA1,HA1,4902,2513,51.3,512,8.8,78.7,8.2,51.58021,-0.337815
+IPN0032059,Hatch End,harrow-south-west,Harrow,HA5,HA5 HA6,4320,837,19.4,115,6.1,25.9,2.6,51.610675,-0.378138
 IPN0032628,Headstone,harrow-south-west,Harrow,HA1,HA1 HA2,3368,1035,30.7,175,8.7,39.8,20.6,51.586924,-0.351558
+IPN0051896,North Harrow,harrow-south-west,Harrow,HA2,HA1 HA2 HA5,9405,2388,25.4,449,8.4,24.2,11.4,51.58394,-0.363213
+IPN0056184,Pinner,harrow-south-west,Harrow,HA5,HA5,3631,721,19.9,278,6.1,32.6,5.8,51.592329,-0.384567
 IPN0058624,Rayners Lane,harrow-south-west,Harrow,HA2,HA2 HA5,3999,1270,31.8,559,9.3,39.6,25.7,51.573724,-0.372239
 IPN0060465,Roxeth,harrow-south-west,Harrow,HA2,HA1 HA2,2962,1089,36.8,499,9.1,61.7,13.1,51.568438,-0.347898
 IPN0064669,South Harrow,harrow-south-west,Harrow,HA2,HA2,4567,1476,32.3,758,10.2,29.5,31.1,51.562298,-0.358941
 IPN0076857,West Harrow,harrow-south-west,Harrow,HA2,HA1 HA2,2876,921,32.0,327,9.4,32.3,28.5,51.575729,-0.354849
+IPN0001862,Ardleigh Green,havering,Havering,RM11,RM11 RM2 RM3,6101,1127,18.5,613,5.4,32.7,19.1,51.583432,0.215592
+IPN0016554,Collier Row,havering,Havering,RM5,IG7 RM5 RM6 RM7,7035,947,13.5,894,6.9,18.1,32.3,51.594946,0.152623
 IPN0023809,Elm Park (RM12),havering,Havering,RM12,RM12 RM13,8975,1090,12.1,967,5.7,13.3,33.8,51.544565,0.202166
 IPN0031676,Harold Hill,havering,Havering,RM3,RM3,7357,951,12.9,2788,8.3,27.7,40.0,51.606133,0.220682
 IPN0031682,Harold Wood,havering,Havering,RM3,RM3,5523,920,16.7,1366,5.8,32.4,25.5,51.601155,0.22945
 IPN0032778,Heath Park,havering,Havering,RM11,RM1 RM11 RM12 RM2,6310,1437,22.8,483,6.7,27.1,23.9,51.572077,0.197722
 IPN0035739,Hornchurch,havering,Havering,RM12,RM11 RM12,8396,1300,15.5,747,4.6,24.4,16.4,51.561937,0.21094
 IPN0058286,Rainham,havering,Havering,RM13,RM13,6250,1042,16.7,711,6.8,16.6,28.0,51.52266,0.195344
+IPN0059610,Rise Park,havering,Havering,RM5,RM1 RM2 RM5,7918,914,11.5,962,5.8,15.8,22.2,51.595038,0.179339
 IPN0059968,Romford,havering,Havering,RM1,RM1 RM7,6595,2283,34.6,1118,6.7,59.3,14.4,51.577751,0.182842
 IPN0060756,Rush Green,havering,Havering,RM7,RM12 RM7,5752,1198,20.8,865,8.1,27.7,32.1,51.566388,0.170032
+IPN0064704,South Hornchurch,havering,Havering,RM13,RM10 RM13 RM9,4497,730,16.2,852,8.7,24.3,38.0,51.53243,0.17779
+IPN0073721,Upminster,havering,Havering,RM14,RM11 RM14,5598,640,11.4,104,5.2,14.2,6.3,51.554672,0.261801
 IPN0022455,Eastcote,hillingdon-north,Hillingdon,HA4,HA4 HA5,5907,942,15.9,477,5.7,23.5,11.7,51.576436,-0.406057
+IPN0052295,Northwood (HA6),hillingdon-north,Hillingdon,HA6,HA6,6779,1741,25.7,832,6.2,37.3,11.8,51.615416,-0.429246
 IPN0052312,Northwood Hills,hillingdon-north,Hillingdon,HA6,HA5 HA6,3876,1043,26.9,752,6.7,38.1,16.1,51.602166,-0.422166
+IPN0060651,Ruislip,hillingdon-north,Hillingdon,HA4,HA4 UB10 UB9,4359,779,17.9,492,5.1,26.8,15.4,51.580028,-0.439127
+IPN0017759,Cowley (UB8),hillingdon-south,Hillingdon,UB8,UB10 UB8,4527,1300,28.7,823,36.3,37.8,17.9,51.527996,-0.482714
 IPN0019944,Dawley,hillingdon-south,Hillingdon,UB3,UB3,5524,2155,39.0,1005,10.3,39.5,20.7,51.500779,-0.43031
+IPN0031636,Harlington,hillingdon-south,Hillingdon,UB3,UB3,5931,1936,32.6,993,10.4,24.1,23.0,51.487861,-0.439396
+IPN0032433,Hayes,hillingdon-south,Hillingdon,UB3,UB10 UB3 UB4 UB8,8387,2362,28.2,1629,9.1,31.7,15.7,51.519605,-0.426059
 IPN0032443,Hayes Town,hillingdon-south,Hillingdon,UB3,UB3 UB4,3606,1095,30.4,955,11.7,27.5,20.3,51.512631,-0.409006
+IPN0036775,Ickenham,hillingdon-south,Hillingdon,UB10,UB10,4963,812,16.4,213,5.3,18.0,9.1,51.561755,-0.451294
 IPN0074377,Uxbridge,hillingdon-south,Hillingdon,UB8,UB10 UB8,5607,1771,31.6,1003,9.7,51.5,14.7,51.545907,-0.47707
+IPN0076555,West Drayton,hillingdon-south,Hillingdon,UB7,UB7,3889,769,19.8,1166,8.3,26.0,23.4,51.50046,-0.474264
 IPN0079793,Wood End Green,hillingdon-south,Hillingdon,UB4,UB3 UB4,3494,985,28.2,218,9.6,16.7,20.5,51.52279,-0.428833
 IPN0080986,Yeading,hillingdon-south,Hillingdon,UB4,UB4,4631,1265,27.3,845,9.4,22.9,23.7,51.521042,-0.399344
 IPN0081081,Yiewsley,hillingdon-south,Hillingdon,UB7,UB7,5531,1863,33.7,1369,7.8,46.7,18.5,51.511648,-0.470287
 IPN0018028,Cranford,hounslow-central,Hounslow,TW5,TW4 TW5 UB3,3812,1410,37.0,735,8.9,30.8,23.7,51.482548,-0.410773
+IPN0033426,Heston,hounslow-central,Hounslow,UB2,TW5 UB2,6987,1992,28.5,1451,10.1,39.5,17.2,51.483845,-0.375442
 IPN0036070,Hounslow,hounslow-central,Hounslow,TW3,TW3,8157,4015,49.2,1462,9.6,63.4,13.2,51.467701,-0.361718
 IPN0036075,Hounslow Heath,hounslow-central,Hounslow,TW4,TW2 TW3 TW4,5697,1768,31.0,1479,9.6,39.6,18.8,51.45697,-0.382873
 IPN0036078,Hounslow West,hounslow-central,Hounslow,TW4,TW3 TW4 TW5,7258,2554,35.2,1609,9.2,33.6,20.3,51.474076,-0.386286
+IPN0037296,Isleworth,hounslow-central,Hounslow,TW7,TW7,3007,773,25.7,596,7.6,45.8,33.9,51.467897,-0.328496
 IPN0039838,Lampton,hounslow-central,Hounslow,TW3,TW3 TW5 TW7,3864,1616,41.8,431,10.6,37.8,9.7,51.476454,-0.361304
+IPN0046465,Maswell Park,hounslow-central,Richmond upon Thames,TW3,TW1 TW2 TW3 TW7,5286,1253,23.7,217,7.3,18.8,25.5,51.457907,-0.353332
+IPN0053592,Osterley,hounslow-central,Hounslow,TW7,TW7,2284,796,34.9,148,7.5,41.1,9.6,51.485825,-0.342172
 IPN0065356,Spring Grove,hounslow-central,Hounslow,TW7,TW3 TW7,3594,1170,32.6,489,7.4,53.4,13.5,51.477069,-0.341121
+IPN0079982,Woodlands (TW7),hounslow-central,Hounslow,TW7,TW3 TW7,6938,1876,27.0,1215,7.2,46.9,23.0,51.472963,-0.33695
 IPN0004807,Bedford Park,hounslow-north-east,Ealing,W4,W12 W3 W4,4856,1387,28.6,758,7.1,55.6,28.0,51.500147,-0.258159
+IPN0008937,Brentford,hounslow-north-east,Hounslow,TW8,TW7 TW8 W5,7937,2375,29.9,2169,7.8,64.7,20.2,51.487475,-0.314097
 IPN0014733,Chiswick,hounslow-north-east,Hounslow,W4,W4 W6,4281,1473,34.4,532,6.5,51.2,32.9,51.492379,-0.249812
 IPN0030332,Gunnersbury,hounslow-north-east,Hounslow,W4,W4,2651,1148,43.3,200,6.0,71.8,17.8,51.493587,-0.270654
+IPN0051846,Northfields,hounslow-north-east,Ealing,W5,TW8 W13 W5 W7,5898,1641,27.8,432,7.7,30.8,46.0,51.496106,-0.320261
 IPN0052970,Old Brentford,hounslow-north-east,Hounslow,TW8,TW8,4445,1429,32.1,1460,6.4,81.4,12.8,51.48594,-0.30119
 IPN0067741,Strand on the Green,hounslow-north-east,Hounslow,W4,TW8 TW9 W4,4341,1375,31.7,736,6.4,62.2,22.9,51.486203,-0.280368
 IPN0073151,Turnham Green,hounslow-north-east,Hounslow,W4,W4,3149,1188,37.7,401,6.0,65.6,12.7,51.491726,-0.266403
 IPN0002232,Ashford,hounslow-south-west,Spelthorne,TW15,TW15,5091,978,19.2,266,4.8,28.0,10.9,51.435124,-0.463493
 IPN0025151,Feltham,hounslow-south-west,Hounslow,TW13,TW13 TW14,5070,1336,26.4,1677,8.3,54.6,19.0,51.446568,-0.411302
 IPN0031379,Hanworth,hounslow-south-west,Hounslow,TW13,TW12 TW13,6810,1222,17.9,1862,7.3,34.7,29.6,51.435078,-0.392998
+IPN0032137,Hatton,hounslow-south-west,Hillingdon,TW5,TW14 TW4 TW5,1702,756,44.4,134,8.2,23.3,28.4,51.467855,-0.422801
+IPN0024964,Fartown,huddersfield-north-west,Kirklees,HD2,HD1 HD2,2110,699,33.1,165,9.7,8.6,41.3,53.662808,-1.785073
+IPN0041387,Lindley,huddersfield-north-west,Kirklees,HD3,HD2 HD3,4029,816,20.3,314,5.9,18.2,22.6,53.659728,-1.825945
+IPN0043436,Lockwood,huddersfield-north-west,Kirklees,HD1,HD1 HD4,2321,907,39.1,284,16.2,10.6,60.3,53.634964,-1.796556
+IPN0046210,Marsh,huddersfield-north-west,Kirklees,HD1,HD1 HD3,2562,709,27.7,404,6.8,18.6,44.9,53.649818,-1.810857
+IPN0047862,Milnsbridge,huddersfield-north-west,Kirklees,HD3,HD3 HD4 HD7,3663,881,24.1,471,6.0,9.7,54.8,53.638616,-1.833593
+IPN0048158,Moldgreen,huddersfield-north-west,Kirklees,HD5,HD5,3851,1051,27.3,684,10.7,14.2,42.4,53.643447,-1.765507
+IPN0054030,Paddock,huddersfield-north-west,Kirklees,HD1,HD1 HD3 HD4,1969,607,30.8,326,10.1,13.4,54.6,53.644423,-1.809368
 IPN0003967,Barnsbury,islington-north-west,Islington,N7,N1 N1C N7 NW1,7776,2440,31.4,3357,14.9,85.7,10.0,51.544318,-0.119463
+IPN0019870,Dartmouth Park,islington-north-west,Camden,NW5,N19 N6 NW5,4174,877,21.0,1394,8.3,71.2,13.8,51.564502,-0.144601
 IPN0033674,Highbury,islington-north-west,Islington,N5,N4 N5 N7,7259,2380,32.8,2021,6.8,77.3,17.5,51.554774,-0.098692
 IPN0035133,Holloway,islington-north-west,Islington,N7,N5 N7,5406,1791,33.1,2277,10.4,89.6,8.1,51.555053,-0.11599
 IPN0035798,Hornsey Rise,islington-north-west,Islington,N19,N19 N4 N6 N8,4887,1084,22.2,2189,7.9,80.7,14.6,51.573211,-0.126785
@@ -418,6 +683,10 @@ IPN0044439,Lower Holloway,islington-north-west,Islington,N7,N5 N7,5769,1782,30.9
 IPN0056611,Pollards Hill,islington-north-west,Islington,N7,N19 N4 N7,5885,2069,35.2,2076,10.6,80.9,15.3,51.562291,-0.118721
 IPN0073028,Tufnell Park,islington-north-west,Islington,N7,N19 N7 NW5,6286,1969,31.3,2167,10.2,84.8,11.7,51.553535,-0.133507
 IPN0073971,Upper Holloway,islington-north-west,Islington,N19,N19,6452,2085,32.3,2443,9.8,79.3,16.5,51.564316,-0.132922
+IPN0006503,Blackfriars,islington-south,City of London,SE1,EC4V EC4Y SE1,1171,631,53.9,204,11.9,97.9,1.6,51.511537,-0.10424
+IPN0015604,Clerkenwell,islington-south,Islington,EC1V,EC1M EC1R EC1V WC1X,3354,1101,32.8,1424,16.5,94.6,4.4,51.525112,-0.106199
+IPN0024934,Farringdon,islington-south,City of London,EC1A,EC1A EC1M EC1N EC2Y EC4A,1831,1005,54.9,161,17.8,97.4,1.7,51.516201,-0.104623
+IPN0025568,Finsbury,islington-south,Islington,EC1V,EC1R EC1V N1 WC1X,3089,988,32.0,1329,15.2,91.1,7.2,51.528704,-0.10703
 IPN0066774,St Luke's,islington-south,Islington,EC1V,EC1V EC1Y N1,4407,1471,33.4,2055,16.3,98.3,1.2,51.525879,-0.09139
 IPN0012375,Canonbury,islington-south-east,Islington,N1,N1 N5,6521,1950,29.9,2575,7.7,81.3,12.1,51.543873,-0.091935
 IPN0020059,De Beauvoir Town,islington-south-east,Hackney,N1,E8 N1,3585,1100,30.7,1495,7.2,82.4,11.2,51.540989,-0.080519
@@ -426,23 +695,31 @@ IPN0037303,Islington,islington-south-east,Islington,N1,N1,5328,1706,32.0,2247,8.
 IPN0038524,King's Cross,islington-south-east,Islington,N1,N1 N1C,3208,1065,33.2,1478,24.5,89.6,7.4,51.533748,-0.122061
 IPN0038588,Kingsland,islington-south-east,Hackney,N1,E8 N1 N16,3109,1348,43.4,791,6.1,80.7,13.3,51.543684,-0.080405
 IPN0047573,Mildmay,islington-south-east,Islington,N1,N1 N16 N5,5375,1485,27.6,2335,9.4,84.9,11.6,51.549273,-0.085579
+IPN0055388,Pentonville,islington-south-east,Islington,N1,N1 WC1X,2681,823,30.7,1331,18.0,94.2,4.3,51.531618,-0.112633
 IPN0066765,St. Leonard Shoreditch,islington-south-east,Hackney,N1,E2 E8 N1,4230,1390,32.9,1879,8.4,91.6,5.2,51.533776,-0.07938
 IPN0076183,Wenlock,islington-south-east,Hackney,N1,EC1V N1,7456,2256,30.3,3011,11.5,85.8,11.7,51.531339,-0.095343
+IPN0051956,North Kensington,kensington-and-chelsea-north-west,Kensington and Chelsea,W10,W10 W11 W12,8910,1837,20.6,5057,12.9,86.3,10.1,51.518927,-0.221263
 IPN0052498,Notting Hill,kensington-and-chelsea-north-west,Kensington and Chelsea,W11,W11,5256,1419,27.0,2535,9.2,88.3,8.8,51.511518,-0.20714
 IPN0076978,West Kilburn,kensington-and-chelsea-north-west,Westminster,W10,W10 W9,5549,1335,24.1,2961,10.1,72.8,20.8,51.528449,-0.20819
 IPN0076369,Westbourne Grove,kensington-and-chelsea-north-west,Westminster,W11,W11 W2,5330,1623,30.5,2270,8.1,88.3,9.0,51.51917,-0.195928
 IPN0009846,Brompton,kensington-and-chelsea-south-east,Kensington and Chelsea,SW3,SW1X SW3 SW7,1834,941,51.3,116,10.1,61.9,32.6,51.497115,-0.166026
+IPN0010626,Buckingham Palace,kensington-and-chelsea-south-east,Westminster,SW1X,SW1E SW1H SW1P SW1W SW1X,1440,779,54.1,88,9.3,75.6,18.5,51.499167,-0.147862
 IPN0014197,Chelsea,kensington-and-chelsea-south-east,Kensington and Chelsea,SW3,SW10 SW3 SW7,5029,1830,36.4,1056,8.6,72.2,21.3,51.488427,-0.167714
 IPN0022197,Earl's Court,kensington-and-chelsea-south-east,Kensington and Chelsea,SW5,SW5 W14 W8,6282,3092,49.2,1345,14.8,91.5,6.1,51.492446,-0.194924
 IPN0033810,Higher Denham,kensington-and-chelsea-south-east,Kensington and Chelsea,SW3,SW3,3280,1430,43.6,862,9.8,83.4,13.7,51.491081,-0.164871
 IPN0037864,Kensington (W8),kensington-and-chelsea-south-east,Kensington and Chelsea,W8,SW7 W8,4701,2387,50.8,208,11.1,74.7,19.5,51.500535,-0.194604
+IPN0039402,Knightsbridge,kensington-and-chelsea-south-east,Westminster,SW7,SW7,1308,649,49.6,72,33.9,79.9,12.2,51.500791,-0.172809
 IPN0064719,South Kensington,kensington-and-chelsea-south-east,Kensington and Chelsea,SW7,SW10 SW3 SW5 SW7,5855,3185,54.4,536,17.0,86.5,10.3,51.492246,-0.181967
 IPN0074795,Walham Green,kensington-and-chelsea-south-east,Hammersmith and Fulham,SW10,SW10 SW6,4936,1471,29.8,1849,9.4,78.3,16.7,51.479798,-0.191103
 IPN0076387,West Brompton (SW10),kensington-and-chelsea-south-east,Kensington and Chelsea,SW10,SW10 SW5 SW6,5210,2598,49.9,678,12.5,87.2,9.0,51.487283,-0.189568
+IPN0045997,Marfleet,kingston-upon-hull-north-east,"Kingston upon Hull, City of",HU9,HU11 HU9,10459,1327,12.7,5033,6.0,8.7,42.0,53.749882,-0.272664
 IPN0047510,Midmeredales,kingston-upon-hull-north-east,"Kingston upon Hull, City of",HU7,HU7,6708,931,13.9,1967,6.0,8.1,44.7,53.801171,-0.343216
 IPN0068265,Summergangs,kingston-upon-hull-north-east,"Kingston upon Hull, City of",HU9,HU8 HU9,2910,1056,36.3,768,5.8,19.7,62.0,53.756304,-0.313355
 IPN0068560,Sutton on Hull,kingston-upon-hull-north-east,"Kingston upon Hull, City of",HU7,HU7 HU8,8622,1193,13.8,2595,5.4,8.8,44.0,53.779598,-0.307869
+IPN0123150,Wawne,kingston-upon-hull-north-east,East Riding of Yorkshire,HU7,HU7,4812,617,12.8,1347,5.9,3.4,42.8,53.816139,-0.342733
+IPN0001580,Anlaby Park,kingston-upon-hull-west,"Kingston upon Hull, City of",HU5,HU3 HU4 HU5,9943,2085,21.0,1187,5.2,7.1,58.0,53.742295,-0.406413
 IPN0019519,Dairycoates,kingston-upon-hull-west,"Kingston upon Hull, City of",HU3,HU3,4851,2037,42.0,1427,6.7,28.0,43.9,53.732368,-0.37274
+IPN0021920,Dunswell,kingston-upon-hull-west,East Riding of Yorkshire,HU6,HU6 HU7,10824,1655,15.3,3459,6.1,6.7,41.3,53.801983,-0.373023
 IPN0022522,East Ella,kingston-upon-hull-west,"Kingston upon Hull, City of",HU5,HU3 HU4 HU5,8958,2168,24.2,1047,5.4,7.5,62.6,53.746258,-0.400197
 IPN0027829,Gipsyville,kingston-upon-hull-west,"Kingston upon Hull, City of",HU4,HU3 HU4,5004,1270,25.4,1286,5.2,7.7,41.8,53.733088,-0.390086
 IPN0036978,Inglemire,kingston-upon-hull-west,"Kingston upon Hull, City of",HU6,HU5 HU6,7176,1251,17.4,2615,9.8,6.9,52.1,53.772446,-0.375682
@@ -451,6 +728,7 @@ IPN0050559,Newland Park,kingston-upon-hull-west,"Kingston upon Hull, City of",HU
 IPN0051835,Northfield,kingston-upon-hull-west,East Riding of Yorkshire,HU13,HU13 HU4,5240,1048,20.0,742,4.7,11.7,48.4,53.728428,-0.431948
 IPN0065313,Springbank,kingston-upon-hull-west,"Kingston upon Hull, City of",HU3,HU2 HU3 HU5,6078,2469,40.6,1598,6.9,38.5,46.9,53.750145,-0.355309
 IPN0066371,Stepney (HU5),kingston-upon-hull-west,"Kingston upon Hull, City of",HU5,HU2 HU3 HU5,3713,1729,46.6,709,9.1,42.7,40.7,53.758221,-0.354235
+IPN0005427,Berrylands,kingston-upon-thames-north-east,Kingston upon Thames,KT5,KT3 KT5,4416,782,17.7,315,7.9,20.8,4.6,51.390701,-0.282182
 IPN0031232,Hampton Wick,kingston-upon-thames-north-east,Richmond upon Thames,KT1,KT1 KT2 TW11,3179,1062,33.4,438,6.3,69.4,13.3,51.412877,-0.316843
 IPN0038717,Kingston Hill,kingston-upon-thames-north-east,Kingston upon Thames,KT2,KT2,6710,1561,23.3,579,7.7,31.3,21.4,51.419153,-0.285819
 IPN0038744,Kingston upon Thames,kingston-upon-thames-north-east,Kingston upon Thames,KT1,KT1 KT2,6271,2705,43.1,826,20.5,63.7,8.4,51.407242,-0.297753
@@ -462,14 +740,29 @@ IPN0068405,Surbiton,kingston-upon-thames-north-east,Kingston upon Thames,KT6,KT5
 IPN0068406,Surbiton Hill,kingston-upon-thames-north-east,Kingston upon Thames,KT5,KT1 KT5,3593,1224,34.1,558,15.6,52.0,10.7,51.396314,-0.290856
 IPN0071547,Tolworth,kingston-upon-thames-north-east,Kingston upon Thames,KT6,KT19 KT5 KT6,4722,1171,24.8,495,8.7,29.2,22.7,51.379132,-0.28431
 IPN0024126,Epsom,kingston-upon-thames-south-east,Epsom and Ewell,KT18,KT17 KT18,3753,975,26.0,403,8.5,50.3,9.9,51.329452,-0.275398
+IPN0035530,Hook (KT9),kingston-upon-thames-south-east,Kingston upon Thames,KT9,KT19 KT6 KT9,8061,1119,13.9,912,5.8,18.9,32.1,51.369057,-0.302645
+IPN0076720,West Ewell,kingston-upon-thames-south-east,Epsom and Ewell,KT19,KT17 KT19,8454,1094,12.9,1126,5.4,24.4,19.7,51.355108,-0.2651
+IPN0022897,East Molesey,kingston-upon-thames-west,Elmbridge,KT8,KT7 KT8,4296,795,18.5,218,4.9,27.9,13.4,51.399057,-0.356884
 IPN0086824,Bradley Stoke,kingswood-and-fishponds-north,South Gloucestershire,BS32,BS32 BS34,3744,1115,29.8,321,7.1,13.1,30.4,51.534457,-2.54698
+IPN0079988,Woodlands (BS32),kingswood-and-fishponds-north,South Gloucestershire,BS32,BS32 BS34,2371,698,29.4,84,6.0,8.4,25.3,51.547731,-2.554019
+IPN0011752,Cadbury Heath,kingswood-and-fishponds-south,South Gloucestershire,BS30,BS15 BS30,7340,899,12.2,859,4.7,9.1,27.1,51.44699,-2.480418
+IPN0021139,Downend,kingswood-and-fishponds-south,South Gloucestershire,BS16,BS16 BS36,12400,1678,13.5,1227,5.9,12.7,18.3,51.495318,-2.51276
+IPN0025664,Fishponds,kingswood-and-fishponds-south,"Bristol, City of",BS16,BS16,5381,1164,21.6,1054,15.8,27.5,32.5,51.481398,-2.529164
+IPN0026645,Frenchay,kingswood-and-fishponds-south,South Gloucestershire,BS16,BS16 BS36,2915,694,23.8,318,28.6,28.1,18.8,51.498606,-2.521585
+IPN0031328,Hanham,kingswood-and-fishponds-south,South Gloucestershire,BS15,BS15 BS5,6783,803,11.8,655,4.3,11.1,30.9,51.445035,-2.517232
+IPN0034462,Hillfields (BS16),kingswood-and-fishponds-south,"Bristol, City of",BS16,BS15 BS16,3511,736,21.0,570,7.3,16.6,39.7,51.473704,-2.520437
+IPN0059421,Ridgeway (BS16),kingswood-and-fishponds-south,"Bristol, City of",BS16,BS16 BS5,3394,1120,33.0,284,13.0,29.8,40.7,51.473263,-2.538429
+IPN0075322,Warmley,kingswood-and-fishponds-south,South Gloucestershire,BS15,BS15 BS16 BS30,5991,905,15.1,848,4.8,15.2,31.0,51.460093,-2.477619
 IPN0009413,Brixton,lambeth-central,Lambeth,SW2,SE24 SW2 SW9,5706,1919,33.6,2091,8.0,78.5,14.9,51.46195,-0.114213
 IPN0009755,Brockwell Park,lambeth-central,Lambeth,SE24,SE24 SE5 SW9,5488,1168,21.3,1680,8.4,56.1,26.3,51.454824,-0.103971
 IPN0015299,Clapham Park,lambeth-central,Lambeth,SW4,SW12 SW2 SW4,8279,2686,32.4,2467,6.4,68.7,21.6,51.454622,-0.133947
+IPN0021650,Dulwich,lambeth-central,Southwark,SE26,SE19 SE21 SE22 SE23 SE26,4010,837,20.9,1386,10.2,68.4,15.5,51.438036,-0.075918
+IPN0021651,Dulwich Village,lambeth-central,Southwark,SE24,SE21 SE22 SE24,3647,688,18.9,417,7.6,28.6,32.0,51.447491,-0.085997
 IPN0039769,Lambeth,lambeth-central,Lambeth,SW2,SE24 SW2,5033,1552,30.8,1729,7.5,76.3,17.1,51.454218,-0.108774
 IPN0056662,Polygon,lambeth-central,Lambeth,SW4,SW11 SW4 SW8,4483,1747,39.0,1219,6.6,83.2,12.2,51.463285,-0.141512
 IPN0067849,Streatham Hill,lambeth-central,Lambeth,SW2,SW12 SW16 SW2 SW4,11522,3769,32.7,3464,8.4,77.4,10.6,51.443866,-0.124887
 IPN0073051,Tulse Hill,lambeth-central,Lambeth,SW2,SE21 SE24 SE27 SW16 SW2,5614,1696,30.2,1787,9.1,76.0,11.8,51.44204,-0.1064
+IPN0076560,West Dulwich,lambeth-central,Lambeth,SE21,SE21 SE27,3392,949,28.0,599,6.2,55.1,20.1,51.436899,-0.094382
 IPN0001537,Angell Town,lambeth-north,Lambeth,SW9,SE24 SE5 SW9,6669,1449,21.7,3469,10.0,84.0,9.2,51.466846,-0.111132
 IPN0015281,Clapham,lambeth-north,Lambeth,SW8,SW4 SW8,6428,2237,34.8,2298,7.5,77.6,15.9,51.467295,-0.139189
 IPN0037842,Kennington,lambeth-north,Lambeth,SE11,SE11 SE17 SW9,4227,1093,25.9,1949,8.9,81.3,15.2,51.48482,-0.11039
@@ -484,32 +777,69 @@ IPN0067848,Streatham Green,lambeth-south,Lambeth,SW16,SW16,4999,2334,46.7,607,6.
 IPN0067851,Streatham Park,lambeth-south,Wandsworth,SW16,SW16,3112,1123,36.1,736,7.2,70.2,16.6,51.428224,-0.142215
 IPN0067853,Streatham Vale,lambeth-south,Lambeth,SW16,CR4 SW16,7963,2421,30.4,1206,7.8,32.0,44.7,51.415091,-0.136276
 IPN0077139,West Norwood,lambeth-south,Lambeth,SE27,SE19 SE21 SE27,6531,1500,23.0,2300,7.8,55.2,22.5,51.429295,-0.096857
+IPN0011083,Burmantofts,leeds-east,Leeds,LS9,LS8 LS9,4306,752,17.5,2727,9.3,58.8,26.5,53.801794,-1.517141
+IPN0028039,Gledhow,leeds-east,Leeds,LS8,LS7 LS8,4276,836,19.6,427,7.9,20.4,11.2,53.828763,-1.518351
 IPN0031540,Harehills,leeds-east,Leeds,LS9,LS8 LS9,4100,1761,43.0,1315,11.8,14.9,54.7,53.808476,-1.502638
 IPN0031541,Harehills Corner,leeds-east,Leeds,LS8,LS7 LS8,4487,1857,41.4,856,12.3,22.1,54.8,53.817975,-1.517715
+IPN0059349,Richmond Hill (LS9),leeds-east,Leeds,LS9,LS9,3224,1174,36.4,1100,10.8,32.3,46.1,53.793708,-1.517993
 IPN0066258,Steander,leeds-east,Leeds,LS9,LS9,1497,915,61.1,240,21.6,99.1,0.3,53.794215,-1.532409
+IPN0004713,Beckett Park,leeds-north,Leeds,LS6,LS6,1373,661,48.1,188,43.7,17.8,21.2,53.823617,-1.584187
 IPN0011056,Burley,leeds-north,Leeds,LS4,LS4,2657,1473,55.4,251,25.4,14.1,64.4,53.806179,-1.583904
 IPN0011067,Burley Lawns,leeds-north,Leeds,LS6,LS4 LS6,2298,1406,61.2,535,56.9,19.5,66.9,53.805605,-1.57404
+IPN0013740,Chapel Allerton,leeds-north,Leeds,LS7,LS17 LS7,3557,714,20.1,291,6.7,15.9,10.9,53.830656,-1.54264
+IPN0013825,Chapeltown,leeds-north,Leeds,LS7,LS7 LS8,2947,762,25.9,426,4.6,32.6,28.6,53.827933,-1.535833
+IPN0018834,Crown Point,leeds-north,Leeds,LS9,LS1 LS10 LS11 LS2 LS9,5015,3499,69.8,464,20.4,99.0,0.2,53.793956,-1.535296
+IPN0024795,Far Headingley,leeds-north,Leeds,LS6,LS16 LS6 LS7,2535,1015,40.0,193,11.5,35.2,31.2,53.826745,-1.579143
 IPN0032595,Headingley,leeds-north,Leeds,LS6,LS4 LS6,2641,1654,62.6,408,53.8,42.9,30.2,53.819555,-1.579215
 IPN0032597,Headingley Hill,leeds-north,Leeds,LS6,LS6,1948,1279,65.7,196,62.2,53.0,24.1,53.818629,-1.57163
 IPN0036722,Hyde Park,leeds-north,Leeds,LS6,LS6,2170,1693,78.0,236,77.0,35.2,55.1,53.815012,-1.565592
+IPN0042039,Little London,leeds-north,Leeds,LS7,LS2 LS7 LS9,3353,1433,42.7,1445,45.1,84.0,10.0,53.806012,-1.538352
+IPN0046684,Meanwood,leeds-north,Leeds,LS6,LS17 LS6 LS7,3652,617,16.9,706,6.1,18.5,13.3,53.836125,-1.563094
+IPN0048370,Moor Allerton,leeds-north,Leeds,LS17,LS17 LS8,8706,1621,18.6,825,5.9,27.6,5.0,53.845424,-1.52652
 IPN0057225,Potternewton,leeds-north,Leeds,LS7,LS7,3137,901,28.7,1153,12.4,42.0,35.1,53.817139,-1.533673
+IPN0062573,Sheepscar,leeds-north,Leeds,LS8,LS7 LS8 LS9,2373,1022,43.1,832,13.7,32.2,52.2,53.809943,-1.532234
+IPN0076746,Westfield (LS3),leeds-north,Leeds,LS3,LS1 LS12 LS2 LS3 LS4 LS6,3652,2217,60.7,937,59.6,55.1,37.0,53.803331,-1.566471
+IPN0079911,Woodhouse,leeds-north,Leeds,LS2,LS1 LS2 LS3 LS6 LS7,2260,1338,59.2,637,75.1,77.2,13.9,53.80607,-1.553536
+IPN0008537,Bramley,leeds-north-west,Leeds,LS13,LS12 LS13,9743,1706,17.5,2879,6.0,22.5,36.8,53.806328,-1.629458
+IPN0032344,Hawksworth,leeds-north-west,Leeds,LS5,LS13 LS16 LS18 LS5 LS6,4376,707,16.2,1188,5.8,24.1,18.0,53.828205,-1.612552
+IPN0035878,Horsforth,leeds-north-west,Leeds,LS18,LS18,5623,813,14.5,898,8.7,18.1,21.3,53.842324,-1.644338
+IPN0039185,Kirkstall,leeds-north-west,Leeds,LS5,LS12 LS13 LS4 LS5 LS6,4836,1177,24.3,1802,14.4,26.1,24.5,53.81784,-1.603534
+IPN0004937,Beeston (LS11),leeds-south,Leeds,LS11,LS11,4158,1088,26.2,644,6.5,15.0,30.4,53.770547,-1.572877
+IPN0004945,Beeston Hill,leeds-south,Leeds,LS11,LS11,5667,2423,42.8,1483,11.2,26.8,53.0,53.779107,-1.553822
+IPN0005051,Belle Isle,leeds-south,Leeds,LS10,LS10,7073,986,13.9,2621,6.2,18.4,23.1,53.7605,-1.529749
 IPN0012250,Camp Field,leeds-south,Leeds,LS11,LS1 LS11,1560,1201,77.0,89,10.8,96.1,0.4,53.791133,-1.549141
 IPN0018602,Cross Flatts,leeds-south,Leeds,LS11,LS11,4113,1977,48.1,486,10.1,17.1,57.5,53.772728,-1.554648
+IPN0034946,Holbeck,leeds-south,Leeds,LS11,LS1 LS11 LS12,3493,2094,59.9,812,11.6,70.4,19.9,53.786224,-1.5583
+IPN0036435,Hunslet,leeds-south,Leeds,LS10,LS10 LS11,3331,940,28.2,1401,6.7,33.5,46.2,53.7788,-1.536981
+IPN0047381,Middleton (LS10),leeds-south,Leeds,LS10,LS10,5346,861,16.1,1739,7.4,13.3,33.9,53.743156,-1.554202
+IPN0001988,Armley,leeds-south-west,Leeds,LS12,LS12,7079,2342,33.1,2061,7.1,36.1,39.5,53.797191,-1.583993
+IPN0024917,Farnley,leeds-south-west,Leeds,LS12,LS12 LS13,5936,1130,19.0,1804,6.1,21.0,32.5,53.786871,-1.615968
+IPN0004669,Beaumont Leys,leicester-north,Leicester,LE4,LE4 LE7,14138,2089,14.8,3837,7.7,15.0,18.8,52.66399,-1.150495
 IPN0005028,Belgrave,leicester-north,Leicester,LE4,LE4,9173,2906,31.7,2078,8.7,19.4,48.2,52.653009,-1.124099
 IPN0115017,Rushey Mead,leicester-north,Leicester,LE4,LE4,4839,1061,21.9,273,7.1,5.6,14.3,52.664417,-1.103554
 IPN0119962,Syston,leicester-north,Charnwood,LE7,LE7,5581,902,16.2,576,5.1,10.7,20.1,52.699233,-1.072801
+IPN0024388,Evington,leicester-north-east,Leicester,LE5,LE5,9936,1850,18.6,1727,9.8,14.5,18.5,52.624797,-1.078864
+IPN0031101,Hamilton (LE5),leicester-north-east,Charnwood,LE5,LE5 LE7,3983,1090,27.4,421,9.5,10.1,18.4,52.66053,-1.050022
 IPN0040807,Leicester,leicester-north-east,Leicester,LE1,LE1,3512,2430,69.2,771,54.2,96.1,1.8,52.633633,-1.133454
 IPN0054521,Park Vale,leicester-north-east,Leicester,LE5,LE2 LE5,4305,1449,33.7,579,12.5,14.3,55.1,52.632045,-1.109741
+IPN0071026,Thurnby Lodge,leicester-north-east,Leicester,LE5,LE5 LE7,8528,1136,13.3,1915,7.4,7.1,18.8,52.640763,-1.052548
 IPN0079894,Wood Hill,leicester-north-east,Leicester,LE5,LE1 LE2 LE4 LE5,4738,1627,34.3,1255,10.5,33.4,48.9,52.638236,-1.108138
+IPN0002913,Aylestone,leicester-south,Leicester,LE2,LE19 LE2 LE3,10293,2266,22.0,1356,6.5,11.0,19.7,52.604087,-1.159036
 IPN0002917,Aylestone Park,leicester-south,Leicester,LE2,LE2,4943,1584,32.0,1207,9.6,17.5,35.5,52.607296,-1.142731
 IPN0015342,Clarendon Park,leicester-south,Leicester,LE2,LE2,3166,1531,48.4,129,30.8,22.9,42.6,52.615202,-1.117467
 IPN0024535,Eyres Monsell,leicester-south,Leicester,LE2,LE18 LE2,7497,1191,15.9,1919,6.0,9.3,30.7,52.590287,-1.152657
+IPN0096655,Fleckney,leicester-south,Harborough,LE8,LE8,5409,660,12.2,516,5.6,7.1,14.6,52.535241,-1.044174
+IPN0097800,Glen Parva,leicester-south,Leicester,LE2,LE18 LE19 LE2 LE3 LE8,10129,1386,13.7,2275,5.8,10.8,24.0,52.59386,-1.167189
 IPN0034023,Highfields,leicester-south,Leicester,LE2,LE1 LE2,2869,1571,54.8,587,28.7,51.0,37.0,52.627617,-1.118695
+IPN0039381,Knighton,leicester-south,Leicester,LE2,LE18 LE2,10765,2501,23.2,1803,12.1,13.5,14.1,52.603786,-1.117697
 IPN0064599,Southfields (LE2),leicester-south,Leicester,LE2,LE1 LE2,1889,969,51.3,695,57.6,64.4,26.5,52.625457,-1.130557
 IPN0067446,Stoneygate,leicester-south,Leicester,LE2,LE2 LE5,3441,977,28.4,199,9.6,33.8,7.4,52.613316,-1.10569
 IPN0078605,Wigston,leicester-south,Oadby and Wigston,LE18,LE18,6429,1041,16.2,1017,5.5,13.5,21.5,52.585677,-1.106488
+IPN0095588,Enderby,leicester-west,Blaby,LE19,LE19 LE3,8068,1151,14.3,655,5.3,6.1,13.2,52.589877,-1.210485
 IPN0050394,New Found Pool,leicester-west,Leicester,LE3,LE3,1824,1053,57.7,237,11.4,28.2,54.2,52.638886,-1.152562
+IPN0050705,New Parks,leicester-west,Leicester,LE3,LE3 LE4 LE7,13635,1922,14.1,3421,6.9,12.3,15.0,52.646379,-1.177441
 IPN0123595,Westcotes,leicester-west,Leicester,LE3,LE2 LE3,5616,3629,64.6,496,24.7,31.5,50.0,52.628129,-1.15441
+IPN0005090,Bellingham,lewisham-east,Lewisham,SE6,BR1 BR3 SE6,5914,1177,19.9,2408,9.3,44.7,24.0,51.430801,-0.024863
 IPN0013196,Catford,lewisham-east,Lewisham,SE6,SE6,8350,2350,28.1,1527,8.8,40.9,34.1,51.440018,-0.011515
 IPN0030211,Grove Park,lewisham-east,Lewisham,SE12,BR1 SE12 SE6,6594,1397,21.2,2074,8.0,31.4,38.7,51.432239,0.022676
 IPN0034782,Hither Green,lewisham-east,Lewisham,SE13,SE13 SE6,4230,1370,32.4,855,6.0,58.9,31.3,51.450181,-0.000999
@@ -518,42 +848,83 @@ IPN0041092,Lewisham,lewisham-east,Lewisham,SE13,SE13,5016,2039,40.6,1187,8.3,74.
 IPN0041099,Lewisham Park,lewisham-east,Lewisham,SE6,SE13 SE6,3841,1098,28.6,1185,7.1,59.9,26.8,51.453085,-0.013106
 IPN0009724,Brockley,lewisham-north,Lewisham,SE4,SE23 SE4,5143,1293,25.1,1583,10.1,56.0,32.6,51.456666,-0.038861
 IPN0020333,Deptford,lewisham-north,Lewisham,SE8,SE10 SE14 SE8,9361,2676,28.6,4259,13.0,83.0,11.8,51.482667,-0.034145
+IPN0039685,Ladywell,lewisham-north,Lewisham,SE13,SE13 SE4 SE6,6305,1508,23.9,1332,7.5,47.1,32.8,51.455939,-0.022339
 IPN0050319,New Cross,lewisham-north,Lewisham,SE14,SE14 SE4,4870,1543,31.7,1323,14.9,67.7,22.1,51.471069,-0.039683
 IPN0050323,New Cross Gate,lewisham-north,Lewisham,SE14,SE14 SE15,4307,1329,30.9,1675,13.7,70.0,21.4,51.475197,-0.044546
 IPN0066678,St Johns,lewisham-north,Lewisham,SE10,SE10 SE13 SE14 SE4 SE8,14257,5099,35.8,4429,11.6,79.4,14.6,51.471419,-0.023066
+IPN0005079,Bell Green (SE26),lewisham-south-west,Lewisham,SE26,BR3 SE23 SE26 SE6,7277,1533,21.1,1920,7.0,51.5,30.2,51.429635,-0.035703
 IPN0018957,Crystal Palace,lewisham-south-west,Bromley,SE26,SE19 SE20 SE26,4393,1383,31.5,1042,5.7,77.7,11.6,51.419767,-0.064172
 IPN0026162,Forest Hill,lewisham-south-west,Lewisham,SE23,SE23 SE26 SE6,7544,2054,27.2,1879,6.6,67.1,21.0,51.440197,-0.048919
 IPN0035502,Honor Oak,lewisham-south-west,Lewisham,SE23,SE22 SE23,4083,975,23.9,705,5.7,55.0,13.6,51.447659,-0.0542
 IPN0035503,Honor Oak Park,lewisham-south-west,Lewisham,SE23,SE23 SE4 SE6,5080,1303,25.6,793,6.1,45.7,35.6,51.449064,-0.041345
 IPN0044680,Lower Sydenham,lewisham-south-west,Lewisham,SE26,SE23 SE26,6113,1429,23.4,1782,7.0,57.8,24.8,51.428006,-0.045842
 IPN0074124,Upper Sydenham,lewisham-south-west,Lewisham,SE26,SE19 SE21 SE26,5460,1169,21.4,1826,7.8,68.2,19.3,51.430622,-0.068029
+IPN0036688,Huyton,liverpool-east,Knowsley,L36,L36,9431,1319,14.0,2962,5.7,13.3,37.4,53.4138,-2.834945
+IPN0054066,Page Moss,liverpool-east,Knowsley,L36,L14 L36,9007,1354,15.0,2649,6.5,5.6,43.4,53.415405,-2.862059
+IPN0067005,Stockbridge Village,liverpool-east,Knowsley,L28,L14 L28 L36,5860,747,12.7,2800,6.8,11.2,46.7,53.434856,-2.860917
+IPN0076537,West Derby,liverpool-east,Liverpool,L12,L12 L14,6732,1134,16.8,1395,6.7,14.3,29.4,53.430929,-2.890218
+IPN0092752,Croxteth,liverpool-north,Liverpool,L11,L11 L12,4089,614,15.0,1693,6.8,8.9,34.9,53.451049,-2.902971
+IPN0025026,Fazakerley,liverpool-north,Liverpool,L9,L10 L9,5490,1266,23.1,870,6.2,7.7,52.8,53.462488,-2.936065
+IPN0027778,Gillmoss,liverpool-north,Liverpool,L10,L10 L11 L32,3508,643,18.3,947,5.3,5.1,49.8,53.463648,-2.902199
 IPN0051514,Norris Green,liverpool-north,Liverpool,L11,L11 L12 L4 L9,8260,1219,14.8,3646,7.9,6.3,44.8,53.446382,-2.926677
+IPN0053490,Orrell Park,liverpool-north,Liverpool,L9,L9,4573,1116,24.4,292,6.0,14.0,44.7,53.459953,-2.972157
 IPN0058705,Red Brow,liverpool-north,Knowsley,L33,L32 L33,6113,1073,17.6,2207,6.2,8.6,38.9,53.488959,-2.883143
 IPN0075176,Warbreck Park,liverpool-north,Liverpool,L9,L9,4038,964,23.9,253,6.2,7.9,54.4,53.464975,-2.96248
+IPN0001532,Anfield,liverpool-north-west,Liverpool,L4,L4 L5,4390,1246,28.4,1312,7.3,13.1,62.6,53.43083,-2.960956
 IPN0011735,Cabbage Hall,liverpool-north-west,Liverpool,L4,L4 L6,3558,1343,37.7,822,7.4,11.7,64.9,53.427769,-2.950352
+IPN0015880,Clubmoor,liverpool-north-west,Liverpool,L13,L11 L12 L13 L4 L6,8458,1850,21.9,2132,6.9,9.6,42.3,53.433292,-2.933918
 IPN0023810,Elm Park (L6),liverpool-north-west,Liverpool,L6,L6 L7,2720,1409,51.8,792,24.0,39.5,44.8,53.413887,-2.944025
+IPN0024371,Everton,liverpool-north-west,Liverpool,L3,L1 L2 L3 L5 L6,10014,4084,40.8,3642,36.8,56.6,14.8,53.422687,-2.967544
+IPN0024604,Fairfield (L7),liverpool-north-west,Liverpool,L7,L13 L6 L7,3148,1237,39.3,690,10.4,33.6,36.8,53.414389,-2.937265
 IPN0037865,Kensington (L6),liverpool-north-west,Liverpool,L6,L6 L7,4200,1726,41.1,1513,36.0,14.8,55.7,53.413821,-2.952298
 IPN0039066,Kirkdale,liverpool-north-west,Liverpool,L4,L4 L5,5602,1654,29.5,1859,7.8,15.0,59.4,53.438329,-2.978437
+IPN0053256,Old Swan,liverpool-north-west,Liverpool,L13,L13,4594,1435,31.2,962,8.2,13.6,64.8,53.413204,-2.916176
+IPN0059341,Richmond (L6),liverpool-north-west,Liverpool,L6,L4 L5 L6,5722,2275,39.8,1851,8.9,20.7,59.9,53.425468,-2.957073
+IPN0067440,Stoneycroft,liverpool-north-west,Liverpool,L13,L12 L13 L14,5077,1112,21.9,580,6.7,16.0,41.1,53.420855,-2.914836
 IPN0073023,Tue Brook,liverpool-north-west,Liverpool,L13,L12 L13 L6,3655,1237,33.8,732,7.8,20.4,45.7,53.424328,-2.930712
 IPN0075078,Walton on the Hill,liverpool-north-west,Liverpool,L4,L4,4572,1394,30.5,1218,6.6,10.0,67.6,53.444323,-2.959755
+IPN0027355,Garston,liverpool-south-east,Liverpool,L19,L19 L24,4313,1049,24.3,1167,6.2,19.7,51.1,53.351749,-2.900585
+IPN0028950,Grassendale,liverpool-south-east,Liverpool,L19,L17 L18 L19,4898,760,15.5,402,6.5,20.1,14.1,53.362431,-2.914335
+IPN0099292,Halewood,liverpool-south-east,Knowsley,L26,L25 L26 L27,7156,818,11.4,1348,6.1,7.9,27.3,53.362618,-2.833599
+IPN0048831,Mossley Hill,liverpool-south-east,Liverpool,L18,L18,5982,938,15.7,172,7.6,15.7,27.4,53.379087,-2.910934
+IPN0065163,Speke,liverpool-south-east,Liverpool,L24,L24,6641,873,13.1,2872,6.2,8.0,53.9,53.342713,-2.845572
+IPN0080300,Woolton,liverpool-south-east,Liverpool,L25,L18 L25,6119,716,11.7,1039,5.2,21.8,16.0,53.375789,-2.871029
 IPN0005601,Bevington Bush,liverpool-south-west,Liverpool,L3,L3 L5,5144,2403,46.7,1568,34.7,61.4,14.8,53.416236,-2.986958
+IPN0020614,Dingle,liverpool-south-west,Liverpool,L17,L17 L3 L8,4251,1288,30.3,1256,8.4,37.1,47.6,53.376482,-2.956726
 IPN0023387,Edge Hill,liverpool-south-west,Liverpool,L7,L15 L7,3383,1164,34.4,1164,37.3,24.2,39.6,53.402126,-2.953541
 IPN0042435,Liverpool,liverpool-south-west,Liverpool,L1,L1 L2 L3 L6 L7,7397,5039,68.1,1155,52.9,86.4,5.8,53.409367,-2.978495
 IPN0057637,Princes Park,liverpool-south-west,Liverpool,L8,L17 L8,5064,2065,40.8,2035,10.6,68.3,16.7,53.385943,-2.953931
 IPN0062099,Sefton Park,liverpool-south-west,Liverpool,L17,L15 L17 L18,2549,978,38.4,781,40.3,66.6,24.0,53.383389,-2.935832
+IPN0066928,St Michael's Hamlet,liverpool-south-west,Liverpool,L17,L17,3283,870,26.5,621,11.4,39.0,35.2,53.375212,-2.946927
 IPN0072052,Toxteth,liverpool-south-west,Liverpool,L8,L1 L3 L8,8311,3164,38.1,3342,16.2,47.2,32.2,53.388056,-2.970518
 IPN0075777,Wavertree,liverpool-south-west,Liverpool,L15,L15 L18,8075,3420,42.4,1357,36.5,15.1,70.6,53.396981,-2.921843
 IPN0079035,Windsor (L8),liverpool-south-west,Liverpool,L8,L1 L7 L8,5485,1791,32.7,2836,37.4,52.0,28.1,53.398507,-2.956468
 IPN0006203,Biscot,luton-east,Luton,LU3,LU2 LU3 LU4,4803,1329,27.7,314,13.1,9.7,22.8,51.894355,-0.429709
 IPN0011477,Bury Park,luton-east,Luton,LU1,LU1 LU3 LU4,7525,3398,45.2,1252,13.8,35.0,32.8,51.886182,-0.429761
+IPN0088794,Caddington,luton-east,Central Bedfordshire,LU1,LU1,3932,654,16.6,819,9.7,13.4,22.2,51.866143,-0.457212
+IPN0016098,Cockernhoe,luton-east,North Hertfordshire,LU2,LU2,7809,1422,18.2,891,5.7,11.8,21.9,51.896695,-0.366536
 IPN0031837,Hart Hill,luton-east,Luton,LU2,LU2,3840,1139,29.7,621,9.0,22.2,21.4,51.88495,-0.401034
 IPN0034307,High Town,luton-east,Luton,LU2,LU1 LU2,4380,2812,64.2,796,14.2,73.2,15.8,51.884876,-0.413475
 IPN0051123,New Town,luton-east,Luton,LU1,LU1,5285,2721,51.5,943,14.8,46.5,24.4,51.871033,-0.413817
+IPN0066853,St. Marys,luton-east,Luton,LU2,LU2,8742,2260,25.9,1053,8.4,15.9,18.4,51.880933,-0.381505
 IPN0094302,Dunstable,luton-west,Central Bedfordshire,LU6,LU5 LU6,6279,1449,23.1,778,4.9,38.1,22.7,51.887624,-0.523086
 IPN0040559,Leagrave,luton-west,Luton,LU4,LU4,4912,936,19.1,1484,10.0,24.4,18.3,51.903795,-0.463684
 IPN0041109,Lewsey Farm,luton-west,Luton,LU4,LU4 LU5,8401,1437,17.1,1628,8.2,13.0,25.0,51.901656,-0.488075
 IPN0046282,Marsh Road,luton-west,Luton,LU4,LU3 LU4,3953,1384,35.0,386,10.4,23.9,25.5,51.90348,-0.453374
+IPN0000050,Abbey Hey,manchester-east,Manchester,M18,M11 M18 M34 SK5,9835,2716,27.6,1517,7.6,13.1,40.9,53.464706,-2.156611
+IPN0005069,Belle Vue,manchester-east,Manchester,M12,M12 M18,2259,609,27.0,835,11.8,22.2,31.0,53.465107,-2.189751
+IPN0005507,Beswick,manchester-east,Manchester,M11,M11 M12,3103,1033,33.3,1213,11.0,33.2,35.8,53.476777,-2.198843
+IPN0015480,Clayton (M11),manchester-east,Manchester,M11,M11 M40 M43,5514,1129,20.5,2285,9.8,17.8,33.6,53.489842,-2.179311
+IPN0024607,Fairfield (M43),manchester-east,Tameside,M43,M11 M34 M43,4256,943,22.2,707,6.5,17.9,34.7,53.477028,-2.15063
+IPN0028651,Gorton,manchester-east,Manchester,M18,M12 M13 M18,6629,1894,28.6,2887,12.4,18.6,37.8,53.458378,-2.18219
+IPN0053389,Openshaw,manchester-east,Manchester,M11,M11 M18 M43,3765,936,24.9,1514,12.4,13.6,44.8,53.476364,-2.176241
+IPN0006563,Blackley,manchester-north,Manchester,M9,M9,5127,1461,28.5,1353,9.6,19.2,33.4,53.516756,-2.21034
+IPN0013906,Charlestown,manchester-north,Manchester,M9,M24 M40 M9,7419,1050,14.2,2502,7.8,22.1,15.7,53.526497,-2.190779
 IPN0014162,Cheetham Hill,manchester-north,Manchester,M8,M8,2527,959,38.0,558,14.7,22.7,42.9,53.50323,-2.233641
+IPN0018924,Crumpsall,manchester-north,Manchester,M8,M25 M8 M9,10658,3159,29.6,2375,9.8,27.5,23.2,53.519853,-2.236749
+IPN0031720,Harpurhey,manchester-north,Manchester,M9,M40 M9,2512,713,28.4,1148,12.2,18.7,50.1,53.506425,-2.207273
+IPN0048859,Moston,manchester-north,Manchester,M40,M40 M9,4124,1202,29.1,896,10.1,11.9,39.9,53.511395,-2.191465
+IPN0050966,Newton Heath,manchester-north,Manchester,M40,M40,3312,830,25.1,1426,9.8,16.6,45.1,53.498364,-2.189899
 IPN0001500,Ancoats,manchester-north-west,Manchester,M4,M1 M4,6454,4299,66.6,508,18.2,94.9,3.6,53.481175,-2.227869
 IPN0027528,Gaythorn,manchester-north-west,Manchester,M1,M1 M15,3059,1806,59.0,778,70.9,94.8,2.4,53.4722,-2.244017
 IPN0035356,Holt Town,manchester-north-west,Manchester,M4,M11 M12 M4 M40,2495,1249,50.1,692,8.5,68.5,16.6,53.482146,-2.213183
@@ -564,67 +935,132 @@ IPN0058681,Red Bank,manchester-north-west,Manchester,M4,M4 M8,2779,2087,75.1,214
 IPN0066465,St. George's,manchester-north-west,Manchester,M15,M15 M3 M5,3856,2383,61.8,628,9.7,90.0,7.6,53.470539,-2.264345
 IPN0000788,Albert Park,manchester-south,Manchester,M20,M20,2424,1141,47.1,203,7.7,63.7,14.5,53.425916,-2.23999
 IPN0009992,Brooklands,manchester-south,Manchester,M20,M20,2879,1200,41.7,262,14.3,44.6,15.0,53.429073,-2.23474
+IPN0011091,Burnage,manchester-south,Manchester,SK4,M19 M20 SK4,10634,1713,16.1,2260,8.0,19.8,15.8,53.43003,-2.203139
 IPN0014814,Chorlton upon Medlock,manchester-south,Manchester,M13,M13 M14,2259,1243,55.0,585,58.1,48.6,37.5,53.460564,-2.218346
+IPN0020539,Didsbury,manchester-south,Manchester,M20,M19 M20 SK4,8314,2136,25.7,782,6.6,31.4,14.6,53.411995,-2.234647
 IPN0024727,Fallowfield,manchester-south,Manchester,M14,M14 M20,4085,1595,39.0,1130,40.6,25.6,25.2,53.441673,-2.22653
+IPN0039660,Ladybarn,manchester-south,Manchester,M14,M14 M19 M20,5264,2193,41.7,698,43.6,18.2,27.0,53.435862,-2.209188
+IPN0041053,Levenshulme,manchester-south,Manchester,M19,M12 M13 M19 SK4 SK5,9401,3099,33.0,1479,11.1,19.0,43.0,53.44354,-2.186643
+IPN0043818,Longsight,manchester-south,Manchester,M13,M12 M13 M14,4268,1418,33.2,1921,26.8,36.6,39.3,53.461926,-2.210823
 IPN0048845,Moss Side,manchester-south,Manchester,M14,M14 M15 M16,6022,2038,33.8,2653,24.0,27.4,51.3,53.455568,-2.245428
+IPN0060783,Rusholme,manchester-south,Manchester,M13,M13 M14,4009,1568,39.1,908,34.8,29.3,28.1,53.452032,-2.214538
 IPN0062482,Shaw Brook,manchester-south,Manchester,M20,M20,3208,1355,42.2,531,32.2,29.5,18.1,53.432148,-2.224974
 IPN0074547,Victoria Park (M14),manchester-south,Manchester,M14,M14,3249,1736,53.4,921,45.5,29.5,49.5,53.456067,-2.219829
 IPN0078811,Willow Bank,manchester-south,Manchester,M14,M14 M20,2180,1527,70.0,260,70.5,60.2,18.0,53.43809,-2.219737
+IPN0079421,Withington,manchester-south,Manchester,M20,M20 M21,9452,3825,40.5,1543,10.3,49.6,17.9,53.43175,-2.244539
 IPN0000984,Alexandra Park (M16),manchester-south-west,Manchester,M16,M16,3332,1360,40.8,803,10.2,60.7,14.2,53.449705,-2.255182
+IPN0014810,Chorlton cum Hardy,manchester-south-west,Manchester,M21,M16 M21,7913,1726,21.8,1679,8.0,25.0,21.6,53.436218,-2.257359
+IPN0025606,Firswood,manchester-south-west,Trafford,M16,M16 M21 M32,5294,1351,25.5,838,9.1,29.5,15.3,53.455488,-2.282023
 IPN0045790,Manley Park,manchester-south-west,Manchester,M21,M16 M21,3749,1217,32.5,251,8.2,31.5,20.9,53.446971,-2.272481
+IPN0077636,Whalley Range,manchester-south-west,Manchester,M16,M14 M16,6375,2256,35.4,1728,11.4,46.5,19.8,53.45102,-2.249648
 IPN0011515,Bushey Mead,merton-north-west,Merton,SW20,SM4 SW20,3504,1189,33.9,191,5.3,35.9,45.4,51.404757,-0.223683
 IPN0016561,Collier's Wood,merton-north-west,Merton,SW19,CR4 SW17 SW19,6520,2617,40.1,1027,7.0,57.6,25.5,51.418363,-0.172818
 IPN0047117,Merton,merton-north-west,Merton,SW19,CR4 SW19,4824,1640,34.0,1242,7.2,56.8,29.1,51.4139,-0.183623
 IPN0047123,Merton Park,merton-north-west,Merton,SW19,SM4 SW19 SW20,5244,1354,25.8,388,7.0,27.7,36.5,51.406646,-0.19954
 IPN0057861,Putney Heath,merton-north-west,Wandsworth,SW19,SW15 SW19,5356,1896,35.4,1211,9.5,75.7,10.8,51.444399,-0.228621
+IPN0058626,Raynes Park,merton-north-west,Merton,SW20,KT3 SW20,9783,2621,26.8,763,6.8,34.0,33.7,51.40401,-0.233777
 IPN0065035,South Wimbledon,merton-north-west,Merton,SW19,SW19,6857,2516,36.7,638,5.3,50.3,33.6,51.420462,-0.192151
 IPN0071628,Tooting,merton-north-west,Wandsworth,SW19,SW17 SW19,2842,1129,39.7,574,8.5,68.7,24.0,51.428395,-0.181768
 IPN0078925,Wimbledon,merton-north-west,Merton,SW19,SW19 SW20,6706,2538,37.8,419,5.8,50.6,19.6,51.421187,-0.210101
+IPN0004782,Beddington Corner,merton-south-east,Sutton,CR4,CR0 CR4 SM5 SM6,2932,654,22.3,651,7.2,42.4,37.5,51.385268,-0.155453
 IPN0022623,Eastfields,merton-south-east,Merton,CR4,CR4,5947,1794,30.2,1144,9.2,38.8,38.7,51.408668,-0.156668
 IPN0044522,Lower Mitcham,merton-south-east,Merton,CR4,CR4 SM4,4947,1234,24.9,1643,8.7,52.1,28.4,51.401209,-0.168469
+IPN0044528,Lower Morden,merton-south-east,Merton,SM4,KT4 SM3 SM4 SW20,4755,711,15.0,306,6.9,19.9,50.5,51.388025,-0.215061
+IPN0048070,Mitcham,merton-south-east,Merton,CR4,CR4 SM4,10465,2629,25.1,2833,8.7,45.5,33.2,51.400265,-0.165632
+IPN0048568,Morden,merton-south-east,Merton,SM4,SM4,4692,1005,21.4,1131,7.9,27.7,48.6,51.392064,-0.203333
 IPN0069167,Tamworth,merton-south-east,Merton,CR4,CR4 SW16,5123,1044,20.4,861,9.1,24.0,47.8,51.402241,-0.1483
+IPN0008407,Bradwell Common,milton-keynes-north-west,Milton Keynes,MK13,MK10 MK13 MK14 MK9,2320,787,33.9,560,8.3,39.3,16.9,52.046846,-0.765237
+IPN0032897,Heelands,milton-keynes-north-west,Milton Keynes,MK13,MK13,3903,709,18.2,699,6.5,7.5,26.4,52.051571,-0.782125
 IPN0108675,Milton Keynes,milton-keynes-north-west,Milton Keynes,MK9,MK6 MK9,1708,988,57.8,398,10.4,76.0,12.9,52.043033,-0.754042
+IPN0023989,Emerson Valley,milton-keynes-south-east,Milton Keynes,MK4,MK3 MK4,2968,683,23.0,409,7.1,10.8,15.8,52.00132,-0.780562
+IPN0024766,Far Bletchley,milton-keynes-south-east,Milton Keynes,MK3,MK3,6090,932,15.3,1228,5.3,16.3,22.0,51.993387,-0.756148
+IPN0025634,Fishermead,milton-keynes-south-east,Milton Keynes,MK6,MK6 MK9,2566,948,36.9,895,10.3,29.8,38.9,52.033436,-0.741028
+IPN0027047,Furzton,milton-keynes-south-east,Milton Keynes,MK4,MK3 MK4,3121,620,19.9,539,6.0,12.5,24.2,52.00913,-0.764644
+IPN0037923,Kents Hill,milton-keynes-south-east,Milton Keynes,MK7,MK7,2650,778,29.4,446,6.5,17.2,18.7,52.024555,-0.695803
+IPN0048270,Monkston,milton-keynes-south-east,Milton Keynes,MK10,MK10 MK7,2688,680,25.3,350,9.4,18.0,18.0,52.038357,-0.701525
+IPN0075507,Water Eaton,milton-keynes-south-east,Milton Keynes,MK2,MK17 MK2,4604,851,18.5,1351,8.7,10.8,39.1,51.992917,-0.712467
+IPN0079253,Winterhill,milton-keynes-south-east,Milton Keynes,MK6,MK6 MK9,1617,896,55.4,187,9.8,51.7,13.5,52.028044,-0.761674
 IPN0002066,Arthur's Hill,newcastle-upon-tyne-central,Newcastle upon Tyne,NE4,NE4,3464,1034,29.8,1855,18.7,58.2,28.7,54.973858,-1.636769
+IPN0025000,Fawdon,newcastle-upon-tyne-central,Newcastle upon Tyne,NE4,NE15 NE4,3138,1012,32.2,1323,11.4,49.9,19.7,54.963846,-1.654819
+IPN0025201,Fenham,newcastle-upon-tyne-central,Newcastle upon Tyne,NE4,NE15 NE4 NE5,8089,2225,27.5,1964,10.8,22.8,21.3,54.982735,-1.660909
+IPN0028673,Gosforth,newcastle-upon-tyne-central,Newcastle upon Tyne,NE3,NE12 NE2 NE3 NE7,7997,1461,18.3,1076,8.3,29.5,30.9,55.009563,-1.616903
+IPN0028897,Grange Park,newcastle-upon-tyne-central,Newcastle upon Tyne,NE3,NE13 NE3,10685,1707,16.0,1236,5.7,19.0,13.4,55.014672,-1.621327
+IPN0037457,Jesmond,newcastle-upon-tyne-central,Newcastle upon Tyne,NE2,NE2 NE3,6049,3249,53.7,443,56.9,59.7,24.3,54.990642,-1.601454
+IPN0038726,Kingston Park,newcastle-upon-tyne-central,Newcastle upon Tyne,NE3,NE13 NE3 NE5,7945,1122,14.1,1183,6.6,11.3,16.8,55.013745,-1.663776
 IPN0047949,Milvain,newcastle-upon-tyne-central,Newcastle upon Tyne,NE4,NE4,3065,1386,45.2,350,16.0,35.8,22.2,54.977173,-1.651566
+IPN0050648,New Mills (NE4),newcastle-upon-tyne-central,Newcastle upon Tyne,NE4,NE1 NE4,6859,2840,41.4,3038,44.0,73.1,18.6,54.977706,-1.631266
 IPN0064715,South Jesmond,newcastle-upon-tyne-central,Newcastle upon Tyne,NE2,NE2,1599,974,60.9,174,54.1,78.1,16.8,54.983459,-1.603087
+IPN0065243,Spital Tongues,newcastle-upon-tyne-central,Newcastle upon Tyne,NE2,NE2 NE3 NE4,1401,613,43.8,384,58.4,56.0,27.9,54.981754,-1.632792
 IPN0070141,The Leazes,newcastle-upon-tyne-central,Newcastle upon Tyne,NE1,NE1 NE2 NE4,2138,1198,56.0,614,66.3,90.1,7.9,54.977233,-1.623459
+IPN0005302,Benton,newcastle-upon-tyne-east,North Tyneside,NE12,NE12 NE28,10202,1213,11.9,2032,4.8,12.9,21.3,55.014307,-1.558215
+IPN0011708,Byker,newcastle-upon-tyne-east,Newcastle upon Tyne,NE6,NE6,4737,1000,21.1,2669,10.2,53.6,31.0,54.974386,-1.577399
 IPN0032800,Heaton,newcastle-upon-tyne-east,Newcastle upon Tyne,NE6,NE6,3343,1469,43.9,534,21.1,56.6,30.2,54.986081,-1.581184
+IPN0034097,High Heaton,newcastle-upon-tyne-east,Newcastle upon Tyne,NE7,NE12 NE3 NE6 NE7,7592,1161,15.3,1201,6.2,21.2,17.0,54.998218,-1.582621
 IPN0037459,Jesmond Vale,newcastle-upon-tyne-east,Newcastle upon Tyne,NE6,NE2 NE6,2512,1085,43.2,615,36.2,61.2,31.8,54.982423,-1.589034
+IPN0074803,Walker,newcastle-upon-tyne-east,Newcastle upon Tyne,NE6,NE28 NE6,11689,1476,12.6,5418,6.0,23.7,32.3,54.975653,-1.554732
 IPN0074918,Wallsend,newcastle-upon-tyne-east,North Tyneside,NE28,NE28,2995,1124,37.5,571,5.3,58.7,24.1,54.9962,-1.522462
+IPN0078773,Willington (NE28),newcastle-upon-tyne-east,North Tyneside,NE28,NE28,10271,1594,15.5,3559,5.2,24.8,26.1,55.003329,-1.507526
+IPN0020301,Denton (NE5),newcastle-upon-tyne-west,Newcastle upon Tyne,NE5,NE15 NE5,8078,1113,13.8,2603,6.6,19.2,24.6,54.984516,-1.681412
+IPN0040907,Lemington,newcastle-upon-tyne-west,Newcastle upon Tyne,NE15,NE15 NE5,5602,954,17.0,1256,6.2,13.3,23.6,54.977,-1.701578
+IPN0076685,Westerhope,newcastle-upon-tyne-west,Newcastle upon Tyne,NE5,NE13 NE5,10023,1106,11.0,2385,4.5,13.1,27.5,55.003505,-1.699819
+IPN0079138,Winlaton,newcastle-upon-tyne-west,Gateshead,NE21,NE21,5663,813,14.4,1216,4.5,9.3,27.2,54.956833,-1.723588
 IPN0026151,Forest Gate,newham-north,Newham,E7,E15 E7,6357,2538,39.9,1750,11.2,55.9,27.0,51.549181,0.020648
 IPN0041976,Little Ilford,newham-north,Newham,E12,E12 E6 IG1,6390,2309,36.1,1794,14.6,45.7,37.2,51.548804,0.059906
 IPN0045847,Manor Park (E12),newham-north,Newham,E12,E12 E7,2840,1176,41.4,750,12.2,51.0,34.2,51.554534,0.049014
 IPN0056370,Plashet,newham-north,Newham,E12,E12 E7,5901,2613,44.3,776,13.4,31.8,49.0,51.544213,0.047829
 IPN0074236,Upton,newham-north,Newham,E7,E13 E15 E7,6916,2677,38.7,1379,13.2,38.4,41.9,51.538299,0.025934
 IPN0012338,Cann Hall,newham-north-west,Newham,E15,E11 E15 E7,6481,2341,36.1,1632,11.3,40.9,42.9,51.551152,0.010638
+IPN0030556,Hackney Wick,newham-north-west,Hackney,E9,E20 E3 E9,2576,766,29.7,705,14.5,84.5,8.2,51.545853,-0.022017
 IPN0047804,Mill Meads,newham-north-west,Newham,E15,E15 E16 E3,3065,1007,32.9,1169,11.2,59.2,23.6,51.529334,-0.001857
 IPN0067757,Stratford,newham-north-west,Newham,E15,E15 E20,4606,2040,44.3,1297,16.2,72.6,20.2,51.54144,0.000115
 IPN0067761,Stratford Marsh,newham-north-west,Newham,E15,E15 E20 E3,3239,1632,50.4,720,12.6,97.8,1.4,51.537668,-0.011831
 IPN0067762,Stratford New Town,newham-north-west,Newham,E20,E15 E20,4697,2207,47.0,1467,14.7,83.5,11.1,51.547903,-0.006596
+IPN0069558,Temple Mills,newham-north-west,Newham,E20,E10 E15 E20,3533,1636,46.3,914,9.0,83.2,11.7,51.551582,-0.014585
 IPN0076831,West Ham,newham-north-west,Newham,E15,E13 E15 E7,7117,2287,32.1,2617,10.8,54.4,32.6,51.538036,0.015107
 IPN0012344,Canning Town,newham-south,Newham,E16,E14 E16,5301,2544,48.0,1456,11.2,86.6,8.8,51.511177,0.008157
 IPN0019228,Custom House,newham-south,Newham,E16,E13 E16 E6,5265,1569,29.8,1919,12.7,31.4,35.6,51.514711,0.037859
 IPN0020762,Docklands (E16),newham-south,Newham,E16,E16,4011,1751,43.7,1255,10.3,75.9,14.5,51.508049,0.016968
+IPN0052314,North Woolwich,newham-south,Newham,SE18,E16 SE18 SE28,7370,3556,48.2,1647,8.4,83.2,10.4,51.49935,0.061033
 IPN0063481,Silvertown,newham-south,Newham,E16,E16,4410,2251,51.0,937,8.5,92.2,5.0,51.500858,0.032917
 IPN0004756,Beckton,newham-south-east,Newham,E6,E16 E6,3723,1259,33.8,1433,12.4,36.5,34.6,51.512024,0.06296
 IPN0022681,East Ham,newham-south-east,Newham,E6,E6,9358,3217,34.4,2014,13.1,30.2,49.8,51.530159,0.054408
 IPN0056347,Plaistow,newham-south-east,Newham,E13,E13 E16,12184,4154,34.1,3949,12.4,43.4,37.8,51.523497,0.023835
 IPN0074291,Upton Park,newham-south-east,Newham,E6,E13 E6 E7,9153,3594,39.3,2341,13.2,47.6,35.0,51.536227,0.041703
 IPN0074869,Wallend,newham-south-east,Newham,E6,E6 IG11,4322,1894,43.8,853,13.6,34.8,42.5,51.535361,0.065456
+IPN0007516,Boothville,northampton-north-east,West Northamptonshire,NN3,NN2 NN3 NN6,16102,2646,16.4,3075,7.4,10.8,29.4,52.269207,-0.850888
 IPN0017536,Cotton End,northampton-north-east,West Northamptonshire,NN1,NN1 NN4,3572,1934,54.1,656,25.3,61.7,23.9,52.22951,-0.902574
+IPN0022021,Duston,northampton-north-east,West Northamptonshire,NN5,NN4 NN5,9554,1690,17.7,1185,5.9,17.1,20.9,52.248132,-0.943129
+IPN0099597,Hardingstone,northampton-north-east,West Northamptonshire,NN4,NN1 NN4,13313,3210,24.1,1641,10.7,13.2,21.9,52.213664,-0.88581
+IPN0038564,King's Heath (NN5),northampton-north-east,West Northamptonshire,NN5,NN5,4757,1133,23.8,1688,8.4,25.6,38.8,52.257099,-0.920647
+IPN0038676,Kingsthorpe,northampton-north-east,West Northamptonshire,NN2,NN2 NN6,8040,1056,13.1,629,4.6,8.6,15.0,52.263046,-0.912297
 IPN0055935,Phippsville,northampton-north-east,West Northamptonshire,NN1,NN1 NN2,6013,2727,45.4,796,11.3,38.5,49.9,52.251651,-0.876392
 IPN0062190,Semilong,northampton-north-east,West Northamptonshire,NN1,NN1 NN2 NN5,6562,3461,52.7,1264,12.9,47.4,40.8,52.248538,-0.899029
 IPN0066654,St James' End,northampton-north-east,West Northamptonshire,NN5,NN1 NN5,4274,1449,33.9,1306,8.5,40.5,39.3,52.239788,-0.915355
+IPN0077189,Weston Favell,northampton-north-east,West Northamptonshire,NN3,NN1 NN3 NN7,15669,2599,16.6,2253,6.5,7.8,25.7,52.250769,-0.840963
+IPN0023186,Eaton (NR5),norwich-central,Norwich,NR5,NR14 NR2 NR4 NR5 NR6 NR8,25662,4794,18.7,6876,20.8,16.0,21.3,52.613399,1.262068
 IPN0027426,Gas Hill,norwich-central,Norwich,NR1,NR1 NR3 NR7,3387,928,27.4,858,5.8,34.6,33.8,52.632265,1.314618
+IPN0100854,Hevingham,norwich-central,Broadland,NR8,NR10 NR8,3783,708,18.7,389,4.9,4.3,19.6,52.743055,1.255079
+IPN0047771,Mill Hill (NR3),norwich-central,Norwich,NR3,NR10 NR2 NR3 NR5 NR6 NR7 NR8,29481,5385,18.3,6008,5.3,18.0,25.2,52.646205,1.29852
 IPN0050278,New Catton,norwich-central,Norwich,NR3,NR3,2787,1080,38.8,388,7.0,22.1,64.2,52.643742,1.293308
+IPN0059350,Richmond Hill (NR1),norwich-central,Norwich,NR1,NR1 NR14 NR2 NR4,8636,2295,26.6,2594,6.7,51.1,24.3,52.621466,1.30198
+IPN0070785,Thorpe Hamlet,norwich-central,Norwich,NR1,NR1 NR3 NR7,7353,2283,31.0,1902,6.7,45.4,27.9,52.631133,1.310098
 IPN0077301,West Pottergate,norwich-central,Norwich,NR2,NR2,4104,1470,35.8,846,14.3,34.5,51.4,52.631236,1.280543
+IPN0016656,Colton,norwich-west,South Norfolk,NR8,NR5 NR8 NR9,5379,792,14.7,418,5.4,9.8,13.6,52.642701,1.115813
 IPN0003180,Bagthorpe Gardens,nottingham-north,Nottingham,NG5,NG5,2819,995,35.3,155,11.4,18.8,33.1,52.978666,-1.155512
+IPN0085211,Bestwood,nottingham-north,Nottingham,NG5,NG5 NG6,6744,1039,15.4,2237,6.4,13.7,26.9,53.002026,-1.161434
+IPN0010089,Broomhill (NG15),nottingham-north,Ashfield,NG15,NG15 NG6,6617,1197,18.1,1312,4.5,11.5,22.2,53.027455,-1.191089
 IPN0010863,Bulwell,nottingham-north,Nottingham,NG6,NG6,4626,959,20.7,1839,6.6,16.0,41.0,53.001485,-1.205731
+IPN0012857,Carrington,nottingham-north,Nottingham,NG5,NG3 NG5 NG7,7282,2797,38.4,543,9.3,30.0,24.3,52.97552,-1.155573
 IPN0033679,Highbury Vale,nottingham-north,Nottingham,NG6,NG5 NG6,4524,984,21.8,1060,6.3,16.4,30.2,52.995073,-1.18797
 IPN0052947,Old Basford,nottingham-north,Nottingham,NG6,NG5 NG6,3070,956,31.1,587,6.2,14.4,34.4,52.985124,-1.179219
+IPN0058776,Redhill (NG5),nottingham-north,Gedling,NG5,NG5,4616,849,18.4,635,5.0,17.2,19.3,53.010873,-1.134017
+IPN0062835,Sherwood,nottingham-north,Nottingham,NG5,NG3 NG5,7244,1325,18.3,1000,8.3,18.2,13.2,52.985878,-1.15835
 IPN0070535,Thoresby,nottingham-north,Ashfield,NG15,NG15,3201,956,29.9,434,4.5,20.1,39.4,53.0392,-1.199818
+IPN0071671,Top Valley,nottingham-north,Nottingham,NG5,NG5 NG6,4954,606,12.2,1088,6.2,12.3,20.9,53.00954,-1.167682
 IPN0000985,Alexandra Park (NG3),nottingham-south-east-1,Nottingham,NG3,NG3,2910,972,33.4,802,10.3,37.1,18.6,52.971818,-1.140755
 IPN0001774,Arboretum,nottingham-south-east-1,Nottingham,NG7,NG1 NG3 NG7,2314,1276,55.1,635,71.7,62.8,20.8,52.961599,-1.157334
+IPN0002474,Aspley,nottingham-south-east-1,Nottingham,NG8,NG8,6951,1246,17.9,2125,9.3,6.2,30.4,52.972643,-1.194347
+IPN0005806,Bilborough,nottingham-south-east-1,Nottingham,NG8,NG8,6753,961,14.2,2416,8.8,9.1,18.7,52.966109,-1.225736
 IPN0026150,Forest Fields,nottingham-south-east-1,Nottingham,NG7,NG7,1907,971,50.9,198,17.5,16.2,49.8,52.969292,-1.164629
 IPN0036741,Hyson Green,nottingham-south-east-1,Nottingham,NG7,NG7,1956,927,47.4,558,20.4,34.5,34.5,52.968006,-1.173587
 IPN0039622,Lace Market,nottingham-south-east-1,Nottingham,NG1,NG1 NG2,3134,2331,74.4,364,52.3,94.0,3.3,52.951638,-1.147108
@@ -634,100 +1070,220 @@ IPN0058205,Radford (NG7),nottingham-south-east-1,Nottingham,NG7,NG7 NG8,4945,209
 IPN0062843,Sherwood Rise,nottingham-south-east-1,Nottingham,NG7,NG3 NG5 NG7,1608,966,60.1,199,15.8,55.3,18.5,52.971486,-1.157141
 IPN0117929,St Ann's,nottingham-south-east-1,Nottingham,NG3,NG3,4989,1008,20.2,2300,24.6,34.7,32.0,52.960853,-1.138471
 IPN0070255,The Park,nottingham-south-east-1,Nottingham,NG7,NG1 NG7,2358,1349,57.2,169,40.2,70.8,11.2,52.951754,-1.163478
+IPN0079579,Wollaton,nottingham-south-east-1,Nottingham,NG8,NG8,6152,786,12.8,672,18.6,8.4,2.4,52.948963,-1.215623
 IPN0027943,Glapton,nottingham-south-east-2,Nottingham,NG11,NG11,5553,1060,19.1,1575,17.4,13.8,43.0,52.906916,-1.17921
 IPN0046662,Meadows,nottingham-south-east-2,Nottingham,NG2,NG11 NG2,4813,1529,31.8,1464,15.7,32.1,42.8,52.942221,-1.150269
 IPN0064083,Sneinton,nottingham-south-east-2,Nottingham,NG2,NG2 NG3,6339,2235,35.3,1886,10.8,25.0,43.1,52.953756,-1.129204
 IPN0076383,West Bridgford,nottingham-south-east-2,Rushcliffe,NG2,NG2,8717,2219,25.5,686,11.9,24.7,12.5,52.92587,-1.126788
 IPN0036869,Ilkeston,nottingham-west,Erewash,DE7,DE7,2874,965,33.6,341,4.1,23.6,35.2,52.972456,-1.307523
+IPN0004157,Barton,oxford-north,Oxford,OX3,OX3 OX33,6927,1856,26.8,1560,9.2,26.2,16.7,51.766621,-1.201481
+IPN0085868,Blackbird Leys,oxford-north,Oxford,OX4,OX4,5415,804,14.8,2505,7.5,24.6,39.6,51.72069,-1.20106
+IPN0007744,Botley,oxford-north,Vale of White Horse,OX2,OX1 OX2,8006,2672,33.4,1170,34.6,32.6,24.5,51.750214,-1.293033
+IPN0017761,Cowley (OX4),oxford-north,Oxford,OX4,OX3 OX4,6773,2102,31.0,1724,17.8,34.4,21.8,51.735165,-1.203483
 IPN0025916,Florence Park,oxford-north,Oxford,OX4,OX4,3337,1243,37.2,353,15.8,19.5,41.6,51.735233,-1.221757
+IPN0032598,Headington,oxford-north,Oxford,OX3,OX3 OX4,7018,2414,34.4,1053,28.5,27.0,17.9,51.767618,-1.215955
 IPN0032600,Headington Hill,oxford-north,Oxford,OX4,OX3 OX4,3827,1966,51.4,574,48.6,33.4,39.8,51.752004,-1.237115
+IPN0036827,Iffley,oxford-north,Oxford,OX4,OX1 OX4,9953,3953,39.7,1485,33.3,28.2,38.6,51.729982,-1.23543
 IPN0037446,Jericho,oxford-north,Oxford,OX2,OX1 OX2,1747,979,56.0,293,64.0,48.8,39.0,51.758946,-1.265368
 IPN0050463,New Headington,oxford-north,Oxford,OX3,OX3 OX4,2761,1063,38.5,572,29.5,37.6,19.2,51.752745,-1.210417
+IPN0115310,Sandford-on-Thames,oxford-north,South Oxfordshire,OX14,OX1 OX14 OX4,4835,776,16.0,251,7.4,11.2,12.5,51.709841,-1.231138
+IPN0068299,Summertown,oxford-north,Oxford,OX2,OX1 OX2 OX3,9549,3084,32.3,1155,38.1,34.0,23.2,51.776422,-1.256387
 IPN0069543,Temple Cowley,oxford-north,Oxford,OX4,OX4,2246,918,40.9,403,15.6,44.0,25.5,51.737051,-1.216484
+IPN0092864,Culham,oxford-south,South Oxfordshire,OX14,OX14,13024,2436,18.7,2243,4.7,24.3,25.8,51.651991,-1.268095
 IPN0007591,Boroughbury,peterborough-north,Peterborough,PE1,PE1 PE3,2212,1271,57.5,298,7.1,54.2,21.3,52.576264,-0.244607
+IPN0020840,Dogsthorpe,peterborough-north,Peterborough,PE1,PE1,5012,979,19.5,1536,7.9,14.7,14.9,52.595315,-0.227028
+IPN0022612,Eastfield,peterborough-north,Peterborough,PE1,PE1,2901,1049,36.2,648,8.6,32.1,14.0,52.583134,-0.222929
+IPN0025198,Fengate,peterborough-north,Peterborough,PE1,PE1 PE2,1905,721,37.8,370,5.2,29.6,27.8,52.572384,-0.225577
+IPN0030351,Gunthorpe,peterborough-north,Peterborough,PE4,PE4 PE6,4229,696,16.5,705,4.8,6.9,20.0,52.610015,-0.24695
+IPN0104401,Langtoft,peterborough-north,South Kesteven,PE6,PE6,7917,976,12.3,736,4.3,5.5,11.2,52.69843,-0.33934
+IPN0043848,Longthorpe,peterborough-north,Peterborough,PE3,PE2 PE3,6700,1149,17.1,1187,5.7,11.5,23.7,52.568332,-0.286238
+IPN0050043,Newark,peterborough-north,Peterborough,PE1,PE1 PE6,4635,854,18.4,983,5.4,9.3,16.6,52.591065,-0.212274
+IPN0054610,Paston,peterborough-north,Peterborough,PE1,PE1 PE4,5115,1358,26.5,1413,7.8,18.5,19.9,52.603725,-0.247201
 IPN0075028,Walton,peterborough-north,Peterborough,PE4,PE3 PE4,5304,1288,24.3,1165,5.5,12.9,36.1,52.604873,-0.264138
 IPN0076249,Werrington,peterborough-north,Peterborough,PE4,PE3 PE4,5254,944,18.0,549,4.1,9.6,15.9,52.617626,-0.275451
 IPN0077417,West Town,peterborough-north,Peterborough,PE3,PE1 PE3,3072,1036,33.7,403,8.5,21.0,20.8,52.580427,-0.252558
+IPN0082760,Alwalton,peterborough-south,Huntingdonshire,PE2,PE2 PE7,4477,993,22.2,960,5.2,14.9,28.4,52.548832,-0.329105
 IPN0031231,Hampton Vale,peterborough-south,Peterborough,PE7,PE7,3899,1061,27.2,689,7.7,22.9,22.9,52.533971,-0.272167
 IPN0050381,New Fletton,peterborough-south,Peterborough,PE2,PE2,3231,1161,35.9,426,5.0,31.6,24.2,52.564133,-0.245091
+IPN0065761,Stanground,peterborough-south,Peterborough,PE2,PE2 PE7,8060,1463,18.2,1476,4.7,11.3,18.0,52.553032,-0.224145
+IPN0080158,Woodston,peterborough-south,Peterborough,PE2,PE2 PE3 PE7,9310,2592,27.8,1458,5.7,19.0,25.7,52.563441,-0.259135
+IPN0056518,Plymstock,plymouth-east,Plymouth,PL9,PL9,9163,1401,15.3,537,5.1,7.8,13.2,50.35544,-4.086612
+IPN0059426,Ridgeway (PL7),plymouth-east,Plymouth,PL7,PL7 PL9,7443,1231,16.5,711,4.8,8.2,27.6,50.387331,-4.04938
+IPN0020469,Devonport,plymouth-west,Plymouth,PL1,PL1 PL2,4234,1361,32.1,1535,6.4,65.5,26.5,50.377505,-4.179202
+IPN0026047,Ford,plymouth-west,Plymouth,PL2,PL2,2210,668,30.2,239,5.8,24.6,62.7,50.385853,-4.165658
+IPN0038069,Keyham,plymouth-west,Plymouth,PL2,PL2,3390,894,26.4,668,5.9,15.2,61.1,50.388299,-4.174351
+IPN0041543,Lipson,plymouth-west,Plymouth,PL4,PL4,2831,1482,52.3,308,27.0,48.2,41.9,50.379323,-4.12471
 IPN0047663,Mill Bridge,plymouth-west,Plymouth,PL1,PL1,2483,996,40.1,542,7.1,60.2,32.6,50.374383,-4.158525
+IPN0049323,Mutley,plymouth-west,Plymouth,PL4,PL3 PL4,3993,2327,58.3,119,34.2,49.0,40.9,50.383963,-4.131669
 IPN0051916,North Hill,plymouth-west,Plymouth,PL4,PL4,1803,1233,68.4,256,65.8,59.1,33.1,50.377504,-4.1356
+IPN0059730,Roborough,plymouth-west,South Hams,PL6,PL6 PL7,3438,695,20.2,220,5.2,7.0,29.2,50.440593,-4.103931
+IPN0066712,St Jude's,plymouth-west,Plymouth,PL4,PL4,1441,713,49.5,46,20.3,37.4,57.0,50.373609,-4.12385
+IPN0066167,St. Budeaux,plymouth-west,Plymouth,PL5,PL5,4120,605,14.7,1171,6.5,12.3,33.1,50.405364,-4.185266
+IPN0067134,Stoke (PL1),plymouth-west,Plymouth,PL1,PL1 PL2 PL3 PL4,3794,1487,39.2,509,10.8,51.9,34.5,50.37922,-4.159588
+IPN0067390,Stonehouse (PL1),plymouth-west,Plymouth,PL1,PL1,3656,1218,33.3,1325,5.4,76.8,16.8,50.367141,-4.161009
 IPN0074408,Valletort,plymouth-west,Plymouth,PL4,PL4,1499,1028,68.6,183,43.1,62.5,31.0,50.379816,-4.132187
+IPN0078214,Whitleigh,plymouth-west,Plymouth,PL5,PL5 PL6,4417,600,13.6,1659,4.3,29.5,33.2,50.420551,-4.14739
+IPN0017383,Cosham,portsmouth-north-east,Portsmouth,PO6,PO6,6625,1002,15.1,1750,6.6,21.1,29.4,50.84569,-1.061771
+IPN0017785,Cowplain,portsmouth-north-east,Havant,PO8,PO7 PO8,6879,699,10.2,1108,4.1,16.8,19.2,50.897075,-1.022343
+IPN0021294,Drayton,portsmouth-north-east,Portsmouth,PO6,PO6 PO7 PO9,5253,649,12.4,173,5.1,11.6,14.0,50.847356,-1.045402
+IPN0057809,Purbrook,portsmouth-north-east,Havant,PO7,PO7,6754,735,10.9,1368,5.0,17.4,27.2,50.868859,-1.035724
 IPN0010638,Buckland,portsmouth-south,Portsmouth,PO2,PO1 PO2,4822,1782,37.0,635,6.4,28.5,63.9,50.810995,-1.07524
 IPN0018024,Craneswater,portsmouth-south,Portsmouth,PO4,PO4 PO5,7961,3194,40.1,436,14.3,38.7,47.8,50.783722,-1.072232
 IPN0022915,Eastney,portsmouth-south,Portsmouth,PO4,PO4,4830,1538,31.8,456,5.3,25.2,58.2,50.787658,-1.047327
 IPN0026599,Fratton,portsmouth-south,Portsmouth,PO1,PO1 PO4,3158,1169,37.0,836,16.5,41.5,51.0,50.800385,-1.07545
 IPN0030276,Guildhall,portsmouth-south,Portsmouth,PO5,PO1 PO4 PO5,3944,1213,30.8,1919,35.3,62.3,30.7,50.7971,-1.080906
+IPN0034623,Hilsea,portsmouth-south,Portsmouth,PO2,PO2 PO3,4008,848,21.2,854,5.0,35.0,33.7,50.83018,-1.067761
+IPN0038685,Kingston,portsmouth-south,Portsmouth,PO3,PO1 PO2 PO3,5846,1741,29.8,423,6.0,14.8,70.2,50.805543,-1.068252
 IPN0047885,Milton,portsmouth-south,Portsmouth,PO4,PO3 PO4,5416,1114,20.6,710,8.0,24.4,58.9,50.799535,-1.059147
 IPN0051793,North End,portsmouth-south,Portsmouth,PO2,PO2 PO3,4471,1148,25.7,111,6.2,23.0,47.0,50.819952,-1.070804
 IPN0053215,Old Portsmouth,portsmouth-south,Portsmouth,PO1,PO1 PO5,2701,1147,42.5,474,21.6,70.3,23.2,50.78944,-1.101912
 IPN0064908,Southsea,portsmouth-south,Portsmouth,PO5,PO4 PO5,8919,4047,45.4,1341,20.5,60.5,27.8,50.789297,-1.083471
+IPN0066854,St. Mary's,portsmouth-south,Portsmouth,PO1,PO1 PO3,1852,635,34.3,340,7.0,20.5,64.5,50.803048,-1.071139
 IPN0065652,Stamshaw,portsmouth-south,Portsmouth,PO2,PO2,2824,1022,36.2,422,5.0,25.3,64.9,50.816479,-1.086488
+IPN0076740,Westfield (PO11),portsmouth-south,Havant,PO11,PO11,5111,891,17.4,442,3.2,27.2,6.7,50.78578,-0.98452
+IPN0104120,Knowle,portsmouth-west,Winchester,PO15,PO15 SO30,3346,715,21.4,181,6.0,11.8,23.8,50.880953,-1.204761
+IPN0056958,Portchester,portsmouth-west,Fareham,PO16,PO16 PO6,10296,1230,11.9,1347,4.3,11.9,27.3,50.84533,-1.131378
+IPN0071373,Titchfield,portsmouth-west,Fareham,PO14,PO14 PO15,4734,708,15.0,458,4.7,10.7,23.1,50.847005,-1.242854
 IPN0000591,Adelphi,preston-preston-south,Preston,PR1,PR1,3460,1611,46.6,937,48.4,38.0,46.0,53.7662,-2.708631
+IPN0002390,Ashton on Ribble,preston-preston-south,Preston,PR2,PR2,3018,656,21.7,277,6.2,13.7,26.0,53.767993,-2.746528
 IPN0002815,Avenham,preston-preston-south,Preston,PR1,PR1 PR2,1659,1102,66.4,232,28.2,70.8,22.2,53.753529,-2.700622
+IPN0011786,Cadley,preston-preston-south,Preston,PR2,PR1 PR2,7214,2288,31.7,650,11.4,11.9,50.8,53.779013,-2.722899
 IPN0020095,Deepdale,preston-preston-south,Preston,PR1,PR1 PR2,4218,1194,28.3,754,13.2,18.2,53.5,53.771909,-2.693039
+IPN0025673,Fishwick,preston-preston-south,Preston,PR1,PR1 PR5,3953,1196,30.3,1091,8.6,18.0,45.8,53.761371,-2.665106
 IPN0046520,Maudlands,preston-preston-south,Preston,PR2,PR1 PR2,4143,1772,42.8,487,22.9,18.1,63.9,53.764386,-2.719007
+IPN0059310,Ribbleton,preston-preston-south,Preston,PR2,PR1 PR2,8911,1213,13.6,2820,7.6,12.3,26.5,53.772684,-2.667409
+IPN0062424,Sharoe Green,preston-preston-south,Preston,PR2,PR2 PR3,4192,636,15.2,191,6.2,7.1,4.6,53.795128,-2.703289
+IPN0075092,Walton Summit,preston-preston-south,South Ribble,PR5,PR5,4874,686,14.1,1256,5.0,14.3,28.1,53.727859,-2.642826
+IPN0022184,Earley,reading-south-east,Wokingham,RG6,RG1 RG2 RG4 RG5 RG6,26891,5024,18.7,1519,13.4,13.0,17.0,51.437697,-0.933257
+IPN0078219,Whitley,reading-south-east,Reading,RG2,RG1 RG2 RG6 RG7,17639,3642,20.6,4075,12.2,22.6,22.2,51.434741,-0.960558
+IPN0011948,Calcot Row,reading-west,West Berkshire,RG31,RG30 RG31 RG7,6559,909,13.9,1016,4.5,14.6,19.0,51.443525,-1.041655
 IPN0016499,Coley,reading-west,Reading,RG1,RG1 RG2 RG30,6000,2525,42.1,772,6.0,46.2,32.3,51.447479,-0.977536
 IPN0022187,Earley Rise,reading-west,Reading,RG1,RG1 RG6,5679,2742,48.3,313,32.2,23.8,42.2,51.446729,-0.943737
 IPN0101778,Horncastle,reading-west,Reading,RG30,RG30 RG31,7149,1114,15.6,2024,5.5,23.5,31.6,51.44485,-1.022532
 IPN0038622,King's Meadows,reading-west,Reading,RG1,RG1,2494,1179,47.3,570,9.2,67.4,26.0,51.460825,-0.961404
 IPN0044231,Lower Caversham,reading-west,Reading,RG4,RG1 RG4,4305,1173,27.2,680,5.3,24.2,41.2,51.465454,-0.962235
+IPN0113496,Purley on Thames,reading-west,West Berkshire,RG8,RG31 RG4 RG8,4718,651,13.8,302,4.5,10.4,13.7,51.479656,-1.050733
 IPN0058644,Reading,reading-west,Reading,RG1,RG1 RG30,8868,5387,60.7,977,9.6,64.2,27.4,51.453803,-0.973739
 IPN0064470,Southcote,reading-west,Reading,RG30,RG1 RG30,4328,1141,26.4,1026,6.0,46.1,23.4,51.440054,-1.00288
 IPN0064569,Southern Hill,reading-west,Reading,RG1,RG1 RG2,2742,1325,48.3,276,33.7,44.3,23.5,51.444148,-0.956747
+IPN0071185,Tilehurst,reading-west,Reading,RG30,RG30 RG31,9870,1708,17.3,1587,5.3,17.0,29.7,51.460151,-1.040587
 IPN0028878,Grange Hill,redbridge-north,Epping Forest,IG7,IG6 IG7,4304,985,22.9,725,7.9,36.8,20.3,51.609277,0.087037
 IPN0043992,Loughton,redbridge-north,Epping Forest,IG10,IG10,6726,1055,15.7,816,5.9,24.2,26.9,51.646175,0.053866
+IPN0003787,Barkingside,redbridge-south-east,Redbridge,IG6,IG2 IG5 IG6,6492,1731,26.7,609,9.3,28.7,35.4,51.584141,0.078494
 IPN0013610,Chadwell Heath,redbridge-south-east,Barking and Dagenham,RM6,RM6,6976,1803,25.8,849,10.4,26.0,35.1,51.575546,0.131501
 IPN0018013,Cranbrook,redbridge-south-east,Redbridge,IG1,IG1,3503,1505,43.0,195,10.3,41.6,35.4,51.566841,0.061558
 IPN0027235,Gants Hill,redbridge-south-east,Redbridge,IG2,IG1 IG2,3164,1212,38.3,261,11.0,37.4,39.7,51.575834,0.065126
+IPN0030699,Hainault,redbridge-south-east,Redbridge,IG6,IG6 IG7,11673,2312,19.8,2331,8.2,26.2,31.3,51.60355,0.099598
 IPN0036859,Ilford,redbridge-south-east,Redbridge,IG1,IG1,5838,2995,51.3,881,10.7,66.7,18.8,51.562178,0.074606
 IPN0041156,Ley Street,redbridge-south-east,Redbridge,IG1,IG1 IG2,3395,1514,44.6,554,14.2,41.5,38.6,51.565169,0.0834
 IPN0041930,Little Heath,redbridge-south-east,Redbridge,RM6,IG3 RM6,3819,1422,37.2,483,11.5,37.1,36.2,51.572304,0.111867
 IPN0045002,Loxford,redbridge-south-east,Redbridge,IG1,IG1 IG11 IG3,7172,2775,38.7,836,12.9,17.9,52.9,51.548097,0.08262
 IPN0050232,Newbury Park,redbridge-south-east,Redbridge,IG2,IG2 IG3 IG6,4448,1614,36.3,326,11.1,29.8,44.3,51.574078,0.088137
 IPN0062242,Seven Kings,redbridge-south-east,Redbridge,IG3,IG1 IG2 IG3,7180,2830,39.4,447,12.1,26.4,40.6,51.565798,0.098579
+IPN0015444,Clayhall,redbridge-west,Redbridge,IG5,IG2 IG4 IG5,4666,763,16.4,451,10.9,19.7,20.0,51.58537,0.059784
 IPN0065056,South Woodford,redbridge-west,Redbridge,E18,E18,3673,1287,35.0,199,6.4,53.7,13.4,51.592313,0.02256
+IPN0079816,Woodford,redbridge-west,Redbridge,IG8,IG8 IG9,5636,1011,17.9,690,6.7,33.3,18.8,51.607572,0.033579
+IPN0079825,Woodford Bridge,redbridge-west,Redbridge,IG8,IG5 IG6 IG7 IG8,4920,956,19.4,617,8.5,27.2,28.6,51.603493,0.051939
+IPN0079827,Woodford Green,redbridge-west,Redbridge,IG8,E18 IG8,4897,977,20.0,888,8.0,40.9,21.5,51.603408,0.030996
 IPN0016469,Cole Park,richmond-upon-thames,Richmond upon Thames,TW1,TW1 TW2 TW7,4378,1157,26.4,872,8.7,56.3,17.7,51.453088,-0.330476
 IPN0023041,East Sheen,richmond-upon-thames,Richmond upon Thames,SW14,SW14 TW10,3992,910,22.8,213,6.4,26.3,31.2,51.464292,-0.266002
+IPN0031032,Ham,richmond-upon-thames,Richmond upon Thames,TW10,KT2 TW10 TW11,6055,1044,17.2,871,7.0,31.6,30.6,51.435336,-0.315297
+IPN0031198,Hampton,richmond-upon-thames,Richmond upon Thames,TW12,KT8 TW12,6288,1033,16.4,663,5.9,23.6,25.9,51.416255,-0.364895
+IPN0038049,Kew,richmond-upon-thames,Richmond upon Thames,TW8,TW8 TW9 W4,6018,2090,34.7,1252,5.9,72.9,14.6,51.481058,-0.288914
+IPN0047772,Mill Hill (SW13),richmond-upon-thames,Richmond upon Thames,SW13,SW13 SW15,4588,1194,26.0,768,9.2,48.0,31.9,51.470209,-0.240581
+IPN0048716,Mortlake,richmond-upon-thames,Richmond upon Thames,SW14,SW13 SW14,2600,790,30.4,519,5.0,62.3,28.0,51.469695,-0.266518
 IPN0052145,North Sheen,richmond-upon-thames,Richmond upon Thames,TW9,SW14 TW10 TW9,3986,939,23.6,552,6.5,36.6,29.8,51.471505,-0.283814
+IPN0059342,Richmond (TW10),richmond-upon-thames,Richmond upon Thames,TW10,TW1 TW10 TW9,8104,3142,38.8,725,5.7,58.6,21.8,51.459594,-0.306357
 IPN0062559,Sheen Park,richmond-upon-thames,Richmond upon Thames,TW9,TW10 TW9,4182,1402,33.5,608,4.7,54.0,30.0,51.463335,-0.295767
+IPN0066790,St Margarets,richmond-upon-thames,Richmond upon Thames,TW1,TW1 TW7,5740,1505,26.2,1050,7.8,52.0,22.5,51.460175,-0.32302
+IPN0067839,Strawberry Hill,richmond-upon-thames,Richmond upon Thames,TW11,TW1 TW11 TW2,3337,749,22.4,178,16.6,39.0,26.0,51.436052,-0.333975
 IPN0069458,Teddington,richmond-upon-thames,Richmond upon Thames,TW11,TW11,4039,1010,25.0,486,7.5,40.4,33.0,51.426727,-0.342226
 IPN0073225,Twickenham,richmond-upon-thames,Richmond upon Thames,TW1,TW1 TW2,3188,1028,32.2,218,6.5,44.2,33.8,51.444989,-0.330052
 IPN0076768,West Fields,richmond-upon-thames,Richmond upon Thames,SW13,SW13 SW14 SW15,3710,994,26.8,691,6.4,49.2,37.2,51.468551,-0.250003
+IPN0078332,Whitton,richmond-upon-thames,Richmond upon Thames,TW2,TW12 TW13 TW2,7626,1218,16.0,1060,7.3,22.6,28.8,51.445385,-0.358099
 IPN0010224,Broughton Park,salford-east,Salford,M7,M25 M7 M8,2731,902,33.0,541,11.6,39.1,9.2,53.514509,-2.256173
 IPN0013060,Castle Field,salford-east,Manchester,M3,M1 M15 M3 M5,3247,2333,71.9,161,16.1,98.5,0.8,53.476221,-2.25534
+IPN0033771,Higher Broughton,salford-east,Salford,M7,M7 M8,7335,2280,31.1,2835,11.4,34.5,27.4,53.505702,-2.255516
+IPN0037213,Irlams o' th' Height,salford-east,Salford,M6,M27 M30 M6,6384,1113,17.4,934,6.3,14.8,23.5,53.499308,-2.310458
+IPN0037966,Kersal,salford-east,Salford,M25,M25 M7,6703,1727,25.8,966,8.8,26.2,14.5,53.51455,-2.278493
 IPN0040199,Langworthy Park,salford-east,Salford,M6,M5 M50 M6,3258,1328,40.8,971,12.8,30.6,52.2,53.483416,-2.293058
+IPN0044200,Lower Broughton,salford-east,Salford,M3,M3 M5 M6 M7,8650,3461,40.0,3301,29.3,53.6,25.7,53.492653,-2.262974
 IPN0051247,New Windsor,salford-east,Salford,M5,M3 M5,2339,1202,51.4,521,13.0,73.5,13.1,53.4823,-2.270295
 IPN0053430,Ordsall,salford-east,Salford,M5,M5 M50,3605,1655,45.9,1208,11.6,57.2,29.2,53.471499,-2.277006
 IPN0061065,Salford Quays,salford-east,Salford,M50,M50,1331,1156,86.9,40,15.2,99.6,0.4,53.473866,-2.301761
+IPN0062083,Seedley,salford-east,Salford,M6,M5 M6,7629,2204,28.9,2893,15.9,33.6,36.5,53.488884,-2.298973
 IPN0067744,Strangeways,salford-east,Manchester,M3,M3 M4 M8,2841,2161,76.1,236,11.3,91.4,4.7,53.492866,-2.247149
+IPN0075833,Weaste,salford-east,Salford,M5,M5 M50 M6,2739,1320,48.2,804,11.5,56.4,31.8,53.478901,-2.301314
 IPN0077650,Wharfside,salford-east,Trafford,M50,M32 M50,1543,956,62.0,158,8.7,80.6,10.4,53.467844,-2.294382
 IPN0028607,Gorse Hill,salford-south-west,Trafford,M32,M32,6019,1202,20.0,1196,6.4,23.5,38.0,53.45257,-2.298869
+IPN0043939,Lostock,salford-south-west,Trafford,M32,M32 M41,7545,816,10.8,1279,6.8,13.8,10.0,53.458693,-2.329093
+IPN0018494,Crookesmoor,sheffield-north,Sheffield,S10,S10 S6,1265,855,67.6,151,68.7,36.3,46.2,53.385434,-1.490285
+IPN0025617,Fir Vale,sheffield-north,Sheffield,S5,S4 S5,2318,657,28.3,678,11.9,33.0,26.6,53.409098,-1.454952
+IPN0025612,Firth Park,sheffield-north,Sheffield,S5,S4 S5,4306,816,19.0,1601,11.2,11.7,39.5,53.415893,-1.447041
 IPN0037656,Kelham Island,sheffield-north,Sheffield,S3,S1 S3,3233,2334,72.2,288,44.1,95.8,3.4,53.388771,-1.472202
+IPN0045685,Malin Bridge,sheffield-north,Sheffield,S6,S6,6095,1046,17.2,655,5.3,10.5,41.7,53.39938,-1.515236
 IPN0049913,Netherthorpe,sheffield-north,Sheffield,S3,S1 S3,2677,1533,57.3,854,64.0,90.8,3.2,53.385315,-1.483521
+IPN0074661,Wadsley Bridge,sheffield-north,Sheffield,S6,S5 S6,4379,837,19.1,732,6.1,17.7,43.0,53.418651,-1.501926
+IPN0074833,Walkley,sheffield-north,Sheffield,S6,S6,5047,1427,28.3,828,7.0,23.3,55.9,53.395696,-1.493923
+IPN0078976,Wincobank,sheffield-north,Sheffield,S9,S5 S9,3587,607,16.9,698,6.9,17.2,23.6,53.416872,-1.425965
+IPN0001787,Arbourthorne,sheffield-south-east,Sheffield,S2,S2,4209,770,18.3,1881,10.3,24.8,34.2,53.367156,-1.443163
+IPN0019825,Darnall,sheffield-south-east,Sheffield,S9,S9,5158,1035,20.1,1583,11.1,13.4,29.2,53.384557,-1.416626
+IPN0032898,Heeley,sheffield-south-east,Sheffield,S2,S2 S8,4133,852,20.6,1276,5.9,21.9,41.2,53.357988,-1.462815
 IPN0034005,Highfield,sheffield-south-east,Sheffield,S2,S1 S2,2584,1612,62.4,411,61.6,52.5,34.6,53.369257,-1.470188
+IPN0037072,Intake (S12),sheffield-south-east,Sheffield,S12,S12 S13 S2,5470,777,14.2,1158,5.1,8.5,17.5,53.355729,-1.421677
+IPN0054460,Park Hill,sheffield-south-east,Sheffield,S2,S1 S2 S3,2351,773,32.9,965,28.1,65.3,16.0,53.383193,-1.451223
+IPN0010104,Broomhill (S10),sheffield-south-west,Sheffield,S10,S10,2547,1290,50.6,265,60.4,52.7,18.0,53.378105,-1.500143
 IPN0018492,Crookes,sheffield-south-west,Sheffield,S10,S10,3027,1109,36.6,202,25.2,13.4,64.1,53.384783,-1.506681
 IPN0042215,Little Sheffield,sheffield-south-west,Sheffield,S11,S1 S10 S11 S2 S3 S7,3255,1541,47.3,1244,52.6,79.3,15.1,53.370644,-1.479189
+IPN0049822,Nether Edge,sheffield-south-west,Sheffield,S7,S11 S7 S8,4341,1456,33.5,235,10.0,28.7,41.1,53.358992,-1.486844
+IPN0052404,Norton Lees,sheffield-south-west,Sheffield,S8,S8,6201,1203,19.4,367,5.1,11.4,43.6,53.350385,-1.471173
+IPN0062452,Sharrow Vale,sheffield-south-west,Sheffield,S11,S10 S11 S3 S7,5172,2447,47.3,666,35.6,39.3,40.0,53.368639,-1.493491
+IPN0011123,Burnham,slough-north,Buckinghamshire,SL1,SL1 SL2,6325,961,15.2,1313,5.7,24.2,23.7,51.538978,-0.658586
 IPN0015164,Cippenham,slough-north,Slough,SL1,SL1,3750,992,26.5,572,8.1,20.5,32.1,51.513782,-0.635951
 IPN0045849,Manor Park (SL2),slough-north,Slough,SL2,SL1 SL2,4966,1452,29.2,1008,8.9,24.9,29.4,51.531168,-0.613273
 IPN0061162,Salt Hill,slough-north,Slough,SL1,SL1 SL2,4893,2057,42.0,596,9.7,41.1,15.2,51.512731,-0.607737
 IPN0063879,Slough,slough-north,Slough,SL1,SL1 SL2,4898,2872,58.6,662,7.4,68.7,11.8,51.509334,-0.589122
 IPN0074286,Upton Lea,slough-north,Slough,SL2,SL2 SL3,3292,949,28.8,667,10.0,17.3,33.3,51.515866,-0.576799
+IPN0027620,George Green,slough-south,Buckinghamshire,SL2,SL2 SL3,3396,819,24.1,687,7.9,19.7,34.1,51.521563,-0.557305
 IPN0040077,Langley,slough-south,Slough,SL3,SL3,5164,1149,22.3,1202,9.0,27.3,32.6,51.503055,-0.544059
+IPN0065228,Spital,slough-south,Windsor and Maidenhead,SL4,SL4,7815,1839,23.5,1303,5.1,33.0,23.5,51.470846,-0.624563
 IPN0051103,Newtown (SO50),southampton-north-east,Eastleigh,SO50,SO50,5203,1419,27.3,979,5.2,38.3,38.9,50.971317,-1.353207
+IPN0005606,Bevois Valley,southampton-south,Southampton,SO14,SO14 SO15 SO17 SO18,7696,4389,57.0,1212,27.9,60.6,22.0,50.916493,-1.392519
+IPN0006368,Bitterne,southampton-south,Southampton,SO18,SO18 SO19,5680,1078,19.0,810,5.3,28.6,8.9,50.916787,-1.363352
+IPN0085845,Bitterne Park,southampton-south,Southampton,SO18,SO18,3359,757,22.5,329,5.5,25.0,5.3,50.926597,-1.364783
+IPN0007721,Botany Bay,southampton-south,Southampton,SO19,SO19,4250,805,18.9,647,5.0,21.5,27.1,50.897224,-1.354376
+IPN0013739,Chapel,southampton-south,Southampton,SO14,SO14 SO15 SO19,5599,2301,41.1,1747,28.5,71.7,15.2,50.904092,-1.394103
 IPN0026627,Freemantle,southampton-south,Southampton,SO15,SO15,3442,1326,38.5,489,6.4,42.8,25.5,50.912274,-1.429557
 IPN0031228,Hampton Park,southampton-south,Southampton,SO17,SO16 SO17 SO18,2912,1240,42.6,711,35.0,25.8,14.6,50.935437,-1.386579
+IPN0031529,Harefield,southampton-south,Southampton,SO18,SO18 SO19 SO30,5822,617,10.6,994,4.4,20.3,18.9,50.918186,-1.33986
 IPN0034402,Hill,southampton-south,Southampton,SO15,SO15,2623,1563,59.6,208,13.1,66.8,7.2,50.9132,-1.416744
+IPN0036747,Hythe (SO45),southampton-south,New Forest,SO45,SO45,7192,963,13.4,899,3.6,18.2,17.3,50.869491,-1.398104
+IPN0057150,Portswood,southampton-south,Southampton,SO17,SO14 SO17,2209,1156,52.3,395,45.5,52.4,15.7,50.926988,-1.387402
+IPN0063044,Shirley,southampton-south,Southampton,SO15,SO15 SO16,8815,2946,33.4,1233,7.2,41.4,14.4,50.922677,-1.423739
+IPN0063086,Sholing,southampton-south,Southampton,SO19,SO19,4968,868,17.5,636,4.7,21.1,16.4,50.903319,-1.350736
+IPN0066239,St Denys,southampton-south,Southampton,SO17,SO17 SO18,1747,840,48.1,245,21.2,48.6,18.5,50.922741,-1.385196
+IPN0068777,Swaythling,southampton-south,Southampton,SO16,SO16 SO17 SO18 SO50,3548,859,24.2,1179,27.5,26.9,26.8,50.939325,-1.373719
+IPN0071994,Townhill Park,southampton-south,Southampton,SO18,SO18 SO30,4252,689,16.2,556,4.8,20.0,20.5,50.930796,-1.35976
 IPN0080293,Woolston,southampton-south,Southampton,SO19,SO19,4539,1272,28.0,740,4.7,40.9,16.7,50.895264,-1.37431
+IPN0004298,Bassett,southampton-west,Southampton,SO16,SO16,3531,842,23.8,475,30.6,28.1,7.6,50.942978,-1.401425
+IPN0047668,Millbrook,southampton-west,Southampton,SO16,SO15 SO16,5953,1142,19.2,1583,6.4,34.4,17.4,50.918578,-1.450108
+IPN0052583,Nursling,southampton-west,Test Valley,SO16,SO16,6484,856,13.2,1883,5.5,25.3,33.5,50.944971,-1.46376
+IPN0058789,Redhill (SO16),southampton-west,Southampton,SO16,SO15 SO16,4610,960,20.8,872,7.2,27.1,28.3,50.937919,-1.414726
 IPN0013685,Chalkwell,southend-on-sea-east,Southend-on-Sea,SS0,SS0 SS9,6349,1708,26.9,179,4.8,39.5,15.9,51.540183,0.676721
 IPN0056976,Porters Town,southend-on-sea-east,Southend-on-Sea,SS2,SS1 SS2,11976,4031,33.7,2466,6.0,49.5,21.6,51.542146,0.720395
 IPN0057692,Prittlewell,southend-on-sea-east,Southend-on-Sea,SS0,SS0 SS2,9890,2477,25.0,980,5.5,27.1,18.5,51.552921,0.697811
+IPN0063080,Shoeburyness,southend-on-sea-east,Southend-on-Sea,SS3,SS3,7502,1320,17.6,1371,5.1,21.2,26.0,51.526346,0.788084
 IPN0064453,Southchurch,southend-on-sea-east,Southend-on-Sea,SS1,SS1 SS2,5658,1091,19.3,851,4.8,23.4,20.1,51.540866,0.748299
 IPN0064556,Southend-on-Sea,southend-on-sea-east,Southend-on-Sea,SS2,SS0 SS1 SS2,3205,1684,52.5,526,11.5,76.7,10.5,51.540124,0.711404
+IPN0070766,Thorpe Bay,southend-on-sea-east,Southend-on-Sea,SS1,SS1 SS2 SS3,8490,1085,12.8,727,4.8,16.8,12.2,51.535484,0.762973
 IPN0076473,Westcliff-on-Sea,southend-on-sea-east,Southend-on-Sea,SS0,SS0,7270,3595,49.4,593,5.5,73.0,12.4,51.54006,0.693877
 IPN0023154,Eastwood,southend-on-sea-west,Southend-on-Sea,SS9,SS0 SS9,7903,1007,12.7,743,4.0,11.6,13.4,51.568618,0.656312
+IPN0030599,Hadleigh (SS7),southend-on-sea-west,Castle Point,SS7,SS7 SS9,7082,966,13.6,367,4.4,15.4,6.5,51.554986,0.614544
 IPN0040852,Leigh-on-Sea,southend-on-sea-west,Southend-on-Sea,SS9,SS9,8459,2018,23.9,425,4.7,36.1,15.4,51.540874,0.651435
+IPN0050564,Newlands,southend-on-sea-west,Castle Point,SS8,SS8,8631,1327,15.4,305,3.5,7.3,4.6,51.525265,0.610389
 IPN0058614,Rayleigh,southend-on-sea-west,Rochford,SS6,SS5 SS6 SS9,10902,1147,10.5,656,4.6,11.6,5.3,51.588694,0.627451
+IPN0064386,South Benfleet,southend-on-sea-west,Castle Point,SS7,SS7,7013,728,10.4,201,4.7,8.9,2.8,51.554938,0.57198
+IPN0070984,Thundersley,southend-on-sea-west,Castle Point,SS7,SS6 SS7,10219,1205,11.8,458,4.5,8.9,7.7,51.572871,0.574436
 IPN0060215,Rotherhithe,southwark-north-east,Southwark,SE16,SE16 SE8,12954,4863,37.5,4273,8.8,78.7,14.0,51.497675,-0.044304
 IPN0067677,St. Pauls,southwark-north-east,Lewisham,SE16,SE1 SE14 SE15 SE16,8158,2128,26.1,3913,11.1,74.4,17.9,51.480235,-0.050091
 IPN0005369,Bermondsey,southwark-north-west,Southwark,SE1,SE1 SE16,12746,4492,35.2,4642,9.4,90.2,7.3,51.501285,-0.072246
@@ -736,21 +1292,46 @@ IPN0030179,Grosvenor Park,southwark-north-west,Southwark,SE17,SE17 SE5 SW9,5925,
 IPN0050515,Newington,southwark-north-west,Southwark,SE17,SE1 SE11 SE17,5394,1886,35.0,2023,17.7,88.8,8.2,51.493575,-0.10124
 IPN0069792,The Borough,southwark-north-west,Southwark,SE1,SE1,4467,1671,37.4,1796,21.8,94.7,3.6,51.501673,-0.096537
 IPN0075103,Walworth,southwark-north-west,Southwark,SE17,SE1 SE15 SE17 SE5,13907,3956,28.4,7316,12.8,86.9,9.5,51.489389,-0.087153
+IPN0075588,Waterloo (SE1),southwark-north-west,Lambeth,SE1,SE1,2981,1318,44.2,1098,28.2,89.8,8.1,51.502816,-0.113262
 IPN0012148,Camberwell,southwark-south,Southwark,SE5,SE5,4940,1104,22.3,2403,9.4,89.1,6.6,51.476278,-0.093807
 IPN0022512,East Dulwich,southwark-south,Southwark,SE22,SE15 SE22 SE24 SE5,10067,2702,26.8,2573,7.1,59.2,28.2,51.456831,-0.07317
 IPN0052545,Nunhead,southwark-south,Southwark,SE15,SE14 SE15 SE4,4699,976,20.8,1550,7.9,53.7,36.9,51.461375,-0.051615
 IPN0052547,Nunhead Green,southwark-south,Southwark,SE15,SE15 SE22,6266,1576,25.2,2210,7.2,61.0,27.3,51.462938,-0.064505
 IPN0054791,Peckham,southwark-south,Southwark,SE15,SE1 SE15,11488,2474,21.5,5938,10.9,76.6,15.6,51.475134,-0.06841
 IPN0066487,St. Giles,southwark-south,Southwark,SE5,SE15 SE5,9427,2233,23.7,3922,12.1,75.8,16.5,51.475581,-0.084131
+IPN0050891,Newton (SK14),stockport-north-east,Tameside,SK14,SK14,4722,692,14.7,1096,5.4,13.3,36.4,53.46299,-2.071506
+IPN0023393,Edgeley,stockport-south-west,Stockport,SK3,SK3 SK4,8807,1858,21.1,1169,5.3,13.6,39.3,53.401342,-2.172862
+IPN0075599,Waterloo (SK4),stockport-south-west,Stockport,SK4,SK1 SK4 SK5,4920,1092,22.2,1388,5.5,37.8,33.4,53.411221,-2.159423
+IPN0005275,Bentilee,stoke-on-trent-north-west,Stoke-on-Trent,ST2,ST2 ST3 ST9,7008,729,10.4,2399,6.0,13.7,7.7,53.014405,-2.125163
+IPN0011311,Burslem,stoke-on-trent-north-west,Stoke-on-Trent,ST6,ST6,10067,3026,30.1,2307,6.5,14.2,45.9,53.04559,-2.196703
+IPN0015482,Clayton (ST4),stoke-on-trent-north-west,Newcastle-under-Lyme,ST4,ST4,2248,753,33.5,189,10.2,8.7,35.4,52.993948,-2.221943
+IPN0016071,Cobridge,stoke-on-trent-north-west,Stoke-on-Trent,ST1,ST1 ST6,2758,986,35.8,612,9.6,15.5,52.3,53.036349,-2.185774
+IPN0017254,Cornhill,stoke-on-trent-north-west,Stoke-on-Trent,ST6,ST6,4831,659,13.6,1613,6.0,7.1,14.1,53.068023,-2.163524
+IPN0025250,Fenton,stoke-on-trent-north-west,Stoke-on-Trent,ST4,ST3 ST4,5514,1815,32.9,945,17.9,11.0,52.8,52.998358,-2.163558
+IPN0031337,Hanley,stoke-on-trent-north-west,Stoke-on-Trent,ST1,ST1 ST4,6795,2572,37.9,1892,18.1,31.2,43.4,53.024776,-2.170516
+IPN0052300,Northwood (ST1),stoke-on-trent-north-west,Stoke-on-Trent,ST1,ST1,3536,948,26.8,421,4.9,9.7,48.2,53.028924,-2.161139
+IPN0052707,Oakhill,stoke-on-trent-north-west,Stoke-on-Trent,ST4,ST4,9193,2494,27.1,1885,10.1,15.5,39.2,52.992018,-2.194819
 IPN0062680,Shelton,stoke-on-trent-north-west,Stoke-on-Trent,ST1,ST1 ST4,2029,1010,49.8,351,32.4,18.4,56.2,53.016755,-2.184496
+IPN0063932,Smallthorne,stoke-on-trent-north-west,Stoke-on-Trent,ST6,ST6,6426,1154,18.0,1393,5.6,10.4,30.5,53.051739,-2.173458
+IPN0064099,Sneyd Green,stoke-on-trent-north-west,Stoke-on-Trent,ST1,ST1 ST6,3944,666,16.9,570,5.7,5.9,18.1,53.040059,-2.169682
 IPN0067278,Stoke-upon-Trent,stoke-on-trent-north-west,Stoke-on-Trent,ST4,ST4,1991,906,45.5,369,29.1,27.9,52.0,53.004783,-2.188976
+IPN0007076,Blurton,stoke-on-trent-south-east,Stoke-on-Trent,ST3,ST3 ST4,8519,973,11.4,2052,6.3,11.0,7.6,52.978687,-2.151569
+IPN0030880,Hall Green (ST10),stoke-on-trent-south-east,Staffordshire Moorlands,ST10,ST10,7951,1033,13.0,760,4.9,5.3,14.0,52.9475,-1.979717
+IPN0043852,Longton (ST3),stoke-on-trent-south-east,Stoke-on-Trent,ST3,ST3 ST4,8600,1818,21.1,1706,5.6,7.7,33.5,52.988323,-2.137005
+IPN0046783,Meir,stoke-on-trent-south-east,Stoke-on-Trent,ST3,ST3,9851,1453,14.7,2190,6.3,7.4,15.9,52.977839,-2.103909
 IPN0005125,Belmont (SM2),sutton-sutton,Sutton,SM2,SM2,4457,1255,28.2,588,5.6,57.4,14.0,51.347282,-0.19934
 IPN0005230,Benhilton,sutton-sutton,Sutton,SM1,SM1,4499,911,20.2,603,7.0,37.8,23.0,51.371886,-0.191191
+IPN0012889,Carshalton,sutton-sutton,Sutton,SM5,SM1 SM2 SM5,3315,624,18.8,262,5.4,32.7,16.3,51.363901,-0.16924
+IPN0012890,Carshalton Beeches,sutton-sutton,Sutton,SM2,SM2 SM5,3484,764,21.9,248,5.4,41.8,6.2,51.350193,-0.179423
 IPN0014107,Cheam,sutton-sutton,Sutton,SM2,SM1 SM2 SM3,4260,1016,23.8,190,5.8,37.7,12.2,51.355568,-0.211941
 IPN0051170,Newtown (SM1),sutton-sutton,Sutton,SM1,SM1 SM2,4382,1446,33.0,397,5.2,53.4,19.3,51.365484,-0.184261
 IPN0051652,North Cheam,sutton-sutton,Sutton,SM3,KT4 SM1 SM3,7704,1183,15.4,264,6.4,20.2,32.3,51.371931,-0.223517
+IPN0060329,Roundshaw,sutton-sutton,Sutton,SM6,CR0 CR2 CR8 SM6,5829,749,12.8,1842,7.7,36.3,17.3,51.352724,-0.131642
+IPN0066521,St Helier,sutton-sutton,Sutton,SM5,SM1 SM4 SM5,7659,1191,15.6,2684,7.8,21.7,53.3,51.386887,-0.180812
 IPN0068461,Sutton,sutton-sutton,Sutton,SM1,SM1 SM2,7019,2761,39.3,1170,6.1,73.3,14.0,51.364867,-0.193766
+IPN0070462,The Wrythe,sutton-sutton,Sutton,SM5,SM1 SM5 SM6,5676,766,13.5,1060,6.4,30.5,37.9,51.375102,-0.166638
 IPN0074891,Wallington,sutton-sutton,Sutton,SM6,SM5 SM6,4158,1125,27.1,653,5.9,63.9,8.2,51.359149,-0.152911
+IPN0080377,Worcester Park,sutton-sutton,Sutton,KT4,KT4,3410,634,18.6,178,5.5,17.9,36.7,51.375177,-0.240763
 IPN0007963,Bow,tower-hamlets-north-east,Tower Hamlets,E3,E3,7622,2605,34.2,2642,10.5,83.3,12.6,51.530209,-0.02705
 IPN0007979,Bow Common,tower-hamlets-north-east,Tower Hamlets,E3,E14 E3,4360,1223,28.1,2058,13.2,92.6,5.0,51.518928,-0.024655
 IPN0009822,Bromley,tower-hamlets-north-east,Tower Hamlets,E3,E14 E3,7226,2186,30.3,3271,13.0,89.5,7.4,51.522838,-0.016557
@@ -760,12 +1341,14 @@ IPN0028158,Globe Town,tower-hamlets-north-west,Tower Hamlets,E2,E1 E2 E3,5080,14
 IPN0030642,Haggerston,tower-hamlets-north-west,Hackney,E2,E2 E8,6909,1836,26.6,3501,8.8,85.6,10.2,51.533989,-0.068269
 IPN0066882,St. Matthew Bethnal Green,tower-hamlets-north-west,Tower Hamlets,E2,E1 E2,5302,1854,35.0,2210,11.2,87.3,9.2,51.52504,-0.067639
 IPN0006669,Blackwall,tower-hamlets-south-east,Tower Hamlets,E14,E14,2644,1511,57.1,404,9.8,95.8,1.7,51.506905,-0.005
+IPN0012300,Canary Wharf,tower-hamlets-south-east,Tower Hamlets,E14,E14 SE16,3041,1725,56.7,530,10.6,95.0,2.5,51.506712,-0.02014
 IPN0018967,Cubitt Town,tower-hamlets-south-east,Tower Hamlets,E14,E14 SE10,4203,1594,37.9,1236,13.2,81.3,12.3,51.4926,-0.009947
 IPN0020763,Docklands (E14),tower-hamlets-south-east,Tower Hamlets,E14,E14,7307,3808,52.1,1877,13.3,96.8,2.1,51.497725,-0.020529
 IPN0037283,Isle of Dogs,tower-hamlets-south-east,Tower Hamlets,E14,E14,2115,959,45.3,499,19.3,81.2,13.4,51.494033,-0.014927
 IPN0040225,Lansbury,tower-hamlets-south-east,Tower Hamlets,E14,E14,5060,1537,30.4,2182,12.7,89.6,7.3,51.513476,-0.021287
 IPN0041298,Limehouse,tower-hamlets-south-east,Tower Hamlets,E14,E14 E3 SE16,5370,1884,35.1,2047,11.2,89.5,6.5,51.513597,-0.028489
 IPN0047849,Millwall,tower-hamlets-south-east,Tower Hamlets,E14,E14 SE16 SE8,4352,1986,45.6,1121,9.4,79.3,14.6,51.493718,-0.022864
+IPN0056919,Poplar,tower-hamlets-south-east,Tower Hamlets,E14,E14,3641,1204,33.1,1779,13.6,88.2,8.0,51.508023,-0.017921
 IPN0058469,Ratcliff,tower-hamlets-south-east,Tower Hamlets,E14,E1 E14 E1W SE16,4902,1834,37.4,1592,9.4,80.5,15.0,51.513377,-0.04219
 IPN0064413,South Bromley,tower-hamlets-south-east,Tower Hamlets,E14,E14,3638,1405,38.6,1495,12.4,86.2,9.9,51.510487,-0.004123
 IPN0001785,Arbour,tower-hamlets-west,Tower Hamlets,E1,E1 E1W,3289,981,29.8,1652,12.8,87.7,9.2,51.514372,-0.047912
@@ -776,6 +1359,8 @@ IPN0066464,St George in the East,tower-hamlets-west,Tower Hamlets,E1,E1 E1W,3229
 IPN0066373,Stepney (E1),tower-hamlets-west,Tower Hamlets,E1,E1,5165,1759,34.1,2229,15.6,83.7,11.9,51.517505,-0.047058
 IPN0075162,Wapping (E1W),tower-hamlets-west,Tower Hamlets,E1W,E1W SE16,4310,1540,35.7,1457,9.2,88.4,8.9,51.504666,-0.059135
 IPN0077937,Whitechapel,tower-hamlets-west,Tower Hamlets,E1,E1,4623,2580,55.8,1065,21.2,93.6,4.1,51.511776,-0.069295
+IPN0014631,Chingford,waltham-forest-north,Waltham Forest,E4,E4,13841,2126,15.4,2494,6.7,27.8,26.2,51.628264,-0.002571
+IPN0033623,Highams Park,waltham-forest-north,Waltham Forest,E4,E17 E4 IG8,15666,3017,19.3,3098,8.4,31.7,42.3,51.604525,-0.007946
 IPN0068219,Suffield Hatch,waltham-forest-north,Waltham Forest,E4,E4,7014,1210,17.3,984,7.2,27.0,37.1,51.618477,-0.008779
 IPN0026135,Forest,waltham-forest-south,Waltham Forest,E10,E10 E11 E17,9061,2768,30.5,1854,8.9,47.3,37.7,51.578356,-0.002594
 IPN0033613,Higham Hill,waltham-forest-south,Waltham Forest,E17,E17,8416,2544,30.2,2061,10.6,56.6,32.5,51.593652,-0.034568
@@ -785,6 +1370,9 @@ IPN0041160,Leyton Marshes,waltham-forest-south,Waltham Forest,E10,E10,3618,1042,
 IPN0041161,Leytonstone,waltham-forest-south,Waltham Forest,E11,E10 E11,8022,2742,34.2,1622,7.7,55.5,31.2,51.567327,0.011352
 IPN0064065,Snaresbrook,waltham-forest-south,Redbridge,E11,E11 E18,3117,1006,32.3,416,5.1,61.1,12.8,51.585124,0.022241
 IPN0071854,Tower Hamlet,waltham-forest-south,Waltham Forest,E17,E17,8323,3160,38.0,1328,7.6,55.8,31.4,51.587586,-0.016626
+IPN0074163,Upper Walthamstow,waltham-forest-south,Waltham Forest,E17,E10 E11 E17,6075,1437,23.7,1547,9.1,50.0,31.6,51.586819,0.002107
+IPN0075018,Walthamstow,waltham-forest-south,Waltham Forest,E17,E10 E17,31446,10111,32.2,6896,8.6,51.6,35.1,51.588412,-0.012259
+IPN0075142,Wanstead,waltham-forest-south,Redbridge,E11,E11,3025,771,25.5,252,5.9,45.1,27.2,51.574217,0.028973
 IPN0004396,Battersea,wandsworth-north-east,Wandsworth,SW11,SW11 SW8,5556,1855,33.4,1837,7.2,83.6,12.7,51.473488,-0.161257
 IPN0007292,Bolingbroke,wandsworth-north-east,Wandsworth,SW11,SW11 SW12 SW4,3593,1175,32.7,343,6.7,44.7,41.8,51.455133,-0.166312
 IPN0015298,Clapham Junction,wandsworth-north-east,Wandsworth,SW11,SW11,5336,2051,38.4,1656,9.9,83.8,13.8,51.46412,-0.165952
@@ -806,4 +1394,15 @@ IPN0022205,Earlsfield,wandsworth-west-2,Wandsworth,SW18,SW18,4363,1383,31.7,540,
 IPN0036555,Hurlingham,wandsworth-west-2,Hammersmith and Fulham,SW18,SW15 SW18 SW6,5368,2094,39.0,767,5.4,81.3,12.4,51.465573,-0.201743
 IPN0064602,Southfields (SW18),wandsworth-west-2,Wandsworth,SW18,SW18 SW19,9400,3097,32.9,1247,6.1,56.6,36.9,51.446614,-0.196875
 IPN0075124,Wandsworth,wandsworth-west-2,Wandsworth,SW18,SW18,5540,1957,35.3,972,5.2,69.2,24.5,51.455357,-0.180697
+IPN0031441,Harden,wolverhampton-north-east,Walsall,WS3,WS3,3719,600,16.1,1621,8.8,12.1,16.2,52.608953,-1.976323
+IPN0057107,Portobello,wolverhampton-north-east,Wolverhampton,WV13,WV1 WV13 WV14,6011,855,14.2,1834,7.2,13.1,18.8,52.578593,-2.071302
+IPN0028690,Gospel Oak (DY4),wolverhampton-south,Sandwell,DY4,DY4 WV14,5633,618,11.0,2167,6.3,24.2,17.1,52.544936,-2.052299
+IPN0006849,Blakenhall,wolverhampton-west,Wolverhampton,WV4,WV2 WV3 WV4,11676,3221,27.6,2185,8.4,21.7,21.3,52.570762,-2.134216
+IPN0035846,Horseley Fields,wolverhampton-west,Wolverhampton,WV2,WV1 WV10 WV2,3481,1228,35.3,1054,21.7,31.5,22.7,52.584714,-2.118023
+IPN0044866,Low Hill,wolverhampton-west,Wolverhampton,WV10,WV10,6241,859,13.8,2508,8.8,8.6,17.4,52.611684,-2.11662
 IPN0054380,Park Dale,wolverhampton-west,Wolverhampton,WV3,WV1 WV3 WV6,2567,1013,39.5,660,8.8,51.4,16.1,52.590076,-2.146084
+IPN0054988,Pendeford,wolverhampton-west,Wolverhampton,WV9,WV10 WV6 WV8 WV9,5564,788,14.2,1286,6.6,15.5,16.2,52.620993,-2.152392
+IPN0055162,Penn,wolverhampton-west,Wolverhampton,WV4,WV4,5632,704,12.5,397,6.0,6.8,5.8,52.561735,-2.163692
+IPN0065337,Springfield (WV10),wolverhampton-west,Wolverhampton,WV10,WV1 WV10,3192,755,23.7,1780,9.9,41.9,26.6,52.593708,-2.112881
+IPN0069654,Tettenhall,wolverhampton-west,Wolverhampton,WV6,WV6,7323,1054,14.4,877,5.5,16.9,12.0,52.59813,-2.173425
+IPN0078257,Whitmore Reans,wolverhampton-west,Wolverhampton,WV6,WV1 WV10 WV3 WV6,9517,3426,36.0,2607,13.2,37.6,21.5,52.596375,-2.140938

@@ -1,4 +1,10 @@
 {
+ "crons": [
+  {
+   "path": "/api/cron/daily/",
+   "schedule": "0 7 * * *"
+  }
+ ],
  "redirects": [
   {
    "source": "/location/united-kingdom/uk/york{/}?",
@@ -5532,12 +5538,6 @@
    ],
    "destination": "https://propertyinventorydirect.co.uk/",
    "permanent": true
-  }
- ],
- "crons": [
-  {
-   "path": "/api/cron/daily/",
-   "schedule": "0 7 * * *"
   }
  ]
 }
