@@ -30,7 +30,7 @@ const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRent
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
-    {(PRE_LAUNCH || /^\/(dashboard|admin|login|review-thanks)\//.test(Astro.url.pathname)) && <meta name="robots" content="noindex, nofollow" />}
+    {(PRE_LAUNCH || /^\/(dashboard|admin|login|review-thanks|booking)\//.test(Astro.url.pathname)) && <meta name="robots" content="noindex, nofollow" />}
     {noindex && !PRE_LAUNCH && <meta name="robots" content="noindex, follow" />}
     <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content="Property Inventory Direct" />

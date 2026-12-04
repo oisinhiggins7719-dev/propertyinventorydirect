@@ -14,5 +14,5 @@ export default defineConfig({
   output: 'static',
   adapter: vercel(),
   trailingSlash: 'always',
-  integrations: [sitemap({ filter: (p) => !/\/(dashboard|admin|login|review-thanks)\//.test(p) && !NOINDEX.has(p) })],
+  integrations: [sitemap({ filter: (p) => !/\/(dashboard|admin|login|review-thanks|booking)\//.test(p) && !NOINDEX.has(p) })],
 });
