@@ -10,7 +10,7 @@ Output: data/content/pages.json  { "<county>/<slug>": {h1, lead, title, descript
 Run:    python3 scripts/06_write_content.py
 """
 import json, math, os, random, re, hashlib
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 B = "data/build"
 pages = json.load(open(f"{B}/pages.json"))
@@ -40,7 +40,16 @@ for _t, _ps in _by_t.items():
         if _n not in _names: _names.append(_n)
     PUBLIC_AREA[_t] = " and ".join(_names[:2]) if _names else _ps[0]["territoryName"]
 
+# Hand-checked area names (data/build/area_names.csv, from the names review sheet) win for city districts and
+# rural zones: "Headingley, Chapel Allerton and Alwoodley" rather than whichever two page names rank first.
+if os.path.exists(f"{B}/area_names.csv"):
+    import csv as _csv
+    for _r in _csv.DictReader(open(f"{B}/area_names.csv")):
+        if _r["territory_id"] in PUBLIC_AREA and _r["public_name"].strip():
+            PUBLIC_AREA[_r["territory_id"]] = _r["public_name"].strip()
+
 PROF = prof_all["pages"]
+NATB = prof_all["national"].get("bands")
 
 def _rarea(a):
     """ONS rent areas read naturally: "Bristol, City of" -> "Bristol", "Kingston upon Hull, City of" -> "Hull"."""
@@ -198,7 +207,16 @@ class Page:
         prs_n = c.get("private_rented") if p["kind"] == "town" else p["privateRented"]
         types = sorted([("semi-detached houses", f["semi"], "semi-detached house"), ("terraced houses", f["terraced"], "terraced house"),
                         ("flats", f["flats"], "flat"), ("detached houses", f["detached"], "detached house")], key=lambda x: -x[1])
+        bd = pr.get("bands") or {}
+        bl, bm = bd.get("A", 0) + bd.get("B", 0), bd.get("C", 0) + bd.get("D", 0)
+        bh = sum(bd.get(k, 0) for k in "EFGHI")
+        btop = max("ABCDEFGHI", key=lambda k: bd.get(k, 0)) if bd else ""
+        nb = NATB or {}
+        nat_low = nb.get("A", 0) + nb.get("B", 0)
+        self.band_kind = "" if not bd else "low" if bl >= 55 else "high" if bh >= 35 else "mid"
         return {
+            "BLOW": pct(bl), "BMID": pct(bm), "BHIGH": pct(bh), "BTOP": btop, "BTOPP": pct(bd.get(btop, 0)) if bd else "",
+            "BLOWVS": vs(max(bl, .1), nat_low) if nat_low else "",
             "N": self.n, "NS": self.n + ("'" if self.n.endswith("s") else "'s"), "COUNTY": p["county"], "REGION": p["region"], "AREA": PUBLIC_AREA[p["territory"]], "COUNCIL": (p["council"] or "").split(",")[0],
             "HH": fmt(hh or 0), "PRSN": fmt(prs_n or p["privateRented"]), "PRS": pct(f["prs"]), "PRSF": frac(f["prs"]),
             "PRSVS": vs(f["prs"], NAT["private_rented"]), "SOC": pct(f["social"]), "OUT": pct(f["outright"]), "MORT": pct(self.c.get("owned_mortgage_pct", 0)),
@@ -285,6 +303,8 @@ class Page:
         for k in (["mix", "age"] if self.pr.get("age") else ["mix", "tenure"]):
             if len(picks) >= 2: break
             if k not in picks: picks.append(k)
+        if self.pr.get("bands") and not self.scot and not self.ni:
+            picks.insert(self.rnd.randint(0, len(picks)), "bands")
         return picks
 
     def intro(self):
@@ -328,7 +348,7 @@ class Page:
                 S("[Full-time students make up|Students account for|Students are] {STU} of [residents aged 16 and over|the adult population|over-16s] in {N}, [{STUVS}|which is {STUVS}].",
                   "{STU} of [adults|people over 16] [in {N}|living in {N}] [were full-time students|were students] [in 2021|at the 2021 Census], {STUVS}."),
                 S("[Expect|That brings|There are] [joint tenancies|shared houses on one tenancy|groups signing together] [in {N}|across {AREA}], [and|with] [a run of|a wave of|a cluster of] [June and July check-outs|summer check-outs|July changeovers] [in {N}|around {N}|for {AREA} clerks].",
-                  "[Changeover season|The summer turnaround] in {N} [is tight|leaves little slack|can be hectic]: [one group leaves|tenants move out] [in early summer|by July] and [the next {N} group|another {AREA} tenancy] [arrives|starts] [within weeks|before term starts|in September]."),
+                  "[{NS} changeover season|In {N}, the summer turnaround|The {N} summer turnaround] [is tight|leaves little slack|can be hectic]: [one group leaves|tenants move out] [in early summer|by July] and [the next {N} group|another {AREA} tenancy] [arrives|starts] [within weeks|before term starts|in September]."),
                 S("[A {N} report should|Good reports in {N}|In {N}, the report should] [record each bedroom separately|list every room and its contents|treat each bedroom as its own section], [so|which means] [deductions can be split fairly|a dispute can be traced to the right room|the deposit can be divided without argument]."),
             )
             return h, b
@@ -444,6 +464,23 @@ class Page:
                 S("[That mix shapes {N} lets|In {N}, that matters at check-in|For a {N} clerk, that means variety]: [some are first lets of a family home|many are owners letting one property|lets range from flats to family houses], [so the report starts from scratch each time|so nothing is copied from a template|each written up room by room]."),
             )
             return h, b
+        if key == "bands":
+            F = self.facts
+            h = self.h("Council tax bands in {N}", "{NS} council tax bands", "{N} homes by council tax band", "Band A to H: {N}",
+                       "Council tax and {N} lets", "What band are {NS} homes?", "{N} and council tax")
+            s1 = S("[VOA records put|The Valuation Office lists|Council tax records place] {BLOW} of [homes in and around {N}|{NS} homes|properties near {N}] in bands A or B, {BMID} in C or D and {BHIGH} in E or above; [band {BTOP} is the most common, at {BTOPP}|the commonest band is {BTOP} ({BTOPP})].",
+                   "[Band {BTOP} is the most common in {N}|Most often, a {N} home is band {BTOP}|The typical {N} property sits in band {BTOP}], [at {BTOPP} of homes|covering {BTOPP}|with {BTOPP} of the stock]; {BLOW} [are band A or B|sit in the two lowest bands], [against|compared with] {BHIGH} [at E and above in {N}|in the top bands for {N}|in {NS} top bands].")
+            if self.band_kind == "low":
+                s2 = S("[Bands A and B are {BLOWVS} in {N}|In {N}, bands A and B run {BLOWVS}|For {N}, the A and B share is {BLOWVS}], [so {N} is mostly modest housing|making {N} a lower-value patch|so most {N} homes sit at the cheaper end].")
+            elif self.band_kind == "high":
+                s2 = S("[That puts {N} at the pricier end|{N} is, by these numbers, a high-value area|Few places carry as many upper-band homes as {N}], [and|so] [fittings, flooring and appliances in {N} lets|the contents of a {N} let|what's inside a {N} home] [tend to cost more to put right|need describing in detail|are worth recording carefully]."
+                       )
+            else:
+                s2 = S("[{N} sits mid-range|It's a mid-range picture in {N}|Most {N} homes are middle-band], [with few at either extreme|with few very cheap or very dear {N} homes|neither cheap nor high-end for {N}].")
+            # Short pieces with {N} in each, so no 13-word run can repeat across pages.
+            s3 = (S("[{N} tenants pay council tax from move-in day|Council tax moves to a {N} tenant at check-in|A {N} tenant takes on council tax from day one|In {N}, liability shifts to the tenant on the start date].") + " " +
+                  S("[The {N} report dates settle the handover|In {N}, the check-in date is the one the council asks for|A dated {N} check-out shows when the bill reverts|So a {N} landlord tells the council using the report dates|Those {N} dates come straight off the inventory]."))  if not self.scot and not self.ni else ""
+            return h, self.para(s1, s2, s3)
         if key == "age":
             h = self.h("When {NS} homes were built", "The age of housing in {N}", "Old and new homes in {N}", "{N} homes by age", "Building ages around {N}")
             b = self.para(
@@ -597,6 +634,11 @@ def main():
                 owners[x].add(k)
         bad = sorted({k for x, ks in owners.items() if len(ks) > 1 for k in ks})
         print(f"repair round {rnd_}: {len(bad)} pages share a run")
+        if __import__("os").environ.get("DIAG"):
+            import pickle; pickle.dump(out, open("/tmp/out06.pkl", "wb"))
+            c = Counter({x: len(ks) for x, ks in owners.items() if len(ks) > 1})
+            for x, n in c.most_common(15): print(n, x)
+            raise SystemExit
         if not bad:
             break
         for k in bad:

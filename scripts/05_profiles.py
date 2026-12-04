@@ -18,7 +18,7 @@ B = "data/build"
 pages = json.load(open(f"{B}/pages.json"))
 
 # ---------- NSPL: live E&W postcodes with MSOA, BUA, park, RUC, TTWA ----------
-cols = ["pcds", "doterm", "msoa21cd", "bua26cd", "npark16cd", "ruc21ind", "ttwa15cd", "lad26cd", "ctry26cd"]
+cols = ["pcds", "doterm", "lat", "long", "msoa21cd", "bua26cd", "npark16cd", "ruc21ind", "ttwa15cd", "lad26cd", "ctry26cd"]
 frames = []
 with zipfile.ZipFile(f"{RAW}/nspl.zip") as z:
     for n in z.namelist():
@@ -30,6 +30,7 @@ with zipfile.ZipFile(f"{RAW}/nspl.zip") as z:
     ttwa = pd.read_csv(z.open("Documents/TTWA Travel to Work Area names and codes UK as at 12_11 v5.csv"), dtype=str)
 pc = pd.concat(frames, ignore_index=True)
 pc["district"] = pc.pcds.str.split(" ").str[0]
+pc["lat"] = pd.to_numeric(pc.lat, errors="coerce"); pc["long"] = pd.to_numeric(pc.long, errors="coerce")
 park_name = dict(zip(parks.iloc[:, 0], parks.iloc[:, 1]))
 ttwa_name = dict(zip(ttwa.iloc[:, 0], ttwa.iloc[:, 1]))
 print("postcodes", len(pc))
@@ -37,8 +38,8 @@ print("postcodes", len(pc))
 # ---------- CTSOP build period by MSOA (all bands) ----------
 with zipfile.ZipFile(f"{RAW}/ctsop41.zip") as z:
     name = [n for n in z.namelist() if n.endswith(".csv")][0]
-    ct = pd.read_csv(z.open(name), dtype=str)
-ct = ct[(ct.geography == "MSOA") & (ct.band == "All")].copy()
+    ct_all = pd.read_csv(z.open(name), dtype=str)
+ct = ct_all[(ct_all.geography == "MSOA") & (ct_all.band == "All")].copy()
 bp = [c for c in ct.columns if c.startswith("bp_")]
 for c in bp + ["all_properties"]:
     ct[c] = pd.to_numeric(ct[c].replace({"-": "0", "..": "0"}), errors="coerce").fillna(0)
@@ -56,6 +57,25 @@ for g, cs in groups.items():
     age[g] = ct[cs].sum(axis=1).values
 age["known"] = ct[[c for c in bp if c != "bp_unkw"]].sum(axis=1).values
 age = age.set_index("msoa")
+
+# ---------- CTSOP council tax bands by MSOA (England and Wales; Wales has band I) ----------
+BANDS = list("ABCDEFGHI")
+cb = ct_all[(ct_all.geography == "MSOA") & ct_all.band.isin(BANDS)].copy()
+cb["n"] = pd.to_numeric(cb.all_properties.replace({"-": "0", "..": "0"}), errors="coerce").fillna(0)
+bands = cb.pivot_table(index="ecode", columns="band", values="n", aggfunc="sum").reindex(columns=BANDS).fillna(0)
+
+def build_bands(sub):
+    """Council tax band shares (%) for the homes around a page, weighted by how many of its postcodes sit in each MSOA."""
+    w = sub.msoa21cd.value_counts()
+    b = bands.reindex(w.index).dropna(how="all").fillna(0)
+    if b.empty:
+        return None
+    # Each MSOA counts in proportion to the page's postcodes there, scaled to its own stock mix.
+    share = b.div(b.sum(axis=1).replace(0, 1), axis=0).mul(w.reindex(b.index), axis=0).sum()
+    tot = share.sum()
+    if tot <= 0:
+        return None
+    return {k: round(100 * v / tot, 1) for k, v in share.items()}
 
 def build_age(sub):
     w = sub.msoa21cd.value_counts()
@@ -140,10 +160,20 @@ for p in pages:
         rows = dist.reindex([d for d in ds if d in dist.index])
         cen = census_shares(rows[CEN].sum()) if len(rows) else None
         lad = sub.lad26cd.mode().iloc[0] if sub is not None and len(sub) else None
-    prof = {"census": cen, "age": None, "rent": None, "park": None, "ruc": None, "ttwa": None, "postcodes": 0, "districts": []}
+    prof = {"census": cen, "bands": None, "age": None, "rent": None, "park": None, "ruc": None, "ttwa": None, "postcodes": 0, "districts": []}
     if sub is not None and len(sub):
         prof["postcodes"] = int(len(sub))
         prof["age"] = build_age(sub)
+        # Bands for a neighbourhood come from the streets round its centre (1.2 km), not the whole postcode district,
+        # so two neighbourhoods sharing a district still get their own mix.
+        near = sub
+        if p["kind"] == "neighbourhood" and p["lat"]:
+            dy = (sub.lat - p["lat"]) * 111.2
+            dx = (sub.long - p["long"]) * 111.2 * math.cos(math.radians(p["lat"]))
+            close = sub[(dx * dx + dy * dy) <= 1.2 ** 2]
+            if len(close) >= 30:
+                near = close
+        prof["bands"] = build_bands(near)
         prof["districts"] = sub.district.value_counts().head(6).index.tolist()
         pk = sub.npark16cd.value_counts(normalize=True)
         pk = pk[pk.index.str.match(r"^[EWS]2")] if len(pk) else pk
@@ -158,7 +188,7 @@ for p in pages:
     prof["nearby"] = [{"name": o["name"], "km": round(km(p, o), 1), "dir": bearing(p, o), "kind": o["kind"]} for o in others]
     profiles[p["key"]] = prof
 
-json.dump({"national": {"age": nat}, "pages": profiles}, open(f"{B}/page_profiles.json", "w"))
+json.dump({"national": {"age": nat, "bands": build_bands(pc)}, "pages": profiles}, open(f"{B}/page_profiles.json", "w"))
 print("profiles", len(profiles), "national age", nat)
 missing = [k for k, v in profiles.items() if not v["census"] or not v["age"] or not v["rent"]]
 print("missing some data:", len(missing), missing[:10])

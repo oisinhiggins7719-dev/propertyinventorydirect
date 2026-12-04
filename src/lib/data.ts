@@ -53,6 +53,8 @@ export interface Place {
   long: number;
   districts: string[];
   url: string;
+  /** False for small neighbourhood pages kept out of Google (noindex, no sitemap); visitors still see them. */
+  indexed: boolean;
 }
 
 export interface County {
@@ -108,7 +110,7 @@ export function loadData() {
   const places: Place[] = [];
   const used = new Set<string>();
   const townNames = new Set<string>();
-  function add(p: Omit<Place, 'slug' | 'url' | 'countySlug'>, fallback: string) {
+  function add(p: Omit<Place, 'slug' | 'url' | 'countySlug' | 'indexed'> & { indexed?: boolean }, fallback: string) {
     const countySlug = slugify(p.county);
     // A neighbourhood sharing a town's name in the same county (Harrow) would just duplicate it.
     if (p.kind === 'neighbourhood' && townNames.has(`${countySlug}/${slugify(p.name)}`)) return;
@@ -116,7 +118,7 @@ export function loadData() {
     let slug = slugify(p.name);
     if (used.has(`${countySlug}/${slug}`)) slug = `${slug}-${slugify(fallback)}`;
     used.add(`${countySlug}/${slug}`);
-    const place: Place = { ...p, slug, countySlug, url: `/property-inventory/${countySlug}/${slug}/` };
+    const place: Place = { ...p, indexed: p.indexed ?? true, slug, countySlug, url: `/property-inventory/${countySlug}/${slug}/` };
     places.push(place);
     territories.get(p.territoryId)?.places.push(place);
   }
@@ -140,6 +142,7 @@ export function loadData() {
       lat: num(r.lat),
       long: num(r.long),
       districts: [],
+      indexed: true,
     }, t.name);
   }
   for (const r of nbRows) {
@@ -161,6 +164,7 @@ export function loadData() {
       lat: num(r.lat),
       long: num(r.long),
       districts: r.districts.split(' ').filter(Boolean),
+      indexed: r.indexed !== 'False',
     }, r.district_main);
   }
 

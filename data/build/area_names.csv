@@ -1,0 +1,291 @@
+territory_id,public_name
+aberdeen-east,Aberdeen City and Bridge of Don
+aberdeen-west,"Dyce, Westhill and Peterculter"
+rural-aberdeenshire,Rural Aberdeenshire
+rural-angus,Rural Angus
+rural-argyll-and-bute,Rural Argyll and Bute
+rural-east-ayrshire,Rural East Ayrshire
+rural-north-ayrshire,Rural North Ayrshire
+rural-south-ayrshire,Rural South Ayrshire
+rural-moray,Rural Moray
+luton-east,Luton
+luton-west,Dunstable and Leagrave
+belfast-east,East Belfast and Holywood
+belfast-north,North Belfast and Newtownabbey
+belfast-south-west,South and West Belfast
+reading-south-east,"Woodley, Earley and Whitley"
+reading-west,"Reading, Tilehurst and Caversham"
+slough-north,Slough and Burnham
+slough-south,"Windsor, Eton and Datchet"
+bristol-north,"Horfield, Westbury-on-Trym and Southmead"
+bristol-north-east,"Easton, Montpelier and Redland"
+bristol-south,"Bristol City Centre, Bedminster and Brislington"
+milton-keynes-north-west,"Wolverton, Stony Stratford and Newport Pagnell"
+milton-keynes-south-east,Bletchley and Kingston
+cardiff-north,Caerphilly and Radyr
+cambridge-cambridge-north-west,Cambourne and Histon
+cambridge-cambridge-south-east,Cambridge City and Sawston
+peterborough-north,"Peterborough, Werrington and The Deepings"
+peterborough-south,"Orton, Hampton and Yaxley"
+rural-south-cambridgeshire,Rural South Cambridgeshire
+cardiff-east,"Cathays, Roath and Llanishen"
+cardiff-south,"Cardiff Bay, Canton and Penarth"
+rural-carmarthenshire,Rural Carmarthenshire
+rural-ceredigion,Rural Ceredigion
+rural-clackmannanshire,Rural Clackmannanshire
+rural-conwy,Rural Conwy
+plymouth-north,Yelverton and Gunnislake
+rural-cornwall,Rural Cornwall
+rural-isles-of-scilly,Rural Isles of Scilly
+rural-newry-mourne-and-down,"Rural Newry, Mourne and Down"
+rural-county-durham,Rural County Durham
+rural-fermanagh-and-omagh,Rural Fermanagh and Omagh
+rural-causeway-coast-and-glens,Rural Causeway Coast and Glens
+rural-mid-ulster,Rural Mid Ulster
+rural-derry-city-and-strabane,Rural Derry City and Strabane
+rural-cumberland,Rural Cumberland
+rural-westmorland-and-furness,Rural Westmorland and Furness
+rural-denbighshire,Rural Denbighshire
+derby-north-west,"Derby City Centre, Allestree and Littleover"
+derby-south-east,Alvaston and Chellaston
+nottingham-west,Ilkeston
+rural-derbyshire-dales,Rural Derbyshire Dales
+plymouth-east,"Plympton, Plymstock and Ivybridge"
+plymouth-west,"Plymouth City, Saltash and Torpoint"
+rural-east-devon,Rural East Devon
+rural-north-devon,Rural North Devon
+rural-south-hams,Rural South Hams
+rural-torridge,Rural Torridge
+rural-west-devon,Rural West Devon
+bournemouth-east,Christchurch and New Milton
+bournemouth-north,"Ringwood, Verwood and West Moors"
+bournemouth-south-west,"Bournemouth Town Centre, Winton and Kinson"
+bridport-and-lyme-regis,Bridport and Lyme Regis
+rural-dorset,Rural Dorset
+rural-dumfries-and-galloway,Rural Dumfries and Galloway
+edinburgh-east,"Musselburgh, Prestonpans and Tranent"
+rural-east-lothian,Rural East Lothian
+kingston-upon-hull-east,Hedon and Holderness
+kingston-upon-hull-north-east,East Hull and Bransholme
+kingston-upon-hull-west,"West Hull, Hessle and Anlaby"
+pocklington,Pocklington
+rural-east-riding-of-yorkshire,Hornsea and Withernsea
+brighton-and-hove-east,Brighton and Kemptown
+brighton-and-hove-north-east,Lewes
+brighton-and-hove-west,"Hove, Portslade and Shoreham"
+rural-wealden,Rural Wealden
+edinburgh-north,"Edinburgh City Centre, Leith and Portobello"
+edinburgh-west,"Morningside, Murrayfield and Corstorphine"
+redbridge-north,"Loughton, Chigwell and Buckhurst Hill"
+southend-on-sea-east,"Southend, Westcliff and Shoeburyness"
+southend-on-sea-north-east,Southminster and the Dengie
+southend-on-sea-west,"Leigh-on-Sea, Rayleigh and Canvey Island"
+glasgow-east,"Shettleston, Easterhouse and Baillieston"
+glasgow-north-east,"Glasgow City Centre, Dennistoun and Springburn"
+glasgow-north-west,"Glasgow West End, Partick and Maryhill"
+glasgow-south,"Shawlands, Govanhill and Giffnock"
+kingswood-and-fishponds-north,"Bradley Stoke, Yate and Thornbury"
+kingswood-and-fishponds-south,"Kingswood, Fishponds and Keynsham"
+rural-cotswold,Rural Cotswold
+rural-forest-of-dean,Rural Forest of Dean
+barking-and-dagenham,Barking and Dagenham
+barnet-north-east,"Barnet, Whetstone and North Finchley"
+barnet-south-east,"Finchley, Golders Green and Hendon"
+barnet-south-west,"Edgware, Mill Hill and Colindale"
+bexley,"Bexleyheath, Sidcup and Erith"
+brent-central,"Harlesden, Kensal Green and Neasden"
+brent-east,"Willesden, Cricklewood and Dollis Hill"
+brent-west,Wembley and Alperton
+bromley-north-west,Bromley and Beckenham
+bromley-south-east,Orpington and Biggin Hill
+camden-north,Hampstead and Kentish Town
+camden-south-east,"Camden Town, Bloomsbury and St Pancras"
+camden-west,Kilburn and West Hampstead
+city-of-westminster-east,"Mayfair, Soho and Covent Garden"
+city-of-westminster-north-west,"Marylebone, St John's Wood and Paddington"
+city-of-westminster-south-east,"Victoria, Pimlico and Belgravia"
+croydon-north,Thornton Heath and South Norwood
+croydon-north-east,Croydon and Addiscombe
+croydon-south,"Purley, Coulsdon and Sanderstead"
+ealing-east,Acton and Little Ealing
+ealing-north-west,Greenford and Northolt
+ealing-south-west,"Ealing, Southall and Hanwell"
+enfield-north-east,Enfield Town and Cheshunt
+enfield-south,"Edmonton, Palmers Green and Southgate"
+greenwich-north-east,"Woolwich, Plumstead and Thamesmead"
+greenwich-south,Eltham and Mottingham
+greenwich-west,"Blackheath, Charlton and Kidbrooke"
+hackney-central-1,"Hackney Central, Dalston and Homerton"
+hackney-central-2,Stoke Newington and Clapton
+hammersmith-and-fulham-central,Hammersmith and West Kensington
+hammersmith-and-fulham-north-west,Shepherd's Bush and White City
+hammersmith-and-fulham-south-east,Fulham and Parson's Green
+haringey-east,Tottenham and Seven Sisters
+haringey-south,Finsbury Park and Manor House
+haringey-west,"Crouch End, Muswell Hill and Wood Green"
+harrow-north-east,"Wealdstone, Kenton and Stanmore"
+harrow-south-west,"Harrow, Pinner and South Harrow"
+havering,"Romford, Hornchurch and Upminster"
+hillingdon-north,Ruislip and Northwood
+hillingdon-south,"Hayes, Hillingdon and West Drayton"
+hounslow-central,Hounslow and Isleworth
+hounslow-north-east,Chiswick and Brentford
+hounslow-south-west,Feltham and Ashford
+islington-north-west,"Holloway, Highbury and Barnsbury"
+islington-south,"Clerkenwell, Farringdon and Old Street"
+islington-south-east,"Canonbury, Hoxton and King's Cross"
+kensington-and-chelsea-north-west,Notting Hill and North Kensington
+kensington-and-chelsea-south-east,"Chelsea, South Kensington and Earl's Court"
+kingston-upon-thames-north-east,"Kingston, Surbiton and New Malden"
+lambeth-central,"Brixton, Dulwich and Tulse Hill"
+lambeth-north,"Clapham, Stockwell and Kennington"
+lambeth-south,Streatham and West Norwood
+lewisham-east,"Lewisham, Catford and Lee"
+lewisham-north,"New Cross, Brockley and Deptford"
+lewisham-south-west,Forest Hill and Sydenham
+merton-north-west,"Tooting, Colliers Wood and Wimbledon"
+merton-south-east,Mitcham and Morden
+newham-north,Forest Gate and Manor Park
+newham-north-west,Stratford and West Ham
+newham-south,"Canning Town, Silvertown and North Woolwich"
+newham-south-east,East Ham and Plaistow
+redbridge-south-east,"Ilford, Gants Hill and Chadwell Heath"
+redbridge-west,Woodford and South Woodford
+richmond-upon-thames,"Richmond, Twickenham and Barnes"
+southwark-north-east,Rotherhithe
+southwark-north-west,"Bermondsey, Borough and Elephant and Castle"
+southwark-south,"Peckham, Camberwell and East Dulwich"
+sutton-sutton,"Sutton, Carshalton and Wallington"
+tower-hamlets-north-east,Bow and Bromley-by-Bow
+tower-hamlets-north-west,Bethnal Green and Globe Town
+tower-hamlets-south-east,"Canary Wharf, Poplar and Isle of Dogs"
+tower-hamlets-west,"Whitechapel, Aldgate and Wapping"
+waltham-forest-north,Chingford and Highams Park
+waltham-forest-south,"Walthamstow, Leyton and Leytonstone"
+wandsworth-north-east,Battersea and Clapham Junction
+wandsworth-south-east,Balham
+wandsworth-west-1,Putney and Roehampton
+wandsworth-west-2,"Wandsworth Town, Southfields and Earlsfield"
+bolton-bolton-north-west,"Bolton, Horwich and Atherton"
+bolton-bolton-south-east,"Farnworth, Worsley and Radcliffe"
+manchester-east,"Gorton, Openshaw and Droylsden"
+manchester-north,"Cheetham Hill, Blackley and Moston"
+manchester-north-west,"Manchester City Centre, Ancoats and Hulme"
+manchester-south,"Didsbury, Withington and Fallowfield"
+manchester-south-west,Chorlton and Whalley Range
+salford-east,"Salford, Salford Quays and Prestwich"
+salford-north-east,Middleton
+salford-south-west,"Eccles, Swinton and Urmston"
+stockport-north-east,"Hyde, Denton and Marple"
+stockport-south-west,"Stockport, Heatons and Poynton"
+rural-gwynedd,Rural Gwynedd
+portsmouth-north-east,"Havant, Waterlooville and Cosham"
+portsmouth-south,"Portsmouth, Southsea and Hayling Island"
+portsmouth-west,Fareham and Portchester
+rural-east-hampshire,Rural East Hampshire
+rural-new-forest,Rural New Forest
+southampton-north-east,"Eastleigh, Chandler's Ford and Hedge End"
+southampton-south,"Southampton City, Portswood and Bitterne"
+southampton-west,"Totton, Romsey and Bassett"
+ross-on-wye,Ross-on-Wye
+rural-herefordshire-county-of,"Rural Herefordshire, County of"
+barnet-north-west,Borehamwood and Elstree
+enfield-north-west,Potters Bar
+rural-isle-of-anglesey,Rural Isle of Anglesey
+rural-folkestone-and-hythe,Rural Folkestone and Hythe
+rural-tunbridge-wells,Rural Tunbridge Wells
+rural-south-lanarkshire,Rural South Lanarkshire
+blackpool-north,Bispham and Thornton-Cleveleys
+blackpool-south,Blackpool Central and South Shore
+preston-preston-north,Garstang and Longridge
+preston-preston-south,"Preston, Leyland and Bamber Bridge"
+leicester-north,"Birstall, Beaumont Leys and Anstey"
+leicester-north-east,Leicester City Centre and Evington
+leicester-south,"Oadby, Wigston and Knighton"
+leicester-west,"Braunstone, Glenfield and Narborough"
+mablethorpe,Mablethorpe
+rural-east-lindsey,Rural East Lindsey
+rural-west-lindsey,Rural West Lindsey
+liverpool-east,West Derby and Huyton
+liverpool-north,"Walton, Fazakerley and Kirkby"
+liverpool-north-west,"Anfield, Everton and Old Swan"
+liverpool-south-east,"Allerton, Woolton and Garston"
+liverpool-south-west,"Liverpool City Centre, Wavertree and Aigburth"
+edinburgh-south-east,"Dalkeith, Bonnyrigg and Gilmerton"
+rural-midlothian,Rural Midlothian
+rural-monmouthshire,Rural Monmouthshire
+norwich-central,Norwich City
+norwich-north-east,Acle and the Broads
+norwich-west,Wymondham and West Norwich
+rural-breckland,Rural Breckland
+rural-king-s-lynn-and-west-norfolk,Rural King's Lynn and West Norfolk
+rural-north-norfolk,Rural North Norfolk
+rural-south-norfolk,Rural South Norfolk
+rural-north-yorkshire-east,"Malton, Pickering and Whitby"
+rural-north-yorkshire-west,"Northallerton, Thirsk and Easingwold"
+northampton-north-east,Northampton
+northampton-south-west,Towcester area
+hexham-and-haltwhistle,Hexham and Haltwhistle
+rural-northumberland,Rural Northumberland
+nottingham-north,"Arnold, Bulwell and Hucknall"
+nottingham-south-east-1,"Nottingham City Centre, Lenton and Hyson Green"
+nottingham-south-east-2,"West Bridgford, Sneinton and Clifton"
+rural-orkney-islands,Rural Orkney Islands
+rural-na-h-eileanan-siar,Rural Na h-Eileanan Siar
+oxford-north,"Oxford City, Headington and Cowley"
+oxford-south,Abingdon
+reading-north-east,Henley-on-Thames area
+rural-pembrokeshire,Rural Pembrokeshire
+rural-perth-and-kinross,Rural Perth and Kinross
+rural-powys,Rural Powys
+rural-highland,Rural Highland
+rural-scottish-borders,Rural Scottish Borders
+rural-shetland-islands,Rural Shetland Islands
+market-drayton-and-whitchurch,Market Drayton and Whitchurch
+rural-shropshire,Rural Shropshire
+bristol-south-west,Chew Valley
+chard,Chard
+minehead-and-watchet,Minehead and Watchet
+rural-somerset,Rural Somerset
+doncaster-north-east,Armthorpe and Hatfield
+doncaster-south-west,"Doncaster Town Centre, Balby and Bessacarr"
+sheffield-north,"Sheffield City Centre, Hillsborough and Chapeltown"
+sheffield-south-east,"Heeley, Gleadless and Darnall"
+sheffield-south-west,"Broomhill, Ecclesall and Nether Edge"
+stoke-on-trent-north-west,"Hanley, Burslem and Tunstall"
+stoke-on-trent-south-east,"Longton, Meir and Cheadle"
+rural-stirling,Rural Stirling
+rural-east-suffolk,Rural East Suffolk
+kingston-upon-thames-south-east,"Epsom, Ewell and Chessington"
+kingston-upon-thames-west,"Esher, Walton-on-Thames and Molesey"
+rural-waverley,Rural Waverley
+newcastle-upon-tyne-central,"Newcastle City Centre, Jesmond and Gosforth"
+newcastle-upon-tyne-east,"Heaton, Walker and Wallsend"
+newcastle-upon-tyne-west,"Ponteland, Blaydon and Ryton"
+birmingham-east,"Sheldon, Stechford and Chelmsley Wood"
+birmingham-north,"Erdington, Perry Barr and Kingstanding"
+birmingham-north-east,"Small Heath, Saltley and Yardley"
+birmingham-north-west,"Birmingham City Centre, Edgbaston and Ladywood"
+birmingham-south-east,"Moseley, Kings Heath and Hall Green"
+birmingham-south-west,"Selly Oak, Northfield and Bournville"
+birmingham-west,"Harborne, Quinton and Oldbury"
+coventry-east,"Wyken, Walsgrave and Binley"
+coventry-north,"Coventry City Centre, Foleshill and Holbrooks"
+coventry-west,"Earlsdon, Tile Hill and Allesley"
+wolverhampton-north-east,"Wednesfield, Willenhall and Bloxwich"
+wolverhampton-south,Bilston and Tipton
+wolverhampton-west,"Wolverhampton City Centre, Tettenhall and Penn"
+rural-chichester,Rural Chichester
+bradford-east,"Bradford City Centre, Eccleshill and Pudsey"
+bradford-north-east,"Otley, Guiseley and Yeadon"
+bradford-north-west,"Shipley, Bingley and Baildon"
+bradford-south-west,"Great Horton, Wibsey and Queensbury"
+huddersfield-north-west,"Huddersfield Town Centre, Lindley and Brighouse"
+huddersfield-south-east,Holmfirth and Denby Dale
+leeds-east,"Roundhay, Seacroft and Cross Gates"
+leeds-north,"Headingley, Chapel Allerton and Alwoodley"
+leeds-north-west,"Horsforth, Bramley and Kirkstall"
+leeds-south,"Leeds City Centre, Hunslet and Beeston"
+leeds-south-west,Armley and Morley
+rural-wiltshire,Rural Wiltshire
+rural-malvern-hills,Rural Malvern Hills

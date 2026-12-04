@@ -83,6 +83,8 @@ for names in pcd[pcd.Postcode.isin(metro.district)]["Town/Area"].dropna():
         k = _norm(n)
         if len(k) > 2:
             known.update({k, k.split(" cum ")[0]})   # Chorlton-cum-Hardy is "Chorlton" in the place index
+            # "Roehampton University", "Kingsway Industrial Estate": the place is the part before the feature.
+            known.add(_re.sub(r"\s+(university|industrial estate|business park|retail park|station|hospital|docks?)\b.*$", "", k))
 import json as _json
 _json.dump(sorted(known), open(os.path.join(B, "known_names.json"), "w"))   # used by the content writer
 KNOWN_MIN_PRS = 600
@@ -127,11 +129,27 @@ if len(ni_oa):
 dup = nb.neighbourhood.duplicated(keep=False)
 nb.loc[dup, "neighbourhood"] = nb.loc[dup, "neighbourhood"] + " (" + nb.loc[dup, "district_main"] + ")"
 nb["prs_pct"] = (100 * nb.private_rented / nb.households).round(1)
+
+# Which pages Google should index. A neighbourhood page earns it if people use its name (postcode district list)
+# or it's a big rental market in its own right (1,000+ lets). A variant of a bigger page in the same area
+# ("Headingley Hill" beside "Headingley", "Blackheath Vale" beside "Blackheath") stays out: it would only compete
+# with its parent for the same searches. Everything stays on the site for visitors either way.
+INDEX_MIN_PRS = 1000
+base = nb.neighbourhood.map(_norm)
+nb["indexed"] = base.isin(known) | (nb.private_rented >= INDEX_MIN_PRS)
+for tid, grp in nb.groupby("territory_id"):
+    names = set(base[grp.index])
+    for i in grp.index:
+        words = base[i].split()
+        stem = [" ".join(words[1:]), " ".join(words[:-1])] if len(words) > 1 else []
+        if any(x in names and x != base[i] for x in stem) and base[i] not in known and nb.loc[i, "private_rented"] < 2000:
+            nb.loc[i, "indexed"] = False
+print("indexed", int(nb.indexed.sum()), "of", len(nb), "neighbourhood pages")
 nb["student_pct"] = (100 * nb.students / nb.residents16).round(1)
 nb["flats_pct"] = (100 * nb.flats / nb.households).round(1)
 nb["terraced_pct"] = (100 * nb.terraced / nb.households).round(1)
 cols = ["place23cd", "neighbourhood", "territory_id", "council", "district_main", "districts", "households",
-        "private_rented", "prs_pct", "social_rented", "student_pct", "flats_pct", "terraced_pct", "lat", "long"]
+        "private_rented", "prs_pct", "social_rented", "student_pct", "flats_pct", "terraced_pct", "lat", "long", "indexed"]
 nb[cols].sort_values(["territory_id", "neighbourhood"]).to_csv(os.path.join(B, "neighbourhoods.csv"), index=False)
 print("neighbourhood pages", len(nb), "across", nb.territory_id.nunique(), "metro territories of",
       metro.territory_id.nunique())

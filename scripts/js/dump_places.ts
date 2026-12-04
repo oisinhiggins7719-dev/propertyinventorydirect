@@ -11,4 +11,6 @@ const out = places.map((p) => {
     households: p.households, privateRented: p.privateRented, prsPct: p.prsPct, studentPct: p.studentPct, flatsPct: p.flatsPct, terracedPct: p.terracedPct };
 });
 fs.writeFileSync('data/build/pages.json', JSON.stringify(out));
+// Small neighbourhood pages stay on the site but out of Google: astro.config.mjs drops these from the sitemap.
+fs.writeFileSync('data/build/noindex.json', JSON.stringify(places.filter((p) => !p.indexed).map((p) => p.url).sort(), null, 0));
 console.log(out.length, 'pages');

@@ -50,7 +50,7 @@ const schema = {
   ],
 };
 ---
-<Base title={title} description={description} schema={schema}>
+<Base title={title} description={description} schema={schema} noindex={!p.indexed}>
   <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/property-inventory/">Find a clerk</a> › <a href={`/property-inventory/${p.countySlug}/`}>{p.county}</a> › {p.name}</div>
