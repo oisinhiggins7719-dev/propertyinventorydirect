@@ -104,6 +104,15 @@ function cleanPricing(v: any) {
   (out as any).compliance_off = v?.compliance_off === true;
   (out as any).next_day_off = v?.next_day_off === true;
   (out as any).compliance_info = txt(v?.compliance_info, 1200);
+  // Invoice settings: the clerk's own details printed on their invoices.
+  const iv = v?.invoice_settings ?? {};
+  const link = txt(iv.pay_link, 300);
+  (out as any).invoice_settings = {
+    address: txt(iv.address, 300), vat: txt(iv.vat, 30), terms: Math.max(0, Math.min(90, Math.round(Number(iv.terms) || 14))),
+    prefix: txt(iv.prefix, 12) || 'INV-', next: Math.max(1, Math.round(Number(iv.next) || 1)),
+    bank_name: txt(iv.bank_name, 80), sort_code: txt(iv.sort_code, 12).replace(/[^0-9-]/g, ''), account_no: txt(iv.account_no, 12).replace(/\D/g, ''),
+    pay_link: /^https:\/\//.test(link) ? link : '', pay_note: txt(iv.pay_note, 300),
+  };
   const money = (x: unknown) => { const n = Number(x); return n > 0 && n < 5000 ? Math.round(n) : null; };
   for (const [name, s] of Object.entries(v?.services ?? {}).slice(0, 10)) {
     const type = ['fixed', 'bedrooms', 'sqft', 'request'].includes((s as any)?.type) ? (s as any).type : 'fixed';
