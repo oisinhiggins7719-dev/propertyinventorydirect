@@ -8,6 +8,7 @@ import Stars from '../../components/Stars.astro';
 import PriceList from '../../components/PriceList.astro';
 import SampleReports from '../../components/SampleReports.astro';
 import BookingForm from '../../components/BookingForm.astro';
+import { zonesFor, ZONE_COLOURS } from '../../lib/zones';
 
 export async function getStaticPaths() {
   const { clerks } = await getListings();
@@ -38,6 +39,7 @@ const months = Math.max(0, Math.floor((Date.now() - since) / (30.44 * 864e5)));
 const monthYear = (d: string | number) => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 const dayMonthYear = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const sa = l.service_area;
+const zones = zonesFor(sa, l.pricing as any);
 const mode = l.booking_mode ?? 'site';
 const onSite = mode !== 'own';
 const ownLink = mode !== 'site' && l.booking_url;
@@ -204,11 +206,13 @@ const schema = {
       <aside class="pf-side">
         {sa && (
           <div class="card pf-card">
-            <div class="pf-map" id="service-area" data-lat={sa.lat} data-lng={sa.lng} data-miles={sa.miles} role="img" aria-label={`Map of the area within ${sa.miles} miles of ${sa.place || sa.postcode}`}></div>
+            <div class="pf-map" id="service-area" data-lat={sa.lat} data-lng={sa.lng} data-miles={sa.miles} data-zones={JSON.stringify(zones)} role="img" aria-label={`Map of the area within ${sa.miles} miles of ${sa.place || sa.postcode}`}></div>
             <div class="pf-card-body">
               <b><MapPin size={16} /> {sa.place || sa.postcode}</b>
-              <span class="muted">{sa.postcode} · travels up to {sa.miles} miles</span>
-              {l.pricing?.travel && <span class="muted">{l.pricing.travel}</span>}
+              {zones.length > 1 ? (
+                <ul class="pf-zones">{zones.map((z, i) => <li><i style={`background:${ZONE_COLOURS[i] ?? '#6b7785'}`}></i>{z.name}: up to {z.miles} miles<b>{z.fee ? `+£${z.fee}` : 'no travel charge'}</b></li>)}</ul>
+              ) : <span class="muted">{sa.postcode} · travels up to {sa.miles} miles</span>}
+              {l.pricing?.travel && zones.length <= 1 && <span class="muted">{l.pricing.travel}</span>}
             </div>
           </div>
         )}
@@ -358,6 +362,10 @@ const schema = {
   .review-form .two { grid-template-columns: 1fr; }
     .pf-sec { padding: 20px 18px; }
   }
+  .pf-zones { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: .9rem; }
+  .pf-zones li { display: flex; align-items: center; gap: 8px; }
+  .pf-zones i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .pf-zones b { margin-left: auto; }
 </style>
 <script>
   import L from 'leaflet';
@@ -367,9 +375,13 @@ const schema = {
     const c: [number, number] = [Number(sa.dataset.lat), Number(sa.dataset.lng)];
     const map = L.map(sa, { scrollWheelZoom: false, zoomControl: false, attributionControl: true });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-    const circle = L.circle(c, { radius: Number(sa.dataset.miles) * 1609.34, color: '#2d7dd2', weight: 2, fillColor: '#2d7dd2', fillOpacity: 0.14 }).addTo(map);
+    const zones: { miles: number }[] = JSON.parse(sa.dataset.zones || '[]');
+    const cols = ['#2d7dd2', '#f2a024', '#e2553b', '#8e44ad', '#6b7785'];
+    zones.slice(1).reverse().forEach((z, j) => { const i = zones.length - 1 - j; L.circle(c, { radius: z.miles * 1609.34, color: cols[i] ?? '#6b7785', weight: 2, dashArray: '6 6', fillOpacity: 0.04 }).addTo(map); });
+    L.circle(c, { radius: Number(sa.dataset.miles) * 1609.34, color: '#2d7dd2', weight: 2, fillColor: '#2d7dd2', fillOpacity: 0.14 }).addTo(map);
     L.circleMarker(c, { radius: 7, color: '#fff', weight: 2, fillColor: '#e2553b', fillOpacity: 1 }).addTo(map);
-    map.fitBounds(L.latLng(c).toBounds(Number(sa.dataset.miles) * 1609.34 * 2), { padding: [6, 6] }); void circle;
+    const outer = Math.max(Number(sa.dataset.miles), ...zones.map((z) => z.miles));
+    map.fitBounds(L.latLng(c).toBounds(outer * 1609.34 * 2), { padding: [6, 6] });
   }
   const about = document.querySelector('[data-clamp]');
   document.querySelector('[data-more]')?.addEventListener('click', (e) => { about?.classList.add('open'); (e.target as HTMLElement).remove(); });

@@ -33,7 +33,7 @@ const fields = b ? Object.keys(LABELS).filter((k) => b.details?.[k] && !['email'
   <div class="page-head">
     <div class="wrap">
       {b ? <>
-        <h1>{role === 'clerk' ? `Booking from ${b.company || b.name}` : `Your booking with ${l.business_name}`}</h1>
+        <h1>{(() => { const word = b.status === 'confirmed' ? 'Booking' : 'Booking request'; return role === 'clerk' ? `${word} from ${b.company || b.name}` : `Your ${word.toLowerCase()} with ${l.business_name}`; })()}</h1>
         <p>{b.service} · {b.postcode || b.address}{b.key_date && ` · ${dateUk(b.key_date)}`}</p>
       </> : <><h1>This link isn't valid</h1><p>It may have been copied incompletely. Try the button in your email again.</p></>}
     </div>

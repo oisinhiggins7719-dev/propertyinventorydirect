@@ -109,6 +109,10 @@ function cleanPricing(v: any) {
     const from = type === 'fixed' || type === 'sqft' ? money((s as any)?.from) : type === 'bedrooms' && Object.keys(beds).length ? Math.min(...Object.values(beds)) : null;
     out.services[txt(name, 60)] = { type, from, beds, rate, note: txt((s as any)?.note, 120) } as any;
   }
+  // Paid travel rings beyond the standard area: up to N miles costs £fee.
+  (out as any).zones = (Array.isArray(v?.zones) ? v.zones : []).slice(0, 4)
+    .map((z: any) => ({ miles: Math.round(Number(z?.miles)), fee: Math.round(Number(z?.fee)) }))
+    .filter((z: any) => z.miles > 0 && z.miles <= 150 && z.fee >= 0 && z.fee < 1000).sort((a: any, b: any) => a.miles - b.miles);
   for (const a of (Array.isArray(v?.addons) ? v.addons : []).slice(0, 12)) {
     const name = txt(a?.name, 80);
     if (name) out.addons.push({ name, price: txt(a?.price, 40) });

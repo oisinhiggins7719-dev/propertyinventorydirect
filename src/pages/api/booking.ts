@@ -96,7 +96,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
   });
   // Admin copy, but not to an address that has just had the clerk's own email (one person, one email).
   const admins = (adminEmail() ?? '').split(',').map((s) => s.trim()).filter((s) => s && s.toLowerCase() !== String(l.email).toLowerCase());
-  if (admins.length) await sendEmail({ to: admins, subject: `Booking: ${l.business_name} · ${headline}`, html: summary + table });
+  if (admins.length) await sendEmail({ to: admins, subject: `Booking request: ${l.business_name} · ${headline}`, html: summary + table });
   return json({ ok: true, clerk: l.business_name, mail: (clerkMail as { ok?: boolean }).ok !== false, id: saved.id });
 });
 

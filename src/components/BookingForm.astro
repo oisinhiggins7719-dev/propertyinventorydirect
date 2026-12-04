@@ -7,6 +7,7 @@ import {
   READY_HELP, CHECKOUT_HELP, INTERIM_HELP, PRICING, PREMISES_TYPES, LEASE_STAGES, FLOOR_AREA_HELP, SERVICE_FIELDS, COMPLIANCE_LABEL, COMPLIANCE_HELP, COMPLIANCE_FOR,
 } from '../lib/booking';
 import { SERVICES, SERVICE_INFO } from '../lib/services';
+import { zonesFor } from '../lib/zones';
 interface Props { listing: Listing; profileUrl: string; page: string }
 const { listing: l, profileUrl, page } = Astro.props;
 const services = SERVICES.filter((s) => (l.services ?? []).includes(s));
@@ -19,9 +20,11 @@ const showFor = (field: string) => JSON.stringify(Object.entries(SERVICE_FIELDS)
 const id = `book-${l.id}`;
 const compliancePrice = l.pricing?.compliance || '';
 const nextDay = l.pricing?.next_day ?? null;
+const sa = l.service_area;
+const zones = zonesFor(sa, l.pricing as any);
 ---
 <dialog class="bk" id={id} aria-labelledby={`${id}-h`}>
-  <form class="bk-form" novalidate data-booking data-pricing={JSON.stringify({ services: l.pricing?.services ?? {}, addons, compliance: compliancePrice, next_day: nextDay, travel: l.pricing?.travel ?? "", name: l.business_name })}>
+  <form class="bk-form" novalidate data-booking data-pricing={JSON.stringify({ services: l.pricing?.services ?? {}, addons, compliance: compliancePrice, next_day: nextDay, travel: l.pricing?.travel ?? "", name: l.business_name, base: sa ? [sa.lat, sa.lng] : null, place: sa?.place || sa?.postcode || "", zones })}>
     <header class="bk-head">
       <div>
         <p class="bk-kicker">Booking request</p>
@@ -51,6 +54,13 @@ const nextDay = l.pricing?.next_day ?? null;
     <section class="bk-step" data-step="1" hidden>
       <label>Address<textarea name="address" rows="2" required placeholder="e.g. 12 Bootham Terrace, York YO30 7DH"></textarea>
         <small>The <b>full address, including postcode</b>, of the property <b>where the service will be carried out</b>.</small></label>
+      {zones.length > 0 && (
+        <div class="bk-travel" data-travel-box hidden>
+          <div class="bk-tmap" data-tmap></div>
+          <p data-travel-text></p>
+        </div>
+      )}
+      <input type="hidden" name="travel_zone" data-travel-zone />
       <fieldset><legend>Property access</legend>
         {ACCESS.map((a) => <label class="bk-choice"><input type="radio" name="access" value={a} required /> {a}</label>)}
       </fieldset>
@@ -169,6 +179,9 @@ const nextDay = l.pricing?.next_day ?? null;
   .bk-tile { position: relative; cursor: pointer; }
   .bk-tile input { position: absolute; opacity: 0; }
   .bk-step { align-content: start; }
+  .bk-travel { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .bk-tmap { height: 220px; }
+  .bk-travel p { margin: 0; padding: 10px 12px; font-size: .95rem; }
   .bk-svc-info { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--tag-bg, #eef5fc); font-size: .92rem; line-height: 1.45; }
   .bk-tile span small { display: block; margin-top: 4px; font-weight: 400; font-size: 13px; line-height: 1.4; color: var(--muted); }
   .bk-tile span { height: 100%; box-sizing: border-box; display: block; padding: 14px; border: 2px solid var(--line); border-radius: 14px; font-weight: 700; color: var(--navy); background: #fff; }
@@ -240,6 +253,36 @@ const nextDay = l.pricing?.next_day ?? null;
     const P = JSON.parse(form.dataset.pricing || '{}');
     const money = (t: unknown) => { const m = String(t ?? '').match(/£\s*(\d+(?:\.\d+)?)/) ?? String(t ?? '').match(/(\d+(?:\.\d+)?)/); return m ? Number(m[1]) : null; };
     const fval = (n: string) => (form.querySelector<HTMLInputElement>(`[name=${n}]:checked`) ?? form.querySelector<HTMLInputElement>(`[name=${n}]:not([type=radio]):not([type=checkbox])`))?.value ?? '';
+    // Travel: place the property postcode against the clerk's zones and show it on a map.
+    let travel: { name: string; miles: number; fee: number | null } | null = null;
+    const tBox = form.querySelector<HTMLElement>('[data-travel-box]');
+    let tMap: any = null, tLayers: any[] = [];
+    const placeProperty = async () => {
+      if (!tBox || !P.base || !P.zones?.length) return;
+      const pc = (form.querySelector<HTMLTextAreaElement>('[name=address]')!.value.match(/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i)?.[0] ?? '').replace(/\s+/g, '');
+      if (!pc) { tBox.hidden = true; travel = null; return; }
+      const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc)}`).then((x) => x.json()).catch(() => null);
+      if (!r?.result) { tBox.hidden = true; travel = null; return; }
+      const at: [number, number] = [r.result.latitude, r.result.longitude];
+      const { milesBetween, zoneAt, ZONE_COLOURS } = await import('../lib/zones');
+      const miles = Math.round(milesBetween(P.base, at));
+      const z = zoneAt(P.zones, miles);
+      travel = z ? { name: z.name, miles, fee: z.fee } : { name: 'Outside their area', miles, fee: null };
+      (form.querySelector('[data-travel-zone]') as HTMLInputElement).value = z ? `${z.name}, about ${miles} miles${z.fee ? ` (+£${z.fee})` : ' (no travel charge)'}` : `About ${miles} miles, outside their zones`;
+      tBox.querySelector('[data-travel-text]')!.innerHTML = z
+        ? `About <b>${miles} miles</b> from ${P.place}: <b style="color:${ZONE_COLOURS[P.zones.indexOf(z)] ?? '#6b7785'}">${z.name}</b>, ${z.fee ? `travel charge <b>£${z.fee}</b>` : '<b>no travel charge</b>'}.`
+        : `About <b>${miles} miles</b> from ${P.place}, outside ${P.name}'s usual area. You can still send the request and they'll say if they can travel.`;
+      tBox.hidden = false;
+      const L = (await import('leaflet')).default;
+      await import('leaflet/dist/leaflet.css');
+      if (!tMap) { tMap = L.map(tBox.querySelector<HTMLElement>('[data-tmap]')!, { scrollWheelZoom: false, zoomControl: false }); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(tMap); }
+      tLayers.forEach((x) => x.remove()); tLayers = [];
+      P.zones.slice().reverse().forEach((zz: any, j: number) => { const i = P.zones.length - 1 - j; tLayers.push(L.circle(P.base, { radius: zz.miles * 1609.34, color: ZONE_COLOURS[i] ?? '#6b7785', weight: 2, dashArray: i ? '6 6' : undefined, fillOpacity: i ? 0.04 : 0.12 }).addTo(tMap)); });
+      tLayers.push(L.circleMarker(P.base, { radius: 6, color: '#fff', weight: 2, fillColor: '#13294b', fillOpacity: 1 }).addTo(tMap));
+      tLayers.push(L.circleMarker(at, { radius: 8, color: '#fff', weight: 3, fillColor: '#e2553b', fillOpacity: 1 }).bindTooltip('The property', { permanent: true, direction: 'top', offset: [0, -8] }).addTo(tMap));
+      setTimeout(() => { tMap.invalidateSize(); tMap.fitBounds(L.latLngBounds([P.base, at]).extend(L.latLng(P.base).toBounds(P.zones[0].miles * 1609.34 * 2)), { padding: [16, 16] }); }, 30);
+    };
+    form.querySelector('[name=address]')?.addEventListener('change', placeProperty);
     const quote = () => {
       const box = form.querySelector<HTMLElement>('[data-quote]')!;
       const service = fval('service');
@@ -262,6 +305,8 @@ const nextDay = l.pricing?.next_day ?? null;
       }
       const comp = form.querySelector<HTMLInputElement>('[name=compliance]');
       if (comp?.checked && !comp.disabled) lines.push(['Compliance checks', money(P.compliance)]);
+      if (travel && travel.fee !== null && travel.fee > 0) lines.push([`Travel (${travel.name}, about ${travel.miles} miles)`, travel.fee]);
+      if (travel && travel.fee === null) lines.push([`Travel (about ${travel.miles} miles, outside their zones)`, null]);
       const nd = form.querySelector<HTMLInputElement>('[name=next_day]');
       if (nd?.checked && !nd.disabled) lines.push(['Next-day surcharge', P.next_day ?? null]);
       const known = lines.every(([, v]) => v != null);
@@ -271,7 +316,7 @@ const nextDay = l.pricing?.next_day ?? null;
       box.innerHTML = `<h4>Your quote</h4><ul>${lines.map(([n, v]) => `<li><span>${esc(n)}</span><b>${v != null ? fmt(v) : 'on request'}</b></li>`).join('')}</ul>
         ${base == null ? `<p class="bk-q-note">${esc(P.name)} prices this on request, so they'll confirm the price when they reply.</p>`
           : `<p class="bk-q-total"><span>${known ? 'Total' : 'Total, plus items on request'}</span><b>${fmt(total)}</b></p>`}
-        <p class="bk-q-note">From ${esc(P.name)}'s listed prices.${P.travel ? ` Travel is extra outside their area: ${esc(String(P.travel).replace(/[.\s]+$/, ''))}.` : ''}</p>`;
+        <p class="bk-q-note">From ${esc(P.name)}'s listed prices.${travel ? ' Travel is worked out from the property postcode in a straight line.' : P.travel ? ` Travel: ${esc(String(P.travel).replace(/[.\s]+$/, ''))}.` : ''}</p>`;
       const est = form.querySelector<HTMLInputElement>('[data-estimate]')!;
       est.value = base == null ? 'Price on request' : `${known ? '' : 'From '}${fmt(total)} (${lines.map(([n, v]) => `${n} ${v != null ? fmt(v) : 'on request'}`).join(', ')})`;
     };

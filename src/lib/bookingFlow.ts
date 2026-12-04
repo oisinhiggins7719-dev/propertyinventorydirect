@@ -10,8 +10,8 @@ export const dateUk = (d: string) =>
   new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
 
 /** Same subject and thread id on every email about one booking, so each side sees one conversation. */
-export const subjClerk = (b: any) => `Booking: ${b.service}, ${b.postcode || b.address} (${b.company || b.name})`;
-export const subjClient = (b: any, l: any) => `Your booking with ${l.business_name}: ${b.service}, ${b.postcode || b.address}`;
+export const subjClerk = (b: any) => `Booking request: ${b.service}, ${b.postcode || b.address} (${b.company || b.name})`;
+export const subjClient = (b: any, l: any) => `Your booking request with ${l.business_name}: ${b.service}, ${b.postcode || b.address}`;
 export const threadId = (b: any) => `booking-${b.id}`;
 
 export const respondUrl = (site: string, token: string, act?: Action) => `${site}/booking/respond/?t=${token}${act ? `&do=${act}` : ''}`;

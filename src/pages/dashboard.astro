@@ -167,8 +167,12 @@ const services = SERVICE_LIST;
           <p class="muted">Your base and how far you're happy to travel. It's drawn as a circle on a map on your profile.</p>
           <div class="price-row" style="grid-template-columns:1fr 1.2fr">
             <label style="margin:0">Base postcode<input data-sa-pc placeholder="e.g. YO32 5UA or YO32" maxlength="10" /></label>
-            <label style="margin:0">Up to <b data-sa-milesout>15</b> miles<input type="range" min="1" max="60" value="15" data-sa-miles /></label>
+            <label style="margin:0">Standard area, no travel charge: up to <b data-sa-milesout>15</b> miles<input type="range" min="1" max="60" value="15" data-sa-miles /></label>
           </div>
+          <h4 style="margin:14px 0 4px">Travel zones beyond that (optional)</h4>
+          <p class="muted" style="margin:0 0 8px">Each ring is drawn on your map. When someone books, we check their postcode and add the right charge to their quote.</p>
+          <div class="zone-rows" data-zones></div>
+          <button class="btn small ghost-dark" type="button" data-zone-add>+ Add a zone</button>
           <div class="sa-map" data-sa-map></div>
           <p class="muted" data-sa-msg></p>
         </fieldset>
@@ -266,6 +270,11 @@ const services = SERVICE_LIST;
   </section>
 </Base>
 <style is:global>
+  .zone-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 8px; }
+  .zone-row label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; }
+  .zone-row input { width: 80px; }
+  .zone-row .link { background: none; border: 0; color: #c0392b; cursor: pointer; text-decoration: underline; }
+
   .portal { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 18px; margin-bottom: 22px; }
   .portal:has(.p-media[hidden]) { grid-template-columns: 1fr; }
   @media (max-width: 860px) { .portal { grid-template-columns: 1fr; } }
@@ -595,13 +604,34 @@ const services = SERVICE_LIST;
     const saMap = L.map($('[data-sa-map]'), { scrollWheelZoom: false }).setView([54.5, -2.5], 5);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(saMap);
     let circle: any = null, pin: any = null, centre: [number, number] | null = null;
+    let rings: any[] = [];
+    const { zonesFromText, ZONE_COLOURS } = await import('../lib/zones');
+    const zoneBox = $('[data-zones]');
+    const zoneRow = (z: { miles?: number; fee?: number } = {}) => {
+      const row = document.createElement('div');
+      row.className = 'zone-row';
+      row.innerHTML = `<b data-zn></b><label>Up to<input type="number" min="1" max="150" data-zm value="${z.miles ?? ''}" /> miles</label><label>£<input type="number" min="0" max="999" data-zf value="${z.fee ?? ''}" /></label><button type="button" class="link" data-zone-del aria-label="Remove zone">Remove</button>`;
+      zoneBox.append(row);
+      renumber();
+    };
+    const renumber = () => zoneBox.querySelectorAll<HTMLElement>('[data-zn]').forEach((b, i) => { b.textContent = `Zone ${i + 1}`; b.style.color = ZONE_COLOURS[i + 1] ?? '#6b7785'; });
+    $('[data-zone-add]').addEventListener('click', () => {
+      const last = [...zoneBox.querySelectorAll<HTMLInputElement>('[data-zm]')].map((i) => Number(i.value)).pop() || Number(saMiles.value);
+      zoneRow({ miles: last + 10 }); draw(); zoneBox.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    zoneBox.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-zone-del]')) { (e.target as HTMLElement).closest('.zone-row')!.remove(); renumber(); draw(); zoneBox.dispatchEvent(new Event('input', { bubbles: true })); } });
+    zoneBox.addEventListener('input', () => draw());
+    for (const z of (l.pricing?.zones?.length ? l.pricing.zones : zonesFromText(l.pricing?.travel ?? ''))) zoneRow(z);
     const draw = () => {
       saOut.textContent = saMiles.value;
       if (!centre) return;
-      circle?.remove(); pin?.remove();
+      circle?.remove(); pin?.remove(); rings.forEach((r) => r.remove()); rings = [];
+      const zs = [...zoneBox.querySelectorAll<HTMLInputElement>('[data-zm]')].map((i) => Number(i.value)).filter((m) => m > Number(saMiles.value));
+      zs.slice().reverse().forEach((m, j) => { const i = zs.length - 1 - j; rings.push(L.circle(centre!, { radius: m * 1609.34, color: ZONE_COLOURS[i + 1] ?? '#6b7785', weight: 2, dashArray: '6 6', fillOpacity: 0.05 }).addTo(saMap)); });
       circle = L.circle(centre, { radius: Number(saMiles.value) * 1609.34, color: '#2d7dd2', weight: 2, fillOpacity: 0.12 }).addTo(saMap);
       pin = L.circleMarker(centre, { radius: 6, color: '#fff', weight: 2, fillColor: '#e2553b', fillOpacity: 1 }).addTo(saMap);
-      saMap.fitBounds(L.latLng(centre).toBounds(Number(saMiles.value) * 1609.34 * 2), { padding: [10, 10] });
+      const outer = Math.max(Number(saMiles.value), ...zs);
+      saMap.fitBounds(L.latLng(centre).toBounds(outer * 1609.34 * 2), { padding: [10, 10] });
     };
     const locate = async () => {
       const pc = saPc.value.trim().replace(/\s+/g, '');
@@ -632,6 +662,7 @@ const services = SERVICE_LIST;
         name: x.querySelector<HTMLInputElement>('[data-an]')!.value.trim(), price: x.querySelector<HTMLInputElement>('[data-ap]')!.value.trim(),
       })).filter((a) => a.name),
       travel: $<HTMLTextAreaElement>('[data-travel]').value.trim(),
+      zones: [...document.querySelectorAll<HTMLElement>('.zone-row')].map((r) => ({ miles: Number(r.querySelector<HTMLInputElement>('[data-zm]')!.value), fee: Number(r.querySelector<HTMLInputElement>('[data-zf]')!.value) })).filter((z) => z.miles > 0),
       compliance: $<HTMLInputElement>('[data-compliance]').value.trim(),
       next_day: Number($<HTMLInputElement>('[data-nextday]').value) || null,
     });
