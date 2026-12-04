@@ -36,7 +36,7 @@ export function invoiceHtml(d: InvoiceData, standalone = true) {
   ${d.note ? `<p style="font-size:14px;margin-top:16px;white-space:pre-line">${esc(d.note)}</p>` : ''}
   <p style="font-size:12px;color:#6b7785;margin-top:24px">Thank you for your business.</p></div>
   <div style="background:#eef5fc;color:#44546a;font-size:12px;padding:10px 28px">Booked through <b style="color:#123459">Property Inventory Direct</b> · propertyinventorydirect.co.uk</div></div>`;
-  return standalone ? `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Invoice ${esc(d.number)}</title><style>@media print{body{margin:0}}</style></head><body style="margin:0;background:#fff">${body}</body></html>` : body;
+  return standalone ? `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Invoice ${esc(d.number)}</title><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{body{margin:0}@page{margin:12mm}}</style></head><body style="margin:0;background:#fff">${body}</body></html>` : body;
 }
 
 /** The "How to pay" text from a clerk's invoice settings: bank transfer (BACS) details and any note. */
