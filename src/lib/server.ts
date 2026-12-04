@@ -144,15 +144,28 @@ export async function userFrom(request: Request) {
 export async function adminUserFrom(request: Request) {
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   const user = await userFrom(request);
-  if (!user || !token || !isAdmin(user.email)) return null;
+  if (!user || !token || !(await isAdmin(user.email))) return null;
   try {
     const claims = JSON.parse(Buffer.from(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString());
     return claims.aal === 'aal2' ? user : null;
   } catch { return null; }
 }
 
-export const isAdmin = (email?: string | null) =>
-  !!email && (adminEmail() ?? '').toLowerCase().split(',').map((s) => s.trim()).includes(email.toLowerCase());
+/** Owner admins come from ADMIN_EMAILS in Vercel; extra admins are added in Admin → Settings (stored in admin_settings). */
+export const ownerAdmins = () => (adminEmail() ?? '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
+let adminCache: { at: number; list: string[] } | null = null;
+export async function extraAdmins(fresh = false): Promise<string[]> {
+  if (!fresh && adminCache && Date.now() - adminCache.at < 30_000) return adminCache.list;
+  let list: string[] = [];
+  try {
+    const { data } = await supabaseAdmin().from('admin_settings').select('value').eq('key', 'admins').maybeSingle();
+    list = ((data?.value as { emails?: string[] } | null)?.emails ?? []).map((e) => e.toLowerCase());
+  } catch { /* none */ }
+  adminCache = { at: Date.now(), list };
+  return list;
+}
+export const isAdmin = async (email?: string | null) =>
+  !!email && (ownerAdmins().includes(email.toLowerCase()) || (await extraAdmins()).includes(email.toLowerCase()));
 
 /** Rebuild the static site so listing changes show on town pages (Vercel deploy hook). */
 export async function rebuildSite(reason: string) {

@@ -6,7 +6,7 @@ export const prerender = false;
 // Account tracker: every live clerk, how long they've been on, and what their listing is doing.
 export const GET: APIRoute = safe(async ({ request }) => {
   const user = await adminUserFrom(request);
-  if (!user || !isAdmin(user.email)) return json({ ok: false, error: 'Admins only.' }, 403);
+  if (!user || !(await isAdmin(user.email))) return json({ ok: false, error: 'Admins only.' }, 403);
   const db = supabaseAdmin();
 
   const { data: listings, error } = await db.from('listings')

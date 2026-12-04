@@ -8,7 +8,7 @@ export const prerender = false;
 // we only send to addresses that belong to a listing. {first_name} and {business} are filled in per person.
 export const POST: APIRoute = safe(async ({ request }) => {
   const user = await adminUserFrom(request);
-  if (!user || !isAdmin(user.email)) return json({ ok: false, error: 'Admins only.' }, 403);
+  if (!user || !(await isAdmin(user.email))) return json({ ok: false, error: 'Admins only.' }, 403);
   const b = await request.json();
   const subject = typeof b.subject === 'string' ? b.subject.trim().slice(0, 150) : '';
   const body = typeof b.body === 'string' ? b.body.trim().slice(0, 8000) : '';

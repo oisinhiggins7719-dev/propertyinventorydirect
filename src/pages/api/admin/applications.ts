@@ -8,7 +8,7 @@ export const prerender = false;
 
 async function requireAdmin(request: Request) {
   const user = await adminUserFrom(request);
-  return user && isAdmin(user.email) ? user : null;
+  return user && (await isAdmin(user.email)) ? user : null;
 }
 
 // Pending and recent applications, with short-lived links to their documents.

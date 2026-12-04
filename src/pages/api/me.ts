@@ -40,7 +40,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
     .select('id,territory_id,status,admin_note,created_at,territories(name)')
     .or(`user_id.eq.${user.id},email.eq.${user.email.toLowerCase()}`)
     .in('status', ['pending', 'needs_fixing', 'rejected']).order('created_at', { ascending: false }).limit(10);
-  return json({ ok: true, applications: applications ?? [], email: user.email, admin: isAdmin(user.email), listings, enquiries, clicks, reviews: reviews ?? [], bookings: bookings ?? [] });
+  return json({ ok: true, applications: applications ?? [], email: user.email, admin: await isAdmin(user.email), listings, enquiries, clicks, reviews: reviews ?? [], bookings: bookings ?? [] });
 });
 
 const EDITABLE = ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from',

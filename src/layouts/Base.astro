@@ -54,7 +54,18 @@ const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRent
           <a class="login" href="/login/" data-login-link aria-label="Clerk login"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Clerk login</span></a>
           <script is:inline>
             // Already logged in: go straight to the dashboard instead of via the login page.
-            try { if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) { const a = document.querySelector('[data-login-link]'); a.href = '/dashboard/'; a.querySelector('span').textContent = 'Your dashboard'; a.setAttribute('aria-label', 'Your dashboard'); } } catch {}
+            // On the dashboard or admin panel itself, the same button logs out.
+            try {
+              const keys = Object.keys(localStorage).filter((k) => /^sb-.*-auth-token$/.test(k));
+              if (keys.length) {
+                const a = document.querySelector('[data-login-link]');
+                const inside = /^\/(dashboard|admin)\//.test(location.pathname);
+                a.href = inside ? '/' : '/dashboard/';
+                a.querySelector('span').textContent = inside ? 'Log out' : 'Your dashboard';
+                a.setAttribute('aria-label', inside ? 'Log out' : 'Your dashboard');
+                if (inside) a.addEventListener('click', (e) => { e.preventDefault(); keys.forEach((k) => localStorage.removeItem(k)); location.href = '/'; });
+              }
+            } catch {}
           </script>
           <a class="btn small" href="/for-clerks/">For clerks</a>
         </nav>

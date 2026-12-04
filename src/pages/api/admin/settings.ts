@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, adminUserFrom, json, safe, NOTIFY_KINDS, CLERK_EMAIL_KINDS, isEmail } from '../../../lib/server';
+import { supabaseAdmin, adminUserFrom, json, safe, NOTIFY_KINDS, CLERK_EMAIL_KINDS, isEmail, ownerAdmins, extraAdmins, sendEmail, siteFrom } from '../../../lib/server';
+import { ensureUser, loginLink, layout } from '../../../lib/emails';
 
 export const prerender = false;
 
@@ -13,7 +14,8 @@ export const GET: APIRoute = safe(async ({ request }) => {
   const { data: log } = await db.from('email_log').select('kind,sent_to,sent_at').order('sent_at', { ascending: false }).limit(40);
   return json({ ok: true, notify: Object.entries(NOTIFY_KINDS).map(([k, label]) => ({ key: k, label, on: on[k] !== false })),
     clerk: Object.entries(CLERK_EMAIL_KINDS).map(([k, label]) => ({ key: k, label, on: ce[k] !== false })),
-    mail: { from_name: m.mail?.from_name ?? '', reply_to: m.mail?.reply_to ?? '' }, log: log ?? [] });
+    mail: { from_name: m.mail?.from_name ?? '', reply_to: m.mail?.reply_to ?? '' }, log: log ?? [],
+    admins: { owners: ownerAdmins(), extra: await extraAdmins(true) } });
 });
 
 export const POST: APIRoute = safe(async ({ request }) => {
@@ -27,6 +29,26 @@ export const POST: APIRoute = safe(async ({ request }) => {
     const reply = String(body.mail.reply_to ?? '').trim();
     if (reply && !isEmail(reply)) return json({ ok: false, error: 'Reply-to address doesn\'t look right.' }, 400);
     rows.push({ key: 'mail', value: { from_name: String(body.mail.from_name ?? '').trim().slice(0, 60), reply_to: reply }, updated_at: at });
+  }
+  // Add or remove an extra admin. Owners (ADMIN_EMAILS in Vercel) can't be removed here.
+  if (body?.addAdmin || body?.removeAdmin) {
+    const list = await extraAdmins(true);
+    let next = list;
+    if (body.addAdmin) {
+      const e = String(body.addAdmin).trim().toLowerCase();
+      if (!isEmail(e)) return json({ ok: false, error: 'That email address doesn\'t look right.' }, 400);
+      if (ownerAdmins().includes(e) || list.includes(e)) return json({ ok: false, error: 'They\'re already an admin.' }, 400);
+      next = [...list, e];
+      await ensureUser(e);
+      const site = siteFrom(request);
+      const link = await loginLink(e, site).catch(() => `${site}/login/?next=admin`);
+      await sendEmail({ to: e, subject: 'You\'ve been made an admin of Property Inventory Direct',
+        html: layout({ site, heading: 'You\'re an admin', body: `<p style="margin:0 0 12px">You now have access to the Property Inventory Direct admin panel.</p><p style="margin:0 0 16px">Log in with the button below. The first time, you'll be asked to set up an authenticator app (Google Authenticator, Microsoft Authenticator or 1Password) for a 6-digit code.</p><p><a href="${link.replace('/dashboard/', '/admin/')}" style="display:inline-block;background:#f2a024;color:#13294b;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none">Open the admin panel</a></p>` }) });
+    } else {
+      const e = String(body.removeAdmin).trim().toLowerCase();
+      next = list.filter((x) => x !== e);
+    }
+    rows.push({ key: 'admins', value: { emails: next }, updated_at: at });
   }
   const { error } = await supabaseAdmin().from('admin_settings').upsert(rows);
   if (error) return json({ ok: false, error: error.message }, 500);

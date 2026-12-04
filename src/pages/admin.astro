@@ -45,7 +45,10 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="card" style="padding:20px;margin-top:16px">
           <h3 style="margin-top:0">Admin access</h3>
-          <p class="muted">Admin accounts are the email addresses in ADMIN_EMAILS in Vercel (comma-separated). Each one signs in with an emailed link and a code from an authenticator app. If you lose your phone, remove the authenticator in Supabase → Authentication → Users → the admin user → MFA factors, then sign in to set it up again.</p>
+          <p class="muted">Admins sign in with an emailed link and a code from an authenticator app. Anyone you add here is emailed a link to the admin panel.</p>
+          <ul class="admin-list" data-admins></ul>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input type="email" data-admin-new placeholder="their.email@example.com" style="flex:1;min-width:220px" /><button type="button" class="btn small" data-admin-add>Make admin</button></div>
+          <p class="muted" style="font-size:13px;margin-top:12px">Owner accounts (marked) are set in Vercel as ADMIN_EMAILS and can't be removed here. Admin notification emails go to owner accounts only. If someone loses their phone, remove their authenticator in Supabase → Authentication → Users → MFA factors, then they set it up again.</p>
         </div>
       </div>
       <div data-sec="clerks">
@@ -131,6 +134,8 @@ import Base from '../layouts/Base.astro';
 .wk-key span { background: none; }
 .sw { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: 500; }
 .sw input { width: 20px; height: 20px; }
+.admin-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.admin-list li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .mail-log { list-style: none; padding: 0; margin: 0; font-size: 14px; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
 .acct { flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 
@@ -543,6 +548,12 @@ import Base from '../layouts/Base.astro';
       const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mail: { from_name: fn.value, reply_to: rt.value } }) });
       alert(s.ok ? 'Saved.' : s.error ?? 'Could not save.');
     });
+    const al = document.querySelector<HTMLElement>('[data-admins]')!;
+    const drawAdmins = (a: any) => { al.innerHTML = [...a.owners.map((e: string) => `<li><b>${h(e)}</b> <span class="tag teal">Owner</span></li>`), ...a.extra.map((e: string) => `<li><b>${h(e)}</b> <button type="button" class="btn small ghost-dark" data-admin-rm="${h(e)}">Remove</button></li>`)].join(''); };
+    drawAdmins(r.admins);
+    const adminPost = async (body: any) => { const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!s.ok) { alert(s.error ?? 'Could not save.'); return; } const again = await api('/api/admin/settings'); if (again.ok) drawAdmins(again.admins); };
+    document.querySelector('[data-admin-add]')!.addEventListener('click', async () => { const i = document.querySelector<HTMLInputElement>('[data-admin-new]')!; if (!i.value.trim()) return; if (!confirm(`Make ${i.value.trim()} an admin? They'll be able to see and change everything here.`)) return; await adminPost({ addAdmin: i.value.trim() }); i.value = ''; });
+    al.addEventListener('click', async (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-admin-rm]'); if (b && confirm(`Remove ${b.dataset.adminRm} as an admin?`)) await adminPost({ removeAdmin: b.dataset.adminRm }); });
     document.querySelector<HTMLElement>('[data-mail-log]')!.innerHTML = r.log.length ? r.log.map((x: any) => `<li><b>${h(x.kind)}</b> to ${h(x.sent_to)} <span class="muted">${new Date(x.sent_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></li>`).join('') : '<li class="muted">Nothing sent yet.</li>';
     box.addEventListener('change', async () => {
       msg.textContent = 'Saving…';

@@ -5,7 +5,7 @@ export const prerender = false;
 
 async function requireAdmin(request: Request) {
   const user = await adminUserFrom(request);
-  return user && isAdmin(user.email) ? user : null;
+  return user && (await isAdmin(user.email)) ? user : null;
 }
 
 export const GET: APIRoute = safe(async ({ request }) => {
