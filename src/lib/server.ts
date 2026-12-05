@@ -22,6 +22,7 @@ export const adminEmail = () => env('ADMIN_EMAILS') || env('ADMIN_EMAIL');
 /** Which emails the admin account gets. Every kind is on until switched off in Admin → Settings. */
 export const NOTIFY_KINDS = {
   booking: 'Booking requests',
+  open_request: 'Open booking requests (no clerk in the area yet)',
   enquiry: 'Enquiries routed to clerks',
   enquiry_unclaimed: 'Enquiries on unclaimed pages (no clerk to send them to)',
   claim: 'New clerk sign-ups and area claims',

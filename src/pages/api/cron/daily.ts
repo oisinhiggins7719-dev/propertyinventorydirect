@@ -146,5 +146,20 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
   if (changed) await rebuildSite('daily: ended listings');
   // Booking requests a clerk hasn't answered (20h so yesterday morning's requests are caught at 7am today).
   for (const r of await remindUnanswered(site, 20, dry)) note('request_reminder', r);
+  // Open booking requests nobody has been matched to after 48 hours: one reminder to the admins per request.
+  {
+    const { data: stale } = await db.from('bookings').select('id,service,postcode,details,created_at').is('listing_id', null).eq('status', 'open')
+      .lt('created_at', new Date(Date.now() - 48 * 36e5).toISOString()).limit(50);
+    const due = (stale ?? []).filter((b: any) => !b.details?.admin_reminded);
+    if (due.length) {
+      note('open_request_reminder', due.map((b: any) => `${b.details?.area_name || b.postcode}: ${b.service}`).join('; '));
+      const to = await adminNotify('open_request');
+      if (!dry && to.length) {
+        await sendEmail({ to, subject: `${due.length} open request${due.length > 1 ? 's' : ''} still waiting for a clerk`,
+          html: `<p>These booking requests have waited more than 48 hours. Invite more clerks, assign them, or close them so the customer isn't left hanging:</p><ul>${due.map((b: any) => `<li><b>${esc(b.details?.area_name || b.postcode)}</b>: ${esc(b.service)} (${esc(b.postcode)}) · <a href="https://www.google.com/maps/search/${encodeURIComponent(`property inventory clerk near ${b.postcode}`)}">find clerks on Google Maps</a></li>`).join('')}</ul><p><a href="${site}/admin/#open">Open requests in admin</a></p>` });
+        for (const b of due) await db.from('bookings').update({ details: { ...(b.details ?? {}), admin_reminded: new Date().toISOString() } }).eq('id', b.id);
+      }
+    }
+  }
   return json({ ok: true, dry, report });
 });

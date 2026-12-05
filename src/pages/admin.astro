@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
     <div class="wrap">
       <h1>Admin</h1>
       <p data-who>Loading…</p>
-      <nav class="admin-tabs"><a href="#overview" data-tab="overview">Overview</a><a href="#clerks" data-tab="clerks">Clerks</a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#applications" data-tab="applications">Old applications</a><a href="#settings" data-tab="settings">Settings</a><a href="/dashboard/#community">Community ↗</a></nav>
+      <nav class="admin-tabs"><a href="#overview" data-tab="overview">Overview</a><a href="#clerks" data-tab="clerks">Clerks</a><a href="#open" data-tab="open">Open requests <span class="nav-count" data-open-n></span></a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#applications" data-tab="applications">Old applications</a><a href="#settings" data-tab="settings">Settings</a><a href="/dashboard/#community">Community ↗</a></nav>
     </div>
   </div>
   <section class="admin">
@@ -116,6 +116,12 @@ import Base from '../layouts/Base.astro';
       </div>
       <div data-posts class="apps" style="margin-top:12px"></div>
       </div>
+      <div data-sec="open" hidden>
+        <p class="muted" style="max-width:760px">Booking requests from areas no clerk covers yet. Invite local clerks to claim the area: they get the job summary only, and <b>the first to claim gets the request automatically</b>. Or assign it to a clerk who's already on the site.</p>
+        <div data-open class="apps"><p class="muted">Loading…</p></div>
+        <h3 style="margin-top:28px">Recently matched or closed</h3>
+        <ul class="mail-log" data-open-done></ul>
+      </div>
       <div data-sec="requests" hidden>
       <p class="muted">Sent from the "Request a feature" button on clerks' dashboards. Each one is also emailed to you.</p>
       <div data-requests class="apps"></div>
@@ -167,6 +173,17 @@ import Base from '../layouts/Base.astro';
 .set-add input { flex: 1; min-width: 220px; font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 999px; }
 .set-status { font-weight: 600; margin: 0 0 10px; }
 .set-note { font-size: 13px; color: #5b6b7f; margin: 12px 0 0; }
+.nav-count:empty { display: none; } .nav-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: #d9534f; color: #fff; font-size: 12px; font-weight: 800; }
+.or-card { text-align: left; }
+.or-card h3 { margin: 0 0 4px; }
+.or-age { font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #eef4fa; color: #13294b; }
+.or-age.late { background: #fde3de; color: #8a2b1a; }
+.or-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0; font-size: 14px; }
+.or-dl dt { color: #5b6b7f; } .or-dl dd { margin: 0; font-weight: 600; }
+.or-act { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.or-act .set-add { margin: 0; }
+.or-act textarea { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 14px; width: 100%; }
+.or-act select { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 999px; flex: 1; min-width: 220px; }
 .mail-log { list-style: none; padding: 0; margin: 0; font-size: 14px; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
 .acct { flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 
@@ -360,6 +377,64 @@ import Base from '../layouts/Base.astro';
   };
   // Admins who set up their authenticator before recovery codes existed get a set straight away.
   api('/api/admin/recovery').then((rc) => { if (rc.ok && !rc.left) showRecoveryCodes(); });
+  // Open booking requests: invite clerks to claim the area, assign, or close.
+  const openBox = document.querySelector<HTMLElement>('[data-open]')!;
+  let openData: any = null;
+  const ago = (iso: string) => { const hrs = (Date.now() - Date.parse(iso)) / 36e5; return hrs < 1 ? 'just now' : hrs < 48 ? `${Math.round(hrs)}h ago` : `${Math.round(hrs / 24)} days ago`; };
+  const dUk = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  async function loadOpen() {
+    const r = await api('/api/admin/open');
+    if (!r.ok) { openBox.innerHTML = `<p class="muted">${h(r.error ?? 'Could not load.')}</p>`; return; }
+    openData = r;
+    document.querySelector<HTMLElement>('[data-open-n]')!.textContent = r.open.length ? String(r.open.length) : '';
+    openBox.innerHTML = r.open.length ? r.open.map((b: any) => {
+      const d = b.details ?? {}, area = d.area_name || 'Unknown area';
+      const dates = ['ready_date', 'start_date', 'end_date', 'checkout_by', 'needed_by'].filter((k) => d[k]).map((k) => `${k.replace(/_/g, ' ').replace('checkout by', 'needed by')} ${dUk(d[k])}`).join(' · ') || 'No dates given';
+      const late = Date.now() - Date.parse(b.created_at) > 48 * 36e5;
+      const here = r.listings.filter((l: any) => l.territory_id === b.territory_id);
+      const opts = [...here, ...r.listings.filter((l: any) => l.territory_id !== b.territory_id)].map((l: any) => `<option value="${h(l.id)}">${h(l.business_name)} (${h(l.area)})</option>`).join('');
+      return `<div class="card app or-card" data-or="${h(b.id)}">
+        <h3>${h(area)} · ${h(b.service)} <span class="or-age${late ? ' late' : ''}">${ago(b.created_at)}</span></h3>
+        <dl class="or-dl"><dt>Property</dt><dd>${h(b.address)}</dd><dt>Job</dt><dd>${h([d.bedrooms && `${d.bedrooms} bed`, d.furnishing].filter(Boolean).join(', ') || 'No size given')}</dd><dt>Dates</dt><dd>${h(dates)}</dd>
+        <dt>Customer</dt><dd>${h(b.company ? `${b.company} (${b.name})` : b.name)} · ${h(d.customer_type ?? '')} · <a href="mailto:${h(b.email)}">${h(b.email)}</a> · <a href="tel:${h(b.phone)}">${h(b.phone)}</a></dd>
+        ${d.notes ? `<dt>Notes</dt><dd>${h(d.notes)}</dd>` : ''}${(d.invites ?? []).length ? `<dt>Invited</dt><dd>${h(d.invites.map((i: any) => i.email).join(', '))}</dd>` : ''}</dl>
+        <div class="or-act">
+          <div><a class="btn small ghost-dark" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(`property inventory clerk near ${b.postcode || area}`)}">Find clerks near ${h(area)} on Google Maps ↗</a></div>
+          <b>Invite clerks to claim ${h(area)}</b>
+          <textarea rows="2" data-or-emails placeholder="Clerk emails, separated by commas or new lines"></textarea>
+          <textarea rows="2" data-or-note placeholder="Optional note from you, e.g. 'Hi Sam, saw your post in the clerks group…'"></textarea>
+          <div><button type="button" class="btn small" data-or-do="invite">Send invites</button> <span class="muted" style="font-size:13px">They see the area, job and dates only. The customer's details go to whoever claims.</span></div>
+          ${r.listings.length ? `<b>Or assign to a clerk already on the site</b><div class="set-add"><select data-or-listing>${opts}</select><button type="button" class="btn small ghost-dark" data-or-do="assign">Assign</button></div>` : ''}
+          <div><button type="button" class="link" data-or-do="close">Close this request…</button></div>
+        </div></div>`;
+    }).join('') : '<p class="muted">No open requests. When someone books in an area with no clerk, it lands here and you\'re emailed.</p>';
+    document.querySelector<HTMLElement>('[data-open-done]')!.innerHTML = r.done.length ? r.done.map((b: any) => `<li><b>${h(b.details?.area_name || b.postcode)}</b> ${h(b.service)}: ${b.listings ? `matched with ${h(b.listings.business_name)}${b.details?.matched_by === 'claim' ? ' (claimed the area)' : ''}` : 'closed'} <span class="muted">${ago(b.created_at)}</span></li>`).join('') : '<li class="muted">None yet.</li>';
+  }
+  openBox.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-or-do]'); if (!btn) return;
+    const card = btn.closest<HTMLElement>('[data-or]')!, id = card.dataset.or!, act = btn.dataset.orDo!;
+    const body: any = { id, action: act };
+    if (act === 'invite') {
+      body.emails = card.querySelector<HTMLTextAreaElement>('[data-or-emails]')!.value; body.note = card.querySelector<HTMLTextAreaElement>('[data-or-note]')!.value;
+      if (!body.emails.trim()) return alert('Add at least one clerk email.');
+    }
+    if (act === 'assign') {
+      const sel = card.querySelector<HTMLSelectElement>('[data-or-listing]')!; body.listing_id = sel.value;
+      if (!confirm(`Pass this request to ${sel.selectedOptions[0].text}? They get the customer's details and a booking request, and the customer is told who's taking it.`)) return;
+    }
+    if (act === 'close') {
+      if (!confirm('Close this request? Nobody will be matched to it.')) return;
+      body.notify = confirm('Email the customer to say you couldn\'t find a clerk? (Cancel = close without emailing.)');
+    }
+    btn.disabled = true;
+    const r = await api('/api/admin/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    btn.disabled = false;
+    if (!r.ok) return alert(r.error ?? 'Something went wrong.');
+    if (act === 'invite') alert(`Invite sent to ${r.sent} clerk${r.sent > 1 ? 's' : ''}.`);
+    if (act === 'assign') alert(`Passed to ${r.clerk}. It's now in their bookings.`);
+    loadOpen();
+  });
+  loadOpen();
   addEventListener('hashchange', () => showTab(location.hash.slice(1)));
   showTab(location.hash.slice(1));
 

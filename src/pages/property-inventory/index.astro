@@ -28,6 +28,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
       <h1>Find a local inventory clerk near you</h1>
       <p>Independent property inventory clerks across the UK, one per area. Search your town or postcode, or let us find the clerk nearest to you.</p>
       <div style="margin-top:20px"><Search /></div>
+      <p class="fc-book">No clerk in your area yet? <a href="/book-an-inventory-clerk/">Send a booking request</a> and we'll match you with one nearby.</p>
       <p style="margin-top:12px"><button type="button" class="btn small near-btn" data-near>📍 Use my location</button> <span class="near-msg" data-near-msg></span></p>
     </div>
   </div>
@@ -95,6 +96,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
   });
 </script>
 <style>
+  .fc-book { margin: 14px 0 0; font-size: 15px; } .fc-book a { color: inherit; font-weight: 700; }
   .near-btn { background: #fff; color: var(--navy); }
   .near-msg { color: #d5e2ef; font-size: 14px; margin-left: 8px; }
   .center { text-align: center; }

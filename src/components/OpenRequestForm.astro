@@ -1,0 +1,111 @@
+---
+// "Book an inventory clerk" where no clerk covers the area yet. Saved as an open request, which an admin
+// passes to a local clerk (or the first clerk to claim the area gets automatically).
+import { CUSTOMER_TYPES, COMPANY_TYPES, ACCESS, BEDROOMS, FURNISHING, FURNISHING_HELP, SERVICE_FIELDS, READY_HELP, CHECKOUT_HELP } from '../lib/booking';
+interface Props { territoryId?: string; areaName?: string; page: string }
+const { territoryId = '', areaName = '', page } = Astro.props;
+const SERVICES = Object.keys(SERVICE_FIELDS);
+---
+<form class="enquiry card open-req" data-open-req data-territory={territoryId} id="request">
+  <h2>{areaName ? `Book an inventory clerk in ${areaName}` : 'Book an inventory clerk'}</h2>
+  <p class="muted">{areaName
+    ? `No clerk has claimed ${areaName} yet. Send your request and we'll match you with an independent clerk nearby, usually within one working day. You agree the price and date with them directly.`
+    : `Tell us about the property and we'll match you with an independent local clerk, usually within one working day. You agree the price and date with them directly.`}</p>
+  <input type="hidden" name="territory" value={territoryId} />
+  <input type="hidden" name="page" value={page} />
+  <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+
+  <div class="or-grid">
+    <label class="or-full">Property address, including postcode<input name="address" required autocomplete="street-address" placeholder="e.g. 12 High Street, Harrogate HG1 1AA" data-or-address /></label>
+    <p class="or-full or-area" data-or-area hidden></p>
+    <label>Service<select name="service" required data-or-service>{SERVICES.map((s) => <option selected={s === 'Check-in inventory'}>{s}</option>)}</select></label>
+    <label data-or-f="bedrooms">Bedrooms<select name="bedrooms">{BEDROOMS.map((b) => <option selected={b === '2'}>{b}</option>)}</select></label>
+    <label data-or-f="furnishing">Furnishing<select name="furnishing" title={FURNISHING_HELP}>{FURNISHING.map((f) => <option>{f}</option>)}</select></label>
+    <label data-or-f="ready_date">Property ready from<input type="date" name="ready_date" title={READY_HELP} /></label>
+    <label data-or-f="start_date">Tenancy start date<input type="date" name="start_date" /></label>
+    <label data-or-f="end_date">Tenancy end date<input type="date" name="end_date" /></label>
+    <label data-or-f="checkout_by">Report needed by<input type="date" name="checkout_by" title={CHECKOUT_HELP} /></label>
+    <label data-or-f="needed_by">Needed by<input type="date" name="needed_by" /></label>
+    <label class="or-full" data-or-f="interim_details">Interim inspection details (dates, tenant contact)<textarea name="interim_details" rows="2"></textarea></label>
+    <label>Property access<select name="access">{ACCESS.map((a) => <option>{a}</option>)}</select></label>
+    <label>You are<select name="customer_type" data-or-type>{CUSTOMER_TYPES.map((c) => <option>{c}</option>)}</select></label>
+    <label data-or-company>Company name<input name="company" autocomplete="organization" /></label>
+    <label>Your name<input name="name" required autocomplete="name" /></label>
+    <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+    <label>Phone<input type="tel" name="phone" required autocomplete="tel" /></label>
+    <label class="or-full">Anything else the clerk should know (optional)<textarea name="notes" rows="2"></textarea></label>
+  </div>
+  <label class="or-check"><input type="checkbox" name="terms" required /> I agree to the <a href="/terms/" target="_blank">site terms</a> and <a href="/privacy/" target="_blank">privacy policy</a>, and I'm happy for my request to be passed to a local clerk.</label>
+  <button class="btn" type="submit">Send my request</button>
+  <p class="or-msg" data-or-msg role="status" hidden></p>
+  <p class="muted or-small">This is a request, not a confirmed booking. Property Inventory Direct introduces you to the clerk and charges nobody: the clerk quotes, books and invoices you directly.</p>
+</form>
+
+<script type="application/json" data-or-fields set:html={JSON.stringify({ fields: SERVICE_FIELDS, company: COMPANY_TYPES })} />
+<script>
+  const PC = /[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i;
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-open-req]')) {
+    const cfg = JSON.parse(document.querySelector('[data-or-fields]')!.textContent!);
+    const svc = form.querySelector<HTMLSelectElement>('[data-or-service]')!;
+    const type = form.querySelector<HTMLSelectElement>('[data-or-type]')!;
+    const msg = form.querySelector<HTMLElement>('[data-or-msg]')!;
+    const DATES = ['ready_date', 'start_date', 'end_date', 'checkout_by', 'needed_by', 'interim_details', 'bedrooms', 'furnishing'];
+    const sync = () => {
+      const want: string[] = cfg.fields[svc.value] ?? [];
+      for (const k of DATES) { const el = form.querySelector<HTMLElement>(`[data-or-f="${k}"]`); if (el) el.hidden = !want.includes(k); }
+      form.querySelector<HTMLElement>('[data-or-company]')!.hidden = !cfg.company.includes(type.value);
+    };
+    svc.addEventListener('change', sync); type.addEventListener('change', sync); sync();
+
+    // On the general page, the postcode decides the area: if a clerk already covers it, send people straight to them.
+    if (!form.dataset.territory) {
+      const addr = form.querySelector<HTMLInputElement>('[data-or-address]')!, out = form.querySelector<HTMLElement>('[data-or-area]')!;
+      let idx: Record<string, [string, string, string, string, string | null]> | null = null;
+      const look = async () => {
+        const m = addr.value.match(PC);
+        if (!m) { out.hidden = true; return; }
+        idx ??= await fetch('/area-index.json').then((r) => r.json()).catch(() => ({}));
+        const pc = m[0].toUpperCase().replace(/\s+/g, '');
+        const a = idx![pc.slice(0, -3)];
+        form.querySelector<HTMLInputElement>('[name="territory"]')!.value = a?.[0] ?? '';
+        out.hidden = !a;
+        if (!a) return;
+        out.innerHTML = a[4]
+          ? `<b>${a[4]}</b> covers ${a[1]}. <a class="btn small" href="${a[3]}">Book them directly</a>`
+          : `No clerk has claimed <b>${a[1]}</b> yet. Send your request and we'll find you one nearby.`;
+      };
+      addr.addEventListener('change', look); addr.addEventListener('blur', look);
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      btn.disabled = true; msg.hidden = false; msg.className = 'or-msg'; msg.textContent = 'Sending…';
+      const r = await fetch('/api/open-request', { method: 'POST', body: new FormData(form) }).then((x) => x.json()).catch(() => ({ ok: false, error: 'Something went wrong. Please try again.' }));
+      if (r.ok) {
+        form.querySelectorAll<HTMLElement>('.or-grid, .or-check, button[type="submit"]').forEach((x) => (x.hidden = true));
+        msg.className = 'or-msg ok';
+        msg.innerHTML = `<b>Request sent.</b> We've emailed you a copy. We'll match you with a local clerk, usually within one working day, and they'll be in touch to confirm the date and price.`;
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else { msg.className = 'or-msg err'; msg.textContent = r.error ?? 'Something went wrong. Please try again.'; btn.disabled = false; }
+    });
+  }
+</script>
+
+<style>
+  .open-req { max-width: 820px; margin: 0 auto; padding: 24px clamp(18px, 4vw, 32px); }
+  .open-req h2 { margin: 0 0 6px; }
+  .open-req > .muted { margin: 0 0 16px; }
+  .or-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .or-full { grid-column: 1 / -1; }
+  .or-grid [hidden] { display: none !important; }
+  .or-area { margin: -4px 0 0; padding: 10px 14px; border-radius: 12px; background: #eef5fc; font-size: 15px; }
+  .or-area .btn { margin-left: 8px; }
+  .or-check { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 500 !important; font-size: 14px; margin: 16px 0 12px; }
+  .or-check input { width: 18px !important; height: 18px; flex: none; margin-top: 2px; }
+  .or-msg { margin: 12px 0 0; font-size: 15px; }
+  .or-msg.ok { padding: 14px 16px; border-radius: 12px; background: #e6f4ec; color: #1d6b47; }
+  .or-msg.err { color: #b3261e; }
+  .or-small { font-size: 13px; margin: 12px 0 0; }
+  @media (max-width: 640px) { .or-grid { grid-template-columns: 1fr; } }
+</style>

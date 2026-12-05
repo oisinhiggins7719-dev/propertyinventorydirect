@@ -1,3 +1,4 @@
+import { assignWaiting } from '../../lib/openRequests';
 import type { APIRoute } from 'astro';
 import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, clean, isEmail, safe, siteFrom, rebuildSite, slugifyServer } from '../../lib/server';
 import { emails, ensureUser, loginLink, dateLong } from '../../lib/emails';
@@ -48,11 +49,11 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const { data: existing } = await db.from('listings').select('logo_url,photo_url,pricing,service_area,samples,booking_mode,booking_url,terms_url,bio')
     .eq('status', 'live').ilike('email', c.email).limit(1).maybeSingle();
   const expires = new Date(Date.now() + 365 * 864e5);
-  const { error } = await db.from('listings').insert({
+  const { data: newListing, error } = await db.from('listings').insert({
     ...c, ...(existing ?? {}), bio: c.bio ?? existing?.bio ?? null,
     user_id: userId, territory_id: territoryId, slug: `${slugifyServer(c.business_name)}-${territoryId}`,
     status: 'live', package: 'founding', starts_at: now, expires_at: expires.toISOString(),
-  });
+  }).select('id').single();
   if (error) {
     console.error('[listing insert]', error);
     await db.from('territories').update({ status: terr.status, held_until: terr.held_until }).eq('id', territoryId);
@@ -72,6 +73,9 @@ export const POST: APIRoute = safe(async ({ request }) => {
     html: `<p><b>${esc(c.business_name)}</b> (${esc(c.contact_name)}, ${esc(c.email)}, ${esc(c.phone)}) has claimed <b>${esc(terr.name)}</b> and is now live.</p>
       <p><a href="${site}/admin/">Admin</a> (you can take a listing down there if needed)</p>`,
   });
+  // Open booking requests waiting in this area go straight to the clerk who claimed it.
+  const matched = newListing ? await assignWaiting(site, territoryId, newListing.id).catch((e) => { console.error('[claim assign]', e); return []; }) : [];
+  if (matched.length && admin.length) await sendEmail({ to: admin, subject: `${matched.length} open request${matched.length > 1 ? 's' : ''} in ${terr.name} passed to ${c.business_name}`, html: `<p>${esc(c.business_name)} claimed ${esc(terr.name)}, so the waiting request${matched.length > 1 ? 's were' : ' was'} passed to them automatically.</p>` });
   await rebuildSite(`new clerk ${c.business_name} in ${territoryId}`);
   return json({ ok: true, territory: terr.name, live: true });
 });

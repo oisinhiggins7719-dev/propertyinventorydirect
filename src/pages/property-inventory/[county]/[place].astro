@@ -6,6 +6,7 @@ import { House, Percent, Building, GraduationCap, ClipboardList, DoorOpen, Calen
 import { loadData, territoryOf, nearbyPlaces, fmt, placesLabel, compactDistricts, type Place } from '../../../lib/data';
 import { getListings, telHref } from '../../../lib/listings';
 import ClerkCard from '../../../components/ClerkCard.astro';
+import OpenRequestForm from '../../../components/OpenRequestForm.astro';
 
 type Written = { h1: string; lead: string; title: string; description: string; html: string;
   services: { h: string; p: string }[]; labels: { rental: string; services: string; also: string; nearby: string } };
@@ -62,6 +63,8 @@ const schema = {
   {listing && clerk && <ClerkCard listing={listing} clerk={clerk} place={p.url} areaName={coverLabel} />}
 
   {/* Unclaimed: make it obvious to a clerk checking their own patch that this page can be theirs. */}
+  {!listing && <section class="open-req-sec"><div class="wrap"><OpenRequestForm territoryId={t.id} areaName={p.name} page={p.url} /></div></section>}
+
   {!listing && <div class="claim-band">
     <div class="wrap">
       <span class="tag light">Area available</span>
@@ -148,26 +151,9 @@ const schema = {
             <div class="status open">
               <span class="tag amber">Area available</span>
               <h3 style="margin-top:8px">Need an inventory in {p.name}?</h3>
-              <p style="margin:0 0 12px">Tell us about the property and we'll put you in touch with a clerk nearby.</p>
+              <p style="margin:0 0 12px">Send your request and we'll match you with an independent clerk nearby, usually within one working day.</p>
             </div>
-            <div class="card" id="request">
-              <h3>Request an inventory</h3>
-              <form class="enquiry" data-enquiry>
-                <input type="hidden" name="place" value={p.url} />
-                <input type="hidden" name="place_name" value={p.name} />
-                <input type="hidden" name="territory" value={t.id} />
-                <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
-                <label>Property postcode<input name="postcode" required autocomplete="postal-code" /></label>
-                <label>Type of visit
-                  <select name="visit"><option>Property inventory report</option><option selected>Check-in inventory</option><option>Interim inspection</option><option>Check-out report</option><option>Schedule of condition</option><option>Not sure yet</option></select>
-                </label>
-                <label>Bedrooms<select name="beds"><option>Studio</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></label>
-                <label>Your email<input type="email" name="email" required autocomplete="email" /></label>
-                <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" /></label>
-                <button class="btn" type="submit">Request an inventory</button>
-                <p class="muted" style="font-size:13px;margin:0" data-msg hidden></p>
-              </form>
-            </div>
+            <a class="btn block" href="#request">Book an inventory clerk</a>
           </>
         )}
       </aside>
@@ -178,6 +164,7 @@ const schema = {
     : <a class="btn" href="#request">Request an inventory</a>}</div>
 </Base>
 <style>
+  .open-req-sec { padding: 28px 0 8px; }
   .book-side { text-align: center; border: 2px solid var(--tag-blue); }
   .book-from { font-size: 18px; margin: 0 0 12px; } .book-from b { font-size: 26px; color: var(--navy); }
   .book-side .btn.block { display: block; margin-top: 8px; }
