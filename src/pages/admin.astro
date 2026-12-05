@@ -691,7 +691,7 @@ import Base from '../layouts/Base.astro';
         <div class="wk-chart">${s.weeks.map((w: any) => `<div class="wk" title="Week from ${h(w.label)}: ${w.claims} claims, ${w.enquiries} enquiries, ${w.bookings} bookings, ${w.clicks} taps">
           <div class="wk-bars"><i class="k-claims" style="height:${(w.claims / max) * 100}%"></i><i class="k-enq" style="height:${(w.enquiries / max) * 100}%"></i><i class="k-bk" style="height:${(w.bookings / max) * 100}%"></i></div><span>${h(w.label)}</span></div>`).join('')}</div>
       </div>
-      <p class="muted" style="font-size:14px">Page views aren't counted here. For visits and searches, turn on Vercel Web Analytics and connect Google Search Console at launch.</p>`;
+      <p class="muted" style="font-size:14px">Visits and page views: <a href="https://vercel.com/dwellingo/propertyinventorydirect/analytics" target="_blank" rel="noopener">Vercel Analytics ↗</a>. What people search on Google to find you: <a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Apropertyinventorydirect.co.uk" target="_blank" rel="noopener">Search Console ↗</a>.</p>`;
   })();
 
   // Settings: notification switches.

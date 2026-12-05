@@ -6,6 +6,7 @@ import '@fontsource/inter/700.css';
 import '../styles/global.css';
 import { loadData } from '../lib/data';
 import Logo from '../components/Logo.astro';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title: string;
@@ -40,6 +41,8 @@ const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRent
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    {/* Vercel Web Analytics: cookieless page-view counts. Not loaded on private pages (dashboard, admin, login, booking replies). */}
+    {!/^\/(dashboard|admin|login|review-thanks|booking)\//.test(Astro.url.pathname) && <Analytics />}
   </head>
   <body>
     {PRE_LAUNCH && <div class="preview-banner">Preview site: content and clerk listings are still being added.</div>}
