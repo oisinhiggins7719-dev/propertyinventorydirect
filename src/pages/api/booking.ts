@@ -123,6 +123,13 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
     } else if (act === 'paid' && details.invoice) details.invoice = { ...details.invoice, paid: new Date().toISOString().slice(0, 10) };
     else if (act === 'unpaid' && details.invoice) details.invoice = { ...details.invoice, paid: null };
     else if (act === 'undo') delete details.invoice;
+    // Void: an invoice that was raised in error (kept, with its number, but counted as £0), or a finished job with nothing to bill.
+    else if (act === 'void') {
+      const today = new Date().toISOString().slice(0, 10);
+      details.invoice = details.invoice ? { ...details.invoice, void: today, paid: null } : { amount: 0, ref: '', date: today, paid: null, void: today, nocharge: true };
+    } else if (act === 'unvoid' && details.invoice) {
+      if (details.invoice.nocharge) delete details.invoice; else { const { void: _v, ...rest } = details.invoice; details.invoice = rest; }
+    }
     await db1.from('bookings').update({ details }).eq('id', bk.id);
     return json({ ok: true, details });
   }

@@ -373,6 +373,8 @@ const services = SERVICE_LIST;
   </section>
 </Base>
 <style is:global>
+  .inv-box b.void { color: #8a2b1a; }
+  .admin-back { border-radius: 999px; }
   /* Compliance and next-day rows: tick + name on the left, price on the right, note underneath. */
   form.enquiry .opt-addon { grid-template-columns: 1fr 200px; align-items: center; gap: 8px 16px; padding: 16px 0; }
   form.enquiry .opt-on { justify-content: flex-start; font-size: 15px; }
@@ -731,7 +733,8 @@ const services = SERVICE_LIST;
     if (location.hash !== '#community') { location.replace('/admin/'); await new Promise(() => {}); }
     who.textContent = `Logged in as ${d.email} (admin)`;
     document.querySelector<HTMLElement>('[data-dash]')!.hidden = false;
-    document.querySelectorAll<HTMLElement>('[data-view-btn="activity"],[data-view-btn="edit"],[data-profile-link]').forEach((x) => (x.hidden = true));
+    document.querySelectorAll<HTMLElement>('[data-view-btn="activity"],[data-view-btn="edit"],[data-view-btn="invoicing"],[data-profile-link]').forEach((x) => (x.hidden = true));
+    document.querySelector('[data-view-btn="community"]')?.insertAdjacentHTML('beforebegin', '<a class="btn ghost-dark admin-back" href="/admin/">← Back to admin panel</a>');
     document.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== 'community'));
     document.querySelector<HTMLElement>('[data-view-btn="community"]')?.classList.add('on');
     await new Promise(() => {});
@@ -1098,17 +1101,19 @@ const services = SERVICE_LIST;
     };
     // Invoicing: a confirmed job is "to invoice" once the visit date has passed or the report has gone.
     const inv = (b: any) => b.details?.invoice ?? null;
+    const invAmt = (b: any) => (inv(b)?.void ? 0 : Number(inv(b)?.amount) || 0);
     const toInvoice = (b: any) => b.status === 'confirmed' && !inv(b) && ((when(b) && when(b) <= today) || b.report_sent_at);
     const quoted = (b: any) => { const m = String(b.details?.estimate ?? '').match(/£\s*(\d+(?:\.\d+)?)/); return m ? Number(m[1]) : ''; };
     const money = (n: number) => `£${n.toLocaleString('en-GB', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
     const invHtml = (b: any) => {
       const i = inv(b);
-      if (i) return `<div class="inv-box"><b>Invoiced ${money(Number(i.amount) || 0)}</b>${i.ref ? ` · ref ${escapeHtml(i.ref)}` : ''} · ${new Date(i.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · ${i.paid ? `<span class="paid">Paid ${new Date(i.paid).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span> <button type="button" class="link" data-inv="unpaid">Mark unpaid</button>` : '<span class="unpaid">Unpaid</span> <button type="button" class="btn small" data-inv="paid">Mark paid</button>'} <button type="button" class="link" data-inv="undo">Undo invoice</button></div>`;
+      if (i?.void) return `<div class="inv-box"><b class="void">${i.nocharge ? 'No charge (voided)' : `Voided invoice${i.ref ? ` ${escapeHtml(i.ref)}` : ''}`}</b> · ${new Date(i.void).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}${i.nocharge ? '' : ` · was ${money(Number(i.amount) || 0)}`} <button type="button" class="link" data-inv="unvoid">Restore</button></div>`;
+      if (i) return `<div class="inv-box"><b>Invoiced ${money(Number(i.amount) || 0)}</b>${i.ref ? ` · ref ${escapeHtml(i.ref)}` : ''} · ${new Date(i.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · ${i.paid ? `<span class="paid">Paid ${new Date(i.paid).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span> <button type="button" class="link" data-inv="unpaid">Mark unpaid</button>` : '<span class="unpaid">Unpaid</span> <button type="button" class="btn small" data-inv="paid">Mark paid</button>'} <button type="button" class="btn small ghost-dark" data-inv-view>View invoice</button> <button type="button" class="link" data-inv="void">Void</button> <button type="button" class="link" data-inv="undo">Undo invoice</button></div>`;
       if (b.status !== 'confirmed') return '';
-      return `<div class="inv-box inv-form"><b>Mark as invoiced</b><label>Amount £<input type="number" step="0.01" min="0" data-inv-amount value="${quoted(b)}" /></label><label>Invoice ref<input data-inv-ref maxlength="40" placeholder="optional" /></label><label>Date<input type="date" data-inv-date value="${today}" /></label><button type="button" class="btn small" data-inv="invoice">Mark invoiced</button><button type="button" class="btn small ghost-dark" data-inv-one="${escapeHtml(b.id)}">Create and send an invoice</button></div>`;
+      return `<div class="inv-box inv-form"><b>Mark as invoiced</b><label>Amount £<input type="number" step="0.01" min="0" data-inv-amount value="${quoted(b)}" /></label><label>Invoice ref<input data-inv-ref maxlength="40" placeholder="optional" /></label><label>Date<input type="date" data-inv-date value="${today}" /></label><button type="button" class="btn small" data-inv="invoice">Mark invoiced</button><button type="button" class="btn small ghost-dark" data-inv-one="${escapeHtml(b.id)}">Preview and send an invoice</button><button type="button" class="link" data-inv="void">Void: no charge</button></div>`;
     };
     const rowHtml = (b: any, drag = false) => `<details class="enq bk-row" data-bid="${escapeHtml(b.id)}" ${drag ? 'draggable="true"' : ''}>
-        <summary>${drag ? '<span class="bk-grip" aria-hidden="true">⠿</span>' : ''}<span class="st-${b.status === 'confirmed' && b.report_sent_at ? 'completed' : escapeHtml(b.status)}">${escapeHtml(b.status === 'proposed' ? 'new date suggested' : b.status === 'confirmed' && b.report_sent_at ? 'completed' : b.status)}</span> ${b.details?.visit_time ? `<b>${escapeHtml(b.details.visit_time)}</b> · ` : ''}<b>${escapeHtml(b.service)}</b>${when(b) && !drag ? ` · ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''} · ${escapeHtml(b.postcode || '')} · ${escapeHtml(b.company || b.name)}${inv(b) ? ` · <b class="row-cost">${money(Number(inv(b).amount) || 0)}</b>${inv(b).ref ? ` <span class="muted">${escapeHtml(inv(b).ref)}</span>` : ''}` : quoted(b) !== '' ? ` · <b class="row-cost">${money(Number(quoted(b)))}</b>` : ''}</summary>
+        <summary>${drag ? '<span class="bk-grip" aria-hidden="true">⠿</span>' : ''}<span class="st-${b.status === 'confirmed' && b.report_sent_at ? 'completed' : escapeHtml(b.status)}">${escapeHtml(b.status === 'proposed' ? 'new date suggested' : b.status === 'confirmed' && b.report_sent_at ? 'completed' : b.status)}</span> ${b.details?.visit_time ? `<b>${escapeHtml(b.details.visit_time)}</b> · ` : ''}<b>${escapeHtml(b.service)}</b>${when(b) && !drag ? ` · ${new Date(when(b)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''} · ${escapeHtml(b.postcode || '')} · ${escapeHtml(b.company || b.name)}${inv(b) ? ` · <b class="row-cost">${inv(b).void ? 'void' : money(Number(inv(b).amount) || 0)}</b>${inv(b).ref ? ` <span class="muted">${escapeHtml(inv(b).ref)}</span>` : ''}` : quoted(b) !== '' ? ` · <b class="row-cost">${money(Number(quoted(b)))}</b>` : ''}</summary>
         <p style="margin:8px 0"><a href="mailto:${escapeHtml(b.email)}">${escapeHtml(b.email)}</a> · <a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a><br>${escapeHtml(b.address)} <button type="button" class="copy-btn" data-copy="${escapeHtml(b.postcode && !String(b.address).replace(/\s/g, '').toUpperCase().includes(String(b.postcode).replace(/\s/g, '').toUpperCase()) ? `${b.address}, ${b.postcode}` : b.address)}">Copy address</button></p>
         <dl class="bk-dl">${Object.entries(LBL).filter(([k]) => b.details?.[k]).map(([k, t]) => `<dt>${t}</dt><dd>${escapeHtml(isoD(b.details[k]) ? dayLong(b.details[k]) : b.details[k])}</dd>`).join('')}</dl>
         ${(b.thread ?? []).length ? `<ol class="bk-thread">${b.thread.map((m: any) => `<li class="${m.from}"><b>${m.from === 'clerk' ? 'You' : escapeHtml(b.name)}</b> · ${({ accept: 'accepted', decline: m.from === 'client' ? 'cancelled' : 'declined', cancel: 'cancelled the booking', propose: 'suggested', message: 'wrote', report: 'sent the report', price: 'proposed a new price', price_accept: 'accepted the new price', price_reject: 'rejected the new price' } as any)[m.action]}${m.date ? ' ' + new Date(m.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : ''}${m.time ? ', ' + escapeHtml(m.time) : ''}${m.message ? `<br>${escapeHtml(m.message)}` : ''}</li>`).join('')}</ol>` : ''}
@@ -1141,9 +1146,9 @@ const services = SERVICE_LIST;
         const months = new Map<string, any[]>();
         for (const b of pageOf(list.sort((a, b) => inv(b).date.localeCompare(inv(a).date)))) { const k = inv(b).date.slice(0, 7); (months.get(k) ?? months.set(k, []).get(k)!).push(b); }
         bkBox.innerHTML = [...months].map(([m, items]) => {
-          const tot = items.reduce((t, b) => t + (Number(inv(b).amount) || 0), 0), paid = items.filter((b) => inv(b).paid).reduce((t, b) => t + (Number(inv(b).amount) || 0), 0);
+          const tot = items.reduce((t, b) => t + invAmt(b), 0), paid = items.filter((b) => inv(b).paid).reduce((t, b) => t + invAmt(b), 0);
           const all = list.filter((b) => inv(b).date.slice(0, 7) === m);
-          const T = all.reduce((t, b) => t + (Number(inv(b).amount) || 0), 0), P = all.filter((b) => inv(b).paid).reduce((t, b) => t + (Number(inv(b).amount) || 0), 0);
+          const T = all.reduce((t, b) => t + invAmt(b), 0), P = all.filter((b) => inv(b).paid).reduce((t, b) => t + invAmt(b), 0);
           void tot; void paid;
           return `<section class="bk-day"><h3>${new Date(`${m}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })} <span class="muted">· ${all.length} invoice${all.length > 1 ? 's' : ''} · ${money(T)} invoiced · ${money(P)} paid · ${money(T - P)} outstanding</span></h3>${items.map((b) => rowHtml(b)).join('')}</section>`;
         }).join('') + pager(list.length);
@@ -1303,6 +1308,17 @@ const services = SERVICE_LIST;
       renderAll();
     }));
     bkBox.addEventListener('click', (e) => { const one = (e.target as HTMLElement).closest<HTMLElement>('[data-inv-one]'); if (one) openInvoice([bks.find((b) => b.id === one.dataset.invOne)]); });
+    // View a job's invoice again (rebuilt from the job with its original number and date), ready to print or save as PDF.
+    bkBox.addEventListener('click', async (e) => {
+      const v = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-inv-view]'); if (!v) return;
+      const b = bks.find((x) => x.id === v.closest<HTMLElement>('[data-bid]')!.dataset.bid)!, i = inv(b);
+      const same = bks.filter((x) => inv(x)?.ref && inv(x).ref === i.ref && x.email.toLowerCase() === b.email.toLowerCase());
+      const jobs = i.ref && same.length ? same : [b];
+      const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to view the invoice.'); return; }
+      w.document.write('<p style="font-family:sans-serif;padding:24px">Loading invoice…</p>');
+      const r = await api('/api/invoice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ preview: true, number: i.ref || undefined, date: i.date, lines: jobs.map((x) => ({ id: x.id, description: `${x.service}${x.details?.bedrooms ? ` (${x.details.bedrooms === 'Studio' ? 'studio' : x.details.bedrooms + ' bed'})` : ''}, ${x.address}${when(x) ? `, ${new Date(when(x)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}`, amount: Number(inv(x).amount) || 0 })) }) });
+      w.document.open(); w.document.write(r.ok ? r.html : `<p style="font-family:sans-serif;padding:24px">${escapeHtml(r.error ?? 'Could not load the invoice.')}</p>`); w.document.close();
+    });
     bkBox.addEventListener('change', (e) => {
       if (!(e.target as HTMLElement).matches('[data-pick]')) return;
       const n = bkBox.querySelectorAll('[data-pick]:checked').length;
@@ -1328,6 +1344,7 @@ const services = SERVICE_LIST;
         if (!body.amount) { alert('Enter the invoice amount.'); return; }
       }
       if (act === 'undo' && !confirm('Undo this invoice? It goes back to "To invoice".')) return;
+      if (act === 'void' && !confirm(inv(b) ? `Void invoice${inv(b).ref ? ' ' + inv(b).ref : ''}? It stays on record with its number but counts as £0. If you've sent it, let the client know it's cancelled.` : 'Void this job? Nothing will be invoiced for it, and it moves out of "To invoice".')) return;
       btn.disabled = true;
       const r = await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (r.ok) { b.details = r.details; renderAll(); } else { alert(r.error ?? 'Could not save.'); btn.disabled = false; }
@@ -1621,7 +1638,7 @@ const services = SERVICE_LIST;
       }
     };
     // Buttons at the foot of each forum view so nobody has to scroll back up to move on.
-    const fmNav = (...items: string[]) => `<div class="fm-nav">${items.filter(Boolean).join('')}<button type="button" class="btn small ghost-dark" data-fm-top>Back to top ↑</button><button type="button" class="btn small ghost-dark" data-fm-dash>Bookings and enquiries</button></div>`;
+    const fmNav = (...items: string[]) => `<div class="fm-nav">${items.filter(Boolean).join('')}<button type="button" class="btn small ghost-dark" data-fm-top>Back to top ↑</button>${document.querySelector<HTMLElement>('[data-view-btn="activity"]')?.hidden ? '<a class="btn small ghost-dark" href="/admin/">Admin panel</a>' : '<button type="button" class="btn small ghost-dark" data-fm-dash>Bookings and enquiries</button>'}</div>`;
     const homeBtn = '<button type="button" class="btn small ghost-dark" data-fm-home>← All sections</button>';
     const showThread = async (id: string) => {
       const r = await api(`/api/forum?thread=${encodeURIComponent(id)}`);
