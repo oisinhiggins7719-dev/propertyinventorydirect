@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
     <div class="wrap">
       <h1>Admin</h1>
       <p data-who>Loading…</p>
-      <nav class="admin-tabs"><a href="#overview" data-tab="overview">Overview</a><a href="#clerks" data-tab="clerks">Clerks</a><a href="#open" data-tab="open">Open requests <span class="nav-count" data-open-n></span></a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#applications" data-tab="applications">Old applications</a><a href="#settings" data-tab="settings">Settings</a><a href="/dashboard/#community">Community ↗</a></nav>
+      <nav class="admin-tabs"><a href="#overview" data-tab="overview">Overview</a><a href="#clerks" data-tab="clerks">Clerks</a><a href="#open" data-tab="open">Open requests <span class="nav-count" data-open-n></span></a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#settings" data-tab="settings">Settings</a><a href="/dashboard/#community">Community ↗</a></nav>
     </div>
   </div>
   <section class="admin">
@@ -128,10 +128,7 @@ import Base from '../layouts/Base.astro';
       <div data-requests class="apps"></div>
 
       </div>
-      <div data-sec="applications" hidden>
-      <p class="muted">Claims now go live straight away. These are applications from before that change.</p>
-      <div data-list class="apps"></div>
-      </div>
+      <div data-sec="applications" hidden><div data-list class="apps"></div></div>
       <div data-sec="reviews" hidden>
       <p class="muted" data-rnote></p>
       <div class="toolbar">
@@ -261,6 +258,7 @@ import Base from '../layouts/Base.astro';
 }
 </style>
 <script>
+  import { notify, ask, askText } from '../lib/client/dialog';
   import { supabase, api, escapeHtml as h, addLogout } from '../lib/client/auth';
   import { paged } from '../lib/client/pager';
   for (const sel of ['[data-list]', '[data-reviews]', '[data-clerks]', '[data-posts]', '[data-requests]', '[data-mail-log]']) { const el = document.querySelector<HTMLElement>(sel); if (el) paged(el); }
@@ -273,7 +271,7 @@ import Base from '../layouts/Base.astro';
   // Recovery codes: shown once, after setting up the authenticator or making a new set in Settings.
   async function showRecoveryCodes() {
     const r = await api('/api/admin/recovery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'generate' }) });
-    if (!r.ok) { alert(r.error ?? 'Could not make recovery codes. Make some in Settings.'); return; }
+    if (!r.ok) { notify(r.error ?? 'Could not make recovery codes. Make some in Settings.'); return; }
     const box = document.querySelector<HTMLElement>('[data-rec-show]')!;
     const text = r.codes.join('\n');
     box.querySelector('[data-rec-list]')!.textContent = text;
@@ -314,12 +312,12 @@ import Base from '../layouts/Base.astro';
       const lost = form.querySelector<HTMLButtonElement>('[data-mfa-lost]')!;
       lost.hidden = false;
       lost.addEventListener('click', async () => {
-        const code = prompt('Enter one of your recovery codes (e.g. ABCD-EFGH):');
+        const code = await askText('Enter one of your recovery codes (e.g. ABCD-EFGH):', { title: 'Use a recovery code', ok: 'Continue' });
         if (!code) return;
         msg.textContent = 'Checking…';
         const r = await api('/api/admin/recovery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'use', code }) });
         if (!r.ok) { msg.textContent = r.error ?? 'That didn\'t work.'; return; }
-        alert(`Recovery code accepted (${r.left} left). Your old authenticator has been removed: set up the app on your new phone next.`);
+        notify(`Recovery code accepted (${r.left} left). Your old authenticator has been removed: set up the app on your new phone next.`);
         location.reload();
       });
     }
@@ -344,7 +342,6 @@ import Base from '../layouts/Base.astro';
     const names = new Map((d.territories ?? []).map((t: any) => [t.id, `${t.name} (${t.county})`]));
     const pending = d.applications.filter((a: any) => a.status === 'pending' || a.status === 'needs_fixing');
     // Left over from when claims were checked before going live: only worth showing if any are still waiting.
-    const oldTab = document.querySelector<HTMLElement>('[data-tab="applications"]'); if (oldTab) oldTab.hidden = !pending.length;
     if (!who.dataset.set) who.textContent = 'Manage clerks, reviews, emails and the clerk portal.';
     const docLabel: Record<string, string> = { doc_sample_report: 'Sample report', doc_insurance: 'Insurance', doc_accreditation: 'Accreditation', doc_price_list: 'Price list' };
     list.innerHTML = d.applications.map((a: any) => `
@@ -371,11 +368,11 @@ import Base from '../layouts/Base.astro';
     const card = b.closest<HTMLElement>('.app')!;
     const note = card.querySelector('textarea')?.value.trim() ?? '';
     const action = b.dataset.act!;
-    if (action === 'needs_fixing' && !note) { alert('Add a note saying what needs fixing.'); return; }
-    if (action === 'reject' && !confirm('Reject this application and reopen the area?')) return;
+    if (action === 'needs_fixing' && !note) { notify('Add a note saying what needs fixing.'); return; }
+    if (action === 'reject' && !await ask('Reject this application and reopen the area?')) return;
     b.disabled = true;
     const r = await api('/api/admin/applications', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: card.dataset.id, action, note }) });
-    if (!r.ok) alert(r.error ?? 'Failed.');
+    if (!r.ok) notify(r.error ?? 'Failed.');
     await load();
   });
   const slug = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -426,34 +423,34 @@ import Base from '../layouts/Base.astro';
     const body: any = { id, action: act };
     if (act === 'invite') {
       body.emails = card.querySelector<HTMLTextAreaElement>('[data-or-emails]')!.value; body.note = card.querySelector<HTMLTextAreaElement>('[data-or-note]')!.value;
-      if (!body.emails.trim()) return alert('Add at least one clerk email.');
+      if (!body.emails.trim()) return notify('Add at least one clerk email.');
     }
     if (act === 'assign') {
       const txt = card.querySelector<HTMLInputElement>('[data-or-listing]')!.value.trim();
       const pick = openData.listings.find((l: any) => `${l.business_name} (${l.area})` === txt);
-      if (!pick) return alert('Pick a clerk from the list: start typing their business or area name.');
+      if (!pick) return notify('Pick a clerk from the list: start typing their business or area name.');
       body.listing_id = pick.id;
-      if (!confirm(`Pass this request to ${txt}? They get the customer's details and a booking request, and the customer is told who's taking it.`)) return;
+      if (!await ask(`Pass this request to ${txt}? They get the customer's details and a booking request, and the customer is told who's taking it.`)) return;
     }
     if (act === 'preview') {
       body.note = card.querySelector<HTMLTextAreaElement>('[data-or-note]')!.value;
       const r = await api('/api/admin/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (!r.ok) return alert(r.error ?? 'Could not build the preview.');
+      if (!r.ok) return notify(r.error ?? 'Could not build the preview.');
       const dlg = document.querySelector<HTMLDialogElement>('[data-or-preview]')!;
       dlg.querySelector('[data-or-subj]')!.textContent = r.subject;
       (dlg.querySelector('iframe') as HTMLIFrameElement).srcdoc = r.html;
       dlg.showModal(); return;
     }
     if (act === 'close') {
-      if (!confirm('Close this request? Nobody will be matched to it.')) return;
-      body.notify = confirm('Email the customer to say you couldn\'t find a clerk? (Cancel = close without emailing.)');
+      if (!await ask('Close this request? Nobody will be matched to it.')) return;
+      body.notify = await ask('Email the customer to say you couldn\'t find a clerk? (Cancel = close without emailing.)');
     }
     btn.disabled = true;
     const r = await api('/api/admin/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     btn.disabled = false;
-    if (!r.ok) return alert(r.error ?? 'Something went wrong.');
-    if (act === 'invite') alert(`Invite sent to ${r.sent} clerk${r.sent > 1 ? 's' : ''}.`);
-    if (act === 'assign') alert(`Passed to ${r.clerk}. It's now in their bookings.`);
+    if (!r.ok) return notify(r.error ?? 'Something went wrong.');
+    if (act === 'invite') notify(`Invite sent to ${r.sent} clerk${r.sent > 1 ? 's' : ''}.`);
+    if (act === 'assign') notify(`Passed to ${r.clerk}. It's now in their bookings.`);
     loadOpen();
   });
   loadOpen();
@@ -505,10 +502,10 @@ import Base from '../layouts/Base.astro';
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ract]');
     if (!b) return;
     e.preventDefault();
-    if (b.dataset.ract === 'remove' && !confirm('Remove this review from the site?')) return;
+    if (b.dataset.ract === 'remove' && !await ask('Remove this review from the site?')) return;
     b.disabled = true;
     const r = await api('/api/admin/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.closest<HTMLElement>('[data-id]')!.dataset.id, action: b.dataset.ract }) });
-    if (!r.ok) alert(r.error ?? 'Failed.');
+    if (!r.ok) notify(r.error ?? 'Failed.');
     await loadReviews();
   });
   async function loadClerks() {
@@ -609,7 +606,7 @@ import Base from '../layouts/Base.astro';
   const sendMail = async (test: boolean) => {
     const to = matches().filter((c) => ticked.has(c.email)).map((c) => c.email);
     if (!test && !to.length) { mstatus.textContent = 'Tick at least one person.'; return; }
-    if (!test && !confirm(`Send "${mv('subject')}" to ${to.length} ${to.length === 1 ? 'person' : 'people'}?`)) return;
+    if (!test && !await ask(`Send "${mv('subject')}" to ${to.length} ${to.length === 1 ? 'person' : 'people'}?`)) return;
     mstatus.textContent = test ? 'Sending you a test…' : 'Sending…';
     const r = await api('/api/admin/email', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ test, to, subject: mv('subject'), body: document.querySelector<HTMLTextAreaElement>('[data-m="body"]')!.value, cta_url: mv('cta_url'), cta_label: mv('cta_label'), filter: filterText() }) });
@@ -636,7 +633,7 @@ import Base from '../layouts/Base.astro';
   document.querySelector('[data-posts]')!.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pact]'); if (!b) return;
     const id = b.closest<HTMLElement>('[data-pid]')!.dataset.pid;
-    if (b.dataset.pact === 'delete' && !confirm('Delete this post?')) return;
+    if (b.dataset.pact === 'delete' && !await ask('Delete this post?')) return;
     await api('/api/admin/portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b.dataset.pact === 'delete' ? { action: 'delete', id } : { action: 'move', id, kind: 'added' }) });
     loadPortal();
   });
@@ -660,11 +657,11 @@ import Base from '../layouts/Base.astro';
     if (!b) return;
     const email = b.dataset.acctEmail!, action = b.dataset.acct!;
     let newEmail = '';
-    if (action === 'change_email') { newEmail = prompt(`New login email for ${email}:`, '') ?? ''; if (!newEmail) return; }
-    if (action === 'suspend' && !confirm(`Suspend ${email}'s login? Their listing stays live; they just can't log in.`)) return;
+    if (action === 'change_email') { newEmail = await askText(`New login email for ${email}:`, { placeholder: 'new.email@example.com', ok: 'Change email' }) ?? ''; if (!newEmail) return; }
+    if (action === 'suspend' && !await ask(`Suspend ${email}'s login? Their listing stays live; they just can't log in.`)) return;
     b.disabled = true;
     const r = await api('/api/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, email, newEmail }) });
-    alert(r.ok ? r.message : r.error ?? 'Failed.');
+    notify(r.ok ? r.message : r.error ?? 'Failed.');
     b.disabled = false;
     if (r.ok && action === 'change_email') location.reload();
   });
@@ -706,30 +703,30 @@ import Base from '../layouts/Base.astro';
     cm.addEventListener('change', async () => {
       const clerk = Object.fromEntries([...cm.querySelectorAll<HTMLInputElement>('[data-ck]')].map((i) => [i.dataset.ck, i.checked]));
       const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clerk }) });
-      alert(s.ok ? 'Saved.' : s.error ?? 'Could not save.');
+      notify(s.ok ? 'Saved.' : s.error ?? 'Could not save.');
     });
     const fn = document.querySelector<HTMLInputElement>('[data-from-name]')!, rt = document.querySelector<HTMLInputElement>('[data-reply-to]')!;
     fn.value = r.mail.from_name; rt.value = r.mail.reply_to;
     document.querySelector('[data-mail-save]')!.addEventListener('click', async () => {
       const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mail: { from_name: fn.value, reply_to: rt.value } }) });
-      alert(s.ok ? 'Saved.' : s.error ?? 'Could not save.');
+      notify(s.ok ? 'Saved.' : s.error ?? 'Could not save.');
     });
     const recStatus = document.querySelector<HTMLElement>('[data-rec-status]')!;
     const rec = await api('/api/admin/recovery');
     recStatus.textContent = rec.ok ? (rec.left ? `${rec.left} unused recovery code${rec.left === 1 ? '' : 's'} left.` : 'You have no recovery codes. Make a set so you can get back in if you lose your phone.') : '';
-    document.querySelector('[data-rec-new]')!.addEventListener('click', async () => { if (!confirm('Make a new set? Your old recovery codes will stop working.')) return; await showRecoveryCodes(); location.reload(); });
+    document.querySelector('[data-rec-new]')!.addEventListener('click', async () => { if (!await ask('Make a new set? Your old recovery codes will stop working.')) return; await showRecoveryCodes(); location.reload(); });
     const al = document.querySelector<HTMLElement>('[data-admins]')!;
     const drawAdmins = (a: any) => { al.innerHTML = [...a.owners.map((e: string) => `<li><b>${h(e)}</b> <span class="tag teal">Owner</span></li>`), ...a.extra.map((e: string) => `<li><b>${h(e)}</b> <button type="button" class="btn small ghost-dark" data-admin-rm="${h(e)}">Remove</button></li>`)].join(''); };
     drawAdmins(r.admins);
     const ml = document.querySelector<HTMLElement>('[data-mods]')!;
     const drawMods = (m: string[]) => { ml.innerHTML = m.length ? m.map((e) => `<li><b>${h(e)}</b> <span class="tag amber">Moderator</span> <button type="button" class="btn small ghost-dark" data-mod-rm="${h(e)}">Remove</button></li>`).join('') : '<li class="muted">No moderators yet.</li>'; };
     drawMods(r.moderators ?? []);
-    const modPost = async (body: any) => { const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!s.ok) { alert(s.error ?? 'Could not save.'); return; } const again = await api('/api/admin/settings'); if (again.ok) drawMods(again.moderators ?? []); };
+    const modPost = async (body: any) => { const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!s.ok) { notify(s.error ?? 'Could not save.'); return; } const again = await api('/api/admin/settings'); if (again.ok) drawMods(again.moderators ?? []); };
     document.querySelector('[data-mod-add]')!.addEventListener('click', async () => { const i = document.querySelector<HTMLInputElement>('[data-mod-new]')!; if (!i.value.trim()) return; await modPost({ addMod: i.value.trim() }); i.value = ''; });
-    ml.addEventListener('click', async (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mod-rm]'); if (b && confirm(`Remove ${b.dataset.modRm} as a moderator?`)) await modPost({ removeMod: b.dataset.modRm }); });
-    const adminPost = async (body: any) => { const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!s.ok) { alert(s.error ?? 'Could not save.'); return; } const again = await api('/api/admin/settings'); if (again.ok) drawAdmins(again.admins); };
-    document.querySelector('[data-admin-add]')!.addEventListener('click', async () => { const i = document.querySelector<HTMLInputElement>('[data-admin-new]')!; if (!i.value.trim()) return; if (!confirm(`Make ${i.value.trim()} an admin? They'll be able to see and change everything here.`)) return; await adminPost({ addAdmin: i.value.trim() }); i.value = ''; });
-    al.addEventListener('click', async (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-admin-rm]'); if (b && confirm(`Remove ${b.dataset.adminRm} as an admin?`)) await adminPost({ removeAdmin: b.dataset.adminRm }); });
+    ml.addEventListener('click', async (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mod-rm]'); if (b && await ask(`Remove ${b.dataset.modRm} as a moderator?`)) await modPost({ removeMod: b.dataset.modRm }); });
+    const adminPost = async (body: any) => { const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!s.ok) { notify(s.error ?? 'Could not save.'); return; } const again = await api('/api/admin/settings'); if (again.ok) drawAdmins(again.admins); };
+    document.querySelector('[data-admin-add]')!.addEventListener('click', async () => { const i = document.querySelector<HTMLInputElement>('[data-admin-new]')!; if (!i.value.trim()) return; if (!await ask(`Make ${i.value.trim()} an admin? They'll be able to see and change everything here.`)) return; await adminPost({ addAdmin: i.value.trim() }); i.value = ''; });
+    al.addEventListener('click', async (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-admin-rm]'); if (b && await ask(`Remove ${b.dataset.adminRm} as an admin?`)) await adminPost({ removeAdmin: b.dataset.adminRm }); });
     // One email can cover several areas (one log row each): show one line per email.
     const mails: any[] = [];
     for (const x of r.log) { const k = `${x.kind}|${x.sent_to}|${String(x.sent_at).slice(0, 16)}`; const m = mails.find((y) => y.k === k); if (m) m.n++; else mails.push({ ...x, k, n: 1 }); }

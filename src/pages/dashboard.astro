@@ -666,6 +666,7 @@ const services = SERVICE_LIST;
   .pvc-profile { text-align: center; font-weight: 600; font-size: 15px; color: var(--navy-2); text-decoration: underline; }
 </style>
 <script>
+  import { notify, ask, askText } from '../lib/client/dialog';
   import { supabase, api, escapeHtml, addLogout } from '../lib/client/auth';
   const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const who = $('[data-who]');
@@ -1045,13 +1046,13 @@ const services = SERVICE_LIST;
       if (!b) return;
       const row = b.closest<HTMLElement>('[data-lid]')!;
       const name = row.querySelector('b')?.textContent ?? 'this area';
-      if (!confirm(`Take ${name} down?\n\nYour listing comes off its pages and another clerk can claim it. This can't be undone, but you can claim it again if it's still free.`)) return;
+      if (!await ask(`Take ${name} down?\n\nYour listing comes off its pages and another clerk can claim it. This can't be undone, but you can claim it again if it's still free.`)) return;
       b.disabled = true; b.textContent = 'Taking it down…';
       const r = await api('/api/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ listing_id: row.dataset.lid }) });
       if (r.ok) {
         toast(`${name} has been taken down. It's gone from your account now, and drops off the public pages within about 3 minutes while the site updates.`);
         row.style.transition = 'opacity .4s'; row.style.opacity = '0'; setTimeout(() => row.remove(), 450);
-      } else { alert(r.error ?? 'Could not take it down.'); b.disabled = false; b.textContent = 'Take this area down'; }
+      } else { notify(r.error ?? 'Could not take it down.'); b.disabled = false; b.textContent = 'Take this area down'; }
     });
 
     const todo = [
@@ -1169,9 +1170,9 @@ const services = SERVICE_LIST;
     const moveTo = async (id: string, day: string) => {
       const b = bks.find((x) => x.id === id);
       if (!b) return;
-      if (!confirm(`Move ${b.company || b.name}'s ${b.service.toLowerCase()} to ${dayLong(day)}?\n\nWe'll email them to re-confirm the new date. Until they do, it shows as "new date suggested".`)) { renderAll(); return; }
+      if (!await ask(`Move ${b.company || b.name}'s ${b.service.toLowerCase()} to ${dayLong(day)}?\n\nWe'll email them to re-confirm the new date. Until they do, it shows as "new date suggested".`)) { renderAll(); return; }
       const r = await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action: 'propose', date: day, note: '' }) });
-      if (r.ok) { b.status = 'proposed'; b.proposed_date = day; } else alert(r.error ?? 'Could not move it.');
+      if (r.ok) { b.status = 'proposed'; b.proposed_date = day; } else notify(r.error ?? 'Could not move it.');
       renderAll();
     };
     let cal: any = null, bkMap: any = null, BL: any = null, pins: any[] = [];
@@ -1295,8 +1296,8 @@ const services = SERVICE_LIST;
       const send = btn.dataset.ivGo === 'send';
       const { lines, data } = ivData();
       if (lines.some((x) => !(x.amount > 0))) { $('[data-iv-msg]').textContent = 'Every line needs an amount.'; return; }
-      if (send && ivMissing(ivs()).length && !confirm(`This invoice doesn't have ${ivMissing(ivs()).map((m) => m[1]).join(' or ')} on it yet. Send it anyway?`)) return;
-      if (send && !confirm(`Send invoice ${data.number} for £${lines.reduce((t, x) => t + x.amount, 0).toFixed(2)} to ${ivJobs[0].email}?`)) return;
+      if (send && ivMissing(ivs()).length && !await ask(`This invoice doesn't have ${ivMissing(ivs()).map((m) => m[1]).join(' or ')} on it yet. Send it anyway?`)) return;
+      if (send && !await ask(`Send invoice ${data.number} for £${lines.reduce((t, x) => t + x.amount, 0).toFixed(2)} to ${ivJobs[0].email}?`)) return;
       btn.disabled = true; $('[data-iv-msg]').textContent = send ? 'Sending…' : 'Saving…';
       const r = await api('/api/invoice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines, number: data.number, date: data.date, note: data.note, send }) });
       btn.disabled = false;
@@ -1314,7 +1315,7 @@ const services = SERVICE_LIST;
       const b = bks.find((x) => x.id === v.closest<HTMLElement>('[data-bid]')!.dataset.bid)!, i = inv(b);
       const same = bks.filter((x) => inv(x)?.ref && inv(x).ref === i.ref && x.email.toLowerCase() === b.email.toLowerCase());
       const jobs = i.ref && same.length ? same : [b];
-      const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to view the invoice.'); return; }
+      const w = window.open('', '_blank'); if (!w) { notify('Allow pop-ups to view the invoice.'); return; }
       w.document.write('<p style="font-family:sans-serif;padding:24px">Loading invoice…</p>');
       const r = await api('/api/invoice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ preview: true, number: i.ref || undefined, date: i.date, lines: jobs.map((x) => ({ id: x.id, description: `${x.service}${x.details?.bedrooms ? ` (${x.details.bedrooms === 'Studio' ? 'studio' : x.details.bedrooms + ' bed'})` : ''}, ${x.address}${when(x) ? `, ${new Date(when(x)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}`, amount: Number(inv(x).amount) || 0 })) }) });
       w.document.open(); w.document.write(r.ok ? r.html : `<p style="font-family:sans-serif;padding:24px">${escapeHtml(r.error ?? 'Could not load the invoice.')}</p>`); w.document.close();
@@ -1327,7 +1328,7 @@ const services = SERVICE_LIST;
     bkBox.addEventListener('click', (e) => {
       if (!(e.target as HTMLElement).closest('[data-inv-create]')) return;
       const jobs = [...bkBox.querySelectorAll<HTMLInputElement>('[data-pick]:checked')].map((c) => bks.find((b) => b.id === c.dataset.pick)).filter(Boolean);
-      if (new Set(jobs.map((b: any) => b.email.toLowerCase())).size > 1) { alert('One invoice goes to one client. Pick jobs for the same client (use the client filter to narrow the list).'); return; }
+      if (new Set(jobs.map((b: any) => b.email.toLowerCase())).size > 1) { notify('One invoice goes to one client. Pick jobs for the same client (use the client filter to narrow the list).'); return; }
       openInvoice(jobs);
     });
     bkBox.addEventListener('click', async (e) => {
@@ -1341,13 +1342,13 @@ const services = SERVICE_LIST;
         body.amount = row.querySelector<HTMLInputElement>('[data-inv-amount]')!.value;
         body.ref = row.querySelector<HTMLInputElement>('[data-inv-ref]')!.value;
         body.date = row.querySelector<HTMLInputElement>('[data-inv-date]')!.value;
-        if (!body.amount) { alert('Enter the invoice amount.'); return; }
+        if (!body.amount) { notify('Enter the invoice amount.'); return; }
       }
-      if (act === 'undo' && !confirm('Undo this invoice? It goes back to "To invoice".')) return;
-      if (act === 'void' && !confirm(inv(b) ? `Void invoice${inv(b).ref ? ' ' + inv(b).ref : ''}? It stays on record with its number but counts as £0. If you've sent it, let the client know it's cancelled.` : 'Void this job? Nothing will be invoiced for it, and it moves out of "To invoice".')) return;
+      if (act === 'undo' && !await ask('Undo this invoice? It goes back to "To invoice".')) return;
+      if (act === 'void' && !await ask(inv(b) ? `Void invoice${inv(b).ref ? ' ' + inv(b).ref : ''}? It stays on record with its number but counts as £0. If you've sent it, let the client know it's cancelled.` : 'Void this job? Nothing will be invoiced for it, and it moves out of "To invoice".')) return;
       btn.disabled = true;
       const r = await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (r.ok) { b.details = r.details; renderAll(); } else { alert(r.error ?? 'Could not save.'); btn.disabled = false; }
+      if (r.ok) { b.details = r.details; renderAll(); } else { notify(r.error ?? 'Could not save.'); btn.disabled = false; }
     });
     // Drag within a day to reorder; onto another day to suggest that date.
     let dragId = '';
@@ -1385,12 +1386,12 @@ const services = SERVICE_LIST;
       const row = b.closest<HTMLElement>('[data-bid]')!;
       const cancel = b.dataset.bk === 'cancel';
       let note = '';
-      if (cancel) { const r0 = prompt('Cancel this booking? The customer is emailed straight away.\n\nGive them a reason (optional):', ''); if (r0 === null) return; note = r0.trim(); }
-      else if (!confirm('Decline this booking request? The customer is emailed.')) return;
+      if (cancel) { const r0 = await askText('The customer is emailed straight away. Give them a reason (optional):', { title: 'Cancel this booking?', ok: 'Cancel booking', cancel: 'Keep it', danger: true, multiline: true }); if (r0 === null) return; note = r0.trim(); }
+      else if (!await ask('Decline this booking request? The customer is emailed.')) return;
       b.disabled = true;
       const r = await api('/api/booking/', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: row.dataset.bid, action: cancel ? 'cancel' : 'decline', note }) });
       if (r.ok) { const bb = bks.find((x) => x.id === row.dataset.bid); if (bb) { bb.status = cancel ? 'cancelled' : 'declined'; bb.thread = [...(bb.thread ?? []), { from: 'clerk', action: cancel ? 'cancel' : 'decline', message: note || null, at: new Date().toISOString() }]; } renderAll(); }
-      else { alert(r.error ?? 'Could not update it.'); b.disabled = false; }
+      else { notify(r.error ?? 'Could not update it.'); b.disabled = false; }
     });
     if (location.hash === '#bookings') document.getElementById('bookings')?.scrollIntoView();
 
@@ -1405,7 +1406,7 @@ const services = SERVICE_LIST;
     showSamples(l.samples ?? []);
     sBox.addEventListener('click', async (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-remove-sample]');
-      if (!b || !confirm('Remove this sample report from your profile?')) return;
+      if (!b || !await ask('Remove this sample report from your profile?')) return;
       const r = await api('/api/samples', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'remove', path: b.dataset.removeSample }) });
       if (r.ok) showSamples(r.samples);
     });
@@ -1585,9 +1586,9 @@ const services = SERVICE_LIST;
       const b = (ev.target as HTMLElement).closest('[data-enq-del]');
       if (!b) return;
       const id = b.closest<HTMLElement>('[data-eid]')!.dataset.eid!;
-      if (!confirm('Delete this enquiry? It can\'t be undone.')) return;
+      if (!await ask('Delete this enquiry? It can\'t be undone.')) return;
       const r = await api('/api/me', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enquiry: id }) });
-      if (r.ok) { enqs = enqs.filter((x: any) => x.id !== id); drawEnq(); } else alert(r.error ?? 'Could not delete it.');
+      if (r.ok) { enqs = enqs.filter((x: any) => x.id !== id); drawEnq(); } else notify(r.error ?? 'Could not delete it.');
     });
   }
   // Two views: day-to-day activity, and the listing editor (with its live preview).
@@ -1606,6 +1607,7 @@ const services = SERVICE_LIST;
   document.querySelector('[data-logout]')?.addEventListener('click', async () => { await supabase.auth.signOut(); location.href = '/'; });
 </script>
 <script>
+  import { notify, ask, askText } from '../lib/client/dialog';
   import { api, escapeHtml } from '../lib/client/auth';
   import { autoPaged } from '../lib/client/pager';
   // Community forum: sections → threads → thread with replies; cover requests carry date, place and fee.
@@ -1676,13 +1678,13 @@ const services = SERVICE_LIST;
       const th = el.closest<HTMLElement>('[data-fm-thread]'); if (th) return go({ thread: th.dataset.fmThread });
       const act = el.closest<HTMLElement>('[data-fm-act]');
       if (act) {
-        if (act.dataset.fmAct === 'delete' && !confirm('Delete this post and its replies?')) return;
+        if (act.dataset.fmAct === 'delete' && !await ask('Delete this post and its replies?')) return;
         const r = await api('/api/forum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: act.dataset.fmAct, thread: state.thread }) });
-        if (!r.ok) return alert(r.error ?? 'Failed.');
+        if (!r.ok) return notify(r.error ?? 'Failed.');
         return act.dataset.fmAct === 'delete' ? go({ thread: undefined }) : showThread(state.thread!);
       }
       const dp = el.closest<HTMLElement>('[data-fm-delpost]');
-      if (dp && confirm('Remove this reply?')) { await api('/api/forum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete_post', thread: state.thread, post: dp.dataset.fmDelpost }) }); showThread(state.thread!); }
+      if (dp && await ask('Remove this reply?')) { await api('/api/forum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete_post', thread: state.thread, post: dp.dataset.fmDelpost }) }); showThread(state.thread!); }
     });
     box.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1690,11 +1692,11 @@ const services = SERVICE_LIST;
       const btn = f.querySelector('button')!; btn.disabled = true;
       if (f.matches('[data-fm-reply]')) {
         const r = await api('/api/forum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reply', thread: state.thread, body: f.body.value }) });
-        if (!r.ok) { alert(r.error ?? 'Failed.'); btn.disabled = false; return; }
+        if (!r.ok) { notify(r.error ?? 'Failed.'); btn.disabled = false; return; }
         return showThread(state.thread!);
       }
       const r = await api('/api/forum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'thread', section: f.section.value, title: f.title.value, body: f.body.value, cover: { date: f.date?.value, place: f.place?.value, service: f.service?.value, fee: f.fee?.value } }) });
-      if (!r.ok) { alert(r.error ?? 'Failed.'); btn.disabled = false; return; }
+      if (!r.ok) { notify(r.error ?? 'Failed.'); btn.disabled = false; return; }
       go({ section: f.section.value, thread: r.id });
     });
     document.querySelector('[data-fm-new]')!.addEventListener('click', () => newPost());
