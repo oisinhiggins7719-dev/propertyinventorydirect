@@ -26,19 +26,26 @@ export const POST: APIRoute = safe(async ({ request }) => {
   if (!b) return json({ ok: false, error: 'Request not found.' }, 404);
   const area = b.details?.area_name || b.postcode;
 
+  // The invite a clerk receives: job summary only (no customer details) and a link to claim the area.
+  const inviteMail = (note: string) => {
+    const claim = b.territory_id ? `${site}/claim/${b.territory_id}/` : `${site}/for-clerks/claim/`;
+    return {
+      subject: `Inventory job in ${area}: ${b.service}`,
+      html: layout({ site, heading: `A job in ${esc(area)}, if you want it`,
+        body: `<p style="margin:0 0 12px">Hi,</p><p style="margin:0 0 12px">A ${b.details?.customer_type ? esc(String(b.details.customer_type).toLowerCase()) : 'customer'} has asked Property Inventory Direct for an inventory clerk in ${esc(area)}, and nobody covers that area on the site yet.</p>${jobSummary(b, area)}${note ? `<p style="margin:0 0 12px">${esc(note).replace(/\n/g, '<br>')}</p>` : ''}<p style="margin:0 0 12px">Claim ${esc(area)} on Property Inventory Direct and this request is passed to you straight away, with the customer's details. You quote and invoice them directly: no commission, and the area is free for the first 12 months. After that, every booking request for ${esc(area)} comes to you too.</p><p style="margin:0 0 12px">The first clerk to claim the area gets the job.</p>`,
+        cta: { label: `Claim ${area} and take this job`, url: claim } }),
+    };
+  };
+
+  if (body.action === 'preview') return json({ ok: true, ...inviteMail(String(body.note ?? '').trim().slice(0, 800)) });
+
   if (body.action === 'invite') {
     if (b.status !== 'open') return json({ ok: false, error: 'This request has already been matched or closed.' }, 400);
     const to = [...new Set(String(body.emails ?? '').split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(isEmail))].slice(0, 30);
     if (!to.length) return json({ ok: false, error: 'Add at least one email address.' }, 400);
-    const claim = b.territory_id ? `${site}/claim/${b.territory_id}/` : `${site}/for-clerks/claim/`;
-    const note = String(body.note ?? '').trim().slice(0, 800);
+    const mail = inviteMail(String(body.note ?? '').trim().slice(0, 800));
     // One email per clerk, job summary only: the customer's details go to whoever claims the area.
-    for (const e of to) await sendEmail({
-      to: e, subject: `Inventory job in ${area}: ${b.service}`,
-      html: layout({ site, heading: `A job in ${esc(area)}, if you want it`,
-        body: `<p style="margin:0 0 12px">Hi,</p><p style="margin:0 0 12px">A ${b.details?.customer_type ? esc(String(b.details.customer_type).toLowerCase()) : 'customer'} has asked Property Inventory Direct for an inventory clerk in ${esc(area)}, and nobody covers that area on the site yet.</p>${jobSummary(b, area)}${note ? `<p style="margin:0 0 12px">${esc(note).replace(/\n/g, '<br>')}</p>` : ''}<p style="margin:0 0 12px">Claim ${esc(area)} on Property Inventory Direct and this request is passed to you straight away, with the customer's details. You quote and invoice them directly: no commission, and the area is free for the first 12 months. After that, every booking request for ${esc(area)} comes to you too.</p><p style="margin:0 0 12px">The first clerk to claim the area gets the job.</p>`,
-        cta: { label: `Claim ${area} and take this job`, url: claim } }),
-    });
+    for (const e of to) await sendEmail({ to: e, ...mail });
     const invites = [...(b.details?.invites ?? []), ...to.map((email) => ({ email, at: new Date().toISOString() }))];
     await db.from('bookings').update({ details: { ...(b.details ?? {}), invites } }).eq('id', b.id);
     return json({ ok: true, sent: to.length });

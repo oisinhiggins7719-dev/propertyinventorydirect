@@ -121,6 +121,7 @@ import Base from '../layouts/Base.astro';
         <div data-open class="apps"><p class="muted">Loading…</p></div>
         <h3 style="margin-top:28px">Recently matched or closed</h3>
         <ul class="mail-log" data-open-done></ul>
+        <dialog class="or-dlg" data-or-preview><div class="or-dlg-head"><span>Subject: <b data-or-subj></b></span><button type="button" class="btn small ghost-dark" onclick="this.closest('dialog').close()">Close</button></div><iframe title="Invite email preview"></iframe></dialog>
       </div>
       <div data-sec="requests" hidden>
       <p class="muted">Sent from the "Request a feature" button on clerks' dashboards. Each one is also emailed to you.</p>
@@ -183,6 +184,13 @@ import Base from '../layouts/Base.astro';
 .or-act { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .or-act .set-add { margin: 0; }
 .or-act textarea { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 14px; width: 100%; }
+.or-act input[type=search] { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 999px; flex: 1; min-width: 260px; }
+.or-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.or-close { color: #8a2b1a; border-color: #e2b3a9; }
+.or-dlg { width: min(680px, 94vw); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(8,36,80,.35); }
+.or-dlg::backdrop { background: rgba(8,36,80,.45); }
+.or-dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px; text-align: left; }
+.or-dlg iframe { width: 100%; height: 70vh; border: 0; display: block; }
 .or-act select { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 999px; flex: 1; min-width: 220px; }
 .mail-log { list-style: none; padding: 0; margin: 0; font-size: 14px; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
 .acct { flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
@@ -335,6 +343,8 @@ import Base from '../layouts/Base.astro';
     if (!d.ok) { who.textContent = d.error ?? 'Admins only.'; return; }
     const names = new Map((d.territories ?? []).map((t: any) => [t.id, `${t.name} (${t.county})`]));
     const pending = d.applications.filter((a: any) => a.status === 'pending' || a.status === 'needs_fixing');
+    // Left over from when claims were checked before going live: only worth showing if any are still waiting.
+    const oldTab = document.querySelector<HTMLElement>('[data-tab="applications"]'); if (oldTab) oldTab.hidden = !pending.length;
     if (!who.dataset.set) who.textContent = 'Manage clerks, reviews, emails and the clerk portal.';
     const docLabel: Record<string, string> = { doc_sample_report: 'Sample report', doc_insurance: 'Insurance', doc_accreditation: 'Accreditation', doc_price_list: 'Price list' };
     list.innerHTML = d.applications.map((a: any) => `
@@ -392,7 +402,7 @@ import Base from '../layouts/Base.astro';
       const dates = ['ready_date', 'start_date', 'end_date', 'checkout_by', 'needed_by'].filter((k) => d[k]).map((k) => `${k.replace(/_/g, ' ').replace('checkout by', 'needed by')} ${dUk(d[k])}`).join(' · ') || 'No dates given';
       const late = Date.now() - Date.parse(b.created_at) > 48 * 36e5;
       const here = r.listings.filter((l: any) => l.territory_id === b.territory_id);
-      const opts = [...here, ...r.listings.filter((l: any) => l.territory_id !== b.territory_id)].map((l: any) => `<option value="${h(l.id)}">${h(l.business_name)} (${h(l.area)})</option>`).join('');
+      const opts = [...here, ...r.listings.filter((l: any) => l.territory_id !== b.territory_id)].map((l: any) => `<option value="${h(l.business_name)} (${h(l.area)})"></option>`).join('');
       return `<div class="card app or-card" data-or="${h(b.id)}">
         <h3>${h(area)} · ${h(b.service)} <span class="or-age${late ? ' late' : ''}">${ago(b.created_at)}</span></h3>
         <dl class="or-dl"><dt>Property</dt><dd>${h(b.address)}</dd><dt>Job</dt><dd>${h([d.bedrooms && `${d.bedrooms} bed`, d.furnishing].filter(Boolean).join(', ') || 'No size given')}</dd><dt>Dates</dt><dd>${h(dates)}</dd>
@@ -404,8 +414,8 @@ import Base from '../layouts/Base.astro';
           <textarea rows="2" data-or-emails placeholder="Clerk emails, separated by commas or new lines"></textarea>
           <textarea rows="2" data-or-note placeholder="Optional note from you, e.g. 'Hi Sam, saw your post in the clerks group…'"></textarea>
           <div><button type="button" class="btn small" data-or-do="invite">Send invites</button> <span class="muted" style="font-size:13px">They see the area, job and dates only. The customer's details go to whoever claims.</span></div>
-          ${r.listings.length ? `<b>Or assign to a clerk already on the site</b><div class="set-add"><select data-or-listing>${opts}</select><button type="button" class="btn small ghost-dark" data-or-do="assign">Assign</button></div>` : ''}
-          <div><button type="button" class="link" data-or-do="close">Close this request…</button></div>
+          ${r.listings.length ? `<b>Or assign to a clerk already on the site</b><div class="set-add"><input type="search" list="or-clerks-${h(b.id)}" data-or-listing placeholder="Type a clerk or area, e.g. North West or Guildford" autocomplete="off" /><datalist id="or-clerks-${h(b.id)}">${opts}</datalist><button type="button" class="btn small ghost-dark" data-or-do="assign">Assign</button></div>` : ''}
+          <div class="or-foot"><button type="button" class="btn small ghost-dark" data-or-do="preview">Preview the invite email</button><button type="button" class="btn small ghost-dark or-close" data-or-do="close">Close this request</button></div>
         </div></div>`;
     }).join('') : '<p class="muted">No open requests. When someone books in an area with no clerk, it lands here and you\'re emailed.</p>';
     document.querySelector<HTMLElement>('[data-open-done]')!.innerHTML = r.done.length ? r.done.map((b: any) => `<li><b>${h(b.details?.area_name || b.postcode)}</b> ${h(b.service)}: ${b.listings ? `matched with ${h(b.listings.business_name)}${b.details?.matched_by === 'claim' ? ' (claimed the area)' : ''}` : 'closed'} <span class="muted">${ago(b.created_at)}</span></li>`).join('') : '<li class="muted">None yet.</li>';
@@ -419,8 +429,20 @@ import Base from '../layouts/Base.astro';
       if (!body.emails.trim()) return alert('Add at least one clerk email.');
     }
     if (act === 'assign') {
-      const sel = card.querySelector<HTMLSelectElement>('[data-or-listing]')!; body.listing_id = sel.value;
-      if (!confirm(`Pass this request to ${sel.selectedOptions[0].text}? They get the customer's details and a booking request, and the customer is told who's taking it.`)) return;
+      const txt = card.querySelector<HTMLInputElement>('[data-or-listing]')!.value.trim();
+      const pick = openData.listings.find((l: any) => `${l.business_name} (${l.area})` === txt);
+      if (!pick) return alert('Pick a clerk from the list: start typing their business or area name.');
+      body.listing_id = pick.id;
+      if (!confirm(`Pass this request to ${txt}? They get the customer's details and a booking request, and the customer is told who's taking it.`)) return;
+    }
+    if (act === 'preview') {
+      body.note = card.querySelector<HTMLTextAreaElement>('[data-or-note]')!.value;
+      const r = await api('/api/admin/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) return alert(r.error ?? 'Could not build the preview.');
+      const dlg = document.querySelector<HTMLDialogElement>('[data-or-preview]')!;
+      dlg.querySelector('[data-or-subj]')!.textContent = r.subject;
+      (dlg.querySelector('iframe') as HTMLIFrameElement).srcdoc = r.html;
+      dlg.showModal(); return;
     }
     if (act === 'close') {
       if (!confirm('Close this request? Nobody will be matched to it.')) return;
