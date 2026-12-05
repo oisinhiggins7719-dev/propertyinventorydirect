@@ -4,4 +4,4 @@ create extension if not exists pg_cron;
 create extension if not exists pg_net;
 select cron.unschedule('rebuild-tick') where exists (select 1 from cron.job where jobname = 'rebuild-tick');
 select cron.schedule('rebuild-tick', '*/10 * * * *',
-  $$ select net.http_post(url := 'https://propertyinventorydirect.co.uk/api/rebuild-tick', body := '{}'::jsonb, headers := '{"Content-Type":"application/json"}'::jsonb) $$);
+  $$ select net.http_post(url := 'https://propertyinventorydirect.co.uk/api/rebuild-tick/', body := '{}'::jsonb, headers := '{"Content-Type":"application/json"}'::jsonb) $$);
