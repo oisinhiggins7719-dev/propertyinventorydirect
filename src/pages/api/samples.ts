@@ -69,7 +69,14 @@ export const POST: APIRoute = safe(async ({ request }) => {
     const url = path ? db.storage.from('samples').getPublicUrl(path).data.publicUrl : null;
     const col = kind === 'insurance' ? 'insurance_url' : kind === 'terms' ? 'terms_url' : 'accreditation_url';
     const patch: Record<string, unknown> = path ? { [col]: url } : body.clear ? { [col]: null } : {};
-    if (kind === 'insurance' && body.expiry !== undefined) patch.insurance_expiry = /^\d{4}-\d{2}-\d{2}$/.test(String(body.expiry)) ? body.expiry : null;
+    if (kind === 'insurance' && body.expiry !== undefined) {
+      const e = String(body.expiry ?? '');
+      if (e && !/^\d{4}-\d{2}-\d{2}$/.test(e)) return json({ ok: false, error: 'Use a full date, e.g. 31/03/2027.' }, 400);
+      // A typo like 0202 or 20277 would send a "your insurance has lapsed" email: only accept sensible years.
+      const y = Number(e.slice(0, 4)), now = new Date().getFullYear();
+      if (e && (y < now - 2 || y > now + 5)) return json({ ok: false, error: `Check the year: ${y} doesn't look right for an insurance expiry date.` }, 400);
+      patch.insurance_expiry = e || null;
+    }
     await db.from('listings').update(patch).eq('user_id', user.id).eq('status', 'live');
     await rebuildSite(`${kind} evidence updated by ${user.email}`);
     return json({ ok: true, url: url ?? undefined });

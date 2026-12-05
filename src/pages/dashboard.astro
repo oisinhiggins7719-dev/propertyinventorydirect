@@ -336,7 +336,7 @@ const services = SERVICE_LIST;
       <div class="card samples-card evidence">
         <div class="ev-row" data-ev="insurance">
           <div><b>Insurance certificate</b><span class="muted" data-ev-status>Not uploaded</span></div>
-          <label>Valid until<input type="date" data-ev-expiry /></label>
+          <label>Valid until<input type="date" data-ev-expiry min="2024-01-01" max="2032-12-31" /></label>
           <label class="btn small" style="margin:0;cursor:pointer">Upload<input type="file" accept="application/pdf,image/*" data-ev-file hidden /></label>
         </div>
         <div class="ev-row" data-ev="accreditation">
@@ -1539,6 +1539,7 @@ const services = SERVICE_LIST;
         exp.addEventListener('change', async () => {
           const r = await api('/api/samples', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'evidence_set', kind, path: '', expiry: exp.value }) });
           evMsg.textContent = r.ok ? 'Insurance date saved.' : r.error ?? 'Could not save.';
+          if (!r.ok) exp.value = l.insurance_expiry ?? '';
         });
       }
       row.querySelector<HTMLInputElement>('[data-ev-file]')!.addEventListener('change', async (e) => {

@@ -619,7 +619,10 @@ import Base from '../layouts/Base.astro';
     const adminPost = async (body: any) => { const s = await api('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!s.ok) { alert(s.error ?? 'Could not save.'); return; } const again = await api('/api/admin/settings'); if (again.ok) drawAdmins(again.admins); };
     document.querySelector('[data-admin-add]')!.addEventListener('click', async () => { const i = document.querySelector<HTMLInputElement>('[data-admin-new]')!; if (!i.value.trim()) return; if (!confirm(`Make ${i.value.trim()} an admin? They'll be able to see and change everything here.`)) return; await adminPost({ addAdmin: i.value.trim() }); i.value = ''; });
     al.addEventListener('click', async (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-admin-rm]'); if (b && confirm(`Remove ${b.dataset.adminRm} as an admin?`)) await adminPost({ removeAdmin: b.dataset.adminRm }); });
-    document.querySelector<HTMLElement>('[data-mail-log]')!.innerHTML = r.log.length ? r.log.map((x: any) => `<li><b>${h(x.kind)}</b> to ${h(x.sent_to)} <span class="muted">${new Date(x.sent_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></li>`).join('') : '<li class="muted">Nothing sent yet.</li>';
+    // One email can cover several areas (one log row each): show one line per email.
+    const mails: any[] = [];
+    for (const x of r.log) { const k = `${x.kind}|${x.sent_to}|${String(x.sent_at).slice(0, 16)}`; const m = mails.find((y) => y.k === k); if (m) m.n++; else mails.push({ ...x, k, n: 1 }); }
+    document.querySelector<HTMLElement>('[data-mail-log]')!.innerHTML = mails.length ? mails.map((x: any) => `<li><b>${h(x.kind.replace(/_/g, ' '))}</b> to ${h(x.sent_to)}${x.n > 1 ? ` <span class="muted">(1 email, ${x.n} areas)</span>` : ''} <span class="muted">${new Date(x.sent_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></li>`).join('') : '<li class="muted">Nothing sent yet.</li>';
     box.addEventListener('change', async () => {
       msg.textContent = 'Saving…';
       const notify = Object.fromEntries([...box.querySelectorAll<HTMLInputElement>('[data-nk]')].map((i) => [i.dataset.nk, i.checked]));

@@ -134,7 +134,9 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
 
     // Insurance: a month's warning, then a note when it lapses. Keyed by date, so it repeats each year.
     const ins = first.insurance_expiry;
-    if (ins) {
+    const insYear = Number(String(ins ?? '').slice(0, 4)), thisYear = new Date().getFullYear();
+    if (ins && (insYear < thisYear - 2 || insYear > thisYear + 5)) note('insurance date looks wrong (no email sent)', `${first.business_name}: ${ins}`);
+    else if (ins) {
       const t = Date.parse(ins);
       if (t - now <= 30 * DAY && t > now) await send(`insurance_due_${ins}`, ls, emails.insurance({ site, name: first.contact_name, date: dateLong(ins), lapsed: false }));
       if (t <= now) await send(`insurance_lapsed_${ins}`, ls, emails.insurance({ site, name: first.contact_name, date: dateLong(ins), lapsed: true }));
