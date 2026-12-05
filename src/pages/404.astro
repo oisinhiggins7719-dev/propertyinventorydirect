@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Search from '../components/Search.astro';
+---
+<Base title="Page Not Found | Property Inventory Direct" description="That page doesn't exist. Search for a property inventory clerk by town or postcode." noindex>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>We can't find that page</h1>
+      <p>It may have moved, or the link may be wrong. Search for your town or postcode to find a property inventory clerk.</p>
+      <div style="margin-top:20px"><Search /></div>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap nf-links">
+      <a class="btn" href="/">Home</a>
+      <a class="btn ghost-dark" href="/property-inventory/">Find a clerk</a>
+      <a class="btn ghost-dark" href="/book-an-inventory-clerk/">Book a clerk</a>
+      <a class="btn ghost-dark" href="/for-clerks/">For clerks</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+</style>
