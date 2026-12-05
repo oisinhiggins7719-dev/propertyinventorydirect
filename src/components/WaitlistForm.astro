@@ -1,0 +1,53 @@
+---
+// On a taken area's pages: other clerks can ask to be emailed if the area comes free.
+interface Props { territoryId: string; areaName: string }
+const { territoryId, areaName } = Astro.props;
+---
+<section class="wl-sec"><div class="wrap">
+  <details class="wl card">
+    <summary>Inventory clerk working in {areaName}? Join the waiting list</summary>
+    <form data-wl>
+      <p class="muted">We'll email you if {areaName} comes free.</p>
+      <input type="hidden" name="territory" value={territoryId} />
+      <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+      <div class="wl-grid">
+        <label>Your name<input name="name" required autocomplete="name" /></label>
+        <label>Business name<input name="business" autocomplete="organization" /></label>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <button class="btn" type="submit">Tell me if it frees up</button>
+      </div>
+      <p class="wl-msg" data-wl-msg role="status" hidden></p>
+    </form>
+  </details>
+</div></section>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-wl]').forEach((form) => {
+    const msg = form.querySelector<HTMLElement>('[data-wl-msg]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('button')!; btn.disabled = true;
+      const r = await fetch('/api/waitlist', { method: 'POST', body: new FormData(form) }).then((x) => x.json()).catch(() => ({ ok: false, error: 'Something went wrong. Please try again.' }));
+      btn.disabled = false;
+      msg.hidden = false;
+      msg.className = `wl-msg ${r.ok ? 'ok' : 'err'}`;
+      if (r.ok) { msg.textContent = "You're on the list. We've emailed you to confirm."; form.querySelector('.wl-grid')!.remove(); }
+      else if (r.claim) { msg.innerHTML = ''; msg.append(r.error + ' '); const a = document.createElement('a'); a.href = r.claim; a.textContent = 'Claim it now'; msg.append(a); }
+      else msg.textContent = r.error ?? 'Something went wrong.';
+    });
+  });
+</script>
+<style>
+  .wl-sec { padding: 8px 0 28px; }
+  .wl { padding: 0; }
+  .wl summary { cursor: pointer; padding: 16px 20px; font-weight: 600; list-style: none; }
+  .wl summary::-webkit-details-marker { display: none; }
+  .wl summary::after { content: '+'; float: right; font-weight: 400; }
+  .wl[open] summary::after { content: '–'; }
+  .wl form { padding: 0 20px 20px; }
+  .wl-grid { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 12px; align-items: end; }
+  .wl-grid label { display: grid; gap: 4px; font-size: 14px; }
+  @media (max-width: 760px) { .wl-grid { grid-template-columns: 1fr; } }
+  .wl-msg { margin: 12px 0 0; }
+  .wl-msg.ok { padding: 12px 14px; border-radius: 12px; background: #e6f4ec; color: #1d6b47; }
+  .wl-msg.err { color: #b3261e; }
+</style>

@@ -6,6 +6,7 @@ import { House, Percent, Building, GraduationCap, ClipboardList, DoorOpen, Calen
 import { loadData, territoryOf, nearbyPlaces, fmt, placesLabel, compactDistricts, type Place } from '../../../lib/data';
 import { getListings, telHref } from '../../../lib/listings';
 import ClerkCard from '../../../components/ClerkCard.astro';
+import WaitlistForm from '../../../components/WaitlistForm.astro';
 import OpenRequestForm from '../../../components/OpenRequestForm.astro';
 
 type Written = { h1: string; lead: string; title: string; description: string; html: string;
@@ -159,6 +160,7 @@ const schema = {
       </aside>
     </div>
   </section>
+  {listing && <WaitlistForm territoryId={t.id} areaName={p.name} />}
   <div class="mobile-bar">{listing
     ? <>{(listing.booking_mode ?? 'site') !== 'own' ? <a class="btn" href={`#book-${listing.id}`} data-book={`book-${listing.id}`}>Book online</a> : listing.booking_url && <a class="btn" href={listing.booking_url} target="_blank" rel="nofollow noopener">Book online</a>}<a class="btn ghost-dark" href={telHref(listing.phone)}>Call</a></>
     : <a class="btn" href="#request">Request an inventory</a>}</div>

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin, userFrom, json, safe, sendEmail, adminEmail, adminNotify, esc, rebuildSite, siteFrom } from '../../lib/server';
 import { emails } from '../../lib/emails';
+import { notifyWaitlist } from '../../lib/waitlist';
 
 export const prerender = false;
 
@@ -21,6 +22,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
     html: `<p><b>${esc(l.business_name)}</b> took their listing for <b>${esc(l.territory_id)}</b> down from their dashboard. The area is open again.</p>` });
   const area = (l.territories as unknown as { name: string } | null)?.name ?? l.territory_id;
   await sendEmail({ to: l.email, ...emails.withdrawn({ site: siteFrom(request), name: l.contact_name, area }) });
+  await notifyWaitlist(siteFrom(request), [l.territory_id]);
   await rebuildSite(`${l.business_name} withdrew ${l.territory_id}`);
   return json({ ok: true });
 });

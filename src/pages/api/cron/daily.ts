@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { supabaseAdmin, sendEmail, adminEmail, adminNotify, clerkEmailOn, esc, json, safe, env, userFrom, adminUserFrom, isAdmin, rebuildSite, rebuildTick, siteFrom, slugifyServer } from '../../../lib/server';
 import { emails, dateLong } from '../../../lib/emails';
 import { remindUnanswered } from '../../../lib/bookingFlow';
+import { notifyWaitlist } from '../../../lib/waitlist';
 
 export const prerender = false;
 
@@ -34,8 +35,12 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
   const note = (k: string, s: string) => (report[k] ??= []).push(s);
 
   // Areas held for a claim that was never approved reopen once the hold lapses.
-  if (!dry) await db.from('territories').update({ status: 'available', held_until: null, updated_at: new Date().toISOString() })
-    .eq('status', 'pending').lt('held_until', new Date().toISOString());
+  const reopened: string[] = [];
+  if (!dry) {
+    const { data: lapsed } = await db.from('territories').update({ status: 'available', held_until: null, updated_at: new Date().toISOString() })
+      .eq('status', 'pending').lt('held_until', new Date().toISOString()).select('id');
+    reopened.push(...(lapsed ?? []).map((t) => t.id));
+  }
 
   const { data } = await db.from('listings')
     .select('id,application_id,user_id,email,contact_name,business_name,territory_id,starts_at,expires_at,keep_requested_at,insurance_expiry,logo_url,bio,booking_url,photo_url,pricing,service_area,samples,territories(name,renewal_price)')
@@ -120,6 +125,7 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
         for (const l of over) {
           await db.from('listings').update({ status: 'expired' }).eq('id', l.id);
           await db.from('territories').update({ status: 'available', held_until: null, updated_at: new Date().toISOString() }).eq('id', l.territory_id);
+          reopened.push(l.territory_id);
         }
         changed = true;
       }
@@ -143,6 +149,10 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
     }
   }
 
+  if (reopened.length) {
+    const w = await notifyWaitlist(site, reopened);
+    if (w.sent) note('waitlist', `${w.sent} waiting-list email${w.sent > 1 ? 's' : ''} for ${reopened.join(', ')}`);
+  }
   if (changed) await rebuildSite('daily: ended listings');
   // Booking requests a clerk hasn't answered (20h so yesterday morning's requests are caught at 7am today).
   for (const r of await remindUnanswered(site, 20, dry)) note('request_reminder', r);

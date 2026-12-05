@@ -3,6 +3,7 @@ import {
   supabaseAdmin, userFrom, adminUserFrom, isAdmin, json, safe, sendEmail, rebuildSite, slugifyServer, siteFrom,
 } from '../../../lib/server';
 import { emails, ensureUser, loginLink, dateLong } from '../../../lib/emails';
+import { notifyWaitlist } from '../../../lib/waitlist';
 
 export const prerender = false;
 
@@ -80,6 +81,7 @@ export const POST: APIRoute = safe(async ({ request }) => {
     await db.from('applications').update({ status: 'rejected', decided_at: now, admin_note: note ?? null }).eq('id', a.id);
     await db.from('territories').update({ status: 'available', held_until: null, updated_at: now }).eq('id', a.territory_id).eq('status', 'pending');
     await sendEmail({ to: a.email, ...emails.rejected({ site, name: a.contact_name, area, note }) });
+    await notifyWaitlist(site, [a.territory_id]);
     return json({ ok: true });
   }
   return json({ ok: false, error: 'Unknown action.' }, 400);

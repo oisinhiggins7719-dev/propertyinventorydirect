@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
     <div class="wrap">
       <h1>Admin</h1>
       <p data-who>Loading…</p>
-      <nav class="admin-tabs"><a href="#overview" data-tab="overview">Overview</a><a href="#clerks" data-tab="clerks">Clerks</a><a href="#open" data-tab="open">Open requests <span class="nav-count" data-open-n></span></a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#settings" data-tab="settings">Settings</a><a href="/dashboard/#community">Community ↗</a></nav>
+      <nav class="admin-tabs"><a href="#overview" data-tab="overview">Overview</a><a href="#clerks" data-tab="clerks">Clerks</a><a href="#open" data-tab="open">Open requests <span class="nav-count" data-open-n></span></a><a href="#waiting" data-tab="waiting">Waiting lists</a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#settings" data-tab="settings">Settings</a><a href="/dashboard/#community">Community ↗</a></nav>
     </div>
   </div>
   <section class="admin">
@@ -129,6 +129,20 @@ import Base from '../layouts/Base.astro';
 
       </div>
       <div data-sec="applications" hidden><div data-list class="apps"></div></div>
+      <div data-sec="waiting" hidden>
+        <p class="muted" style="max-width:760px">Clerks waiting for a taken area. When an area reopens (free year ends, a clerk takes their listing down, or a claim is rejected), <b>everyone on its list is emailed at once</b> and the first to claim it gets it. Clerks join from the bottom of a taken area's pages, or you can add contacts here.</p>
+        <div class="card wl-add">
+          <h3>Add to a waiting list</h3>
+          <label>Areas<div class="set-add"><input type="search" list="wl-areas" data-wl-area placeholder="Type an area, e.g. York or Harrogate" autocomplete="off" /><datalist id="wl-areas" data-wl-areas></datalist><button type="button" class="btn small ghost-dark" data-wl-pick>Add area</button></div></label>
+          <div class="wl-chips" data-wl-chips></div>
+          <label>People, one per line: email, name, business, phone (only the email is needed)<textarea rows="4" data-wl-people placeholder="sam@example.co.uk, Sam Smith, Smith Inventories, 07700 900000"></textarea></label>
+          <label>Note (only you see this)<input data-wl-notes placeholder="e.g. From the clerk prospect list, spoke on the phone 5 Dec" /></label>
+          <div class="or-foot"><button type="button" class="btn small" data-wl-save>Add to waiting list</button><button type="button" class="btn small ghost-dark" data-wl-preview>Preview the "area available" email</button></div>
+          <p class="muted" style="font-size:13px;margin:8px 0 0">Only add people who've agreed to hear from you about this, or limited companies (who can opt out). Sole traders need to have said yes.</p>
+        </div>
+        <input type="search" class="wl-filter" data-wl-filter placeholder="Filter by area, business or email" />
+        <div data-wl-list class="apps"><p class="muted">Loading…</p></div>
+      </div>
       <div data-sec="reviews" hidden>
       <p class="muted" data-rnote></p>
       <div class="toolbar">
@@ -183,6 +197,18 @@ import Base from '../layouts/Base.astro';
 .or-act textarea { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 14px; width: 100%; }
 .or-act input[type=search] { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 999px; flex: 1; min-width: 260px; }
 .or-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.wl-add { display: grid; gap: 12px; margin-bottom: 20px; }
+.wl-add h3 { margin: 0; }
+.wl-add label { display: grid; gap: 6px; font-size: 14px; }
+.wl-add textarea, .wl-add > label > input { font: inherit; padding: 10px 14px; border: 1px solid #c8d3df; border-radius: 12px; }
+.wl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wl-chip { background: #e8f0f8; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; }
+.wl-chip button { border: 0; background: none; cursor: pointer; font-size: 16px; padding: 0 4px; }
+.wl-filter { width: 100%; font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 999px; margin-bottom: 14px; }
+.wl-st { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #eef1f5; color: #5b6b7f; vertical-align: middle; }
+.wl-st.open { background: #e6f4ec; color: #1d6b47; }
+.wl-people { list-style: none; margin: 0; padding: 0; }
+.wl-people li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #eef1f5; font-size: 14px; }
 .or-close { color: #8a2b1a; border-color: #e2b3a9; }
 .or-dlg { width: min(680px, 94vw); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(8,36,80,.35); }
 .or-dlg::backdrop { background: rgba(8,36,80,.45); }
@@ -261,7 +287,7 @@ import Base from '../layouts/Base.astro';
   import { notify, ask, askText } from '../lib/client/dialog';
   import { supabase, api, escapeHtml as h, addLogout } from '../lib/client/auth';
   import { paged } from '../lib/client/pager';
-  for (const sel of ['[data-list]', '[data-reviews]', '[data-clerks]', '[data-posts]', '[data-requests]', '[data-mail-log]']) { const el = document.querySelector<HTMLElement>(sel); if (el) paged(el); }
+  for (const sel of ['[data-list]', '[data-reviews]', '[data-clerks]', '[data-posts]', '[data-requests]', '[data-mail-log]', '[data-wl-list]']) { const el = document.querySelector<HTMLElement>(sel); if (el) paged(el); }
   const who = document.querySelector<HTMLElement>('[data-who]')!;
   const list = document.querySelector<HTMLElement>('[data-list]')!;
   const { data: sess } = await supabase.auth.getSession();
@@ -454,6 +480,63 @@ import Base from '../layouts/Base.astro';
     loadOpen();
   });
   loadOpen();
+
+  // Waiting lists for taken areas.
+  const wlBox = document.querySelector<HTMLElement>('[data-wl-list]')!;
+  let wl: any = null; const wlPicked = new Map<string, string>();
+  const wlChips = () => { document.querySelector<HTMLElement>('[data-wl-chips]')!.innerHTML = [...wlPicked].map(([id, n]) => `<span class="wl-chip">${h(n)} <button type="button" data-wl-unpick="${h(id)}" aria-label="Remove">×</button></span>`).join(''); };
+  async function loadWaiting() {
+    const r = await api('/api/admin/waitlist');
+    if (!r.ok) { wlBox.innerHTML = `<p class="muted">${h(r.error ?? 'Could not load.')}</p>`; return; }
+    wl = r;
+    document.querySelector<HTMLElement>('[data-wl-areas]')!.innerHTML = r.areas.map((a: any) => `<option value="${h(a.name)}"></option>`).join('');
+    drawWaiting();
+  }
+  function drawWaiting() {
+    const q = document.querySelector<HTMLInputElement>('[data-wl-filter]')!.value.trim().toLowerCase();
+    const names = new Map(wl.areas.map((a: any) => [a.id, a]));
+    const groups = new Map<string, any[]>();
+    for (const w of wl.rows) {
+      const a: any = names.get(w.territory_id); const hay = `${a?.name ?? ''} ${w.business ?? ''} ${w.name ?? ''} ${w.email}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      (groups.get(w.territory_id) ?? groups.set(w.territory_id, []).get(w.territory_id))!.push(w);
+    }
+    wlBox.innerHTML = groups.size ? [...groups].sort((x, y) => String((names.get(x[0]) as any)?.name).localeCompare(String((names.get(y[0]) as any)?.name))).map(([id, ws]) => {
+      const a: any = names.get(id);
+      const st = a?.status === 'available' ? '<span class="wl-st open">Available now</span>' : a?.status === 'pending' ? '<span class="wl-st">Claim pending</span>' : '<span class="wl-st">Taken</span>';
+      return `<div class="card app"><h3>${h(a?.name ?? id)} ${st} <span class="muted" style="font-weight:400;font-size:14px">${ws.length} waiting</span></h3><ul class="wl-people">${ws.map((w: any) => `<li><span><b>${h(w.business || w.name || w.email)}</b>${w.business && w.name ? ` · ${h(w.name)}` : ''} · <a href="mailto:${h(w.email)}">${h(w.email)}</a>${w.phone ? ` · <a href="tel:${h(w.phone)}">${h(w.phone)}</a>` : ''} <span class="muted">${w.source === 'admin' ? 'added by you' : 'signed up'}${w.notified_at ? `, told it reopened ${new Date(w.notified_at).toLocaleDateString('en-GB')}` : ''}${w.notes ? ` · ${h(w.notes)}` : ''}</span></span><button type="button" class="btn small ghost-dark" data-wl-rm="${h(w.id)}">Remove</button></li>`).join('')}</ul></div>`;
+    }).join('') : `<p class="muted">${q ? 'Nobody matches that.' : 'Nobody on a waiting list yet.'}</p>`;
+  }
+  document.querySelector('[data-wl-filter]')!.addEventListener('input', () => wl && drawWaiting());
+  document.querySelector('[data-sec="waiting"]')!.addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-wl-pick]')) {
+      const inp = document.querySelector<HTMLInputElement>('[data-wl-area]')!;
+      const a = wl?.areas.find((x: any) => x.name.toLowerCase() === inp.value.trim().toLowerCase());
+      if (!a) return notify('Pick an area from the list: start typing its name.');
+      wlPicked.set(a.id, a.name); inp.value = ''; wlChips(); return;
+    }
+    const un = t.closest<HTMLElement>('[data-wl-unpick]'); if (un) { wlPicked.delete(un.dataset.wlUnpick!); wlChips(); return; }
+    if (t.closest('[data-wl-preview]')) {
+      const id = [...wlPicked.keys()][0] ?? wl?.areas[0]?.id;
+      const r = await api('/api/admin/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'preview', territory: id }) });
+      if (!r.ok) return notify(r.error ?? 'Could not build the preview.');
+      const dlg = document.querySelector<HTMLDialogElement>('[data-or-preview]')!;
+      dlg.querySelector('[data-or-subj]')!.textContent = r.subject; (dlg.querySelector('iframe') as HTMLIFrameElement).srcdoc = r.html; dlg.showModal(); return;
+    }
+    if (t.closest('[data-wl-save]')) {
+      if (!wlPicked.size) return notify('Add at least one area first.');
+      const people = document.querySelector<HTMLTextAreaElement>('[data-wl-people]')!.value;
+      if (!people.trim()) return notify('Add at least one email address.');
+      const r = await api('/api/admin/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', territories: [...wlPicked.keys()], people, notes: document.querySelector<HTMLInputElement>('[data-wl-notes]')!.value }) });
+      if (!r.ok) return notify(r.error ?? 'Could not add.');
+      notify(`Added ${r.added} to the waiting list${r.added > 1 ? 's' : ''}.`);
+      document.querySelector<HTMLTextAreaElement>('[data-wl-people]')!.value = ''; wlPicked.clear(); wlChips(); loadWaiting(); return;
+    }
+    const rm = t.closest<HTMLElement>('[data-wl-rm]');
+    if (rm) { if (!await ask('Remove them from this waiting list?')) return; await api('/api/admin/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'remove', id: rm.dataset.wlRm }) }); loadWaiting(); }
+  });
+  loadWaiting();
   addEventListener('hashchange', () => showTab(location.hash.slice(1)));
   showTab(location.hash.slice(1));
 
