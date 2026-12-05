@@ -97,7 +97,8 @@ form.enquiry input, form.enquiry select, form.enquiry textarea { width: 100%; pa
 .mobile-bar { display: none; }
 @media (max-width: 760px) {
   .mobile-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 8px; padding: 10px;
-    background: #fff; box-shadow: 0 -4px 16px rgba(0,0,0,.12); }
+    background: #fff; box-shadow: 0 -4px 16px rgba(0,0,0,.12); transform: translateY(110%); transition: transform .25s ease; }
+  .mobile-bar.show { transform: none; }
   .mobile-bar .btn { flex: 1; text-align: center; }
   body:has(.mobile-bar) { padding-bottom: 72px; }
   body:has(.mobile-bar) .site-foot { padding-bottom: 8px; }
@@ -408,7 +409,7 @@ section, section.alt, .clerk-cta { background: transparent; }
 /* Hero art sits in its own layer with the hero's curve, so the clerk is cut off by the edge
    while the search dropdown can still hang below the hero. */
 .hero { position: relative; --art-w: min(470px, 36vw); }
-.hero > .wrap { position: relative; z-index: 1; }
+.hero > .wrap { position: relative; z-index: 2; } /* above the house art, so search results drop down over it */
 .hero-art-space { width: var(--art-w); aspect-ratio: 436 / 400; justify-self: end; }
 .hero-art-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
   border-bottom-left-radius: 50% clamp(22px, 4vw, 64px); border-bottom-right-radius: 50% clamp(22px, 4vw, 64px); }
@@ -467,3 +468,24 @@ textarea { font: inherit; }
 .claim-band .wrap { padding: 0 clamp(16px, 3vw, 36px); }
 .logout-btn { display: inline-block; margin: 10px auto 0; padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.6); background: transparent; color: #fff; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
 .logout-btn:hover { background: rgba(255,255,255,.12); }
+
+/* Mobile menu: one button in the corner holding the nav, For clerks and login. */
+.menu-btn, .mob-menu { display: none; }
+@media (max-width: 760px) {
+  .nav .nav-group, .nav > .login, .nav > .btn.small { display: none !important; }
+  .menu-btn { display: inline-grid; gap: 4px; place-content: center; width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.75); background: transparent; cursor: pointer; }
+  .menu-btn span { display: block; width: 18px; height: 2px; border-radius: 2px; background: #fff; transition: transform .2s, opacity .2s; }
+  .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .site-head { position: relative; z-index: 30; }
+  .mob-menu:not([hidden]) { display: grid; position: absolute; right: 12px; top: calc(100% - 6px); min-width: 220px; padding: 8px; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgba(8,36,80,.25); }
+  .mob-menu a { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 10px; color: var(--navy); font-weight: 600; text-decoration: none; }
+  .mob-menu a:hover, .mob-menu a:focus-visible { background: #eef4fa; }
+  .mob-menu a + a { border-top: 1px solid #eef1f5; }
+}
+/* Back to top */
+.to-top { position: fixed; right: 16px; bottom: 20px; z-index: 25; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--navy); color: #fff; box-shadow: 0 6px 18px rgba(8,36,80,.3); cursor: pointer; }
+.to-top[hidden] { display: none; }
+.to-top:hover { background: var(--tag-blue); }
+@media (max-width: 760px) { body:has(.mobile-bar.show) .to-top { bottom: 84px; } }

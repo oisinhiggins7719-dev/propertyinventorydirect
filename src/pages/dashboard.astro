@@ -9,6 +9,10 @@ const areaPrices = Object.fromEntries(loadData().territories.map((t) => [t.id, t
 import { SERVICE_LIST, COMMERCIAL } from '../lib/services';
 const services = SERVICE_LIST;
 ---
+<script is:inline>
+  // The admin account has no listing: go straight to the admin panel without showing the clerk dashboard first.
+  try { if (localStorage.getItem('pid-admin') && location.hash !== '#community') location.replace('/admin/'); } catch {}
+</script>
 <Base title="Your Dashboard | Property Inventory Direct" description="Manage your Property Inventory Direct listing.">
   <div class="page-head">
     <div class="wrap">
@@ -719,9 +723,11 @@ const services = SERVICE_LIST;
     });
   }
   const d = await api('/api/me');
+  if (d.ok && !(d.admin && !d.listings?.length && !(d.applications ?? []).length)) try { localStorage.removeItem('pid-admin'); } catch {}
   // The admin account (help@) has no listing of its own: send it straight to the admin panel.
   if (d.ok && d.admin && !d.listings?.length && !(d.applications ?? []).length) {
     // The admin account has no listing: it only uses the community here, to post announcements and moderate.
+    try { localStorage.setItem('pid-admin', '1'); } catch {}
     if (location.hash !== '#community') { location.replace('/admin/'); await new Promise(() => {}); }
     who.textContent = `Logged in as ${d.email} (admin)`;
     document.querySelector<HTMLElement>('[data-dash]')!.hidden = false;

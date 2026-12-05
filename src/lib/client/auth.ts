@@ -29,6 +29,6 @@ export function addLogout(after: Element) {
   const b = document.createElement('button');
   b.type = 'button'; b.dataset.logoutTop = ''; b.textContent = 'Log out';
   b.className = 'logout-btn';
-  b.addEventListener('click', async () => { await supabase.auth.signOut(); location.href = '/'; });
+  b.addEventListener('click', async () => { try { localStorage.removeItem('pid-admin'); } catch {} await supabase.auth.signOut(); location.href = '/'; });
   after.insertAdjacentElement('afterend', b);
 }

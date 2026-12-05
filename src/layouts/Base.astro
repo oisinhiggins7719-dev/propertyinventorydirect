@@ -58,20 +58,53 @@ const topCounties = [...counties].sort((a, b) => b.privateRented - a.privateRent
             try {
               const keys = Object.keys(localStorage).filter((k) => /^sb-.*-auth-token$/.test(k));
               if (keys.length) {
-                const a = document.querySelector('[data-login-link]');
                 const inside = /^\/(dashboard|admin)\//.test(location.pathname);
-                a.href = inside ? '/' : '/dashboard/';
-                a.querySelector('span').textContent = inside ? 'Log out' : 'Your dashboard';
-                a.setAttribute('aria-label', inside ? 'Log out' : 'Your dashboard');
-                if (inside) a.addEventListener('click', (e) => { e.preventDefault(); keys.forEach((k) => localStorage.removeItem(k)); location.href = '/'; });
+                const fix = (a) => {
+                  a.href = inside ? '/' : '/dashboard/';
+                  a.querySelector('span').textContent = inside ? 'Log out' : 'Your dashboard';
+                  a.setAttribute('aria-label', inside ? 'Log out' : 'Your dashboard');
+                  if (inside) a.addEventListener('click', (e) => { e.preventDefault(); keys.forEach((k) => localStorage.removeItem(k)); localStorage.removeItem('pid-admin'); location.href = '/'; });
+                };
+                fix(document.querySelector('[data-login-link]'));
+                document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-login-link]').forEach((a, i) => i && fix(a)));
               }
             } catch {}
           </script>
           <a class="btn small" href="/for-clerks/">For clerks</a>
+          <button type="button" class="menu-btn" data-menu-btn aria-expanded="false" aria-controls="mob-menu" aria-label="Menu"><span></span><span></span><span></span></button>
         </nav>
+      </div>
+      <div class="mob-menu" id="mob-menu" data-mob-menu hidden>
+        <a href="/property-inventory/">Find a clerk</a>
+        <a href="/how-it-works/">How it works</a>
+        <a href="/for-clerks/">For clerks</a>
+        <a href="/login/" data-login-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Clerk login</span></a>
       </div>
     </header>
     <slot />
+    <button type="button" class="to-top" data-to-top aria-label="Back to top" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <script is:inline>
+      (() => {
+        // Mobile menu
+        const btn = document.querySelector('[data-menu-btn]'), menu = document.querySelector('[data-mob-menu]');
+        btn?.addEventListener('click', () => { const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
+        document.addEventListener('click', (e) => { if (!menu || menu.hidden || e.target.closest('[data-menu-btn],[data-mob-menu]')) return; menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
+        // Back to top: appears once you're well past the first screen
+        const top = document.querySelector('[data-to-top]');
+        const onScroll = () => { top.hidden = scrollY < innerHeight * 1.2; };
+        addEventListener('scroll', onScroll, { passive: true }); onScroll();
+        top.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+        // Sticky mobile booking bar: only once the page's own Book online / Request button has scrolled away
+        addEventListener('DOMContentLoaded', () => {
+          const bar = document.querySelector('.mobile-bar');
+          if (!bar) return;
+          const first = [...document.querySelectorAll('main a.btn, a.btn, a.pf-btn')].find((a) => !bar.contains(a) && /Book online|Request an inventory/.test(a.textContent));
+          const target = first || document.querySelector('.page-head, .hero');
+          if (!target) { bar.classList.add('show'); return; }
+          new IntersectionObserver(([e]) => bar.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(target);
+        });
+      })();
+    </script>
     <footer class="site-foot">
       <div class="wrap foot-grid">
         <div>
