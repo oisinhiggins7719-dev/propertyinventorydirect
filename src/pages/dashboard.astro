@@ -155,7 +155,7 @@ const services = SERVICE_LIST;
       </div>
       <div data-view="edit" hidden>
       <h2 style="margin-top:36px">Your listing</h2>
-      <p class="lead">Changes go live on all your area pages within a few minutes.</p>
+      <p class="lead">Changes go live on all your area pages within an hour.</p>
       <div class="edit-grid">
       <form class="enquiry card" data-edit>
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
@@ -949,7 +949,7 @@ const services = SERVICE_LIST;
       const fd = new FormData(); fd.append('photo', file);
       msg.hidden = false; msg.textContent = 'Uploading photo…';
       const r = await api('/api/photo', { method: 'POST', body: fd });
-      if (r.ok) { photo.src = r.url; msg.textContent = 'Photo updated. It shows on your profile within a few minutes.'; } else msg.textContent = r.error ?? 'Upload failed.';
+      if (r.ok) { photo.src = r.url; msg.textContent = 'Photo updated. It shows on your profile within an hour.'; } else msg.textContent = r.error ?? 'Upload failed.';
     });
     const logo = $<HTMLImageElement>('[data-logo]');
     if (l.logo_url) logo.src = l.logo_url;
@@ -971,7 +971,7 @@ const services = SERVICE_LIST;
       body.service_area = { postcode: $<HTMLInputElement>('[data-sa-pc]').value.trim(), miles: Number($<HTMLInputElement>('[data-sa-miles]').value) };
       msg.hidden = false; msg.textContent = 'Saving…';
       const r = await api('/api/me', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      msg.textContent = r.ok ? 'Saved. Your pages update within a few minutes.' : r.error ?? 'Could not save.';
+      msg.textContent = r.ok ? 'Saved. Your pages update within an hour.' : r.error ?? 'Could not save.';
       if (r.ok) { l.pricing = body.pricing; setDirty(false); setTimeout(() => { msg.hidden = true; }, 4000); }
     });
     // Invoice settings live on the Invoicing tab with their own save button.
@@ -1018,7 +1018,7 @@ const services = SERVICE_LIST;
       const out = card.querySelector<HTMLElement>('[data-rmsg]')!;
       out.textContent = 'Saving…';
       const r = await api('/api/review-reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: card.dataset.rid, reply: card.querySelector('textarea')!.value }) });
-      out.textContent = r.ok ? 'Saved. It shows on your profile within a few minutes.' : r.error ?? 'Could not save.';
+      out.textContent = r.ok ? 'Saved. It shows on your profile within an hour.' : r.error ?? 'Could not save.';
     });
 
     const names = JSON.parse(document.getElementById('area-names')?.textContent || '{}');
@@ -1421,7 +1421,7 @@ const services = SERVICE_LIST;
       if (up.error) { sMsg.textContent = `Upload failed: ${up.error.message}`; input.value = ''; return; }
       const title = $<HTMLInputElement>('[data-sample-title]').value.trim() || file.name.replace(/\.pdf$/i, '');
       const add = await api('/api/samples', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', path: start.path, title }) });
-      if (add.ok) { showSamples(add.samples); sMsg.textContent = 'Added. It shows on your profile within a few minutes.'; $<HTMLInputElement>('[data-sample-title]').value = ''; }
+      if (add.ok) { showSamples(add.samples); sMsg.textContent = 'Added. It shows on your profile within an hour.'; $<HTMLInputElement>('[data-sample-title]').value = ''; }
       else sMsg.textContent = add.error ?? 'Could not add it.';
       input.value = '';
     });
@@ -1568,7 +1568,7 @@ const services = SERVICE_LIST;
         const up = await supabase.storage.from('samples').uploadToSignedUrl(s.path, s.token, file, { contentType: file.type });
         if (up.error) { evMsg.textContent = `Upload failed: ${up.error.message}`; return; }
         const r = await api('/api/samples', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'evidence_set', kind, path: s.path, ...(exp ? { expiry: exp.value } : {}) }) });
-        if (r.ok) { evShow(row, r.url); if (kind === 'insurance') l.insurance_url = r.url; evMsg.textContent = 'Uploaded. It shows on your profile within a few minutes.'; } else evMsg.textContent = r.error ?? 'Could not save.';
+        if (r.ok) { evShow(row, r.url); if (kind === 'insurance') l.insurance_url = r.url; evMsg.textContent = 'Uploaded. It shows on your profile within an hour.'; } else evMsg.textContent = r.error ?? 'Could not save.';
         input.value = '';
       });
     }

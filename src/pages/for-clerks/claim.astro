@@ -19,7 +19,7 @@ const services = SERVICE_LIST;
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › Claim your area</div>
       <h1>Create your account and claim your area</h1>
-      <p>Takes two minutes. Your listing goes live straight away, free for 12 months.</p>
+      <p>Takes two minutes. Your listing goes live within the hour, free for 12 months.</p>
       <NoCatch light />
     </div>
   </div>
@@ -27,7 +27,7 @@ const services = SERVICE_LIST;
     <div class="wrap" style="max-width:760px">
       <ol class="journey" aria-label="How claiming works">
         <li class="on"><b>Create your account</b><span>This form. No password: you log in with an emailed link.</span></li>
-        <li><b>You're live straight away</b><span>On every town page in your area, free for 12 months.</span></li>
+        <li><b>You're live within the hour</b><span>On every town page in your area, free for 12 months.</span></li>
         <li><b>Add your evidence</b><span>Prices, sample reports and insurance, from your dashboard.</span></li>
       </ol>
       <p class="muted" style="text-align:center" data-have-account>Already have an account? <a href="/login/">Log in</a> first and we'll fill in your details.</p>
@@ -64,7 +64,7 @@ const services = SERVICE_LIST;
           </select>
         </label>
         <label>Membership or accreditation number<input name="accreditation_number" /></label>
-        <p class="muted" style="margin:4px 0 0">Your listing goes live as soon as you claim. Then add your prices, sample reports and insurance certificate from your dashboard: landlords and agents judge clerks on what their profile shows.</p>
+        <p class="muted" style="margin:4px 0 0">Your listing goes live within an hour of claiming. Then add your prices, sample reports and insurance certificate from your dashboard: landlords and agents judge clerks on what their profile shows.</p>
 
         <h3 style="margin-top:12px">Clerk terms and data protection</h3>
         <p class="muted" style="margin:0">Please read to the end. The tick box unlocks once you've scrolled through.</p>
@@ -160,7 +160,8 @@ const services = SERVICE_LIST;
       const res = await fetch('/api/claim', { method: 'POST', body: new FormData(form) });
       const out = await res.json();
       if (out.ok) {
-        form.innerHTML = `<h3>You're live in ${out.territory ?? 'your area'}</h3>
+        form.innerHTML = `<h3>${out.territory ?? 'Your area'} is yours</h3>
+          <p>Your listing appears on every town page in the area within the hour.</p>
           <p>We've emailed you a link to log in. Add your prices, a headshot, sample reports and your insurance certificate in your dashboard: complete profiles get far more calls.</p>
           <p><a class="btn" href="/dashboard/">Go to my dashboard</a></p>`;
         return;

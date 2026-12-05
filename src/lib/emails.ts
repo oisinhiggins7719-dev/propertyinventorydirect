@@ -71,11 +71,11 @@ export const emails = {
   }),
 
   welcome: (o: { site: string; name: string; area: string; email: string; link: string; profile: string; expires: string }) => ({
-    subject: `Welcome to Property Inventory Direct: ${o.area} is live`,
+    subject: `Welcome to Property Inventory Direct: ${o.area} is yours`,
     html: layout({
-      site: o.site, heading: `You're live in ${esc(o.area)}`,
+      site: o.site, heading: `${esc(o.area)} is yours`,
       body: p(`Hi ${esc(o.name)},`) +
-        p(`Your listing is live on every town and neighbourhood page in <b>${esc(o.area)}</b>, and on the map. It's free until <b>${o.expires}</b>. We don't hold any card or bank details, and nothing renews on its own.`) +
+        p(`Your listing goes live on every town and neighbourhood page in <b>${esc(o.area)}</b>, and on the map, within the hour. It's free until <b>${o.expires}</b>. We don't hold any card or bank details, and nothing renews on its own.`) +
         p('<b>Four things worth doing this week:</b>') +
         ul([
           'Upload your insurance certificate and a sample report or two. We don\'t vet clerks, so landlords and agents judge you on what your profile shows.',

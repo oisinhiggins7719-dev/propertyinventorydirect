@@ -185,7 +185,7 @@ const schema = {
 
           <form class="card review-form" id="review" data-review>
             <h3>Review {c.name}</h3>
-            <p class="muted" style="margin:0">For landlords, agents and tenants who've used them. We email you a link to confirm, and it goes live when you do.</p>
+            <p class="muted" style="margin:0">For landlords, agents and tenants who've used them. We email you a link to confirm, and it shows here within an hour of you confirming.</p>
             <fieldset class="rate">
               <legend>Your rating</legend>
               {[5, 4, 3, 2, 1].map((n) => <><input type="radio" name="rating" value={n} id={`r${n}`} required /><label for={`r${n}`} title={`${n} star${n > 1 ? 's' : ''}`}>★</label></>)}
@@ -411,7 +411,7 @@ const schema = {
     try {
       const res = await fetch('/api/review', { method: 'POST', body: new FormData(form) });
       const out = await res.json();
-      if (out.ok) form.innerHTML = '<h3>Nearly done: check your email</h3><p>Click the link we\'ve sent you to confirm your review. It goes live as soon as you do.</p>';
+      if (out.ok) form.innerHTML = '<h3>Nearly done: check your email</h3><p>Click the link we\'ve sent you to confirm your review. It shows on their profile within an hour of you confirming.</p>';
       else { msg.textContent = out.error ?? 'Could not send your review.'; btn.disabled = false; }
     } catch { msg.textContent = 'Could not send your review. Please try again.'; btn.disabled = false; }
   });

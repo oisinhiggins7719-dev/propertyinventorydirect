@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, adminNotify, clerkEmailOn, esc, json, safe, env, userFrom, adminUserFrom, isAdmin, rebuildSite, siteFrom, slugifyServer } from '../../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, adminNotify, clerkEmailOn, esc, json, safe, env, userFrom, adminUserFrom, isAdmin, rebuildSite, rebuildTick, siteFrom, slugifyServer } from '../../../lib/server';
 import { emails, dateLong } from '../../../lib/emails';
 import { remindUnanswered } from '../../../lib/bookingFlow';
 
@@ -146,6 +146,7 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
   if (changed) await rebuildSite('daily: ended listings');
   // Booking requests a clerk hasn't answered (20h so yesterday morning's requests are caught at 7am today).
   for (const r of await remindUnanswered(site, 20, dry)) note('request_reminder', r);
+  if (!dry) await rebuildTick().catch(() => {}); // backup for the 10-minute tick
   // Open booking requests nobody has been matched to after 48 hours: one reminder to the admins per request.
   {
     const { data: stale } = await db.from('bookings').select('id,service,postcode,details,created_at').is('listing_id', null).eq('status', 'open')

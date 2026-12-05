@@ -185,11 +185,45 @@ export const isAdmin = async (email?: string | null) =>
   !!email && (ownerAdmins().includes(email.toLowerCase()) || (await extraAdmins()).includes(email.toLowerCase()));
 
 /** Rebuild the static site so listing changes show on town pages (Vercel deploy hook). */
-export async function rebuildSite(reason: string) {
+// The site's pages are static, so listing changes need a rebuild (about 5 to 8 minutes for ~3,800 pages).
+// Rebuilds are batched: the first change triggers one straight away; changes in the next 40 minutes wait and
+// share a single rebuild, fired by /api/rebuild-tick (called every 10 minutes by a Supabase scheduled job).
+// So any change is live within the hour, and a busy launch day can't queue dozens of rebuilds.
+const REBUILD_GAP = 40 * 60 * 1000;
+async function fireRebuild(reason: string) {
   const hook = env('VERCEL_DEPLOY_HOOK');
   if (!hook) return console.log('[rebuild skipped: no VERCEL_DEPLOY_HOOK]', reason);
   const res = await fetch(hook, { method: 'POST' });
   console.log('[rebuild]', reason, res.status);
+}
+async function rebuildState() {
+  const { data } = await supabaseAdmin().from('admin_settings').select('value').eq('key', 'rebuild').maybeSingle();
+  return (data?.value ?? {}) as { last_at?: string; pending?: boolean; reasons?: string[] };
+}
+const saveRebuild = (value: object) => supabaseAdmin().from('admin_settings').upsert({ key: 'rebuild', value, updated_at: new Date().toISOString() });
+
+export async function rebuildSite(reason: string) {
+  try {
+    const v = await rebuildState();
+    if (Date.now() - (Date.parse(v.last_at ?? '') || 0) < REBUILD_GAP) {
+      await saveRebuild({ ...v, pending: true, reasons: [...(v.reasons ?? []), reason].slice(-30) });
+      return console.log('[rebuild queued]', reason);
+    }
+    await saveRebuild({ last_at: new Date().toISOString(), pending: false, reasons: [] });
+    await fireRebuild(reason);
+  } catch (e) {
+    console.error('[rebuild state]', e);
+    await fireRebuild(reason); // if the batching can't be read, rebuild anyway rather than lose the change
+  }
+}
+
+/** Fire the waiting rebuild once the gap has passed. Safe to call any time: does nothing if nothing is waiting. */
+export async function rebuildTick() {
+  const v = await rebuildState();
+  if (!v.pending || Date.now() - (Date.parse(v.last_at ?? '') || 0) < REBUILD_GAP) return { fired: false, pending: !!v.pending };
+  await saveRebuild({ last_at: new Date().toISOString(), pending: false, reasons: [] });
+  await fireRebuild(`batched: ${(v.reasons ?? []).join('; ').slice(0, 300)}`);
+  return { fired: true, pending: false };
 }
 
 export const slugifyServer = (s: string) =>
