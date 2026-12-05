@@ -8,7 +8,7 @@ import { clerkButtons, respondUrl, subjClerk, subjClient, threadId, dateUk } fro
 
 /** Google Maps search for inventory clerks near the property, to find people to ring. */
 export const mapsSearch = (postcode: string, area = '') =>
-  `https://www.google.com/maps/search/${encodeURIComponent(`property inventory clerk near ${postcode || area}`)}`;
+  `https://www.google.com/maps/search/${encodeURIComponent(`property inventory clerk ${area || postcode.replace(/\s*\w{3}$/, '')}`)}`;
 export const mapsButton = (postcode: string, area = '') =>
   `<p style="margin:0 0 16px"><a href="${mapsSearch(postcode, area)}" style="display:inline-block;background:#fff;color:#13294b;border:2px solid #13294b;border-radius:999px;padding:10px 20px;font-weight:700;text-decoration:none">Find clerks near ${esc(area || postcode)} on Google Maps</a></p>`;
 

@@ -399,7 +399,7 @@ import Base from '../layouts/Base.astro';
         <dt>Customer</dt><dd>${h(b.company ? `${b.company} (${b.name})` : b.name)} · ${h(d.customer_type ?? '')} · <a href="mailto:${h(b.email)}">${h(b.email)}</a> · <a href="tel:${h(b.phone)}">${h(b.phone)}</a></dd>
         ${d.notes ? `<dt>Notes</dt><dd>${h(d.notes)}</dd>` : ''}${(d.invites ?? []).length ? `<dt>Invited</dt><dd>${h(d.invites.map((i: any) => i.email).join(', '))}</dd>` : ''}</dl>
         <div class="or-act">
-          <div><a class="btn small ghost-dark" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(`property inventory clerk near ${b.postcode || area}`)}">Find clerks near ${h(area)} on Google Maps ↗</a></div>
+          <div><a class="btn small ghost-dark" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(`property inventory clerk ${d.area_name || String(b.postcode).replace(/\s*\w{3}$/, '')}`)}">Find clerks near ${h(area)} on Google Maps ↗</a></div>
           <b>Invite clerks to claim ${h(area)}</b>
           <textarea rows="2" data-or-emails placeholder="Clerk emails, separated by commas or new lines"></textarea>
           <textarea rows="2" data-or-note placeholder="Optional note from you, e.g. 'Hi Sam, saw your post in the clerks group…'"></textarea>

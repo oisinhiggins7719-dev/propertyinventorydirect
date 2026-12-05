@@ -157,7 +157,7 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
       const to = await adminNotify('open_request');
       if (!dry && to.length) {
         await sendEmail({ to, subject: `${due.length} open request${due.length > 1 ? 's' : ''} still waiting for a clerk`,
-          html: `<p>These booking requests have waited more than 48 hours. Invite more clerks, assign them, or close them so the customer isn't left hanging:</p><ul>${due.map((b: any) => `<li><b>${esc(b.details?.area_name || b.postcode)}</b>: ${esc(b.service)} (${esc(b.postcode)}) · <a href="https://www.google.com/maps/search/${encodeURIComponent(`property inventory clerk near ${b.postcode}`)}">find clerks on Google Maps</a></li>`).join('')}</ul><p><a href="${site}/admin/#open">Open requests in admin</a></p>` });
+          html: `<p>These booking requests have waited more than 48 hours. Invite more clerks, assign them, or close them so the customer isn't left hanging:</p><ul>${due.map((b: any) => `<li><b>${esc(b.details?.area_name || b.postcode)}</b>: ${esc(b.service)} (${esc(b.postcode)}) · <a href="https://www.google.com/maps/search/${encodeURIComponent(`property inventory clerk ${b.details?.area_name || String(b.postcode).replace(/\s*\w{3}$/, '')}`)}">find clerks on Google Maps</a></li>`).join('')}</ul><p><a href="${site}/admin/#open">Open requests in admin</a></p>` });
         for (const b of due) await db.from('bookings').update({ details: { ...(b.details ?? {}), admin_reminded: new Date().toISOString() } }).eq('id', b.id);
       }
     }

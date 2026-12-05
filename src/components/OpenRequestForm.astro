@@ -23,10 +23,15 @@ const SERVICES = Object.keys(SERVICE_FIELDS);
     <label data-or-f="furnishing">Furnishing<select name="furnishing" title={FURNISHING_HELP}>{FURNISHING.map((f) => <option>{f}</option>)}</select></label>
     <label data-or-f="ready_date">Property ready from<input type="date" name="ready_date" title={READY_HELP} /></label>
     <label data-or-f="start_date">Tenancy start date<input type="date" name="start_date" /></label>
+    <p class="or-full or-light" data-or-light hidden></p>
     <label data-or-f="end_date">Tenancy end date<input type="date" name="end_date" /></label>
     <label data-or-f="checkout_by">Report needed by<input type="date" name="checkout_by" title={CHECKOUT_HELP} /></label>
     <label data-or-f="needed_by">Needed by<input type="date" name="needed_by" /></label>
-    <label class="or-full" data-or-f="interim_details">Interim inspection details (dates, tenant contact)<textarea name="interim_details" rows="2"></textarea></label>
+    <p class="or-full or-note" data-or-f="interim_details">Interim inspections are almost always arranged directly with the tenant, so the clerk needs their details.</p>
+    <label data-or-f="interim_details">Tenant's name<input name="tenant1_name" data-or-req autocomplete="off" /></label>
+    <label data-or-f="interim_details">Tenant's phone<input type="tel" name="tenant1_phone" data-or-req autocomplete="off" /></label>
+    <label data-or-f="interim_details">Tenant's email (optional)<input type="email" name="tenant1_email" autocomplete="off" /></label>
+    <label class="or-full" data-or-f="interim_details">When should the inspection happen?<textarea name="interim_details" rows="2" data-or-req placeholder="e.g. any weekday between 5 and 16 January; tenant works from home on Fridays"></textarea></label>
     <label>Property access<select name="access">{ACCESS.map((a) => <option>{a}</option>)}</select></label>
     <label>You are<select name="customer_type" data-or-type>{CUSTOMER_TYPES.map((c) => <option>{c}</option>)}</select></label>
     <label data-or-company>Company name<input name="company" autocomplete="organization" /></label>
@@ -52,13 +57,37 @@ const SERVICES = Object.keys(SERVICE_FIELDS);
     const DATES = ['ready_date', 'start_date', 'end_date', 'checkout_by', 'needed_by', 'interim_details', 'bedrooms', 'furnishing'];
     const sync = () => {
       const want: string[] = cfg.fields[svc.value] ?? [];
-      for (const k of DATES) { const el = form.querySelector<HTMLElement>(`[data-or-f="${k}"]`); if (el) el.hidden = !want.includes(k); }
+      for (const k of DATES) form.querySelectorAll<HTMLElement>(`[data-or-f="${k}"]`).forEach((el) => (el.hidden = !want.includes(k)));
       form.querySelector<HTMLElement>('[data-or-company]')!.hidden = !cfg.company.includes(type.value);
+      // Hidden questions aren't sent or checked; visible "must answer" ones are required.
+      for (const el of form.querySelectorAll<HTMLInputElement>('.or-grid input, .or-grid select, .or-grid textarea')) {
+        const off = !!el.closest('[hidden]');
+        el.disabled = off;
+        if (el.hasAttribute('data-or-req')) el.required = !off;
+      }
+      light();
     };
+    // Time between the property being ready and the tenancy starting: red 1 day or less, amber 2, green 3+.
+    const lightEl = form.querySelector<HTMLElement>('[data-or-light]')!;
+    const light = () => {
+      const rdEl = form.querySelector<HTMLInputElement>('[name=ready_date]')!, sdEl = form.querySelector<HTMLInputElement>('[name=start_date]')!;
+      const rd = !rdEl.disabled && rdEl.value, sd = !sdEl.disabled && sdEl.value;
+      const gap = rd && sd ? Math.round((Date.parse(sd) - Date.parse(rd)) / 864e5) : NaN;
+      lightEl.hidden = Number.isNaN(gap);
+      if (Number.isNaN(gap)) return;
+      const [cls, txt] = gap < 0 ? ['red', 'The property is ready after the tenancy starts. Please check the dates.']
+        : gap <= 1 ? ['red', `Tight: ${gap === 0 ? 'the same day' : 'just 1 day'} for the clerk to do the inventory and finish the report. Can the property be ready earlier?`]
+        : gap === 2 ? ['amber', '2 days for the clerk to do the inventory and finish the report. Possible, but a day or two more makes it much easier to find you a clerk.']
+        : ['green', `${gap} days before the tenancy starts: plenty of time for a clerk to fit you in.`];
+      lightEl.className = `or-full or-light ${cls}`; lightEl.textContent = txt;
+    };
+    form.querySelectorAll('[name=ready_date],[name=start_date]').forEach((x) => x.addEventListener('input', light));
     svc.addEventListener('change', sync); type.addEventListener('change', sync); sync();
 
-    // On the general page, the postcode decides the area: if a clerk already covers it, send people straight to them.
-    if (!form.dataset.territory) {
+    // The postcode decides the area: if a clerk already covers it, send people straight to them.
+    // On a town page, a postcode from somewhere else is sent to the right area instead.
+    {
+      const pageArea = form.dataset.territory || '';
       const addr = form.querySelector<HTMLInputElement>('[data-or-address]')!, out = form.querySelector<HTMLElement>('[data-or-area]')!;
       let idx: Record<string, [string, string, string, string, string | null]> | null = null;
       const look = async () => {
@@ -67,12 +96,14 @@ const SERVICES = Object.keys(SERVICE_FIELDS);
         idx ??= await fetch('/area-index.json').then((r) => r.json()).catch(() => ({}));
         const pc = m[0].toUpperCase().replace(/\s+/g, '');
         const a = idx![pc.slice(0, -3)];
-        form.querySelector<HTMLInputElement>('[name="territory"]')!.value = a?.[0] ?? '';
-        out.hidden = !a;
-        if (!a) return;
-        out.innerHTML = a[4]
-          ? `<b>${a[4]}</b> covers ${a[1]}. <a class="btn small" href="${a[3]}">Book them directly</a>`
-          : `No clerk has claimed <b>${a[1]}</b> yet. Send your request and we'll find you one nearby.`;
+        form.querySelector<HTMLInputElement>('[name="territory"]')!.value = a?.[0] ?? pageArea;
+        const moved = pageArea && a && a[0] !== pageArea;
+        out.hidden = !a || (!!pageArea && !moved && !a[4]);
+        if (out.hidden) return;
+        out.innerHTML = a![4]
+          ? `${moved ? `That postcode is in ${a![1]}. ` : ''}<b>${a![4]}</b> covers ${a![1]}. <a class="btn small" href="${a![3]}">Book them directly</a>`
+          : moved ? `That postcode is in <b>${a![1]}</b>, so we'll look for a clerk there instead. No clerk has claimed it yet.`
+          : `No clerk has claimed <b>${a![1]}</b> yet. Send your request and we'll find you one nearby.`;
       };
       addr.addEventListener('change', look); addr.addEventListener('blur', look);
     }
@@ -101,6 +132,12 @@ const SERVICES = Object.keys(SERVICE_FIELDS);
   .or-grid [hidden] { display: none !important; }
   .or-area { margin: -4px 0 0; padding: 10px 14px; border-radius: 12px; background: #eef5fc; font-size: 15px; }
   .or-area .btn { margin-left: 8px; }
+  .or-note { margin: 4px 0 -4px; font-size: 14px; color: #4a5a6c; }
+  .or-light { margin: -4px 0 0; padding: 8px 10px 8px 30px; border-radius: 10px; font-size: 13px; line-height: 1.4; position: relative; }
+  .or-light::before { content: ""; position: absolute; left: 10px; top: 11px; width: 11px; height: 11px; border-radius: 50%; }
+  .or-light.red { background: #fdeeea; color: #8a2a17; } .or-light.red::before { background: #d64527; }
+  .or-light.amber { background: #fff4e0; color: #7a5200; } .or-light.amber::before { background: #f2a024; }
+  .or-light.green { background: #e9f6ef; color: #17603d; } .or-light.green::before { background: #2e9e6b; }
   .or-check { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 500 !important; font-size: 14px; margin: 16px 0 12px; }
   .or-check input { width: 18px !important; height: 18px; flex: none; margin-top: 2px; }
   .or-msg { margin: 12px 0 0; font-size: 15px; }

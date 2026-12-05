@@ -21,9 +21,13 @@ export const POST: APIRoute = safe(async ({ request }) => {
   if (!isEmail(d.email ?? '')) return bad('Please enter a valid email address.');
   if (!d.phone) return bad('Please add a phone number.');
   if (COMPANY_TYPES.includes(d.customer_type) && !d.company) return bad('Please add your company name.');
+  if (d.service === 'Interim inspection') {
+    if (!d.tenant1_name || !d.tenant1_phone) return bad("Interim inspections are arranged with the tenant: please add the tenant's name and phone number.");
+    if (!d.interim_details) return bad('Please say when the inspection should happen.');
+  }
   if (f.get('terms') !== 'on') return bad('Please tick to agree to the terms.');
   // Only keep the answers that belong to the chosen service.
-  const allowed = new Set([...SERVICE_FIELDS[d.service], 'customer_type', 'name', 'company', 'email', 'phone', 'address', 'access', 'service', 'notes']);
+  const allowed = new Set([...SERVICE_FIELDS[d.service], ...(d.service === 'Interim inspection' ? ['tenant1_name', 'tenant1_phone', 'tenant1_email'] : []), 'customer_type', 'name', 'company', 'email', 'phone', 'address', 'access', 'service', 'notes']);
   for (const k of Object.keys(d)) if (!allowed.has(k)) delete d[k];
   d.pricing = 'Quote needed: matched through Property Inventory Direct';
 
