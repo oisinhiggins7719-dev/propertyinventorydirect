@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
     <div class="wrap">
       <h1>Admin</h1>
       <p data-who>Loading…</p>
-      <nav class="admin-tabs"><a href="#overview" data-tab="overview">Overview</a><a href="#clerks" data-tab="clerks">Clerks</a><a href="#open" data-tab="open">Open requests <span class="nav-count" data-open-n></span></a><a href="#waiting" data-tab="waiting">Waiting lists</a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#settings" data-tab="settings">Settings</a><a href="/dashboard/#community">Community ↗</a></nav>
+      <nav class="admin-tabs"><a href="#overview" data-tab="overview">Overview</a><a href="#clerks" data-tab="clerks">Clerks</a><a href="#open" data-tab="open">Open requests <span class="nav-count" data-open-n></span></a><a href="#free" data-tab="free">Free areas</a><a href="#waiting" data-tab="waiting">Waiting lists</a><a href="#reviews" data-tab="reviews">Reviews</a><a href="#email" data-tab="email">Email clerks</a><a href="#portal" data-tab="portal">Portal</a><a href="#requests" data-tab="requests">Feature requests</a><a href="#settings" data-tab="settings">Settings</a><a href="/dashboard/#community">Community ↗</a></nav>
     </div>
   </div>
   <section class="admin">
@@ -129,6 +129,15 @@ import Base from '../layouts/Base.astro';
 
       </div>
       <div data-sec="applications" hidden><div data-list class="apps"></div></div>
+      <div data-sec="free" hidden>
+        <p class="muted" style="max-width:760px">Unclaimed areas and the clerks near each one, to email yourself from Outlook. When an area comes free you get an email with a link straight here. <b>Open in Outlook</b> starts a ready-written email to that clerk and marks it sent for this area. Nothing on this page sends email itself.</p>
+        <div class="card pr-pick">
+          <h3>Recently freed</h3>
+          <div data-pr-recent class="wl-chips"><span class="muted">Loading…</span></div>
+          <label>Or pick any unclaimed area<div class="set-add"><input type="search" list="pr-areas" data-pr-area placeholder="Type an area, e.g. Harrogate" autocomplete="off" /><datalist id="pr-areas" data-pr-areas></datalist><button type="button" class="btn small ghost-dark" data-pr-go>Show clerks</button></div></label>
+        </div>
+        <div data-pr-list></div>
+      </div>
       <div data-sec="waiting" hidden>
         <p class="muted" style="max-width:760px">Clerks waiting for a taken area. When an area reopens (free year ends, a clerk takes their listing down, or a claim is rejected), <b>everyone on its list is emailed at once</b> and the first to claim it gets it. Clerks join from the bottom of a taken area's pages, or you can add contacts here.</p>
         <div class="card wl-add">
@@ -138,7 +147,7 @@ import Base from '../layouts/Base.astro';
           <label>People, one per line: email, name, business, phone (only the email is needed)<textarea rows="4" data-wl-people placeholder="sam@example.co.uk, Sam Smith, Smith Inventories, 07700 900000"></textarea></label>
           <label>Note (only you see this)<input data-wl-notes placeholder="e.g. From the clerk prospect list, spoke on the phone 5 Dec" /></label>
           <div class="or-foot"><button type="button" class="btn small" data-wl-save>Add to waiting list</button><button type="button" class="btn small ghost-dark" data-wl-preview>Preview the "area available" email</button></div>
-          <p class="muted" style="font-size:13px;margin:8px 0 0">Only add people who've agreed to hear from you about this, or limited companies (who can opt out). Sole traders need to have said yes.</p>
+          <p class="muted" style="font-size:13px;margin:8px 0 0">Only add people who've asked to be told. Waiting-list emails go out through Brevo, which doesn't allow contacts who haven't signed up. Everyone else goes in Free areas, to email from Outlook.</p>
         </div>
         <input type="search" class="wl-filter" data-wl-filter placeholder="Filter by area, business or email" />
         <div data-wl-list class="apps"><p class="muted">Loading…</p></div>
@@ -197,6 +206,16 @@ import Base from '../layouts/Base.astro';
 .or-act textarea { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 14px; width: 100%; }
 .or-act input[type=search] { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 999px; flex: 1; min-width: 260px; }
 .or-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-pick { display: grid; gap: 12px; margin-bottom: 20px; }
+.pr-pick h3 { margin: 0; }
+.pr-pick label { display: grid; gap: 6px; font-size: 14px; }
+.pr-chip { background: #e8f0f8; border: 0; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.pr-chip.on { background: #1d3557; color: #fff; }
+.pr-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+.pr-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #eef1f5; font-size: 14px; }
+.pr-row.done { opacity: .6; }
+.pr-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .pr-row { grid-template-columns: 1fr; } .pr-acts { justify-content: flex-start; } }
 .wl-add { display: grid; gap: 12px; margin-bottom: 20px; }
 .wl-add h3 { margin: 0; }
 .wl-add label { display: grid; gap: 6px; font-size: 14px; }
@@ -537,6 +556,76 @@ import Base from '../layouts/Base.astro';
     if (rm) { if (!await ask('Remove them from this waiting list?')) return; await api('/api/admin/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'remove', id: rm.dataset.wlRm }) }); loadWaiting(); }
   });
   loadWaiting();
+
+  // Free areas: clerk prospects to email from your own Outlook (never through Brevo).
+  const prBox = document.querySelector<HTMLElement>('[data-pr-list]')!;
+  let pr: any = null, prArea = new URLSearchParams(location.search).get('area') ?? '';
+  const SITE = location.origin;
+  const prMail = (a: any, w: any) => {
+    const first = String(w.name ?? '').trim().split(/\s+/)[0] || 'there';
+    const fresh = a.released_at && Date.now() - Date.parse(a.released_at) < 60 * 864e5;
+    const subject = fresh ? `${a.name} has come free on Property Inventory Direct` : `${a.name} is unclaimed on Property Inventory Direct`;
+    const body = [
+      `Hi ${first},`, '',
+      "We run Property Inventory Direct, a UK directory of independent inventory clerks. Each area has one clerk, and landlords and letting agents looking for an inventory clerk there are pointed to them.", '',
+      fresh ? `${a.name} has just come free. As you work nearby, we wanted to let you know before it's claimed again.` : `${a.name} doesn't have a clerk yet. As you work nearby, we wanted to let you know before someone else claims it.`, '',
+      'The first year is free, there is no commission on any work, and booking requests come straight to you.', '',
+      `Claim ${a.name}: ${SITE}/claim/${a.id}/`,
+      `How it works: ${SITE}/for-clerks/`, '',
+      'If you\'d rather not hear from us, reply "no thanks" and we won\'t contact you again.', '',
+      'Property Inventory Direct', 'hello@propertyinventorydirect.co.uk',
+    ].join('\r\n');
+    return `mailto:${encodeURIComponent(w.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+  const dShort = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  async function loadFree() {
+    const r = await api(`/api/admin/prospects${prArea ? `?area=${encodeURIComponent(prArea)}` : ''}`);
+    if (!r.ok) { prBox.innerHTML = `<p class="muted">${h(r.error ?? 'Could not load.')}</p>`; return; }
+    pr = r;
+    document.querySelector<HTMLElement>('[data-pr-areas]')!.innerHTML = r.areas.map((a: any) => `<option value="${h(a.name)}">${a.prospects} clerks nearby</option>`).join('');
+    const recent = r.areas.filter((a: any) => a.released_at).sort((x: any, y: any) => y.released_at.localeCompare(x.released_at)).slice(0, 20);
+    document.querySelector<HTMLElement>('[data-pr-recent]')!.innerHTML = recent.length
+      ? recent.map((a: any) => `<button type="button" class="pr-chip${a.id === prArea ? ' on' : ''}" data-pr-id="${h(a.id)}">${h(a.name)} · ${dShort(a.released_at)} · ${a.prospects}</button>`).join('')
+      : '<span class="muted">No areas have come free yet.</span>';
+    drawFree();
+  }
+  function drawFree() {
+    if (!pr.area) { prBox.innerHTML = pr.total ? '' : '<p class="muted">No prospects loaded yet.</p>'; return; }
+    const a = pr.area, ppl = pr.people as any[];
+    const active = ppl.filter((w) => w.status === 'active');
+    const todo = active.filter((w) => !w.sent_at);
+    prBox.innerHTML = `<div class="card app"><div class="pr-head"><h3 style="margin:0">${h(a.name)} <span class="wl-st${a.status === 'available' ? ' open' : ''}">${a.status === 'available' ? 'Free to claim' : 'Taken'}</span> <span class="muted" style="font-weight:400;font-size:14px">${active.length} clerks nearby, ${todo.length} not emailed about it yet</span></h3>
+      ${todo.length ? `<button type="button" class="btn small ghost-dark" data-pr-copy>Copy ${todo.length} email addresses</button>` : ''}</div>
+      ${ppl.length ? ppl.map((w) => {
+        const off = w.status !== 'active';
+        return `<div class="pr-row${w.sent_at || off ? ' done' : ''}"><span><b>${h(w.business || w.email)}</b>${w.name ? ` · ${h(w.name)}` : ''} · ${h(w.email)}${w.phone ? ` · <a href="tel:${h(w.phone)}">${h(w.phone)}</a>` : ''}<br><span class="muted">${h(w.source ?? '')}${w.rank === 0 ? ', nearest open area' : ''}${w.sent_at ? ` · emailed about ${h(a.name)} ${dShort(w.sent_at)}` : w.last_any ? ` · last emailed ${dShort(w.last_any)} about another area` : ''}${w.status === 'do_not_contact' ? ' · <b>do not contact</b>' : w.status === 'joined' ? ' · joined' : ''}</span></span>
+          <span class="pr-acts">${off ? `<button type="button" class="btn small ghost-dark" data-pr-st="active" data-pr-p="${h(w.id)}">Undo</button>`
+            : `${w.sent_at ? `<button type="button" class="btn small ghost-dark" data-pr-unsent="${h(w.id)}">Not sent</button>` : `<a class="btn small" href="${h(prMail(a, w))}" data-pr-open="${h(w.id)}">Open in Outlook</a>`}<button type="button" class="btn small ghost-dark" data-pr-st="do_not_contact" data-pr-p="${h(w.id)}">Do not contact</button>`}</span></div>`;
+      }).join('') : '<p class="muted">No prospects near this area.</p>'}</div>`;
+  }
+  const prPost = (b: any) => api('/api/admin/prospects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+  const prShow = (id: string) => { prArea = id; const u = new URL(location.href); u.searchParams.set('area', id); history.replaceState(null, '', u); loadFree(); };
+  document.querySelector('[data-sec="free"]')!.addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    const chip = t.closest<HTMLElement>('[data-pr-id]'); if (chip) { prShow(chip.dataset.prId!); return; }
+    if (t.closest('[data-pr-go]')) {
+      const v = document.querySelector<HTMLInputElement>('[data-pr-area]')!.value.trim().toLowerCase();
+      const a = pr?.areas.find((x: any) => x.name.toLowerCase() === v) ?? pr?.areas.find((x: any) => x.name.toLowerCase().startsWith(v));
+      if (!a) { notify('No unclaimed area by that name.'); return; }
+      prShow(a.id); return;
+    }
+    if (t.closest('[data-pr-copy]')) {
+      const list = pr.people.filter((w: any) => w.status === 'active' && !w.sent_at).map((w: any) => w.email).join('; ');
+      await navigator.clipboard.writeText(list).catch(() => {}); notify('Copied. Paste them into Bcc, never To, if you send one email to them all.'); return;
+    }
+    const open = t.closest<HTMLElement>('[data-pr-open]');
+    if (open) { await prPost({ action: 'sent', id: open.dataset.prOpen, territory: prArea }); setTimeout(loadFree, 400); return; }
+    const un = t.closest<HTMLElement>('[data-pr-unsent]');
+    if (un) { await prPost({ action: 'unsent', id: un.dataset.prUnsent, territory: prArea }); loadFree(); return; }
+    const st = t.closest<HTMLElement>('[data-pr-st]');
+    if (st) { await prPost({ action: 'status', id: st.dataset.prP, status: st.dataset.prSt }); loadFree(); }
+  });
+  loadFree();
   addEventListener('hashchange', () => showTab(location.hash.slice(1)));
   showTab(location.hash.slice(1));
 

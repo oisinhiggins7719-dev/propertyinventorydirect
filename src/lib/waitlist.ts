@@ -20,34 +20,42 @@ export function reopenedMail(site: string, o: { name?: string | null; area: stri
 }
 
 /**
- * Call after one or more areas go back to "available". Emails everyone waiting on each area,
- * marks them notified, and gives admin a heads-up. Safe to call with areas nobody is waiting on.
+ * Call after one or more areas go back to "available". Stamps released_at, emails everyone on each
+ * area's waiting list, and tells admin which areas came free, who was told, and how many prospects
+ * there are to contact from Outlook (Admin → Free areas). Safe to call with areas that aren't free.
  */
 export async function notifyWaitlist(site: string, territoryIds: string[], dry = false) {
   const ids = [...new Set(territoryIds.filter(Boolean))];
   if (!ids.length) return { sent: 0 };
   const db = supabaseAdmin();
-  const [{ data: rows }, { data: terrs }] = await Promise.all([
-    db.from('waitlist').select('id,territory_id,email,name').in('territory_id', ids),
-    db.from('territories').select('id,name,status').in('id', ids),
+  const { data: terrs } = await db.from('territories').select('id,name,status').in('id', ids);
+  const freed = (terrs ?? []).filter((t) => t.status === 'available');
+  if (!freed.length) return { sent: 0 };
+  const fids = freed.map((t) => t.id);
+  if (!dry) await db.from('territories').update({ released_at: new Date().toISOString() }).in('id', fids);
+  const [{ data: rows }, { data: pros }] = await Promise.all([
+    db.from('waitlist').select('id,territory_id,email,name').in('territory_id', fids),
+    db.from('prospects').select('id,territory_ids').eq('status', 'active').overlaps('territory_ids', fids),
   ]);
-  if (!rows?.length) return { sent: 0 };
-  const names = new Map((terrs ?? []).map((t) => [t.id, t.name as string]));
-  const open = new Set((terrs ?? []).filter((t) => t.status === 'available').map((t) => t.id));
   let sent = 0;
   const told: Record<string, string[]> = {};
-  for (const w of rows) {
-    if (!open.has(w.territory_id)) continue;
-    const area = names.get(w.territory_id) ?? w.territory_id;
+  for (const w of rows ?? []) {
+    const area = freed.find((t) => t.id === w.territory_id)!.name as string;
     const r = dry ? null : await sendEmail({ to: w.email, ...reopenedMail(site, { name: w.name, area, id: w.territory_id }) }).catch(() => null);
     if (r && 'ok' in r && r.ok) {
       sent++;
-      (told[area] ??= []).push(w.email);
+      (told[w.territory_id] ??= []).push(w.email);
       await db.from('waitlist').update({ notified_at: new Date().toISOString() }).eq('id', w.id);
     }
   }
-  const to = sent ? await adminNotify('claim') : [];
-  if (to.length) await sendEmail({ to, subject: `Waiting list told: ${Object.keys(told).join(', ')} reopened`,
-    html: Object.entries(told).map(([a, e]) => p(`<b>${esc(a)}</b> is open again. Emailed ${e.length} on its waiting list: ${esc(e.join(', '))}.`)).join('') });
+  const to = dry ? [] : await adminNotify('claim');
+  if (to.length) await sendEmail({ to, subject: `Area free: ${freed.map((t) => t.name).join(', ')}`,
+    html: freed.map((t) => {
+      const e = told[t.id] ?? [];
+      const n = (pros ?? []).filter((x) => (x.territory_ids as string[]).includes(t.id)).length;
+      return p(`<b>${esc(t.name)}</b> is free to claim.`) +
+        p(e.length ? `Emailed ${e.length} on its waiting list: ${esc(e.join(', '))}.` : 'Nobody was on its waiting list.') +
+        p(n ? `${n} clerk prospect${n > 1 ? 's' : ''} nearby to email from Outlook: <a href="${site}/admin/?area=${encodeURIComponent(t.id)}#free">open the list</a>.` : 'No clerk prospects nearby.');
+    }).join('<hr style="border:0;border-top:1px solid #eee;margin:16px 0">') });
   return { sent };
 }
