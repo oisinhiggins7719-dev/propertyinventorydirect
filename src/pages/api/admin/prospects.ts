@@ -8,15 +8,21 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
   if (!(await adminUserFrom(request))) return json({ ok: false, error: 'Admins only.' }, 403);
   const db = supabaseAdmin();
   const area = url.searchParams.get('area') ?? '';
-  const [{ data: terrs }, { data: pros }, { data: log }] = await Promise.all([
+  const [{ data: terrs }, { data: pros }, { data: log }, { data: meta }] = await Promise.all([
     db.from('territories').select('id,name,status,released_at').eq('status', 'available').order('name'),
-    db.from('prospects').select('id,email,name,business,phone,source,territory_ids,status,notes').limit(5000),
+    db.from('prospects').select('id,email,name,business,phone,source,territory_ids,status,notes,created_at').limit(5000),
     db.from('prospect_log').select('prospect_id,territory_id,sent_at').limit(20000),
+    db.from('admin_settings').select('value,updated_at').eq('key', 'prospects_import').maybeSingle(),
   ]);
   const count = new Map<string, number>();
   for (const p of pros ?? []) if (p.status === 'active') for (const t of p.territory_ids as string[]) count.set(t, (count.get(t) ?? 0) + 1);
   const areas = (terrs ?? []).map((t) => ({ ...t, prospects: count.get(t.id) ?? 0 }));
-  const out: Record<string, unknown> = { ok: true, areas, total: pros?.length ?? 0 };
+  const statuses = { active: 0, do_not_contact: 0, joined: 0 } as Record<string, number>;
+  for (const p of pros ?? []) statuses[p.status] = (statuses[p.status] ?? 0) + 1;
+  // What list is loaded: recorded on each upload; before that was recorded, fall back to when the rows were first added.
+  const newest = (pros ?? []).reduce((m, p) => (p.created_at > m ? p.created_at : m), '');
+  const loaded = meta?.value ?? (newest ? { at: newest, file: null } : null);
+  const out: Record<string, unknown> = { ok: true, areas, total: pros?.length ?? 0, statuses, loaded };
   if (area) {
     const sentFor = new Map((log ?? []).filter((l) => l.territory_id === area).map((l) => [l.prospect_id, l.sent_at]));
     const lastAny = new Map<string, string>();
@@ -59,6 +65,18 @@ export const POST: APIRoute = safe(async ({ request }) => {
     if (!rows.length) return json({ ok: false, error: 'No rows with an email address.' }, 400);
     const { error } = await db.from('prospects').upsert(rows, { onConflict: 'email' });
     return error ? json({ ok: false, error: error.message }, 500) : json({ ok: true, imported: rows.length });
+  }
+  if (body.action === 'imported') {
+    // Called once after every batch of an upload has gone in, so the page can show which file is loaded and when.
+    const value = {
+      file: String(body.file ?? '').slice(0, 200) || null,
+      rows: Number(body.rows) || 0,
+      added: Number(body.added) || 0,
+      file_modified: body.file_modified ? new Date(Number(body.file_modified)).toISOString() : null,
+      at: new Date().toISOString(),
+    };
+    const { error } = await db.from('admin_settings').upsert({ key: 'prospects_import', value, updated_at: value.at });
+    return error ? json({ ok: false, error: error.message }, 500) : json({ ok: true });
   }
   return json({ ok: false, error: 'Unknown action.' }, 400);
 });

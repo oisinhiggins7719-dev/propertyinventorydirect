@@ -137,6 +137,7 @@ import Base from '../layouts/Base.astro';
           <label>Or pick any unclaimed area<div class="set-add"><input type="search" list="pr-areas" data-pr-area placeholder="Type an area, e.g. Harrogate" autocomplete="off" /><datalist id="pr-areas" data-pr-areas></datalist><button type="button" class="btn small ghost-dark" data-pr-go>Show clerks</button></div></label>
         </div>
         <div data-pr-list></div>
+        <div class="pr-loaded" data-pr-loaded></div>
         <details class="pr-import"><summary>Import or update prospects</summary>
           <p class="muted" style="font-size:14px">Upload the prospects_import.json made with the clerk spreadsheet. People already here are updated by email address, and anyone marked "do not contact" stays that way.</p>
           <input type="file" accept=".json,application/json" data-pr-file />
@@ -210,7 +211,8 @@ import Base from '../layouts/Base.astro';
 .or-act textarea { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 14px; width: 100%; }
 .or-act input[type=search] { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 999px; flex: 1; min-width: 260px; }
 .or-foot { display: flex; flex-wrap: wrap; gap: 8px; }
-.pr-import { margin-top: 20px; font-size: 14px; }
+.pr-loaded { margin-top: 20px; font-size: 14px; line-height: 1.5; }
+.pr-import { margin-top: 10px; font-size: 14px; }
 .pr-import summary { cursor: pointer; color: var(--muted); }
 .pr-pick { display: grid; gap: 12px; margin-bottom: 20px; }
 .pr-pick h3 { margin: 0; }
@@ -588,12 +590,22 @@ import Base from '../layouts/Base.astro';
     const r = await api(`/api/admin/prospects${prArea ? `?area=${encodeURIComponent(prArea)}` : ''}`);
     if (!r.ok) { prBox.innerHTML = `<p class="muted">${h(r.error ?? 'Could not load.')}</p>`; return; }
     pr = r;
+    drawLoaded();
     document.querySelector<HTMLElement>('[data-pr-areas]')!.innerHTML = r.areas.map((a: any) => `<option value="${h(a.name)}">${a.prospects} clerks nearby</option>`).join('');
     const recent = r.areas.filter((a: any) => a.released_at).sort((x: any, y: any) => y.released_at.localeCompare(x.released_at)).slice(0, 20);
     document.querySelector<HTMLElement>('[data-pr-recent]')!.innerHTML = recent.length
       ? recent.map((a: any) => `<button type="button" class="pr-chip${a.id === prArea ? ' on' : ''}" data-pr-id="${h(a.id)}">${h(a.name)} · ${dShort(a.released_at)} · ${a.prospects}</button>`).join('')
       : '<span class="muted">No areas have come free yet.</span>';
     drawFree();
+  }
+  function drawLoaded() {
+    const box = document.querySelector<HTMLElement>('[data-pr-loaded]')!, L = pr.loaded, s = pr.statuses ?? {};
+    if (!L) { box.innerHTML = '<b>Prospect list:</b> nothing loaded yet. Import prospects_import.json below.'; return; }
+    const when = new Date(L.at), days = Math.floor((Date.now() - when.getTime()) / 864e5);
+    const ago = days < 1 ? 'today' : days === 1 ? 'yesterday' : days < 60 ? `${days} days ago` : `${Math.round(days / 30)} months ago`;
+    const full = when.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    box.innerHTML = `<b>Prospect list:</b> ${L.file ? `<b>${h(L.file)}</b>, ` : ''}imported ${full} (${ago})${L.file_modified ? `. File last saved ${new Date(L.file_modified).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}${L.rows ? `. ${L.rows} rows, ${L.added} new` : ''}.<br>
+      <span class="muted">${pr.total} clerks held: ${s.active ?? 0} active, ${s.do_not_contact ?? 0} do not contact, ${s.joined ?? 0} joined.${days > 180 ? ' <b>Over 6 months old</b>, worth refreshing from the spreadsheet.' : ''}</span>`;
   }
   function drawFree() {
     if (!pr.area) { prBox.innerHTML = pr.total ? '' : '<p class="muted">No prospects loaded yet.</p>'; return; }
@@ -635,12 +647,16 @@ import Base from '../layouts/Base.astro';
     const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
     let rows: any[] = [];
     try { rows = JSON.parse(await f.text()); } catch { notify('That file isn\'t valid JSON.'); return; }
+    if (!Array.isArray(rows)) { notify('That file isn\'t a prospect list.'); return; }
+    const before = pr?.total ?? 0;
     let n = 0;
     for (let i = 0; i < rows.length; i += 200) {
       const r = await prPost({ action: 'import', rows: rows.slice(i, i + 200) });
       if (!r.ok) { notify(r.error ?? 'Import failed.'); return; }
       n += r.imported;
     }
+    const after = await api('/api/admin/prospects');
+    await prPost({ action: 'imported', file: f.name, rows: n, added: Math.max(0, (after.total ?? before) - before), file_modified: f.lastModified });
     notify(`Imported ${n} prospects.`); (e.target as HTMLInputElement).value = ''; loadFree();
   });
   loadFree();
