@@ -4,6 +4,10 @@ import path from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { renewalPrice } from './pricing';
 
+/** Official names people don't use. Display only: slugs and URLs are built from the official name. */
+const SHOWN_NAMES: [RegExp, string][] = [[/^Kingston upon Hull\b/, 'Hull']];
+export const shownName = (n: string) => SHOWN_NAMES.reduce((s, [re, to]) => s.replace(re, to), n);
+
 const DIR = path.resolve(process.cwd(), 'data/build');
 
 function read<T = Record<string, string>>(file: string): T[] {
@@ -83,7 +87,7 @@ export function loadData() {
   for (const r of terrRows) {
     territories.set(r.territory_id, {
       id: r.territory_id,
-      name: r.territory,
+      name: shownName(r.territory),
       type: r.ttype as TerritoryType,
       county: r.county,
       countySlug: slugify(r.county),
@@ -118,7 +122,8 @@ export function loadData() {
     let slug = slugify(p.name);
     if (used.has(`${countySlug}/${slug}`)) slug = `${slug}-${slugify(fallback)}`;
     used.add(`${countySlug}/${slug}`);
-    const place: Place = { ...p, indexed: p.indexed ?? true, slug, countySlug, url: `/property-inventory/${countySlug}/${slug}/` };
+    // Shown under the name people use (Hull, not Kingston upon Hull); the URL keeps the official name so indexed pages don't move.
+    const place: Place = { ...p, name: shownName(p.name), indexed: p.indexed ?? true, slug, countySlug, url: `/property-inventory/${countySlug}/${slug}/` };
     places.push(place);
     territories.get(p.territoryId)?.places.push(place);
   }
