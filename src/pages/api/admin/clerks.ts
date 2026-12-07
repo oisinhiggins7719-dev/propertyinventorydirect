@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, userFrom, adminUserFrom, isAdmin, json, safe } from '../../../lib/server';
+import { supabaseAdmin, userFrom, adminUserFrom, isAdmin, json, safe, clean, isEmail, siteFrom } from '../../../lib/server';
+import { claimArea } from '../../../lib/claimArea';
 
 export const prerender = false;
 
@@ -14,7 +15,6 @@ export const GET: APIRoute = safe(async ({ request }) => {
     .eq('status', 'live');
   if (error) throw error;
   const ids = (listings ?? []).map((l) => l.id);
-  if (!ids.length) return json({ ok: true, clerks: [] });
 
   const since30 = Date.now() - 30 * 864e5;
   const [{ data: enq }, { data: clk }, { data: revs }] = await Promise.all([
@@ -23,13 +23,23 @@ export const GET: APIRoute = safe(async ({ request }) => {
     db.from('reviews').select('listing_id,rating,status').in('listing_id', ids),
   ]);
 
-  // Last login per account.
+  // Last login per account, and every account (for people who signed up but hold no area).
   const lastLogin = new Map<string, string | null>();
+  const users: { id: string; email: string; created_at: string; last_sign_in_at: string | null }[] = [];
   for (let page = 1; page <= 20; page++) {
     const { data } = await db.auth.admin.listUsers({ page, perPage: 200 });
-    for (const u of data?.users ?? []) lastLogin.set(u.id, u.last_sign_in_at ?? null);
+    for (const u of data?.users ?? []) { lastLogin.set(u.id, u.last_sign_in_at ?? null); if (u.email) users.push({ id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at ?? null }); }
     if (!data || data.users.length < 200) break;
   }
+  // Anyone with any listing (live or not) is a clerk; the rest have logged in without an area.
+  const { data: anyListing } = await db.from('listings').select('email').limit(20000);
+  const withListing = new Set((anyListing ?? []).map((l) => String(l.email).toLowerCase()));
+  const noArea = [];
+  for (const u of users) {
+    if (withListing.has(u.email.toLowerCase()) || (await isAdmin(u.email))) continue;
+    noArea.push({ email: u.email, signedUp: u.created_at, lastLogin: u.last_sign_in_at });
+  }
+  noArea.sort((a, b) => b.signedUp.localeCompare(a.signedUp));
 
   // One row per clerk business (grouped by email), covering all their areas.
   const groups = new Map<string, typeof listings>();
@@ -65,5 +75,23 @@ export const GET: APIRoute = safe(async ({ request }) => {
     };
   }).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 
-  return json({ ok: true, clerks });
+  return json({ ok: true, clerks, noArea });
+});
+
+// Give a clerk an area by hand: same as them claiming it (goes live, welcome email with a login link).
+export const POST: APIRoute = safe(async ({ request }) => {
+  const user = await adminUserFrom(request);
+  if (!user || !(await isAdmin(user.email))) return json({ ok: false, error: 'Admins only.' }, 403);
+  const b = await request.json();
+  if (b.action !== 'assign_area') return json({ ok: false, error: 'Unknown action.' }, 400);
+  const c = {
+    email: clean(b.email, 200).toLowerCase(), business_name: clean(b.business_name, 160),
+    contact_name: clean(b.contact_name, 120), phone: clean(b.phone, 40),
+  };
+  const territory = clean(b.territory, 120);
+  if (!isEmail(c.email)) return json({ ok: false, error: 'That email address doesn\'t look right.' }, 400);
+  const missing = Object.entries({ area: territory, 'business name': c.business_name, 'contact name': c.contact_name }).filter(([, v]) => !v).map(([k]) => k);
+  if (missing.length) return json({ ok: false, error: `Fill in: ${missing.join(', ')}.` }, 400);
+  const out = await claimArea(siteFrom(request), territory, c, 'admin');
+  return out.ok ? json({ ok: true, territory: out.territory }) : json(out, out.status);
 });

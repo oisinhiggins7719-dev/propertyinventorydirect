@@ -80,6 +80,8 @@ import Base from '../layouts/Base.astro';
       </div>
       <div class="chead"><span>Clerk</span><span>Areas</span><span>On for</span><span>Enquiries 30d</span><span>Taps 30d</span><span>Reviews</span><span>Status</span></div>
       <div data-clerks class="clist"></div>
+      <div data-noarea class="noarea"></div>
+      <datalist id="free-areas"></datalist>
       </div>
 
       <div data-sec="email" hidden>
@@ -243,6 +245,12 @@ import Base from '../layouts/Base.astro';
 .or-dlg iframe { width: 100%; height: 70vh; border: 0; display: block; }
 .or-act select { font: inherit; padding: 9px 14px; border: 1px solid #c8d3df; border-radius: 999px; flex: 1; min-width: 220px; }
 .mail-log { list-style: none; padding: 0; margin: 0; font-size: 14px; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.give { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.give b { font-size: 14px; color: var(--muted); margin-right: 4px; }
+.give input { flex: 1 1 160px; min-width: 0; padding: 8px 10px; font-size: 14px; }
+.noarea h3 { margin: 28px 0 4px; }
+.noarea .crow { margin-top: 8px; }
+.noarea .crow summary { grid-template-columns: 1fr; }
 .acct { flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 
 .mfa { max-width: 420px; margin: 0 auto; display: grid; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
@@ -714,6 +722,36 @@ import Base from '../layouts/Base.astro';
     if (!r.ok) notify(r.error ?? 'Failed.');
     await loadReviews();
   });
+  // Give a clerk an area by hand. Uses the list of free areas from the Free areas tab.
+  const giveForm = (email: string, business: string, contact: string, phone: string) => `<form class="give" data-give="${h(email)}">
+    <b>Give them ${business ? 'another' : 'an'} area</b>
+    <input name="area" list="free-areas" placeholder="Free area, e.g. Gloucester" required />
+    <input name="business_name" placeholder="Business name (shown on the listing)" value="${h(business)}" required />
+    <input name="contact_name" placeholder="Contact name" value="${h(contact)}" required />
+    <input name="phone" placeholder="Phone (optional)" value="${h(phone)}" />
+    <button class="btn small">Put them live</button></form>`;
+  let freeAreas: any[] = [];
+  async function loadFreeAreas() {
+    const r = await api('/api/admin/prospects');
+    freeAreas = r.ok ? r.areas : [];
+    document.querySelector('#free-areas')!.innerHTML = freeAreas.map((a) => `<option value="${h(a.name)}"></option>`).join('');
+  }
+  document.addEventListener('submit', async (e) => {
+    const f = (e.target as HTMLElement).closest<HTMLFormElement>('[data-give]');
+    if (!f) return;
+    e.preventDefault();
+    const v = (k: string) => (f.elements.namedItem(k) as HTMLInputElement).value.trim();
+    const area = freeAreas.find((a) => a.name.toLowerCase() === v('area').toLowerCase());
+    if (!area) { notify('Pick a free area from the list.'); return; }
+    if (!await ask(`Put ${v('business_name')} live in ${area.name}?\n\nThey get the welcome email and a login link, exactly as if they'd claimed it.`)) return;
+    const btn = f.querySelector('button')!; btn.disabled = true;
+    const r = await api('/api/admin/clerks', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'assign_area', email: f.dataset.give, territory: area.id, business_name: v('business_name'), contact_name: v('contact_name'), phone: v('phone') }) });
+    btn.disabled = false;
+    if (!r.ok) { notify(r.error ?? 'Failed.'); return; }
+    notify(`${v('business_name')} is live in ${r.territory}. Welcome email sent.`);
+    loadClerks();
+  });
   async function loadClerks() {
     const d = await api('/api/admin/clerks');
     const box = document.querySelector<HTMLElement>('[data-clerks]')!;
@@ -730,6 +768,13 @@ import Base from '../layouts/Base.astro';
     const date = (s: string | null) => (s ? new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'never');
     const flag = (ok: boolean, t: string) => `<span class="flag ${ok ? '' : 'no'}">${ok ? '✓' : '✗'} ${t}</span>`;
     const incomplete = (c: any) => ['photo', 'bio', 'prices', 'samples', 'insurance'].some((k) => !c.profile[k]);
+    // People who logged in but hold no area: give them one by hand.
+    const na = (d.noArea ?? []) as any[];
+    document.querySelector<HTMLElement>('[data-noarea]')!.innerHTML = na.length ? `<h3>Signed up, no area yet (${na.length})</h3>
+      <p class="muted">They've logged in but haven't claimed an area, usually because they got stuck on the claim form. Give them one here and they go live straight away, with a welcome email and login link.</p>
+      ${na.map((u) => `<details class="crow"><summary><span><b>${h(u.email)}</b><small>signed up ${date(u.signedUp)} · last login ${date(u.lastLogin)}</small></span></summary>
+        <div class="cbody">${giveForm(u.email, '', '', '')}</div></details>`).join('')}` : '';
+    loadFreeAreas();
     const drawClerks = () => {
       const q = document.querySelector<HTMLInputElement>('[data-cq]')!.value.trim().toLowerCase();
       const f = document.querySelector<HTMLSelectElement>('[data-cf]')!.value;
@@ -763,6 +808,7 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="flags">${flag(c.profile.photo, 'headshot')}${flag(c.profile.logo, 'logo')}${flag(c.profile.bio, 'bio')}${flag(c.profile.prices, 'prices')}${flag(c.profile.samples, 'samples')}${flag(c.profile.insurance, 'insurance')}${flag(c.profile.booking, 'booking link')}${flag(c.profile.area, 'service area')}</div>
         <div class="row"><a class="btn small ghost-dark" href="#reviews" data-see-reviews="${h(c.business)}">See their reviews</a><a class="btn small ghost-dark" href="#email" data-email-one="${h(c.email)}">Email them</a></div>
+        ${giveForm(c.email, c.business, c.contact, c.phone)}
         <div class="row acct"><b>Their login</b><button type="button" class="btn small ghost-dark" data-acct="login_link" data-acct-email="${h(c.email)}">Send a login link</button><button type="button" class="btn small ghost-dark" data-acct="change_email" data-acct-email="${h(c.email)}">Change login email</button><button type="button" class="btn small ghost-dark" data-acct="suspend" data-acct-email="${h(c.email)}">Suspend login</button><button type="button" class="btn small ghost-dark" data-acct="restore" data-acct-email="${h(c.email)}">Restore login</button></div>
       </div></details>`).join('') || '<p class="muted" style="text-align:center">No clerks match.</p>';
     };
