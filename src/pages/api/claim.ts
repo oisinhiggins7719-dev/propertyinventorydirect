@@ -9,7 +9,8 @@ export const prerender = false;
 // evidence (sample reports, insurance, accreditation) for landlords and agents to judge for themselves.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('website_hp'))) return json({ ok: true });
+  // Bot trap. Never fake success here: a clerk told 'it's yours' with nothing saved can't tell anything went wrong.
+  if (clean(f.get('hp_zx'))) return json({ ok: false, error: 'Something went wrong. Please refresh the page and try again.' }, 400);
 
   const territoryId = clean(f.get('territory'), 120);
   const c = {

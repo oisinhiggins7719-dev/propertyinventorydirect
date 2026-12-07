@@ -40,7 +40,7 @@ const zones = zonesFor(sa, l.pricing as any);
 
     <input type="hidden" name="listing" value={l.id} />
     <input type="hidden" name="page" value={page} />
-    <input type="text" name="website_hp" tabindex="-1" autocomplete="off" class="bk-hp" aria-hidden="true" />
+    <input type="text" name="hp_zx" tabindex="-1" autocomplete="off" class="bk-hp" aria-hidden="true" />
 
     <section class="bk-step" data-step="0">
       <label>What best describes you?<select name="customer_type" required>
@@ -275,7 +275,7 @@ const zones = zonesFor(sa, l.pricing as any);
         }
       }
       for (const input of form.querySelectorAll<HTMLInputElement>('input,select,textarea')) {
-        if (input.type === 'hidden' || input.name === 'website_hp') continue;
+        if (input.type === 'hidden' || input.name === 'hp_zx') continue;
         input.disabled = !!input.closest('[data-hide]');
       }
     };

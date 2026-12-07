@@ -7,7 +7,7 @@ export const prerender = false;
 // A clerk asks to be told if a taken area reopens.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('website_hp'))) return json({ ok: true });
+  if (clean(f.get('hp_zx'))) return json({ ok: true });
   const territory = clean(f.get('territory'), 120);
   const email = clean(f.get('email'), 200).toLowerCase();
   const name = clean(f.get('name'), 120);

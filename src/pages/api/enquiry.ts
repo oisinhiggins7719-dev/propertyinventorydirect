@@ -6,7 +6,7 @@ export const prerender = false;
 // Landlord or agent "request an inventory". Goes to the area's clerk when there is one, always copied to admin.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('website_hp'))) return json({ ok: true }); // honeypot: bots fill hidden fields
+  if (clean(f.get('hp_zx'))) return json({ ok: true }); // honeypot: bots fill hidden fields
 
   const placeUrl = clean(f.get('place'), 200);
   const placeName = clean(f.get('place_name'), 120);

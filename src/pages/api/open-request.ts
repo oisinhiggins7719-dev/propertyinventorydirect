@@ -11,7 +11,7 @@ const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 // "Book an inventory clerk" where no clerk covers the area: saved as an open request for an admin to match.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('website_hp'))) return json({ ok: true });
+  if (clean(f.get('hp_zx'))) return json({ ok: true });
   const d: Record<string, string> = {};
   for (const k of Object.keys(LABELS)) { const v = clean(f.get(k), ['notes', 'interim_details'].includes(k) ? 1500 : 200); if (v) d[k] = v; }
   const bad = (error: string) => json({ ok: false, error }, 400);

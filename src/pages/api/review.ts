@@ -8,7 +8,7 @@ const TYPES = ['landlord', 'letting agent', 'tenant', 'other'];
 // A landlord, agent or tenant reviews a clerk. Nothing shows until they confirm their email and we approve it.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('website_hp'))) return json({ ok: true });
+  if (clean(f.get('hp_zx'))) return json({ ok: true });
 
   const listingId = clean(f.get('listing'), 60);
   const rating = Math.round(Number(f.get('rating')));

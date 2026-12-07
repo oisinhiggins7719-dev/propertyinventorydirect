@@ -32,7 +32,7 @@ const services = SERVICE_LIST;
       </ol>
       <p class="muted" style="text-align:center" data-have-account>Already have an account? <a href="/login/">Log in</a> first and we'll fill in your details.</p>
       <form class="enquiry card" data-claim >
-        <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+        <input type="text" name="hp_zx" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
         <h3 data-claim-acct>Your account</h3>
         <label>Your name<input name="contact_name" required autocomplete="name" /></label>
         <label>Email (this is your login)<input type="email" name="email" required autocomplete="email" /></label>
@@ -166,7 +166,7 @@ const services = SERVICE_LIST;
     try {
       const res = await fetch('/api/claim', { method: 'POST', body: new FormData(form) });
       const out = await res.json();
-      if (out.ok) {
+      if (out.ok && out.territory) {
         form.innerHTML = `<h3>${out.territory ?? 'Your area'} is yours</h3>
           <p>Your listing appears on every town page in the area within the hour.</p>
           <p>We've emailed you a link to log in. Add your prices, a headshot, sample reports and your insurance certificate in your dashboard: complete profiles get far more calls.</p>

@@ -19,7 +19,7 @@ export function answersTable(d: Record<string, string>) {
 // A landlord, agent or tenant books a clerk on the site. The clerk is emailed straight away and confirms from their dashboard.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('website_hp'))) return json({ ok: true });
+  if (clean(f.get('hp_zx'))) return json({ ok: true });
   const listingId = clean(f.get('listing'), 60);
   const d: Record<string, string> = {};
   for (const k of Object.keys(LABELS)) {
