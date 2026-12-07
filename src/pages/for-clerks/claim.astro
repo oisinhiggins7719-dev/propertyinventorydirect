@@ -18,7 +18,7 @@ const services = SERVICE_LIST;
   <div class="page-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › Claim your area</div>
-      <h1>Create your account and claim your area</h1>
+      <h1 data-claim-h1>Create your account and claim your area</h1>
       <p>Takes two minutes. Your listing goes live within the hour, free for 12 months.</p>
       <NoCatch light />
     </div>
@@ -26,14 +26,14 @@ const services = SERVICE_LIST;
   <section>
     <div class="wrap" style="max-width:760px">
       <ol class="journey" aria-label="How claiming works">
-        <li class="on"><b>Create your account</b><span>This form. No password: you log in with an emailed link.</span></li>
+        <li class="on" data-claim-step1><b>Create your account</b><span>This form. No password: you log in with an emailed link.</span></li>
         <li><b>You're live within the hour</b><span>On every town page in your area, free for 12 months.</span></li>
         <li><b>Add your evidence</b><span>Prices, sample reports and insurance, from your dashboard.</span></li>
       </ol>
       <p class="muted" style="text-align:center" data-have-account>Already have an account? <a href="/login/">Log in</a> first and we'll fill in your details.</p>
       <form class="enquiry card" data-claim >
         <input type="text" name="website_hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
-        <h3>Your account</h3>
+        <h3 data-claim-acct>Your account</h3>
         <label>Your name<input name="contact_name" required autocomplete="name" /></label>
         <label>Email (this is your login)<input type="email" name="email" required autocomplete="email" /></label>
         <label>Phone<input type="tel" name="phone" required autocomplete="tel" /></label>
@@ -140,7 +140,11 @@ const services = SERVICE_LIST;
   import('../../lib/client/auth').then(async ({ supabase, api }) => {
     const { data } = await supabase.auth.getSession();
     if (!data.session) return;
-    document.querySelector<HTMLElement>('[data-have-account]')!.textContent = `Logged in as ${data.session.user.email}.`;
+    // Logged in already: nothing here creates a second account, so don't say it does.
+    document.querySelector<HTMLElement>('[data-have-account]')!.innerHTML = `<b>You're logged in as ${data.session.user.email}.</b> You already have an account: pick the area, check your details and claim.`;
+    document.querySelector<HTMLElement>('[data-claim-h1]')!.textContent = 'Claim an area';
+    document.querySelector<HTMLElement>('[data-claim-step1]')!.innerHTML = '<b>Pick your area</b><span>This form. Your account is already set up.</span>';
+    document.querySelector<HTMLElement>('[data-claim-acct]')!.textContent = 'Your details';
     const set = (k: string, v?: string | null) => { const el = form.elements.namedItem(k) as HTMLInputElement | null; if (el && v && !el.value) el.value = v; };
     set('email', data.session.user.email);
     (form.elements.namedItem('email') as HTMLInputElement).readOnly = true;
