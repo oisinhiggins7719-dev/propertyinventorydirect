@@ -60,6 +60,8 @@ export const POST: APIRoute = safe(async ({ request }) => {
     return json({ ok: false, error: 'Something went wrong. Please try again.' }, 500);
   }
 
+  // Record the welcome, so the daily job never mistakes a fresh claim for a listing moved over from InventoryClerkDirect.
+  if (newListing) await db.from('email_log').upsert({ listing_id: newListing.id, kind: 'welcome', sent_to: c.email }, { onConflict: 'listing_id,kind', ignoreDuplicates: true });
   const site = siteFrom(request);
   const link = await loginLink(c.email, site).catch(() => `${site}/login/`);
   await sendEmail({ to: c.email, ...emails.welcome({
