@@ -143,7 +143,7 @@ const services = SERVICE_LIST;
     // Logged in already: nothing here creates a second account, so don't say it does.
     document.querySelector<HTMLElement>('[data-have-account]')!.innerHTML = `<b>You're logged in as ${data.session.user.email}.</b> You already have an account: pick the area, check your details and claim.`;
     document.querySelector<HTMLElement>('[data-claim-h1]')!.textContent = 'Claim an area';
-    document.querySelector<HTMLElement>('[data-claim-step1]')!.innerHTML = '<b>Pick your area</b><span>This form. Your account is already set up.</span>';
+    document.querySelector<HTMLElement>('[data-claim-step1]')!.innerHTML = '<b>Claim this area</b><span>This form. You already have an account, so just check your details.</span>';
     document.querySelector<HTMLElement>('[data-claim-acct]')!.textContent = 'Your details';
     const set = (k: string, v?: string | null) => { const el = form.elements.namedItem(k) as HTMLInputElement | null; if (el && v && !el.value) el.value = v; };
     set('email', data.session.user.email);
