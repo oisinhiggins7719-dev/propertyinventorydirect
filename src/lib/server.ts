@@ -45,7 +45,6 @@ export async function adminNotify(kind: NotifyKind): Promise<string[]> {
 /** Send an email through Brevo (or Resend if that key is set instead). Without a key it logs and carries on. */
 /** Automated emails to clerks that admin can switch off (Admin → Settings). */
 export const CLERK_EMAIL_KINDS = {
-  welcome_migrated: 'Moved-over listings: "your listing has moved" with login (only after launch)',
   request_reminder: 'Reminder when a booking request has had no answer for a day',
   nudge: 'Reminder to finish their profile (photo, prices, samples, insurance)',
   year_review: 'Year review 30 days before the free year ends',

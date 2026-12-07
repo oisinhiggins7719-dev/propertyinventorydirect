@@ -87,14 +87,6 @@ export const GET: APIRoute = safe(async ({ request, url }) => {
   for (const ls of clerks.values()) {
     const first = ls[0];
 
-    // Clerks carried over from InventoryClerkDirect: a welcome to the new site, once.
-    // Instant claims also have no application, so anything already sent the claim welcome is not a moved-over listing.
-    const migrated = ls.filter((l) => !l.application_id && !sent.has(`${l.id}|welcome`));
-    if (migrated.length) await send('welcome_migrated', migrated, emails.welcomeMigrated({
-      site, name: first.contact_name, email: first.email, areas: migrated.map(areaName),
-      expires: dateLong(Math.min(...migrated.map((l) => Date.parse(l.expires_at)))), profile: `${site}/clerks/${slugifyServer(first.business_name)}/`,
-    }));
-
     // Day 3 onwards (first month only): nudge to finish the listing.
     const fresh = ls.filter((l) => now - Date.parse(l.starts_at) > 3 * DAY && now - Date.parse(l.starts_at) < 30 * DAY);
     const f = first as any;

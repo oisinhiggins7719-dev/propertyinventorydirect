@@ -89,30 +89,6 @@ export const emails = {
     }),
   }),
 
-  welcomeMigrated: (o: { site: string; name: string; email: string; areas: string[]; expires: string; profile: string }) => ({
-    subject: 'Your InventoryClerkDirect listing has moved to Property Inventory Direct',
-    replyTo: 'hello@propertyinventorydirect.co.uk',
-    html: layout({
-      site: o.site, heading: 'Your listing has moved',
-      body: p(`Hi ${esc((o.name || '').split(' ')[0] || 'there')},`) +
-        p(`I've moved InventoryClerkDirect over to a new site, <b>Property Inventory Direct</b>. Your listing has come with it, so you don't need to do anything to stay listed.`) +
-        p(`You're the clerk for <b>${o.areas.map(esc).join(', ')}</b>. Your details now show on every town and neighbourhood page in ${o.areas.length > 1 ? 'those areas' : 'that area'}, on the coverage map, and on your own profile page: <a href="${o.profile}">see it here</a>.`) +
-        p(`Your free 12 months start today and run to <b>${o.expires}</b>. No card or bank details, nothing renews on its own, and you can take your listing down from your dashboard whenever you like. Around month 11 I'll send you how it's done, and you can decide then whether to keep your area.`) +
-        p(`<b>The big change: you can now edit your own listing.</b> Log in with this email address, <b>${esc(o.email)}</b>. There's no password: enter your email on the login page and we send you a one-click link.`),
-      after: p('Ten minutes when you first log in makes a real difference to who books you:') +
-        ul([
-          'Add a headshot. People are letting you into their homes, so they want to see who\'s coming.',
-          'Add your prices: fixed, by bedrooms or on request, plus any add-ons and travel charges.',
-          'Upload a sample report and your insurance certificate. Listings aren\'t vetted, so your profile is what landlords and agents go on.',
-          'Switch on online booking if you want it: requests land in your inbox, and you accept, decline or suggest another date straight from the email.',
-          'Send your review link to a few landlords or agents you work with.',
-        ]) +
-        p("If anything on your listing is wrong, or you've any questions, just reply to this email.") +
-        p('Thanks,<br>Oisín<br>Property Inventory Direct'),
-      cta: { label: 'Log in to my listing', url: `${o.site}/login/?email=${encodeURIComponent(o.email)}` },
-    }),
-  }),
-
   needsFixing: (o: { site: string; name: string; area: string; note: string }) => ({
     subject: `Your claim for ${o.area}: one thing to sort`,
     html: layout({
