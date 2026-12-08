@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin, userFrom, adminUserFrom, isAdmin, json, safe, clean, isEmail, siteFrom } from '../../../lib/server';
 import { claimArea } from '../../../lib/claimArea';
+import { sendEmail, esc } from '../../../lib/server';
+import { layout, dateLong } from '../../../lib/emails';
 
 export const prerender = false;
 
@@ -75,7 +77,10 @@ export const GET: APIRoute = safe(async ({ request }) => {
     };
   }).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 
-  return json({ ok: true, clerks, noArea });
+  const { data: hs } = await db.from('admin_settings').select('value').eq('key', 'holds').maybeSingle();
+  const now = Date.now();
+  const holds = Object.entries((hs?.value ?? {}) as Record<string, any>).filter(([, x]) => Date.parse(x.until) > now).map(([id, x]) => ({ id, ...x }));
+  return json({ ok: true, clerks, noArea, holds });
 });
 
 // Give a clerk an area by hand: same as them claiming it (goes live, welcome email with a login link).
@@ -83,7 +88,38 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const user = await adminUserFrom(request);
   if (!user || !(await isAdmin(user.email))) return json({ ok: false, error: 'Admins only.' }, 403);
   const b = await request.json();
+  const db = supabaseAdmin();
+  const getHolds = async () => ((await db.from('admin_settings').select('value').eq('key', 'holds').maybeSingle()).data?.value ?? {}) as Record<string, any>;
+  const putHolds = (v: Record<string, any>) => db.from('admin_settings').upsert({ key: 'holds', value: v, updated_at: new Date().toISOString() });
+
+  // Hold a free area for someone who hasn't claimed before: they still claim it themselves and accept the terms.
+  if (b.action === 'hold_area') {
+    const email = clean(b.email, 200).toLowerCase(), territory = clean(b.territory, 120), name = clean(b.contact_name, 120);
+    const days = Math.min(14, Math.max(1, Number(b.days) || 3));
+    if (!isEmail(email)) return json({ ok: false, error: 'That email address doesn\'t look right.' }, 400);
+    const { data: t } = await db.from('territories').select('id,name,status').eq('id', territory).maybeSingle();
+    if (!t || t.status !== 'available') return json({ ok: false, error: 'That area isn\'t free.' }, 400);
+    const holds = await getHolds();
+    if (holds[territory] && Date.parse(holds[territory].until) > Date.now() && holds[territory].email !== email) return json({ ok: false, error: `${t.name} is already held for ${holds[territory].email}.` }, 409);
+    const until = new Date(Date.now() + days * 864e5).toISOString();
+    holds[territory] = { email, name, area: t.name, until, at: new Date().toISOString() };
+    await putHolds(holds);
+    const site = siteFrom(request);
+    const link = `${site}/for-clerks/claim/?area=${encodeURIComponent(territory)}&email=${encodeURIComponent(email)}`;
+    await sendEmail({ to: email, replyTo: 'hello@propertyinventorydirect.co.uk', subject: `${t.name} is held for you on Property Inventory Direct`,
+      html: layout({ site, heading: `${esc(t.name)} is held for you`,
+        body: `<p>Hi${name ? ` ${esc(name.split(' ')[0])}` : ''},</p><p>As promised, we're holding <b>${esc(t.name)}</b> for you until <b>${dateLong(until)}</b>. Nobody else can claim it before then.</p><p>The link below opens the claim form with the area and your email already filled in. Add your name, phone and business name, read and accept the clerk terms, and you're live straight away. It takes about two minutes.</p><p>The first year is free, with no card details and no commission.</p>`,
+        cta: { label: `Claim ${t.name}`, url: link } }) });
+    return json({ ok: true, area: t.name, until });
+  }
+  if (b.action === 'release_hold') {
+    const holds = await getHolds(); delete holds[clean(b.territory, 120)]; await putHolds(holds);
+    return json({ ok: true });
+  }
   if (b.action !== 'assign_area') return json({ ok: false, error: 'Unknown action.' }, 400);
+  // Putting someone live directly is only for clerks who've already accepted the terms with an earlier claim.
+  const { data: had } = await db.from('listings').select('id').ilike('email', clean(b.email, 200)).limit(1);
+  if (!had?.length) return json({ ok: false, error: 'They haven\'t claimed before, so they need to accept the clerk terms themselves. Hold the area for them instead.' }, 400);
   const c = {
     email: clean(b.email, 200).toLowerCase(), business_name: clean(b.business_name, 160),
     contact_name: clean(b.contact_name, 120), phone: clean(b.phone, 40),

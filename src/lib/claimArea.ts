@@ -19,6 +19,13 @@ export async function claimArea(site: string, territoryId: string, c: ClaimDetai
   if (terr.status !== 'available' && !holdLapsed) {
     return { ok: false, status: 409, taken: true, error: `${terr.name} has already been claimed. Email hello@propertyinventorydirect.co.uk to join the waiting list.` };
   }
+  // Held for a named clerk (set in admin after a call): only they can claim it until the hold ends.
+  const { data: hs } = await db.from('admin_settings').select('value').eq('key', 'holds').maybeSingle();
+  const holds = (hs?.value ?? {}) as Record<string, { email: string; until: string }>;
+  const hold = holds[territoryId];
+  if (hold && new Date(hold.until) > new Date() && hold.email.toLowerCase() !== c.email.toLowerCase()) {
+    return { ok: false, status: 409, taken: true, error: `${terr.name} is being held for another clerk until ${dateLong(hold.until)}. Email hello@propertyinventorydirect.co.uk if you'd like to hear if it comes free.` };
+  }
   // Take the area first, guarding against two claims at once.
   const now = new Date().toISOString();
   const { data: took } = await db.from('territories').update({ status: 'taken', held_until: null, updated_at: now })
@@ -61,5 +68,6 @@ export async function claimArea(site: string, territoryId: string, c: ClaimDetai
   const matched = newListing ? await assignWaiting(site, territoryId, newListing.id).catch((e) => { console.error('[claim assign]', e); return []; }) : [];
   if (matched.length && admin.length) await sendEmail({ to: admin, subject: `${matched.length} open request${matched.length > 1 ? 's' : ''} in ${terr.name} passed to ${c.business_name}`, html: `<p>${esc(c.business_name)} claimed ${esc(terr.name)}, so the waiting request${matched.length > 1 ? 's were' : ' was'} passed to them automatically.</p>` });
   await rebuildSite(`new clerk ${c.business_name} in ${territoryId}`);
+  if (hold) { delete holds[territoryId]; await db.from('admin_settings').upsert({ key: 'holds', value: holds, updated_at: new Date().toISOString() }); }
   return { ok: true, territory: terr.name };
 }

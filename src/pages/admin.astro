@@ -79,8 +79,8 @@ import Base from '../layouts/Base.astro';
         <span class="muted" data-ccount></span>
       </div>
       <div class="chead"><span>Clerk</span><span>Areas</span><span>On for</span><span>Enquiries 30d</span><span>Taps 30d</span><span>Reviews</span><span>Status</span></div>
-      <details class="addclerk" data-addclerk><summary>+ Add a clerk</summary>
-        <p class="muted">For someone with no account yet, e.g. after a phone call. They go live in the area straight away and get the welcome email with a login link. Any open request waiting in that area passes to them.</p>
+      <details class="addclerk" data-addclerk><summary>+ Hold an area for a new clerk</summary>
+        <p class="muted">For someone you've spoken to who hasn't claimed yet. Nobody else can claim the area while it's held. They get an email with a link that opens the claim form with the area and their email filled in, and they accept the clerk terms themselves. Any open request in the area passes to them when they claim.</p>
         <div data-addclerk-form></div>
       </details>
       <div data-clerks class="clist"></div>
@@ -256,6 +256,8 @@ import Base from '../layouts/Base.astro';
 .addclerk { margin: 0 0 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
 .addclerk summary { cursor: pointer; font-weight: 700; }
 .addclerk .give { border-top: 0; padding-top: 0; }
+.give select { padding: 8px 10px; font-size: 14px; }
+.hold-row { margin: 10px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .noarea .crow { margin-top: 8px; }
 .noarea .crow summary { grid-template-columns: 1fr; }
 .acct { flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
@@ -738,13 +740,40 @@ import Base from '../layouts/Base.astro';
     <input name="contact_name" placeholder="Contact name" value="${h(contact)}" required />
     <input name="phone" placeholder="Phone (optional)" value="${h(phone)}" />
     <button class="btn small">Put them live</button></form>`;
+  // People who've never claimed must accept the terms themselves: hold the area for them and email a claim link.
+  const holdForm = (email: string) => `<form class="give" data-hold="${h(email)}">
+    <b>Hold an area for them</b>
+    ${email ? '' : '<input name="email" type="email" placeholder="Their email" required />'}
+    <input name="area" list="free-areas" placeholder="Free area, e.g. Plymouth West" required />
+    <input name="contact_name" placeholder="Their name (for the email)" />
+    <select name="days"><option value="2">for 2 days</option><option value="3" selected>for 3 days</option><option value="7">for 7 days</option></select>
+    <button class="btn small">Hold it and email them</button></form>`;
   let freeAreas: any[] = [];
   async function loadFreeAreas() {
     const r = await api('/api/admin/prospects');
     freeAreas = r.ok ? r.areas : [];
     document.querySelector('#free-areas')!.innerHTML = freeAreas.map((a) => `<option value="${h(a.name)}"></option>`).join('');
   }
+  document.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-release]');
+    if (!b || !await ask('Release this hold? Anyone can then claim the area.')) return;
+    const r = await api('/api/admin/clerks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'release_hold', territory: b.dataset.release }) });
+    notify(r.ok ? 'Hold released.' : r.error ?? 'Failed.'); if (r.ok) loadClerks();
+  });
   document.addEventListener('submit', async (e) => {
+    const hf = (e.target as HTMLElement).closest<HTMLFormElement>('[data-hold]');
+    if (hf) {
+      e.preventDefault();
+      const v = (k: string) => (hf.elements.namedItem(k) as HTMLInputElement).value.trim();
+      const area = freeAreas.find((a) => a.name.toLowerCase() === v('area').toLowerCase());
+      if (!area) { notify('Pick a free area from the list.'); return; }
+      const email = hf.dataset.hold || v('email');
+      if (!await ask(`Hold ${area.name} for ${email} ${hf.querySelector('select')!.selectedOptions[0].text}?\n\nThey get an email with a link to claim it. Nobody else can claim it in the meantime.`)) return;
+      const r = await api('/api/admin/clerks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'hold_area', email, territory: area.id, contact_name: v('contact_name'), days: v('days') }) });
+      notify(r.ok ? `${r.area} held for ${email}. Claim link sent.` : r.error ?? 'Failed.');
+      if (r.ok) loadClerks();
+      return;
+    }
     const f = (e.target as HTMLElement).closest<HTMLFormElement>('[data-give]');
     if (!f) return;
     e.preventDefault();
@@ -779,12 +808,12 @@ import Base from '../layouts/Base.astro';
     // People who logged in but hold no area: give them one by hand.
     const na = (d.noArea ?? []) as any[];
     document.querySelector<HTMLElement>('[data-noarea]')!.innerHTML = na.length ? `<h3>Signed up, no area yet (${na.length})</h3>
-      <p class="muted">They've logged in but haven't claimed an area, usually because they got stuck on the claim form. Give them one here and they go live straight away, with a welcome email and login link.</p>
+      <p class="muted">They've logged in but haven't claimed an area. Hold one for them: they get a link to claim it and accept the clerk terms themselves.</p>
       ${na.map((u) => `<details class="crow"><summary><span><b>${h(u.email)}</b><small>signed up ${date(u.signedUp)} · last login ${date(u.lastLogin)}</small></span></summary>
-        <div class="cbody">${giveForm(u.email, '', '', '')}</div></details>`).join('')}` : '';
+        <div class="cbody">${holdForm(u.email)}</div></details>`).join('')}` : '';
     loadFreeAreas();
     const af = document.querySelector<HTMLElement>('[data-addclerk-form]')!;
-    if (!af.innerHTML) af.innerHTML = giveForm('', '', '', '');
+    af.innerHTML = holdForm('') + ((d.holds ?? []) as any[]).map((x) => `<p class="hold-row"><b>${h(x.area)}</b> held for ${h(x.email)} until ${date(x.until)} <button type="button" class="btn small ghost-dark" data-release="${h(x.id)}">Release</button></p>`).join('');
     const drawClerks = () => {
       const q = document.querySelector<HTMLInputElement>('[data-cq]')!.value.trim().toLowerCase();
       const f = document.querySelector<HTMLSelectElement>('[data-cf]')!.value;

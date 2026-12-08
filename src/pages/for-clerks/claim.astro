@@ -137,6 +137,9 @@ import CoverageMap from '../../components/CoverageMap.astro';
   window.addEventListener('map-pick', (e) => { const a = AREAS.find((x) => x.id === (e as CustomEvent).detail); if (a && !a.taken) pick(a); });
   const area = new URLSearchParams(location.search).get('area');
   const pre = area && AREAS.find((a) => a.id === area);
+  // A held-area email link fills in their email too.
+  const preEmail = new URLSearchParams(location.search).get('email');
+  if (preEmail) (form.elements.namedItem('email') as HTMLInputElement).value = preEmail;
   if (pre && !pre.taken) pick(pre);
   else if (pre) {
     qEl.value = pre.label.split(',')[0]; search();
