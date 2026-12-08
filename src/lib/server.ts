@@ -238,3 +238,13 @@ export function siteFrom(request: Request) {
     return SITE;
   }
 }
+
+
+/** Bot check for public forms. Browsers and password managers sometimes fill the hidden field, so it only counts
+ *  when the form also went off within 4 seconds of the page loading (people with autofill still take longer). */
+export function looksLikeBot(f: FormData): boolean {
+  if (!String(f.get('hp_zx') ?? '').trim()) return false;
+  const t0 = Number(f.get('t0'));
+  return !t0 || Date.now() - t0 < 4000;
+}
+export const BOT_ERROR = 'Sorry, that didn\'t go through. Please wait a few seconds and press send again.';

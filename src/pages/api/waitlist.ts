@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminNotify, esc, json, clean, isEmail, safe, siteFrom } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminNotify, esc, json, clean, isEmail, safe, siteFrom, looksLikeBot, BOT_ERROR } from '../../lib/server';
 import { layout } from '../../lib/emails';
 
 export const prerender = false;
@@ -7,7 +7,7 @@ export const prerender = false;
 // A clerk asks to be told if a taken area reopens.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('hp_zx'))) return json({ ok: true });
+  if (looksLikeBot(f)) return json({ ok: false, error: BOT_ERROR }, 400);
   const territory = clean(f.get('territory'), 120);
   const email = clean(f.get('email'), 200).toLowerCase();
   const name = clean(f.get('name'), 120);

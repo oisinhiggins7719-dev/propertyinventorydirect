@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminNotify, esc, json, clean, isEmail, safe, siteFrom } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminNotify, esc, json, clean, isEmail, safe, siteFrom, looksLikeBot, BOT_ERROR } from '../../lib/server';
 import { layout } from '../../lib/emails';
 import { LABELS, SERVICE_FIELDS, KEY_DATE, COMPANY_TYPES } from '../../lib/booking';
 import { jobSummary, fullTable, mapsButton } from '../../lib/openRequests';
@@ -11,7 +11,7 @@ const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 // "Book an inventory clerk" where no clerk covers the area: saved as an open request for an admin to match.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('hp_zx'))) return json({ ok: true });
+  if (looksLikeBot(f)) return json({ ok: false, error: BOT_ERROR }, 400);
   const d: Record<string, string> = {};
   for (const k of Object.keys(LABELS)) { const v = clean(f.get(k), ['notes', 'interim_details'].includes(k) ? 1500 : 200); if (v) d[k] = v; }
   const bad = (error: string) => json({ ok: false, error }, 400);

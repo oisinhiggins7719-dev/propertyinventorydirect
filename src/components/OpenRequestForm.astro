@@ -13,7 +13,7 @@ const SERVICES = Object.keys(SERVICE_FIELDS);
     : `Tell us about the property and we'll match you with an independent local clerk, usually within one working day. You agree the price and date with them directly.`}</p>
   <input type="hidden" name="territory" value={territoryId} />
   <input type="hidden" name="page" value={page} />
-  <input type="text" name="hp_zx" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+  <input type="text" name="hp_zx" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" /><input type="hidden" name="t0" value="" />
 
   <div class="or-grid">
     <label class="or-full">Property address, including postcode<input name="address" required autocomplete="street-address" placeholder="e.g. 12 High Street, Harrogate HG1 1AA" data-or-address /></label>

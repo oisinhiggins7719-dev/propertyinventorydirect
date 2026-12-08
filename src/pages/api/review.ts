@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, esc, json, clean, isEmail, SITE, safe } from '../../lib/server';
+import { supabaseAdmin, sendEmail, esc, json, clean, isEmail, SITE, safe, looksLikeBot, BOT_ERROR } from '../../lib/server';
 
 export const prerender = false;
 
@@ -8,7 +8,7 @@ const TYPES = ['landlord', 'letting agent', 'tenant', 'other'];
 // A landlord, agent or tenant reviews a clerk. Nothing shows until they confirm their email and we approve it.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('hp_zx'))) return json({ ok: true });
+  if (looksLikeBot(f)) return json({ ok: false, error: BOT_ERROR }, 400);
 
   const listingId = clean(f.get('listing'), 60);
   const rating = Math.round(Number(f.get('rating')));

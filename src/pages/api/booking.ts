@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, clean, isEmail, safe, userFrom, siteFrom } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, clean, isEmail, safe, userFrom, siteFrom, looksLikeBot, BOT_ERROR } from '../../lib/server';
 import { layout } from '../../lib/emails';
 import { LABELS, SERVICE_FIELDS, KEY_DATE, COMPANY_TYPES, PRICING } from '../../lib/booking';
 import { clerkButtons, respondUrl, respond, remindUnanswered, subjClerk, subjClient, threadId, type Action } from '../../lib/bookingFlow';
@@ -19,7 +19,7 @@ export function answersTable(d: Record<string, string>) {
 // A landlord, agent or tenant books a clerk on the site. The clerk is emailed straight away and confirms from their dashboard.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('hp_zx'))) return json({ ok: true });
+  if (looksLikeBot(f)) return json({ ok: false, error: BOT_ERROR }, 400);
   const listingId = clean(f.get('listing'), 60);
   const d: Record<string, string> = {};
   for (const k of Object.keys(LABELS)) {

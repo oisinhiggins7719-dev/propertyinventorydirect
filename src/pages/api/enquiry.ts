@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, clean, isEmail, isUkPostcode, safe } from '../../lib/server';
+import { supabaseAdmin, sendEmail, adminEmail, adminNotify, esc, json, clean, isEmail, isUkPostcode, safe, looksLikeBot, BOT_ERROR } from '../../lib/server';
 
 export const prerender = false;
 
 // Landlord or agent "request an inventory". Goes to the area's clerk when there is one, always copied to admin.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  if (clean(f.get('hp_zx'))) return json({ ok: true }); // honeypot: bots fill hidden fields
+  if (looksLikeBot(f)) return json({ ok: false, error: BOT_ERROR }, 400);
 
   const placeUrl = clean(f.get('place'), 200);
   const placeName = clean(f.get('place_name'), 120);
