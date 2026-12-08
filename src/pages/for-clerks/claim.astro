@@ -9,6 +9,7 @@ const territories = [...loadData().territories].map((t) => ({
   places: t.places.map((p) => p.name.replace(/\s*\([^)]*\)$/, '')), rented: t.privateRented, price: t.price, taken: taken.has(t.id),
 })).sort((a, b) => a.label.localeCompare(b.label));
 import NoCatch from '../../components/NoCatch.astro';
+import CoverageMap from '../../components/CoverageMap.astro';
 ---
 <Base title="Claim Your Area | Property Inventory Direct"
   description="Apply to become the listed inventory clerk for your area. First 12 months free.">
@@ -38,6 +39,10 @@ import NoCatch from '../../components/NoCatch.astro';
         <input type="hidden" name="territory" data-area />
         <div class="area-picked" data-area-picked hidden></div>
         <ul class="area-results" data-area-results></ul>
+        <div class="area-map" data-area-map>
+          <p class="muted" style="margin:14px 0 8px">Or pick it on the map. Yellow areas are free; green ones already have a clerk.</p>
+          <CoverageMap pick />
+        </div>
         <script type="application/json" data-areas set:html={JSON.stringify(territories)}></script>
 
         <div data-rest hidden>
@@ -103,6 +108,7 @@ import NoCatch from '../../components/NoCatch.astro';
     <span class="area-meta">Postcodes ${esc(a.districts)} · ${a.rented.toLocaleString('en-GB')} rented homes · free for 12 months, then £${a.price} a year</span>`;
   const loginA = document.querySelector<HTMLAnchorElement>('[data-login-link]');
   const rest = form.querySelector<HTMLElement>('[data-rest]')!;
+  const mapBox = form.querySelector<HTMLElement>('[data-area-map]')!;
   const pick = (a: A) => {
     hid.value = a.id; qEl.value = ''; res.innerHTML = '';
     // Logging in from here brings them back to this form with the same area picked.
@@ -111,6 +117,8 @@ import NoCatch from '../../components/NoCatch.astro';
     rest.hidden = false;
     form.querySelector('[data-terms-scroll]')!.dispatchEvent(new Event('scroll'));
     picked.innerHTML = `${card(a)}<button type="button" class="btn small ghost-dark" data-area-change>Change area</button>`;
+    mapBox.hidden = true;
+    picked.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   const search = () => {
     const q = qEl.value.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -124,7 +132,9 @@ import NoCatch from '../../components/NoCatch.astro';
   // Enter in the area search shouldn't submit the whole form half-filled.
   qEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const free = res.querySelectorAll<HTMLButtonElement>('[data-pick]:not(:disabled)'); if (free.length === 1) free[0].click(); } });
   res.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (b) pick(AREAS.find((a) => a.id === b.dataset.pick)!); });
-  picked.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-area-change]')) { hid.value = ''; picked.hidden = true; qEl.focus(); } });
+  picked.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-area-change]')) { hid.value = ''; picked.hidden = true; mapBox.hidden = false; qEl.focus(); } });
+  // Picking a free area on the map does the same as picking it from the search.
+  window.addEventListener('map-pick', (e) => { const a = AREAS.find((x) => x.id === (e as CustomEvent).detail); if (a && !a.taken) pick(a); });
   const area = new URLSearchParams(location.search).get('area');
   const pre = area && AREAS.find((a) => a.id === area);
   if (pre && !pre.taken) pick(pre);

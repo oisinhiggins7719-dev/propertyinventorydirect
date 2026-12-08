@@ -1,8 +1,10 @@
 ---
-// Homepage coverage map: every clerk area as a dot; click for its towns and clerk.
+// Coverage map: every clerk area as a dot; click for its towns and clerk.
+// With `pick`, free areas get a "Pick this area" button that fills in the claim form instead.
+const { pick = false } = Astro.props as { pick?: boolean };
 ---
 <div class="map-wrap">
-  <div id="coverage-map" class="map" role="region" aria-label="Map of clerk areas"></div>
+  <div id="coverage-map" class="map" role="region" aria-label="Map of clerk areas" data-pick={pick ? '1' : undefined}></div>
   <div class="map-key">
     <span><i class="dot taken"></i> Clerk listed</span>
     <span><i class="dot open"></i> Area available</span>
@@ -21,7 +23,7 @@
   .leaflet-popup-content h4 { margin: 0 0 2px; font-size: 16px; color: #14324f; }
   .leaflet-popup-content .meta { color: #5b6776; margin: 0 0 8px; }
   .leaflet-popup-content .towns { margin: 0 0 10px; }
-  .leaflet-popup-content .pop-btn { display: inline-block; background: #f2a11f; color: #1b1300; font-weight: 700;
+  .leaflet-popup-content .pop-btn { display: inline-block; border: 0; cursor: pointer; font-family: inherit; font-size: inherit; background: #f2a11f; color: #1b1300; font-weight: 700;
     text-decoration: none; padding: 6px 12px; border-radius: 6px; margin-right: 6px; }
   .leaflet-popup-content .pop-link { font-weight: 600; }
   .leaflet-popup-content-wrapper { border-radius: 16px; }
@@ -67,6 +69,14 @@
   const stars = (avg: number, n: number) => `<span class="qc-stars" title="${n ? `${avg.toFixed(1)} out of 5` : 'No reviews yet'}"><span class="qc-row">★★★★★<span class="qc-fill" style="width:${(avg / 5) * 100}%">★★★★★</span></span>
     <span class="qc-n">${n ? `${avg.toFixed(1)} · ${n} review${n === 1 ? '' : 's'}` : 'No reviews yet'}</span></span>`;
   const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
+  const pickMode = el.dataset.pick === '1';
+  // Claim page: a free area's button picks it in the form; the form listens for 'map-pick'.
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-map-pick]');
+    if (!b) return;
+    map.closePopup();
+    window.dispatchEvent(new CustomEvent('map-pick', { detail: b.dataset.mapPick }));
+  });
   const areas: Area[] = await (await fetch('/map-data.json')).json();
   for (const a of areas) {
     const taken = !!a.clerk;
@@ -91,7 +101,12 @@
       : `<h4>${esc(a.n)}</h4><p class="meta">${esc(a.c)} · ${a.r.toLocaleString('en-GB')} rented homes · <b>available</b></p>
          <p class="towns">${towns}</p>
          <a class="pop-btn" href="${esc(a.u)}">Request an inventory</a><a class="pop-link" href="${esc(a.k)}">Claim this area</a>`;
-    const body = html;
+    const id = a.k.split('/').filter(Boolean).pop() ?? '';
+    const body = !pickMode ? html : k
+      ? `<h4>${esc(a.n)}</h4><p class="meta">${esc(a.c)} · <b>taken</b> by <a href="${esc(k.url)}" target="_blank">${esc(k.name)}</a></p>`
+      : `<h4>${esc(a.n)}</h4><p class="meta">${esc(a.c)} · ${a.r.toLocaleString('en-GB')} rented homes · <b>free</b></p>
+         <p class="towns">${a.p.map(([n]) => esc(n)).join(', ')}${a.m ? ` and ${a.m} more` : ''}</p>
+         <button type="button" class="pop-btn" data-map-pick="${esc(id)}">Pick this area</button>`;
     L.circleMarker([a.la, a.lo], {
       radius, weight: 1.5, color: '#fff', fillColor: taken ? '#0f7c80' : '#f2a11f', fillOpacity: 0.9,
     }).bindPopup(body, { maxWidth: 290, minWidth: taken ? 260 : 220 }).addTo(map);
