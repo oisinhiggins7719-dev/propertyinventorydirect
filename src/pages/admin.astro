@@ -841,12 +841,13 @@ import Base from '../layouts/Base.astro';
         <span><b>${h(c.business)}</b><small>${h(c.contact)} · ${h(c.email)}</small></span>
         <span>${c.areas.length} area${c.areas.length === 1 ? '' : 's'}<small>${h(c.areas[0]?.county ?? '')}</small></span>
         <span>${c.months} mo on<small>${c.daysLeft > 0 ? `${c.daysLeft} days left` : 'year ended'}</small></span>
-        <span>${c.enquiries.last30} <span class="m-only">enquiries</span><small>${c.enquiries.total} total</small></span>
+        <span>${c.enquiries.last30} <span class="m-only">enquiries</span><small>${c.enquiries.total} total${c.bookings?.total ? ` · <b>${c.bookings.total} booking${c.bookings.total === 1 ? '' : 's'}</b>` : ''}</small></span>
         <span>${taps(c.clicks.last30)} <span class="m-only">taps</span><small>${taps(c.clicks.total)} total</small></span>
         <span>${c.reviews.approved} <span class="m-only">review${c.reviews.approved === 1 ? '' : 's'}</span>${c.reviews.avg ? ` <span class="stars">★</span>${c.reviews.avg}` : ''}</span>
         <span>${c.everLoggedIn ? '<span class="st approved">logged in</span>' : '<span class="st pending">never logged in</span>'}${incomplete(c) ? ' <span class="st rejected">incomplete</span>' : ''}</span>
       </summary><div class="cbody">
         <p style="margin:12px 0 0">${h(c.contact)} · <a href="mailto:${h(c.email)}">${h(c.email)}</a> · ${h(c.phone)} · <a href="/clerks/${h(slug(c.business))}/" target="_blank">profile ↗</a></p>
+        <p style="margin:6px 0 0"><b>Booking requests:</b> ${c.bookings?.total ? `${c.bookings.total} in total · ${c.bookings.waiting} waiting for their answer · ${c.bookings.confirmed} confirmed` : 'none yet'}</p>
         <p style="margin:6px 0 0" class="area-list">${c.areas.map((a: any) => `<span>${h(a.name)}${a.price ? ` (£${a.price})` : ''} <button type="button" class="btn small ghost-dark" data-takedown="${h(a.listing)}" data-takedown-name="${h(a.name)}">Take down</button></span>`).join(' ')}</p>
         <p class="muted" style="margin:6px 0 0">Joined ${date(c.startedAt)} · ends ${date(c.endsAt)} · last login ${date(c.lastLogin)}${c.insuranceExpiry ? ` · insurance to ${date(c.insuranceExpiry)}` : ''}${c.keepRequested ? ' · <b>asked to keep</b>' : ''}</p>
         <div class="metrics">

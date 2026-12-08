@@ -22,10 +22,11 @@ export const GET: APIRoute = safe(async ({ request }) => {
   const ids = (listings ?? []).map((l) => l.id);
 
   const since30 = Date.now() - 30 * 864e5;
-  const [{ data: enq }, { data: clk }, { data: revs }] = await Promise.all([
+  const [{ data: enq }, { data: clk }, { data: revs }, { data: bks }] = await Promise.all([
     db.from('enquiries').select('listing_id,created_at').in('listing_id', ids).limit(100000),
     db.from('clicks').select('listing_id,kind,created_at').in('listing_id', ids).limit(200000),
     db.from('reviews').select('listing_id,rating,status').in('listing_id', ids),
+    db.from('bookings').select('listing_id,status,created_at').in('listing_id', ids).limit(100000),
   ]);
 
   // Last login per account, and every account (for people who signed up but hold no area).
@@ -55,6 +56,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
     const e = (enq ?? []).filter((x) => mine.has(x.listing_id));
     const c = (clk ?? []).filter((x) => mine.has(x.listing_id));
     const r = (revs ?? []).filter((x) => mine.has(x.listing_id));
+    const bk = (bks ?? []).filter((x) => mine.has(x.listing_id));
     const ok = r.filter((x) => x.status === 'approved');
     const kinds = (rows: typeof c) => Object.fromEntries(['phone', 'email', 'website', 'booking'].map((k) => [k, rows.filter((x) => x.kind === k).length]));
     const first = ls![0];
@@ -69,6 +71,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
       days: Math.max(0, Math.floor((Date.now() - start) / 864e5)),
       daysLeft: Math.ceil((end - Date.now()) / 864e5),
       keepRequested: ls!.some((l) => l.keep_requested_at),
+      bookings: { total: bk.length, waiting: bk.filter((x) => !['confirmed', 'declined', 'cancelled', 'completed'].includes(x.status)).length, confirmed: bk.filter((x) => x.status === 'confirmed').length },
       enquiries: { total: e.length, last30: e.filter((x) => Date.parse(x.created_at) > since30).length },
       clicks: { total: kinds(c), last30: kinds(c.filter((x) => Date.parse(x.created_at) > since30)) },
       reviews: { approved: ok.length, pending: r.filter((x) => x.status === 'pending').length,
