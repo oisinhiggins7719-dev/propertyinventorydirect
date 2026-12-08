@@ -817,8 +817,8 @@ import Base from '../layouts/Base.astro';
     const incomplete = (c: any) => ['photo', 'bio', 'prices', 'samples', 'insurance'].some((k) => !c.profile[k]);
     // People who logged in but hold no area: give them one by hand.
     const na = (d.noArea ?? []) as any[];
-    document.querySelector<HTMLElement>('[data-noarea]')!.innerHTML = na.length ? `<h3>Signed up, no area yet (${na.length})</h3>
-      <p class="muted">They've logged in but haven't claimed an area. Hold one for them: they get a link to claim it and accept the clerk terms themselves.</p>
+    document.querySelector<HTMLElement>('[data-noarea]')!.innerHTML = na.length ? `<h3>Logins with no area (${na.length})</h3>
+      <p class="muted">They have a login but no live area: either they never finished claiming, or their area ended or was taken down. Hold one for them: they get a link to claim it and accept the clerk terms themselves.</p>
       ${na.map((u) => `<details class="crow"><summary><span><b>${h(u.email)}</b><small>signed up ${date(u.signedUp)} · last login ${date(u.lastLogin)}</small></span></summary>
         <div class="cbody">${holdForm(u.email)}</div></details>`).join('')}` : '';
     loadFreeAreas();

@@ -36,8 +36,8 @@ export const GET: APIRoute = safe(async ({ request }) => {
     for (const u of data?.users ?? []) { lastLogin.set(u.id, u.last_sign_in_at ?? null); if (u.email) users.push({ id: u.id, email: u.email, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at ?? null }); }
     if (!data || data.users.length < 200) break;
   }
-  // Anyone with any listing (live or not) is a clerk; the rest have logged in without an area.
-  const { data: anyListing } = await db.from('listings').select('email').limit(20000);
+  // Anyone without a live area shows here, including clerks whose area ended or was taken down.
+  const { data: anyListing } = await db.from('listings').select('email').eq('status', 'live').limit(20000);
   const withListing = new Set((anyListing ?? []).map((l) => String(l.email).toLowerCase()));
   const noArea = [];
   for (const u of users) {
