@@ -13,7 +13,15 @@ export const POST: APIRoute = safe(async ({ request }) => {
   const old = String(email ?? '').trim().toLowerCase();
   if (!isEmail(old)) return json({ ok: false, error: 'No account email given.' }, 400);
   const { data: ls } = await db.from('listings').select('id,user_id,business_name,contact_name').ilike('email', old);
-  const userId = ls?.find((l) => l.user_id)?.user_id ?? null;
+  // Logins with no listing (never finished claiming, or their area ended) are found on the login list instead.
+  let userId = ls?.find((l) => l.user_id)?.user_id ?? null;
+  if (!userId) {
+    for (let page = 1; page <= 20 && !userId; page++) {
+      const { data } = await db.auth.admin.listUsers({ page, perPage: 200 });
+      userId = data?.users.find((u) => u.email?.toLowerCase() === old)?.id ?? null;
+      if (!data || data.users.length < 200) break;
+    }
+  }
   const site = siteFrom(request);
 
   if (action === 'login_link') {
@@ -37,10 +45,19 @@ export const POST: APIRoute = safe(async ({ request }) => {
   }
 
   if (action === 'suspend' || action === 'restore') {
-    if (!userId) return json({ ok: false, error: 'This clerk has never logged in, so there is no login to suspend.' }, 400);
+    if (!userId) return json({ ok: false, error: 'No login found for that email.' }, 400);
     const { error } = await db.auth.admin.updateUserById(userId, { ban_duration: action === 'suspend' ? '876000h' : 'none' } as any);
     if (error) return json({ ok: false, error: error.message }, 400);
     return json({ ok: true, message: action === 'suspend' ? 'Login suspended. Their listing stays as it is.' : 'Login restored.' });
+  }
+  // Delete a login. Only for people with no live area: take their areas down first. Old listings and bookings stay on record.
+  if (action === 'delete') {
+    if (!userId) return json({ ok: false, error: 'No login found for that email.' }, 404);
+    const { data: live } = await db.from('listings').select('id').ilike('email', old).eq('status', 'live').limit(1);
+    if (live?.length) return json({ ok: false, error: 'They still have a live area. Take it down first, then delete the login.' }, 400);
+    const { error } = await db.auth.admin.deleteUser(userId);
+    if (error) return json({ ok: false, error: error.message }, 400);
+    return json({ ok: true, message: `Login for ${old} deleted. They'd need to claim an area to get a new one.` });
   }
   return json({ ok: false, error: 'Unknown action.' }, 400);
 });

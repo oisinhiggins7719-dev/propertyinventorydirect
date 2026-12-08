@@ -257,6 +257,7 @@ import Base from '../layouts/Base.astro';
 .addclerk summary { cursor: pointer; font-weight: 700; }
 .addclerk .give { border-top: 0; padding-top: 0; }
 .give select { padding: 8px 10px; font-size: 14px; }
+.acct .danger { color: #b3261e; border-color: #e3b6b2; }
 .area-list span { display: inline-flex; align-items: center; gap: 6px; margin: 0 12px 6px 0; }
 .hold-row { margin: 10px 0 2px; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .noarea .crow { margin-top: 8px; }
@@ -741,6 +742,7 @@ import Base from '../layouts/Base.astro';
     <input name="contact_name" placeholder="Contact name" value="${h(contact)}" required />
     <input name="phone" placeholder="Phone (optional)" value="${h(phone)}" />
     <button class="btn small">Put them live</button></form>`;
+  const loginTools = (email: string) => `<div class="row acct"><b>Their login</b><button type="button" class="btn small ghost-dark" data-acct="login_link" data-acct-email="${h(email)}">Send a login link</button><button type="button" class="btn small ghost-dark" data-acct="change_email" data-acct-email="${h(email)}">Change login email</button><button type="button" class="btn small ghost-dark" data-acct="suspend" data-acct-email="${h(email)}">Suspend login</button><button type="button" class="btn small ghost-dark" data-acct="restore" data-acct-email="${h(email)}">Restore login</button><button type="button" class="btn small ghost-dark danger" data-acct="delete" data-acct-email="${h(email)}">Delete login</button></div>`;
   // People who've never claimed must accept the terms themselves: hold the area for them and email a claim link.
   const holdForm = (email: string) => `<form class="give" data-hold="${h(email)}">
     <b>Hold an area for them</b>
@@ -820,7 +822,11 @@ import Base from '../layouts/Base.astro';
     document.querySelector<HTMLElement>('[data-noarea]')!.innerHTML = na.length ? `<h3>Logins with no area (${na.length})</h3>
       <p class="muted">They have a login but no live area: either they never finished claiming, or their area ended or was taken down. Hold one for them: they get a link to claim it and accept the clerk terms themselves.</p>
       ${na.map((u) => `<details class="crow"><summary><span><b>${h(u.email)}</b><small>signed up ${date(u.signedUp)} · last login ${date(u.lastLogin)}</small></span></summary>
-        <div class="cbody">${holdForm(u.email)}</div></details>`).join('')}` : '';
+        <div class="cbody">
+          <div class="row" style="margin-top:10px"><a class="btn small ghost-dark" href="mailto:${h(u.email)}">Email them</a></div>
+          ${holdForm(u.email)}
+          ${loginTools(u.email)}
+        </div></details>`).join('')}` : '';
     loadFreeAreas();
     const af = document.querySelector<HTMLElement>('[data-addclerk-form]')!;
     af.innerHTML = holdForm('') + ((d.holds ?? []) as any[]).map((x) => `<p class="hold-row"><b>${h(x.area)}</b> held for ${h(x.email)} until ${date(x.until)} <button type="button" class="btn small ghost-dark" data-release="${h(x.id)}">Release</button></p>`).join('');
@@ -859,7 +865,7 @@ import Base from '../layouts/Base.astro';
         <div class="flags">${flag(c.profile.photo, 'headshot')}${flag(c.profile.logo, 'logo')}${flag(c.profile.bio, 'bio')}${flag(c.profile.prices, 'prices')}${flag(c.profile.samples, 'samples')}${flag(c.profile.insurance, 'insurance')}${flag(c.profile.booking, 'booking link')}${flag(c.profile.area, 'service area')}</div>
         <div class="row"><a class="btn small ghost-dark" href="#reviews" data-see-reviews="${h(c.business)}">See their reviews</a><a class="btn small ghost-dark" href="#email" data-email-one="${h(c.email)}">Email them</a></div>
         ${giveForm(c.email, c.business, c.contact, c.phone)}
-        <div class="row acct"><b>Their login</b><button type="button" class="btn small ghost-dark" data-acct="login_link" data-acct-email="${h(c.email)}">Send a login link</button><button type="button" class="btn small ghost-dark" data-acct="change_email" data-acct-email="${h(c.email)}">Change login email</button><button type="button" class="btn small ghost-dark" data-acct="suspend" data-acct-email="${h(c.email)}">Suspend login</button><button type="button" class="btn small ghost-dark" data-acct="restore" data-acct-email="${h(c.email)}">Restore login</button></div>
+        ${loginTools(c.email)}
       </div></details>`).join('') || '<p class="muted" style="text-align:center">No clerks match.</p>';
     };
     document.querySelector('[data-cq]')!.addEventListener('input', drawClerks);
@@ -960,12 +966,14 @@ import Base from '../layouts/Base.astro';
     const email = b.dataset.acctEmail!, action = b.dataset.acct!;
     let newEmail = '';
     if (action === 'change_email') { newEmail = await askText(`New login email for ${email}:`, { placeholder: 'new.email@example.com', ok: 'Change email' }) ?? ''; if (!newEmail) return; }
-    if (action === 'suspend' && !await ask(`Suspend ${email}'s login? Their listing stays live; they just can't log in.`)) return;
+    if (action === 'suspend' && !await ask(`Suspend ${email}'s login? Any listing stays live; they just can't log in.`)) return;
+    if (action === 'delete' && !await ask(`Delete the login for ${email}?\n\nThey won't be able to log in. Any old listings and bookings stay on record. If they have a live area, take it down first.`)) return;
     b.disabled = true;
     const r = await api('/api/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, email, newEmail }) });
     notify(r.ok ? r.message : r.error ?? 'Failed.');
     b.disabled = false;
     if (r.ok && action === 'change_email') location.reload();
+    if (r.ok && action === 'delete') loadClerks();
   });
 
   // Overview: the numbers that show whether the directory is working.
