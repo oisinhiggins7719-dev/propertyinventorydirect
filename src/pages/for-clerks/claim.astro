@@ -26,19 +26,15 @@ const services = SERVICE_LIST;
   <section>
     <div class="wrap" style="max-width:760px">
       <ol class="journey" aria-label="How claiming works">
-        <li class="on" data-claim-step1><b>Create your account</b><span>This form. No password: you log in with an emailed link.</span></li>
+        <li class="on" data-claim-step1><b>Pick a free area</b><span>Your account is made as you claim it. No password: you log in with an emailed link.</span></li>
         <li><b>You're live within the hour</b><span>On every town page in your area, free for 12 months.</span></li>
         <li><b>Add your evidence</b><span>Prices, sample reports and insurance, from your dashboard.</span></li>
       </ol>
-      <p class="muted" style="text-align:center" data-have-account>New to Property Inventory Direct? Just fill in the form below: it creates your account. Already listed in another area? <a href="/login/?next=%2Ffor-clerks%2Fclaim%2F" data-login-link>Log in</a> and we'll fill in your details.</p>
+      <p class="muted" style="text-align:center" data-have-account>New here? Pick your free area below and the rest of the form appears. No need to log in first. Already listed and adding another area? <a href="/login/?next=%2Ffor-clerks%2Fclaim%2F" data-login-link>Log in</a> and we'll fill in your details.</p>
       <form class="enquiry card" data-claim >
         <input type="text" name="hp_zx" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
-        <h3 data-claim-acct>Your account</h3>
-        <label>Your name<input name="contact_name" required autocomplete="name" /></label>
-        <label>Email (this is your login)<input type="email" name="email" required autocomplete="email" /></label>
-        <label>Phone<input type="tel" name="phone" required autocomplete="tel" /></label>
-
-        <h3 style="margin-top:12px">Your area</h3>
+        <h3>1. Pick your free area</h3>
+        <p class="muted" style="margin:0">Search for the area you cover. Only free areas can be claimed: your account is made with your area, in one go.</p>
         <label>Area
           <input type="search" data-area-search placeholder="Type a town, area or postcode, e.g. Headingley or LS6" autocomplete="off" />
         </label>
@@ -47,7 +43,13 @@ const services = SERVICE_LIST;
         <ul class="area-results" data-area-results></ul>
         <script type="application/json" data-areas set:html={JSON.stringify(territories)}></script>
 
-        <h3 style="margin-top:12px">Your business</h3>
+        <div data-rest hidden>
+        <h3 data-claim-acct style="margin-top:12px">2. Your account</h3>
+        <label>Your name<input name="contact_name" required autocomplete="name" /></label>
+        <label>Email (this is your login)<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Phone<input type="tel" name="phone" required autocomplete="tel" /></label>
+
+        <h3 style="margin-top:12px">3. Your business</h3>
         <label>Business name (as it should appear on your listing)<input name="business_name" required /></label>
         <label>Website (optional)<input type="text" inputmode="url" name="website" placeholder="e.g. www.yourbusiness.co.uk" autocomplete="url" /></label>
         <label>Services you offer</label>
@@ -56,7 +58,7 @@ const services = SERVICE_LIST;
         </div>
         <label>About you (optional: experience, areas you know, report software)<textarea name="bio" rows="4"></textarea></label>
 
-        <h3 style="margin-top:12px">Accreditation (optional)</h3>
+        <h3 style="margin-top:12px">4. Accreditation (optional)</h3>
         <label>Accreditation body
           <select name="accreditation_body">
             <option value="">None</option>
@@ -66,16 +68,18 @@ const services = SERVICE_LIST;
         <label>Membership or accreditation number<input name="accreditation_number" /></label>
         <p class="muted" style="margin:4px 0 0">Your listing goes live within an hour of claiming. Then add your prices, sample reports and insurance certificate from your dashboard: landlords and agents judge clerks on what their profile shows.</p>
 
-        <h3 style="margin-top:12px">Clerk terms and data protection</h3>
+        <h3 style="margin-top:12px">5. Clerk terms and data protection</h3>
         <p class="muted" style="margin:0">Please read to the end. The tick box unlocks once you've scrolled through.</p>
         <div class="terms-scroll" data-terms-scroll tabindex="0" aria-label="Clerk terms and privacy"><p class="muted">Loading the terms…</p></div>
         <label style="font-weight:400;margin-top:8px" class="terms-accept"><input type="checkbox" name="terms" required disabled style="width:auto" data-terms-box /> I've read and accept the <a href="/clerk-terms/" target="_blank">clerk terms</a>, including the data protection section, and the <a href="/privacy/" target="_blank">privacy policy</a>. No card or bank details needed.</label>
         <button class="btn" type="submit" data-submit>Create my account and claim</button>
         <p data-msg hidden style="margin:0"></p>
+        </div>
       </form>
     </div>
   </section>
 <style is:global>
+  [data-rest]:not([hidden]) { display: grid; gap: 10px; }
   .terms-scroll { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px; background: #fbfdff; font-size: 14px; }
   .terms-scroll h2 { font-size: 18px; margin: 18px 0 6px; }
   .terms-end { padding: 10px; background: #e9f6ef; border-radius: 8px; }
@@ -100,7 +104,7 @@ const services = SERVICE_LIST;
     const grab = async (u: string) => { const t = await fetch(u).then((r) => r.text()); return new DOMParser().parseFromString(t, 'text/html').querySelector('.legal')?.innerHTML ?? ''; };
     const [terms, priv] = await Promise.all([grab('/clerk-terms/'), grab('/privacy/')]).catch(() => ['', '']);
     box.innerHTML = terms ? `<h2>Clerk terms</h2>${terms}<h2>Privacy policy</h2>${priv}<p class="terms-end"><b>End of the terms.</b> You can now tick the box below.</p>` : '<p>Couldn\'t load the terms here. <a href="/clerk-terms/" target="_blank">Read them in a new tab</a>, then tick the box.</p>';
-    const done = () => { if (box.scrollTop + box.clientHeight >= box.scrollHeight - 24) { tick.disabled = false; tick.closest('label')!.classList.add('ready'); } };
+    const done = () => { if (!box.offsetParent) return; if (box.scrollTop + box.clientHeight >= box.scrollHeight - 24) { tick.disabled = false; tick.closest('label')!.classList.add('ready'); } };
     if (!terms) tick.disabled = false;
     box.addEventListener('scroll', done); done();
   })();
@@ -116,11 +120,14 @@ const services = SERVICE_LIST;
     <span class="area-inc">Includes ${a.places.length > 6 ? esc(a.places.slice(0, 6).join(', ')) + ` and ${a.places.length - 6} more` : esc(a.places.join(', '))}</span>
     <span class="area-meta">Postcodes ${esc(a.districts)} · ${a.rented.toLocaleString('en-GB')} rented homes · free for 12 months, then £${a.price} a year</span>`;
   const loginA = document.querySelector<HTMLAnchorElement>('[data-login-link]');
+  const rest = form.querySelector<HTMLElement>('[data-rest]')!;
   const pick = (a: A) => {
     hid.value = a.id; qEl.value = ''; res.innerHTML = '';
     // Logging in from here brings them back to this form with the same area picked.
     if (loginA) loginA.href = `/login/?next=${encodeURIComponent(`/for-clerks/claim/?area=${a.id}`)}`;
     picked.hidden = false;
+    rest.hidden = false;
+    form.querySelector('[data-terms-scroll]')!.dispatchEvent(new Event('scroll'));
     picked.innerHTML = `${card(a)}<button type="button" class="btn small ghost-dark" data-area-change>Change area</button>`;
   };
   const search = () => {
@@ -133,13 +140,16 @@ const services = SERVICE_LIST;
   };
   qEl.addEventListener('input', search);
   // Enter in the area search shouldn't submit the whole form half-filled.
-  qEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const first = res.querySelector<HTMLButtonElement>('[data-pick]:not(:disabled)'); if (first) first.click(); } });
+  qEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const free = res.querySelectorAll<HTMLButtonElement>('[data-pick]:not(:disabled)'); if (free.length === 1) free[0].click(); } });
   res.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (b) pick(AREAS.find((a) => a.id === b.dataset.pick)!); });
   picked.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-area-change]')) { hid.value = ''; picked.hidden = true; qEl.focus(); } });
   const area = new URLSearchParams(location.search).get('area');
   const pre = area && AREAS.find((a) => a.id === area);
   if (pre && !pre.taken) pick(pre);
-  else if (pre) { qEl.value = pre.label.split(',')[0]; search(); }
+  else if (pre) {
+    qEl.value = pre.label.split(',')[0]; search();
+    res.insertAdjacentHTML('afterbegin', `<li class="muted"><b>${esc(pre.label)} already has a clerk.</b> Pick a free area nearby, or check back later: we email local clerks when an area comes free.</li>`);
+  }
 
   // Already a clerk claiming another area: fill in what we know.
   import('../../lib/client/auth').then(async ({ supabase, api }) => {

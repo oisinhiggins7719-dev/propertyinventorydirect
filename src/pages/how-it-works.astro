@@ -60,7 +60,7 @@ const { territories } = loadData();
         </div>
         <h3 class="center" style="margin-top:28px">What it costs after the free year</h3>
         <div class="tier-row">{PRICE_TIERS.map((t) => <div class="card tier"><b>£{t.price}</b><span>a year</span><small>{t.label}: {t.range}</small></div>)}</div>
-        <p class="center" style="margin-top:22px"><a class="btn" href="/for-clerks/claim/">Claim your area</a> <a class="band-link" style="color:var(--navy)" href="/for-clerks/">See available areas</a></p>
+        <p class="center" style="margin-top:22px"><a class="btn" href="/for-clerks/claim/">Find a free area</a> <a class="band-link" style="color:var(--navy)" href="/for-clerks/">See available areas</a></p>
         <p class="center muted" style="font-size:14px">{fmt(territories.length)} areas across England, Scotland, Wales and Northern Ireland.</p>
       </div>
     </section>

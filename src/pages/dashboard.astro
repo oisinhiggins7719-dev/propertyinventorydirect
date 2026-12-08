@@ -34,6 +34,7 @@ const services = SERVICE_LIST;
         <button type="button" data-view-btn="edit">Edit listing</button>
         <button type="button" data-view-btn="community">Community</button>
         <a class="dash-tab-link" data-profile-link target="_blank">View my profile ↗</a>
+        <a class="dash-tab-link" href="/for-clerks/claim/" data-claim-more>+ Claim another area</a>
       </nav>
       <div data-view="activity">
       <div class="portal" data-portal>
@@ -734,7 +735,7 @@ const services = SERVICE_LIST;
     if (location.hash !== '#community') { location.replace('/admin/'); await new Promise(() => {}); }
     who.textContent = `Logged in as ${d.email} (admin)`;
     document.querySelector<HTMLElement>('[data-dash]')!.hidden = false;
-    document.querySelectorAll<HTMLElement>('[data-view-btn="activity"],[data-view-btn="edit"],[data-view-btn="invoicing"],[data-profile-link]').forEach((x) => (x.hidden = true));
+    document.querySelectorAll<HTMLElement>('[data-view-btn="activity"],[data-view-btn="edit"],[data-view-btn="invoicing"],[data-profile-link],[data-claim-more]').forEach((x) => (x.hidden = true));
     document.querySelector('[data-view-btn="community"]')?.insertAdjacentHTML('beforebegin', '<a class="btn ghost-dark admin-back" href="/admin/">← Back to admin panel</a>');
     document.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== 'community'));
     document.querySelector<HTMLElement>('[data-view-btn="community"]')?.classList.add('on');
@@ -758,7 +759,7 @@ const services = SERVICE_LIST;
         ${a.status === 'needs_fixing' && a.admin_note ? `<p class="note"><b>What we need:</b> ${escapeHtml(a.admin_note)}</p>` : ''}
         <ol class="steps-mini"><li class="done">Account created</li><li class="${a.status === 'pending' || a.status === 'needs_fixing' ? 'now' : ''}">Checking your work</li><li>Live, free for 12 months</li></ol>
       </div>`).join('')
-      : `<div class="card status-card"><h3>No area yet</h3><p>Your account is set up. Claim your area and it's free for 12 months.</p><a class="btn" href="/for-clerks/claim/">Claim an area</a></div>`;
+      : `<div class="card status-card"><h3>One step left: pick your area</h3><p>Your login works, but you're not listed anywhere yet. Pick a free area and you're live, free for 12 months. Your details carry over, so it takes a minute.</p><a class="btn" href="/for-clerks/claim/">Pick my area</a></div>`;
     if (d.admin) box.innerHTML += '<p style="text-align:center"><a class="btn small" href="/admin/">Go to admin</a></p>';
   } else {
     const ls = d.listings;
