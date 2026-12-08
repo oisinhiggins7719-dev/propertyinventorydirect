@@ -205,6 +205,12 @@ const services = SERVICE_LIST;
           <label>Google Business Profile link (optional)<input name="google_url" placeholder="https://maps.app.goo.gl/…" /><small class="muted">In Google Maps, open your business, tap <b>Share</b> and paste the link here. Your Google rating and latest Google reviews then show on your profile.</small><small class="muted" data-gplace></small></label>
         </fieldset>
         <label>Usual report turnaround (working days)<input name="turnaround_days" type="number" min="0" max="30" placeholder="e.g. 2" /></label>
+        <label>Accreditation
+          <select name="accreditation_body">
+            <option value="">None</option>
+            <option>AIIC</option><option>TDS Academy</option><option>Propertymark (ARLA)</option><option>Other</option>
+          </select>
+        </label>
         <label>Report software<input name="report_software" list="report-software" placeholder="e.g. Dwellingo, TouchRight, InventoryHive, Inventory Base" />
           <datalist id="report-software"><option>Dwellingo</option><option>TouchRight</option><option>InventoryHive</option><option>Inventory Base</option><option>No Letting Go</option><option>Imfuna</option></datalist></label>
         <label>Services</label>
@@ -778,7 +784,7 @@ const services = SERVICE_LIST;
     $('[data-expiry]').textContent = `${ls.map((x: any) => (JSON.parse(document.getElementById('area-names')?.textContent || '{}')[x.territory_id]) ?? x.territory_id.replace(/-/g, ' ')).join(', ')}. Free until ${exp.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
 
     const form = $<HTMLFormElement>('[data-edit]');
-    for (const k of ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'google_url', 'pricing_url', 'turnaround_days', 'report_software', 'bio']) {
+    for (const k of ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'google_url', 'pricing_url', 'turnaround_days', 'report_software', 'bio', 'accreditation_body']) {
       const el = form.elements.namedItem(k) as HTMLInputElement | null;
       if (el) el.value = l[k] ?? '';
     }

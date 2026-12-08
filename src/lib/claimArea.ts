@@ -1,6 +1,7 @@
 import { supabaseAdmin, sendEmail, adminNotify, esc, rebuildSite, slugifyServer } from './server';
 import { emails, ensureUser, loginLink, dateLong } from './emails';
 import { assignWaiting } from './openRequests';
+import { SERVICES, COMMERCIAL } from './services';
 
 export type ClaimDetails = {
   contact_name: string; business_name: string; email: string; phone: string;
@@ -31,6 +32,8 @@ export async function claimArea(site: string, territoryId: string, c: ClaimDetai
   const expires = new Date(Date.now() + 365 * 864e5);
   const { data: newListing, error } = await db.from('listings').insert({
     ...c, ...(existing ?? {}), bio: c.bio ?? existing?.bio ?? null,
+    // The short claim form doesn't ask for services: start with the usual residential ones, editable in the dashboard.
+    services: c.services?.length ? c.services : SERVICES.filter((s) => !COMMERCIAL.includes(s)),
     user_id: userId, territory_id: territoryId, slug: `${slugifyServer(c.business_name)}-${territoryId}`,
     status: 'live', package: 'founding', starts_at: now, expires_at: expires.toISOString(),
   }).select('id').single();

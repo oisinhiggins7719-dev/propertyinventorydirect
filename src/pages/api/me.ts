@@ -44,7 +44,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
 });
 
 const EDITABLE = ['business_name', 'contact_name', 'phone', 'website', 'booking_url', 'pricing_url', 'price_from',
-  'turnaround_days', 'services', 'bio', 'report_software', 'logo_url', 'pricing', 'booking_mode', 'terms_url', 'google_url', 'dbs_level', 'dbs_date'] as const;
+  'turnaround_days', 'services', 'bio', 'report_software', 'accreditation_body', 'logo_url', 'pricing', 'booking_mode', 'terms_url', 'google_url', 'dbs_level', 'dbs_date'] as const;
 
 // Save edits. The same details apply to every area the clerk holds.
 export const PATCH: APIRoute = safe(async ({ request }) => {
@@ -59,6 +59,8 @@ export const PATCH: APIRoute = safe(async ({ request }) => {
     else if (k === 'services') v = Array.isArray(v) ? v.map(String).slice(0, 10) : [];
     else if (k === 'pricing') v = cleanPricing(v);
     else if (k === 'booking_mode') v = ['site', 'own', 'both'].includes(v) ? v : 'site';
+    else if (k === 'website') { v = String(v ?? '').trim().slice(0, 200) || null; if (v && !/^https?:\/\//i.test(v as string)) v = `https://${v}`; }
+    else if (k === 'accreditation_body') v = ['AIIC', 'TDS Academy', 'Propertymark (ARLA)', 'Other'].includes(v) ? v : null;
     else if (k === 'dbs_level') v = ['Basic', 'Standard', 'Enhanced'].includes(v) ? v : null;
     else if (k === 'dbs_date') v = /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? v : null;
     else v = typeof v === 'string' ? v.trim().slice(0, k === 'bio' ? 3000 : 300) || null : null;

@@ -8,10 +8,7 @@ const territories = [...loadData().territories].map((t) => ({
   id: t.id, label: placesLabel(t, undefined, 3), county: t.county, districts: compactDistricts(t.districts).join(', '),
   places: t.places.map((p) => p.name.replace(/\s*\([^)]*\)$/, '')), rented: t.privateRented, price: t.price, taken: taken.has(t.id),
 })).sort((a, b) => a.label.localeCompare(b.label));
-const bodies = ['AIIC', 'TDS Academy', 'Propertymark (ARLA)', 'Other'];
-import { SERVICE_LIST, COMMERCIAL } from '../../lib/services';
 import NoCatch from '../../components/NoCatch.astro';
-const services = SERVICE_LIST;
 ---
 <Base title="Claim Your Area | Property Inventory Direct"
   description="Apply to become the listed inventory clerk for your area. First 12 months free.">
@@ -19,7 +16,7 @@ const services = SERVICE_LIST;
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> › <a href="/for-clerks/">For clerks</a> › Claim your area</div>
       <h1 data-claim-h1>Create your account and claim your area</h1>
-      <p>Takes two minutes. Your listing goes live within the hour, free for 12 months.</p>
+      <p>Takes a minute. Your listing goes live within the hour, free for 12 months.</p>
       <NoCatch light />
     </div>
   </div>
@@ -51,24 +48,9 @@ const services = SERVICE_LIST;
 
         <h3 style="margin-top:12px">3. Your business</h3>
         <label>Business name (as it should appear on your listing)<input name="business_name" required /></label>
-        <label>Website (optional)<input type="text" inputmode="url" name="website" placeholder="e.g. www.yourbusiness.co.uk" autocomplete="url" /></label>
-        <label>Services you offer</label>
-        <div style="display:grid;gap:4px">
-          {services.map((s) => <label style="font-weight:400"><input type="checkbox" name="services" value={s.name} checked={!COMMERCIAL.includes(s.name)} style="width:auto" /> {s.name} <span class="muted">({s.note})</span></label>)}
-        </div>
-        <label>About you (optional: experience, areas you know, report software)<textarea name="bio" rows="4"></textarea></label>
+        <p class="muted" style="margin:4px 0 0">That's all we need to put you live. Your website, services, accreditation, prices, sample reports and insurance go on from your dashboard afterwards: landlords and agents judge clerks on what their profile shows.</p>
 
-        <h3 style="margin-top:12px">4. Accreditation (optional)</h3>
-        <label>Accreditation body
-          <select name="accreditation_body">
-            <option value="">None</option>
-            {bodies.map((b) => <option>{b}</option>)}
-          </select>
-        </label>
-        <label>Membership or accreditation number<input name="accreditation_number" /></label>
-        <p class="muted" style="margin:4px 0 0">Your listing goes live within an hour of claiming. Then add your prices, sample reports and insurance certificate from your dashboard: landlords and agents judge clerks on what their profile shows.</p>
-
-        <h3 style="margin-top:12px">5. Clerk terms and data protection</h3>
+        <h3 style="margin-top:12px">4. Clerk terms and data protection</h3>
         <p class="muted" style="margin:0">Please read to the end. The tick box unlocks once you've scrolled through.</p>
         <div class="terms-scroll" data-terms-scroll tabindex="0" aria-label="Clerk terms and privacy"><p class="muted">Loading the terms…</p></div>
         <label style="font-weight:400;margin-top:8px" class="terms-accept"><input type="checkbox" name="terms" required disabled style="width:auto" data-terms-box /> I've read and accept the <a href="/clerk-terms/" target="_blank">clerk terms</a>, including the data protection section, and the <a href="/privacy/" target="_blank">privacy policy</a>. No card or bank details needed.</label>
