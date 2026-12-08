@@ -1,6 +1,9 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin, userFrom, adminUserFrom, isAdmin, json, safe, clean, isEmail, siteFrom } from '../../../lib/server';
 import { claimArea } from '../../../lib/claimArea';
+import { notifyWaitlist } from '../../../lib/waitlist';
+import { emails } from '../../../lib/emails';
+import { rebuildSite } from '../../../lib/server';
 import { sendEmail, esc } from '../../../lib/server';
 import { layout, dateLong } from '../../../lib/emails';
 
@@ -60,7 +63,7 @@ export const GET: APIRoute = safe(async ({ request }) => {
     const login = ls!.map((l) => l.user_id && lastLogin.get(l.user_id)).filter(Boolean).sort().pop() ?? null;
     return {
       business: first.business_name, contact: first.contact_name, email: first.email, phone: first.phone,
-      areas: ls!.map((l) => ({ id: l.territory_id, name: (l.territories as any)?.name ?? l.territory_id, county: (l.territories as any)?.county ?? '', price: (l.territories as any)?.renewal_price ?? null })),
+      areas: ls!.map((l) => ({ listing: l.id, id: l.territory_id, name: (l.territories as any)?.name ?? l.territory_id, county: (l.territories as any)?.county ?? '', price: (l.territories as any)?.renewal_price ?? null })),
       startedAt: new Date(start).toISOString(), endsAt: new Date(end).toISOString(),
       months: Math.max(0, Math.floor((Date.now() - start) / (30.44 * 864e5))),
       days: Math.max(0, Math.floor((Date.now() - start) / 864e5)),
@@ -111,6 +114,22 @@ export const POST: APIRoute = safe(async ({ request }) => {
         body: `<p>Hi${name ? ` ${esc(name.split(' ')[0])}` : ''},</p><p>As promised, we're holding <b>${esc(t.name)}</b> for you until <b>${dateLong(until)}</b>. Nobody else can claim it before then.</p><p>The link below opens the claim form with the area and your email already filled in. Add your name, phone and business name, read and accept the clerk terms, and you're live straight away. It takes about two minutes.</p><p>The first year is free, with no card details and no commission.</p>`,
         cta: { label: `Claim ${t.name}`, url: link } }) });
     return json({ ok: true, area: t.name, until });
+  }
+  // Take one area down for a clerk: the listing ends and the area reopens. Quiet = no emails (e.g. a test listing).
+  if (b.action === 'take_down') {
+    const { data: l } = await db.from('listings').select('id, territory_id, business_name, contact_name, email, status, territories(name)').eq('id', clean(b.listing, 60)).maybeSingle();
+    if (!l || l.status !== 'live') return json({ ok: false, error: 'Listing not found or not live.' }, 404);
+    const now = new Date().toISOString();
+    await db.from('listings').update({ status: 'expired', expires_at: now }).eq('id', l.id);
+    await db.from('territories').update({ status: 'available', held_until: null, updated_at: now }).eq('id', l.territory_id);
+    const site = siteFrom(request);
+    const area = (l.territories as unknown as { name: string } | null)?.name ?? l.territory_id;
+    if (!b.quiet) {
+      await sendEmail({ to: l.email, ...emails.withdrawn({ site, name: l.contact_name, area }) });
+      await notifyWaitlist(site, [l.territory_id]);
+    }
+    await rebuildSite(`admin took down ${l.business_name} in ${l.territory_id}`);
+    return json({ ok: true, area });
   }
   if (b.action === 'release_hold') {
     const holds = await getHolds(); delete holds[clean(b.territory, 120)]; await putHolds(holds);

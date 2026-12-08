@@ -257,6 +257,7 @@ import Base from '../layouts/Base.astro';
 .addclerk summary { cursor: pointer; font-weight: 700; }
 .addclerk .give { border-top: 0; padding-top: 0; }
 .give select { padding: 8px 10px; font-size: 14px; }
+.area-list span { display: inline-flex; align-items: center; gap: 6px; margin: 0 12px 6px 0; }
 .hold-row { margin: 10px 0 2px; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .noarea .crow { margin-top: 8px; }
 .noarea .crow summary { grid-template-columns: 1fr; }
@@ -755,6 +756,15 @@ import Base from '../layouts/Base.astro';
     document.querySelector('#free-areas')!.innerHTML = freeAreas.map((a) => `<option value="${h(a.name)}"></option>`).join('');
   }
   document.addEventListener('click', async (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-takedown]');
+    if (!t) return;
+    if (!await ask(`Take ${t.dataset.takedownName} down? The listing ends and the area is free for other clerks.`)) return;
+    const quiet = !await ask('Email the clerk and anyone waiting for this area?\n\nOK = yes, send the usual emails.\nCancel = no, take it down quietly (e.g. a test listing).');
+    const r = await api('/api/admin/clerks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'take_down', listing: t.dataset.takedown, quiet }) });
+    notify(r.ok ? `${r.area} taken down${quiet ? ' quietly' : ''}. It's free again once the site refreshes.` : r.error ?? 'Failed.');
+    if (r.ok) loadClerks();
+  });
+  document.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-release]');
     if (!b || !await ask('Release this hold? Anyone can then claim the area.')) return;
     const r = await api('/api/admin/clerks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'release_hold', territory: b.dataset.release }) });
@@ -837,7 +847,7 @@ import Base from '../layouts/Base.astro';
         <span>${c.everLoggedIn ? '<span class="st approved">logged in</span>' : '<span class="st pending">never logged in</span>'}${incomplete(c) ? ' <span class="st rejected">incomplete</span>' : ''}</span>
       </summary><div class="cbody">
         <p style="margin:12px 0 0">${h(c.contact)} · <a href="mailto:${h(c.email)}">${h(c.email)}</a> · ${h(c.phone)} · <a href="/clerks/${h(slug(c.business))}/" target="_blank">profile ↗</a></p>
-        <p style="margin:6px 0 0">${c.areas.map((a: any) => `${h(a.name)}${a.price ? ` (£${a.price})` : ''}`).join(', ')}</p>
+        <p style="margin:6px 0 0" class="area-list">${c.areas.map((a: any) => `<span>${h(a.name)}${a.price ? ` (£${a.price})` : ''} <button type="button" class="btn small ghost-dark" data-takedown="${h(a.listing)}" data-takedown-name="${h(a.name)}">Take down</button></span>`).join(' ')}</p>
         <p class="muted" style="margin:6px 0 0">Joined ${date(c.startedAt)} · ends ${date(c.endsAt)} · last login ${date(c.lastLogin)}${c.insuranceExpiry ? ` · insurance to ${date(c.insuranceExpiry)}` : ''}${c.keepRequested ? ' · <b>asked to keep</b>' : ''}</p>
         <div class="metrics">
           <div><b>${c.clicks.last30.phone}</b>phone taps 30d<br><small>${c.clicks.total.phone} in total</small></div>
