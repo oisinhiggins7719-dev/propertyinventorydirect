@@ -30,7 +30,7 @@ const services = SERVICE_LIST;
         <li><b>You're live within the hour</b><span>On every town page in your area, free for 12 months.</span></li>
         <li><b>Add your evidence</b><span>Prices, sample reports and insurance, from your dashboard.</span></li>
       </ol>
-      <p class="muted" style="text-align:center" data-have-account>Already have an account? <a href="/login/">Log in</a> first and we'll fill in your details.</p>
+      <p class="muted" style="text-align:center" data-have-account>New to Property Inventory Direct? Just fill in the form below: it creates your account. Already listed in another area? <a href="/login/?next=%2Ffor-clerks%2Fclaim%2F" data-login-link>Log in</a> and we'll fill in your details.</p>
       <form class="enquiry card" data-claim >
         <input type="text" name="hp_zx" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
         <h3 data-claim-acct>Your account</h3>
@@ -49,7 +49,7 @@ const services = SERVICE_LIST;
 
         <h3 style="margin-top:12px">Your business</h3>
         <label>Business name (as it should appear on your listing)<input name="business_name" required /></label>
-        <label>Website (optional)<input type="url" name="website" placeholder="https://" /></label>
+        <label>Website (optional)<input type="text" inputmode="url" name="website" placeholder="e.g. www.yourbusiness.co.uk" autocomplete="url" /></label>
         <label>Services you offer</label>
         <div style="display:grid;gap:4px">
           {services.map((s) => <label style="font-weight:400"><input type="checkbox" name="services" value={s.name} checked={!COMMERCIAL.includes(s.name)} style="width:auto" /> {s.name} <span class="muted">({s.note})</span></label>)}
@@ -70,7 +70,7 @@ const services = SERVICE_LIST;
         <p class="muted" style="margin:0">Please read to the end. The tick box unlocks once you've scrolled through.</p>
         <div class="terms-scroll" data-terms-scroll tabindex="0" aria-label="Clerk terms and privacy"><p class="muted">Loading the terms…</p></div>
         <label style="font-weight:400;margin-top:8px" class="terms-accept"><input type="checkbox" name="terms" required disabled style="width:auto" data-terms-box /> I've read and accept the <a href="/clerk-terms/" target="_blank">clerk terms</a>, including the data protection section, and the <a href="/privacy/" target="_blank">privacy policy</a>. No card or bank details needed.</label>
-        <button class="btn" type="submit">Create my account and claim</button>
+        <button class="btn" type="submit" data-submit>Create my account and claim</button>
         <p data-msg hidden style="margin:0"></p>
       </form>
     </div>
@@ -115,8 +115,11 @@ const services = SERVICE_LIST;
   const card = (a: A) => `<b>${esc(a.label)}</b> <span class="muted">${esc(a.county)}</span>
     <span class="area-inc">Includes ${a.places.length > 6 ? esc(a.places.slice(0, 6).join(', ')) + ` and ${a.places.length - 6} more` : esc(a.places.join(', '))}</span>
     <span class="area-meta">Postcodes ${esc(a.districts)} · ${a.rented.toLocaleString('en-GB')} rented homes · free for 12 months, then £${a.price} a year</span>`;
+  const loginA = document.querySelector<HTMLAnchorElement>('[data-login-link]');
   const pick = (a: A) => {
     hid.value = a.id; qEl.value = ''; res.innerHTML = '';
+    // Logging in from here brings them back to this form with the same area picked.
+    if (loginA) loginA.href = `/login/?next=${encodeURIComponent(`/for-clerks/claim/?area=${a.id}`)}`;
     picked.hidden = false;
     picked.innerHTML = `${card(a)}<button type="button" class="btn small ghost-dark" data-area-change>Change area</button>`;
   };
@@ -129,6 +132,8 @@ const services = SERVICE_LIST;
     res.innerHTML = hits.length ? hits.map((a) => `<li><button type="button" data-pick="${esc(a.id)}" ${a.taken ? 'disabled' : ''}>${card(a)}${a.taken ? '<span class="area-taken">Already taken</span>' : ''}</button></li>`).join('') : '<li class="muted">No area matches that. Try a nearby town or the first half of a postcode.</li>';
   };
   qEl.addEventListener('input', search);
+  // Enter in the area search shouldn't submit the whole form half-filled.
+  qEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const first = res.querySelector<HTMLButtonElement>('[data-pick]:not(:disabled)'); if (first) first.click(); } });
   res.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (b) pick(AREAS.find((a) => a.id === b.dataset.pick)!); });
   picked.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-area-change]')) { hid.value = ''; picked.hidden = true; qEl.focus(); } });
   const area = new URLSearchParams(location.search).get('area');
@@ -157,9 +162,17 @@ const services = SERVICE_LIST;
   });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!hid.value) { qEl.focus(); res.innerHTML = '<li class="muted"><b>Pick your area first:</b> type a town, area or postcode above.</li>'; return; }
     const msg = form.querySelector<HTMLElement>('[data-msg]')!;
-    const btn = form.querySelector<HTMLButtonElement>('button')!;
+    if (!hid.value) { qEl.scrollIntoView({ block: 'center' }); qEl.focus(); res.innerHTML = '<li class="muted"><b>Pick your area first:</b> type a town, area or postcode above, then tap the area.</li>'; msg.hidden = false; msg.innerHTML = '<b>Pick your area first</b> (in the "Your area" section above).'; return; }
+    const tickBox = form.querySelector<HTMLInputElement>('[data-terms-box]')!;
+    if (!tickBox.checked) {
+      const sc = form.querySelector<HTMLElement>('[data-terms-scroll]')!;
+      sc.scrollIntoView({ block: 'center' });
+      msg.hidden = false;
+      msg.innerHTML = tickBox.disabled ? '<b>One more step:</b> scroll to the end of the terms box above, then tick the box to accept.' : '<b>One more step:</b> tick the box to accept the clerk terms.';
+      return;
+    }
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
     btn.disabled = true;
     msg.hidden = false;
     msg.textContent = 'Setting up your listing…';

@@ -2,13 +2,13 @@
 import Base from '../layouts/Base.astro';
 ---
 <script is:inline>
-  try { if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) && !location.hash.includes('error')) location.replace(new URLSearchParams(location.search).get('next') === 'admin' || localStorage.getItem('pid-admin') ? '/admin/' : '/dashboard/'); } catch {}
+  try { if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) && !location.hash.includes('error')) { const n = new URLSearchParams(location.search).get('next') || ''; location.replace(n === 'admin' || localStorage.getItem('pid-admin') ? '/admin/' : /^\/for-clerks\/claim\/(\?area=[\w-]+)?$/.test(n) ? n : '/dashboard/'); } } catch {}
 </script>
 <Base title="Clerk Login | Property Inventory Direct" description="Log in to manage your Property Inventory Direct listing.">
   <div class="page-head">
     <div class="wrap">
       <h1>Clerk login</h1>
-      <p>Enter the email address you claimed your area with and we'll send you a one-click login link. No password needed.</p>
+      <p>For clerks who have already claimed an area. Enter the email you claimed with and we'll send you a one-click login link. No password needed.</p>
     </div>
   </div>
   <section>
@@ -18,7 +18,7 @@ import Base from '../layouts/Base.astro';
         <button class="btn" type="submit">Send my login link</button>
         <p data-msg hidden style="margin:0"></p>
       </form>
-      <p style="text-align:center;margin-top:18px">New here? Your account is made when you <a href="/for-clerks/claim/">claim your area</a>.</p>
+      <p style="text-align:center;margin-top:18px"><b>New here?</b> You don't need to log in first. Your account is made when you <a href="/for-clerks/claim/" data-claim-link>claim your area</a>.</p>
     </div>
   </section>
 </Base>
@@ -28,7 +28,11 @@ import Base from '../layouts/Base.astro';
   const msg = form.querySelector<HTMLElement>('[data-msg]')!;
   const pre = new URLSearchParams(location.search).get('email');
   if (pre) (form.elements.namedItem('email') as HTMLInputElement).value = pre;
-  const next = new URLSearchParams(location.search).get('next') === 'admin' ? '/admin/' : '/dashboard/';
+  // Where to land after logging in: admin, back to the claim form (keeping the area picked), or the dashboard.
+  const n = new URLSearchParams(location.search).get('next') || '';
+  const next = n === 'admin' ? '/admin/' : /^\/for-clerks\/claim\/(\?area=[\w-]+)?$/.test(n) ? n : '/dashboard/';
+  const claimHref = /^\/for-clerks\/claim\//.test(next) ? next : '/for-clerks/claim/';
+  document.querySelector<HTMLAnchorElement>('[data-claim-link]')!.href = claimHref;
   supabase.auth.getSession().then(({ data }) => { if (data.session) location.href = next; });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -36,8 +40,13 @@ import Base from '../layouts/Base.astro';
     msg.hidden = false;
     msg.textContent = 'Sending…';
     const { error } = await supabase.auth.signInWithOtp({
-      email, options: { emailRedirectTo: location.origin + next, shouldCreateUser: true },
+      // Logging in never makes an account: accounts are made by claiming an area, so nobody ends up with a login and no area.
+      email, options: { emailRedirectTo: location.origin + next, shouldCreateUser: false },
     });
+    if (error && /signup|not allowed|not found/i.test(error.message)) {
+      msg.innerHTML = `There's no account for that email yet. Accounts are made when you claim an area: <a href="${claimHref}"><b>claim your area here</b></a>. It takes two minutes and you don't need to log in first.`;
+      return;
+    }
     msg.textContent = error ? `Couldn't send the link: ${error.message}` : 'Check your inbox for your login link. It works once and expires after an hour.';
   });
 </script>
