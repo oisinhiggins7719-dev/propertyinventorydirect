@@ -8,9 +8,8 @@ export const prerender = false;
 // evidence (sample reports, insurance, accreditation) for landlords and agents to judge for themselves.
 export const POST: APIRoute = safe(async ({ request }) => {
   const f = await request.formData();
-  // Bot trap. Never fake success here: a clerk told 'it's yours' with nothing saved can't tell anything went wrong.
-  if (clean(f.get('hp_zx'))) return json({ ok: false, error: 'Something went wrong. Please refresh the page and try again.' }, 400);
 
+  // No hidden bot-trap field here: password managers fill it and block real clerks. Scrolling the terms to tick the box is the check.
   const territoryId = clean(f.get('territory'), 120);
   const c = {
     contact_name: clean(f.get('contact_name'), 120),
