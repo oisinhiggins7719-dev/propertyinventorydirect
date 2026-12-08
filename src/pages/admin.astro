@@ -79,6 +79,10 @@ import Base from '../layouts/Base.astro';
         <span class="muted" data-ccount></span>
       </div>
       <div class="chead"><span>Clerk</span><span>Areas</span><span>On for</span><span>Enquiries 30d</span><span>Taps 30d</span><span>Reviews</span><span>Status</span></div>
+      <details class="addclerk" data-addclerk><summary>+ Add a clerk</summary>
+        <p class="muted">For someone with no account yet, e.g. after a phone call. They go live in the area straight away and get the welcome email with a login link. Any open request waiting in that area passes to them.</p>
+        <div data-addclerk-form></div>
+      </details>
       <div data-clerks class="clist"></div>
       <div data-noarea class="noarea"></div>
       <datalist id="free-areas"></datalist>
@@ -249,6 +253,9 @@ import Base from '../layouts/Base.astro';
 .give b { font-size: 14px; color: var(--muted); margin-right: 4px; }
 .give input { flex: 1 1 160px; min-width: 0; padding: 8px 10px; font-size: 14px; }
 .noarea h3 { margin: 28px 0 4px; }
+.addclerk { margin: 0 0 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.addclerk summary { cursor: pointer; font-weight: 700; }
+.addclerk .give { border-top: 0; padding-top: 0; }
 .noarea .crow { margin-top: 8px; }
 .noarea .crow summary { grid-template-columns: 1fr; }
 .acct { flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
@@ -724,7 +731,8 @@ import Base from '../layouts/Base.astro';
   });
   // Give a clerk an area by hand. Uses the list of free areas from the Free areas tab.
   const giveForm = (email: string, business: string, contact: string, phone: string) => `<form class="give" data-give="${h(email)}">
-    <b>Give them ${business ? 'another' : 'an'} area</b>
+    <b>${email ? `Give them ${business ? 'another' : 'an'} area` : 'New clerk'}</b>
+    ${email ? '' : '<input name="email" type="email" placeholder="Their email (they log in with this)" required />'}
     <input name="area" list="free-areas" placeholder="Free area, e.g. Gloucester" required />
     <input name="business_name" placeholder="Business name (shown on the listing)" value="${h(business)}" required />
     <input name="contact_name" placeholder="Contact name" value="${h(contact)}" required />
@@ -746,7 +754,7 @@ import Base from '../layouts/Base.astro';
     if (!await ask(`Put ${v('business_name')} live in ${area.name}?\n\nThey get the welcome email and a login link, exactly as if they'd claimed it.`)) return;
     const btn = f.querySelector('button')!; btn.disabled = true;
     const r = await api('/api/admin/clerks', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'assign_area', email: f.dataset.give, territory: area.id, business_name: v('business_name'), contact_name: v('contact_name'), phone: v('phone') }) });
+      body: JSON.stringify({ action: 'assign_area', email: f.dataset.give || v('email'), territory: area.id, business_name: v('business_name'), contact_name: v('contact_name'), phone: v('phone') }) });
     btn.disabled = false;
     if (!r.ok) { notify(r.error ?? 'Failed.'); return; }
     notify(`${v('business_name')} is live in ${r.territory}. Welcome email sent.`);
@@ -775,6 +783,8 @@ import Base from '../layouts/Base.astro';
       ${na.map((u) => `<details class="crow"><summary><span><b>${h(u.email)}</b><small>signed up ${date(u.signedUp)} · last login ${date(u.lastLogin)}</small></span></summary>
         <div class="cbody">${giveForm(u.email, '', '', '')}</div></details>`).join('')}` : '';
     loadFreeAreas();
+    const af = document.querySelector<HTMLElement>('[data-addclerk-form]')!;
+    if (!af.innerHTML) af.innerHTML = giveForm('', '', '', '');
     const drawClerks = () => {
       const q = document.querySelector<HTMLInputElement>('[data-cq]')!.value.trim().toLowerCase();
       const f = document.querySelector<HTMLSelectElement>('[data-cf]')!.value;
