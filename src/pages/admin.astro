@@ -75,7 +75,8 @@ import Base from '../layouts/Base.astro';
       <div class="totals" data-totals></div>
       <div class="toolbar">
         <input type="search" data-cq placeholder="Search clerks by business, name, email, area or county" />
-        <select data-cf><option value="">All clerks</option><option value="nologin">Never logged in</option><option value="incomplete">Profile incomplete</option><option value="ending">Free year ends within 60 days</option><option value="keep">Asked to keep</option></select>
+        <select data-cf><option value="">All clerks</option><option value="loggedin">Logged in</option><option value="nologin">Never logged in</option><option value="complete">Profile complete</option><option value="incomplete">Profile incomplete</option><option value="multi">More than one area</option><option value="enq">Had enquiries</option><option value="bookings">Had booking requests</option><option value="bkwaiting">Booking waiting for them</option><option value="taps">Had button taps</option><option value="notaps">No taps yet</option><option value="reviews">Has reviews</option><option value="ending">Free year ends within 60 days</option><option value="keep">Asked to keep</option></select>
+        <select data-cs><option value="">Sort: newest first</option><option value="areas">Most areas</option><option value="enq30">Most enquiries (30 days)</option><option value="enq">Most enquiries (all time)</option><option value="taps30">Most taps (30 days)</option><option value="taps">Most taps (all time)</option><option value="bookings">Most booking requests</option><option value="reviews">Most reviews</option><option value="profile">Least complete profile</option><option value="login">Most recent login</option><option value="ending">Free year ending soonest</option><option value="az">A to Z</option></select>
         <span class="muted" data-ccount></span>
       </div>
       <div class="chead"><span>Clerk</span><span>Areas</span><span>On for</span><span>Enquiries 30d</span><span>Taps 30d</span><span>Reviews</span><span>Status</span></div>
@@ -894,11 +895,31 @@ import Base from '../layouts/Base.astro';
       const list = cs.filter((c) => {
         if (q && ![c.business, c.contact, c.email, c.phone, ...c.areas.map((a: any) => `${a.name} ${a.county}`)].join(' ').toLowerCase().includes(q)) return false;
         if (f === 'nologin') return !c.everLoggedIn;
+        if (f === 'loggedin') return c.everLoggedIn;
         if (f === 'incomplete') return incomplete(c);
+        if (f === 'complete') return !incomplete(c);
+        if (f === 'multi') return c.areas.length > 1;
+        if (f === 'enq') return c.enquiries.total > 0;
+        if (f === 'bookings') return (c.bookings?.total ?? 0) > 0;
+        if (f === 'bkwaiting') return (c.bookings?.waiting ?? 0) > 0;
+        if (f === 'taps') return taps(c.clicks.total) > 0;
+        if (f === 'notaps') return taps(c.clicks.total) === 0;
+        if (f === 'reviews') return c.reviews.approved > 0;
         if (f === 'ending') return c.daysLeft > 0 && c.daysLeft <= 60;
         if (f === 'keep') return c.keepRequested;
         return true;
       });
+      // Sort: biggest first for counts, then by business name so ties stay in a steady order.
+      const sv = document.querySelector<HTMLSelectElement>('[data-cs]')!.value;
+      const done = (c: any) => ['photo', 'logo', 'bio', 'prices', 'samples', 'insurance', 'booking', 'area'].filter((k) => c.profile[k]).length;
+      const key: Record<string, (c: any) => number> = {
+        areas: (c) => c.areas.length, enq30: (c) => c.enquiries.last30, enq: (c) => c.enquiries.total,
+        taps30: (c) => taps(c.clicks.last30), taps: (c) => taps(c.clicks.total), bookings: (c) => c.bookings?.total ?? 0,
+        reviews: (c) => c.reviews.approved, profile: (c) => -done(c), login: (c) => (c.lastLogin ? Date.parse(c.lastLogin) : 0),
+        ending: (c) => -(c.daysLeft > 0 ? c.daysLeft : 1e6), '': (c) => Date.parse(c.startedAt ?? 0) || 0,
+      };
+      if (sv === 'az') list.sort((a, b) => a.business.localeCompare(b.business));
+      else list.sort((a, b) => (key[sv] ?? key[''])(b) - (key[sv] ?? key[''])(a) || a.business.localeCompare(b.business));
       document.querySelector('[data-ccount]')!.textContent = `${list.length} of ${cs.length}`;
       box.innerHTML = list.map((c) => `
       <details class="crow"><summary>
@@ -928,6 +949,7 @@ import Base from '../layouts/Base.astro';
     };
     document.querySelector('[data-cq]')!.addEventListener('input', drawClerks);
     document.querySelector('[data-cf]')!.addEventListener('change', drawClerks);
+    document.querySelector('[data-cs]')!.addEventListener('change', drawClerks);
     box.addEventListener('click', (e) => {
       const r = (e.target as HTMLElement).closest<HTMLElement>('[data-see-reviews]');
       if (r) { document.querySelector<HTMLInputElement>('[data-rq]')!.value = r.dataset.seeReviews!; drawReviews(); }
