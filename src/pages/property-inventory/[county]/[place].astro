@@ -61,7 +61,7 @@ const priceBits = listing ? ['Check-in inventory', 'Property inventory report', 
 // wording picked per page, so a clerk's pages don't share long runs of text.
 const claimedDesc = (() => {
   if (!listing || !clerk) return '';
-  const town = p.name.replace(/\s*\([^)]*\)$/, '');
+  const town = p.name;
   const sa = listing.service_area;
   const mi = sa?.lat && sa?.lng ? Math.round(milesBetween([sa.lat, sa.lng], [p.lat, p.long])) : null;
   const prices = priceBits.join(', ');

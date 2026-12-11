@@ -31,20 +31,21 @@ const since = new Date(Math.min(...c.listings.map((x) => Date.parse(x.starts_at)
 
 // A short paragraph of facts about this clerk in this town.
 const facts: string[] = [];
-if (sameTown) facts.push(pick([`${biz} is based in ${town} itself.`, `${town} is home turf: ${biz} is based here.`, `Based locally, ${biz} works out of ${town}.`]));
-else if (baseName && mi !== null) facts.push(pick([`${biz} is based in ${baseName}, about ${mi} miles from ${town}.`, `From their base in ${baseName}, ${town} is roughly ${mi} miles away.`, `${town} sits about ${mi} miles from ${baseName}, where ${biz} is based.`], 1));
-if (zone && zone.fee === 0 && mi !== null) facts.push(pick([`${town} is inside their standard area, so there's no travel charge.`, `No travel charge applies in ${town}.`, `Jobs in ${town} carry no extra travel fee.`], 2));
-else if (zone && zone.fee > 0) facts.push(pick([`${town} falls in their outer zone, with a £${zone.fee} travel charge.`, `Expect a £${zone.fee} travel charge for ${town}.`, `For ${town} they add £${zone.fee} for travel.`], 2));
-else if (miles !== null && zones.length && !zone) facts.push(`${town} is beyond their usual travel area, so ask before booking.`);
-if (l.turnaround_days) { const d = `${l.turnaround_days} working day${l.turnaround_days === 1 ? '' : 's'}`; facts.push(pick([`${town} reports usually come back within ${d}.`, `In ${town}, typical turnaround is ${d} from the visit.`, `For ${town} jobs, expect the report about ${d} after the visit.`], 3)); }
-facts.push(pick([`Listed for ${town} since ${since}.`, `On Property Inventory Direct for ${town} since ${since}.`, `Covering ${town} here since ${since}.`], 4));
+// Every sentence ends on the town name, so no run of words carries over from one sentence into the next.
+if (sameTown) facts.push(pick([`${biz} is based here in ${town}.`, `Based locally, ${biz} works out of ${town}.`, `${biz} is based in ${town} itself.`]));
+else if (baseName && mi !== null) facts.push(pick([`${biz} is based in ${baseName}, about ${mi} miles from ${town}.`, `${biz} works from ${baseName}, roughly ${mi} miles from ${town}.`, `From ${baseName}, ${biz} travels about ${mi} miles to ${town}.`], 1));
+if (zone && zone.fee === 0 && mi !== null) facts.push(pick([`No travel charge applies in ${town}.`, `There's no travel charge for ${town}.`, `No extra travel fee for jobs in ${town}.`], 2));
+else if (zone && zone.fee > 0) facts.push(pick([`A £${zone.fee} travel charge applies in ${town}.`, `Expect a £${zone.fee} travel charge for ${town}.`, `They add £${zone.fee} for travel to ${town}.`], 2));
+else if (miles !== null && zones.length && !zone) facts.push(`Ask before booking: it's beyond their usual travel area to ${town}.`);
+if (l.turnaround_days) { const d = `${l.turnaround_days} working day${l.turnaround_days === 1 ? '' : 's'}`; facts.push(pick([`Reports usually come back within ${d} in ${town}.`, `Typical turnaround is ${d} for ${town}.`, `Expect the report about ${d} after a ${town} visit.`], 3)); }
+facts.push(pick([`Listed for ${town} since ${since}.`, `Here for ${town} since ${since}.`, `Covering ${town} here since ${since}.`], 4));
 
 // Prices for this town: their services, plus this town's travel charge.
 const pr = l.pricing?.services ?? {};
 const order = (n: string) => { const i = SERVICES.indexOf(n); return i < 0 ? 99 : i; };
 const rows = (l.services ?? []).map((name) => ({ name, ...(pr[name] ?? {}) })).sort((a, b) => order(a.name) - order(b.name));
 const priceOf = (r: (typeof rows)[number]) => r.rate ? `£${Number(r.rate).toFixed(2)}/sq ft` : r.from ? `from £${r.from}` : 'on request';
-const bedsOf = (r: (typeof rows)[number]) => r.type === 'bedrooms' && r.beds ? Object.entries(r.beds).sort(([a], [b]) => (a === 'Studio' ? -1 : b === 'Studio' ? 1 : a.localeCompare(b))) : [];
+const bedsOf = (r: (typeof rows)[number]) => isHome && r.type === 'bedrooms' && r.beds ? Object.entries(r.beds).sort(([a], [b]) => (a === 'Studio' ? -1 : b === 'Studio' ? 1 : a.localeCompare(b))) : [];
 const addons = l.pricing?.addons ?? [];
 
 // Checks the clerk has proved.
@@ -60,7 +61,7 @@ const checks = [
 const aboutTown = (r: Review) => !!r.town && (r.town.toLowerCase().includes(town.toLowerCase()) || town.toLowerCase().includes(r.town.toLowerCase()));
 const local = c.reviews.filter(aboutTown);
 const shown: Review[] = (local.length ? local : isHome ? c.reviews : []).slice(0, 3);
-const samples = (l.samples ?? []).slice(0, 4);
+const samples = (l.samples ?? []).slice(0, 4).map((s, i) => ({ ...s, title: !s.title || /^https?:\/\/|\bwww\./i.test(s.title.trim()) ? `Sample report ${i + 1}` : s.title }));
 const bio = isHome && l.bio ? l.bio.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean) : [];
 const reviewHead = local.length ? pick([`What clients in ${town} say`, `${town} reviews`, `Reviews from ${town}`], 5) : `Recent reviews of ${biz}`;
 const dateOf = (d: string) => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
