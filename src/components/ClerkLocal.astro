@@ -46,7 +46,7 @@ const order = (n: string) => { const i = SERVICES.indexOf(n); return i < 0 ? 99 
 const rows = (l.services ?? []).map((name) => ({ name, ...(pr[name] ?? {}) })).sort((a, b) => order(a.name) - order(b.name));
 const priceOf = (r: (typeof rows)[number]) => r.rate ? `£${Number(r.rate).toFixed(2)}/sq ft` : r.from ? `from £${r.from}` : 'on request';
 const bedsOf = (r: (typeof rows)[number]) => isHome && r.type === 'bedrooms' && r.beds ? Object.entries(r.beds).sort(([a], [b]) => (a === 'Studio' ? -1 : b === 'Studio' ? 1 : a.localeCompare(b))) : [];
-const addons = l.pricing?.addons ?? [];
+const addons = isHome ? l.pricing?.addons ?? [] : []; // long add-on lists would repeat on every page
 
 // Checks the clerk has proved.
 const insured = l.insurance_expiry && Date.parse(l.insurance_expiry) > Date.now();

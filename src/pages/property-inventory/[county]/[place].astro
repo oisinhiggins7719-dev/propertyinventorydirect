@@ -41,17 +41,19 @@ const written = loadWritten()[`${p.countySlug}/${p.slug}`];
 
 const typeLine = p.name === p.county ? p.name : `${p.name}, ${p.county}`;
 const title = written?.title ?? `Property Inventory Clerk in ${p.name} | Check-ins, Check-outs & Inventories`;
-// The clerk's "home" town page: their base town if they have a page for it, else the nearest indexed page.
-// Their bio and latest reviews appear there only (see ClerkLocal).
+// The clerk's "home" town page: the biggest rental town within their travel radius (else the nearest of their
+// pages). Their bio, latest reviews, bedroom prices and add-ons appear there only (see ClerkLocal), so the page
+// people search most carries the most, and no two pages share long runs of copy.
 let home: Place | null = null;
 if (clerk) {
   const ids = new Set(clerk.listings.map((x) => x.territory_id));
   const mine = loadData().places.filter((x) => ids.has(x.territoryId) && x.indexed);
   const sa = clerk.main.service_area;
-  const named = sa?.place ? mine.find((x) => x.name.replace(/\s*\([^)]*\)$/, '').toLowerCase() === sa.place.toLowerCase()) : undefined;
-  home = named ?? (sa?.lat && sa?.lng
-    ? [...mine].sort((a, b) => milesBetween([sa.lat, sa.lng], [a.lat, a.long]) - milesBetween([sa.lat, sa.lng], [b.lat, b.long]))[0]
-    : [...mine].sort((a, b) => b.privateRented - a.privateRented)[0]) ?? null;
+  if (sa?.lat && sa?.lng) {
+    const dist = (x: Place) => milesBetween([sa.lat, sa.lng], [x.lat, x.long]);
+    const inRange = mine.filter((x) => dist(x) <= (sa.miles || 10));
+    home = (inRange.length ? [...inRange].sort((a, b) => b.privateRented - a.privateRented)[0] : [...mine].sort((a, b) => dist(a) - dist(b))[0]) ?? null;
+  } else home = [...mine].sort((a, b) => b.privateRented - a.privateRented)[0] ?? null;
 }
 const pr = listing?.pricing?.services ?? {};
 const fromOf = (n: string) => pr[n]?.from;
@@ -71,10 +73,10 @@ const claimedDesc = (() => {
   const rated = home?.url === p.url && rating ? `${rating}.` : '';
   const near = !sa?.place ? '' : mi !== null && mi <= 1 ? `Based right here in ${town}.` : mi !== null ? `${town} is ${mi} miles from their ${sa.place} base.` : '';
   const parts = seed === 0
-    ? [`${listing.business_name} covers ${town}${prices ? `: ${prices}` : ''}.`, near, rated, 'Book direct, no agency fees.']
+    ? [`${listing.business_name} covers ${prices ? town : coverLabel}${prices ? `: ${prices}` : ''}.`, near, rated, 'Book direct, no agency fees.']
     : seed === 1
-    ? [`Inventory clerk for ${town}: ${listing.business_name}${sa?.place ? `, based in ${sa.place}` : ''}.`, rated, prices && `Prices in ${town}: ${prices}.`]
-    : [prices ? `${prices[0].toUpperCase()}${prices.slice(1)} in ${town} with ${listing.business_name}.` : `${listing.business_name}, inventory clerk for ${town}.`, near, rated, 'No agency fees.'];
+    ? [`Inventory clerk for ${prices ? town : coverLabel}: ${listing.business_name}${sa?.place ? `, based in ${sa.place}` : ''}.`, rated, prices && `Prices in ${town}: ${prices}.`]
+    : [prices ? `${prices[0].toUpperCase()}${prices.slice(1)} in ${town} with ${listing.business_name}.` : `${listing.business_name}, inventory clerk for ${coverLabel}.`, near, rated, 'No agency fees.'];
   const out = parts.filter(Boolean).join(' ');
   return out.length > 165 ? out.replace(/ (Book direct, no agency fees|No agency fees)\.$/, '') : out;
 })();
