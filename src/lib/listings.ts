@@ -1,5 +1,6 @@
 // Live clerk listings, read from Supabase at build time (anon key; RLS allows reading live listings only).
 // Without Supabase settings the site still builds, with every area shown as available.
+import fs from 'node:fs';
 import { slugify } from './data';
 
 export interface Pricing {
@@ -83,9 +84,17 @@ const fetchListings = () => fetchRest<Listing>(
 // Approved reviews only; returns nothing until the reviews migration has been run.
 const fetchReviews = () => fetchRest<Review>('public_reviews?select=*&order=created_at.desc');
 
+// Local testing only: LISTINGS_FIXTURE=path/to/file.json ({ listings, reviews }) stands in for Supabase.
+function fixture(): { listings: Listing[]; reviews: Review[] } | null {
+  const f = process.env.LISTINGS_FIXTURE;
+  if (!f) return null;
+  return JSON.parse(fs.readFileSync(f, 'utf8'));
+}
+
 export function getListings() {
   cache ??= (async () => {
-    const [rows, reviews] = await Promise.all([fetchListings(), fetchReviews()]);
+    const fx = fixture();
+    const [rows, reviews] = fx ? [fx.listings, fx.reviews] : await Promise.all([fetchListings(), fetchReviews()]);
     const byTerritory = new Map(rows.map((l) => [l.territory_id, l]));
     // One clerk profile per business (grouped by email), covering every area they hold.
     const groups = new Map<string, Listing[]>();

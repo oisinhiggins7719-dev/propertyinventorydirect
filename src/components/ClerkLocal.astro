@@ -1,0 +1,145 @@
+---
+// The listed clerk, written into the body of a claimed town page: what they offer in this town, their prices,
+// checks, sample reports and reviews. Their full bio and their latest reviews appear on ONE town page only
+// (their "home" page: the base town, else the nearest of their pages), so no two pages share long runs of
+// copy (CLAUDE.md). Every other page gets sentences built from that town's own facts: distance, travel
+// charge, reviews written about that town.
+import { BadgeCheck, ShieldCheck, FileCheck2, Clock, MapPin, ArrowRight, Star } from '@lucide/astro';
+import type { Listing, Clerk, Review } from '../lib/listings';
+import type { Place } from '../lib/data';
+import { SERVICES } from '../lib/services';
+import { zonesFor, milesBetween, zoneAt } from '../lib/zones';
+
+interface Props { listing: Listing; clerk: Clerk; place: Place; home: Place | null }
+const { listing: l, clerk: c, place: p, home } = Astro.props;
+
+const town = p.name.replace(/\s*\([^)]*\)$/, '');
+const biz = c.name;
+const isHome = !!home && home.url === p.url;
+// Pick a wording per page, stable between builds, so sentences don't line up across a clerk's pages.
+const seed = [...p.slug].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+const pick = <T,>(xs: T[], salt = 0) => xs[(seed + salt) % xs.length];
+
+const sa = l.service_area;
+const baseName = sa?.place || sa?.postcode || '';
+const miles = sa?.lat && sa?.lng ? milesBetween([sa.lat, sa.lng], [p.lat, p.long]) : null;
+const zones = zonesFor(sa, l.pricing as any);
+const zone = miles !== null && zones.length ? zoneAt(zones, miles) : null;
+const mi = miles !== null ? Math.max(1, Math.round(miles)) : null;
+const sameTown = !!baseName && (baseName.toLowerCase() === town.toLowerCase() || (mi !== null && mi <= 1));
+const since = new Date(Math.min(...c.listings.map((x) => Date.parse(x.starts_at)))).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+// A short paragraph of facts about this clerk in this town.
+const facts: string[] = [];
+if (sameTown) facts.push(pick([`${biz} is based in ${town} itself.`, `${town} is home turf: ${biz} is based here.`, `Based locally, ${biz} works out of ${town}.`]));
+else if (baseName && mi !== null) facts.push(pick([`${biz} is based in ${baseName}, about ${mi} miles from ${town}.`, `From their base in ${baseName}, ${town} is roughly ${mi} miles away.`, `${town} sits about ${mi} miles from ${baseName}, where ${biz} is based.`], 1));
+if (zone && zone.fee === 0 && mi !== null) facts.push(pick([`${town} is inside their standard area, so there's no travel charge.`, `No travel charge applies in ${town}.`, `Jobs in ${town} carry no extra travel fee.`], 2));
+else if (zone && zone.fee > 0) facts.push(pick([`${town} falls in their outer zone, with a £${zone.fee} travel charge.`, `Expect a £${zone.fee} travel charge for ${town}.`, `For ${town} they add £${zone.fee} for travel.`], 2));
+else if (miles !== null && zones.length && !zone) facts.push(`${town} is beyond their usual travel area, so ask before booking.`);
+if (l.turnaround_days) { const d = `${l.turnaround_days} working day${l.turnaround_days === 1 ? '' : 's'}`; facts.push(pick([`${town} reports usually come back within ${d}.`, `In ${town}, typical turnaround is ${d} from the visit.`, `For ${town} jobs, expect the report about ${d} after the visit.`], 3)); }
+facts.push(pick([`Listed for ${town} since ${since}.`, `On Property Inventory Direct for ${town} since ${since}.`, `Covering ${town} here since ${since}.`], 4));
+
+// Prices for this town: their services, plus this town's travel charge.
+const pr = l.pricing?.services ?? {};
+const order = (n: string) => { const i = SERVICES.indexOf(n); return i < 0 ? 99 : i; };
+const rows = (l.services ?? []).map((name) => ({ name, ...(pr[name] ?? {}) })).sort((a, b) => order(a.name) - order(b.name));
+const priceOf = (r: (typeof rows)[number]) => r.rate ? `£${Number(r.rate).toFixed(2)}/sq ft` : r.from ? `from £${r.from}` : 'on request';
+const bedsOf = (r: (typeof rows)[number]) => r.type === 'bedrooms' && r.beds ? Object.entries(r.beds).sort(([a], [b]) => (a === 'Studio' ? -1 : b === 'Studio' ? 1 : a.localeCompare(b))) : [];
+const addons = l.pricing?.addons ?? [];
+
+// Checks the clerk has proved.
+const insured = l.insurance_expiry && Date.parse(l.insurance_expiry) > Date.now();
+const monthYear = (d: string) => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const checks = [
+  insured && { icon: 'shield', text: `Insured to ${monthYear(l.insurance_expiry!)}` },
+  l.dbs_level && { icon: 'file', text: `${l.dbs_level} DBS${l.dbs_date ? `, ${monthYear(l.dbs_date)}` : ''}` },
+  l.accreditation_body && { icon: 'badge', text: l.accreditation_body },
+].filter(Boolean) as { icon: string; text: string }[];
+
+// Reviews: ones about this town go on this town's page; the home page also gets the latest few.
+const aboutTown = (r: Review) => !!r.town && (r.town.toLowerCase().includes(town.toLowerCase()) || town.toLowerCase().includes(r.town.toLowerCase()));
+const local = c.reviews.filter(aboutTown);
+const shown: Review[] = (local.length ? local : isHome ? c.reviews : []).slice(0, 3);
+const samples = (l.samples ?? []).slice(0, 4);
+const bio = isHome && l.bio ? l.bio.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean) : [];
+const reviewHead = local.length ? pick([`What clients in ${town} say`, `${town} reviews`, `Reviews from ${town}`], 5) : `Recent reviews of ${biz}`;
+const dateOf = (d: string) => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+---
+<section class="cl" aria-labelledby="cl-h">
+  <h2 id="cl-h">{pick([`${biz} in ${town}`, `Your ${town} clerk: ${biz}`, `${town} inventories with ${biz}`], 6)}</h2>
+  <p class="cl-facts">{facts.join(' ')}</p>
+
+  {checks.length > 0 && (
+    <ul class="cl-checks">
+      {checks.map((x) => <li>{x.icon === 'shield' ? <ShieldCheck size={17} /> : x.icon === 'file' ? <FileCheck2 size={17} /> : x.icon === 'clock' ? <Clock size={17} /> : <BadgeCheck size={17} />}{x.text}</li>)}
+    </ul>
+  )}
+
+  {bio.length > 0 && <>
+    <h3>About {biz}</h3>
+    <div class="cl-bio">{bio.map((para) => <p>{para}</p>)}</div>
+  </>}
+
+  {rows.length > 0 && <>
+    <h3>{pick([`Prices in ${town}`, `${town} prices`, `What it costs in ${town}`], 7)}</h3>
+    <table class="cl-prices">
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row">{r.name}{bedsOf(r).length > 0 && <span class="cl-beds">{bedsOf(r).map(([b, v]) => <span>{b === 'Studio' ? 'Studio' : `${b} bed`} £{v}</span>)}</span>}</th>
+            <td>{priceOf(r)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {(zone && zone.fee > 0) && <p class="cl-note"><MapPin size={15} /> Plus £{zone.fee} travel for {town}.</p>}
+    {addons.length > 0 && <p class="cl-note">Add-ons: {addons.map((a) => `${a.name}${a.price ? ` (${a.price})` : ''}`).join(', ')}.</p>}
+  </>}
+
+  {samples.length > 0 && <>
+    <h3>{pick([`Sample reports`, `See their reports`, `Example reports`], 8)}</h3>
+    <ul class="cl-samples">{samples.map((s, i) => <li><a href={`${c.url}#samples`} data-sample={i}>{s.title}</a></li>)}</ul>
+  </>}
+
+  {shown.length > 0 && <>
+    <h3>{reviewHead}</h3>
+    <div class="cl-reviews">
+      {shown.map((r) => (
+        <blockquote class="cl-review">
+          <span class="cl-stars" aria-label={`${r.rating} out of 5`}>{Array.from({ length: 5 }, (_, i) => <Star size={15} class={i < r.rating ? 'on' : ''} />)}</span>
+          <p>{r.body}</p>
+          <footer>{r.reviewer_name}{r.reviewer_type && r.reviewer_type !== 'other' ? `, ${r.reviewer_type}` : ''}{r.town ? `, ${r.town}` : ''} · {dateOf(r.created_at)}</footer>
+        </blockquote>
+      ))}
+    </div>
+  </>}
+
+  <a class="cl-more" href={c.url}>{isHome ? `Full profile, sample reports and booking` : `More about ${biz}`} <ArrowRight size={15} /></a>
+</section>
+<style>
+  .cl { margin: 0 0 40px; }
+  .cl h2 { margin-top: 0; }
+  .cl h3 { margin: 26px 0 10px; font-size: 19px; }
+  .cl-facts { font-size: 17px; }
+  .cl-checks { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cl-checks li { display: inline-flex; align-items: center; gap: 6px; background: #eef6f2; border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 600; color: var(--navy); }
+  .cl-checks :global(svg) { color: #1f9d6b; }
+  .cl-bio p { margin: 0 0 12px; }
+  .cl-prices { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .cl-prices th, .cl-prices td { padding: 11px 14px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .cl-prices tr:first-child th, .cl-prices tr:first-child td { border-top: 0; }
+  .cl-prices th { font-weight: 600; color: var(--navy); }
+  .cl-prices td { text-align: right; white-space: nowrap; font-weight: 800; color: var(--navy); }
+  .cl-beds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-weight: 500; font-size: 13px; color: var(--muted); }
+  .cl-beds span { background: #f3f7fb; border-radius: 8px; padding: 2px 8px; }
+  .cl-note { display: flex; gap: 6px; align-items: center; font-size: 15px; color: var(--muted); margin: 10px 0 0; }
+  .cl-samples { margin: 0; padding-left: 20px; }
+  .cl-samples li { margin: 4px 0; }
+  .cl-reviews { display: grid; gap: 12px; }
+  .cl-review { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .cl-review p { margin: 6px 0; }
+  .cl-review footer { font-size: 14px; color: var(--muted); }
+  .cl-stars { display: inline-flex; gap: 2px; color: #d5dbe3; }
+  .cl-stars :global(.on) { color: #f2a024; fill: #f2a024; }
+  .cl-more { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; margin-top: 20px; }
+</style>

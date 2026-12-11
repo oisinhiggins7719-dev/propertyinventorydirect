@@ -6,6 +6,8 @@ import { House, Percent, Building, GraduationCap, ClipboardList, DoorOpen, Calen
 import { loadData, territoryOf, nearbyPlaces, fmt, placesLabel, compactDistricts, type Place } from '../../../lib/data';
 import { getListings, telHref } from '../../../lib/listings';
 import ClerkCard from '../../../components/ClerkCard.astro';
+import ClerkLocal from '../../../components/ClerkLocal.astro';
+import { milesBetween } from '../../../lib/zones';
 import WaitlistForm from '../../../components/WaitlistForm.astro';
 import OpenRequestForm from '../../../components/OpenRequestForm.astro';
 
@@ -39,11 +41,47 @@ const written = loadWritten()[`${p.countySlug}/${p.slug}`];
 
 const typeLine = p.name === p.county ? p.name : `${p.name}, ${p.county}`;
 const title = written?.title ?? `Property Inventory Clerk in ${p.name} | Check-ins, Check-outs & Inventories`;
+// The clerk's "home" town page: their base town if they have a page for it, else the nearest indexed page.
+// Their bio and latest reviews appear there only (see ClerkLocal).
+let home: Place | null = null;
+if (clerk) {
+  const ids = new Set(clerk.listings.map((x) => x.territory_id));
+  const mine = loadData().places.filter((x) => ids.has(x.territoryId) && x.indexed);
+  const sa = clerk.main.service_area;
+  const named = sa?.place ? mine.find((x) => x.name.replace(/\s*\([^)]*\)$/, '').toLowerCase() === sa.place.toLowerCase()) : undefined;
+  home = named ?? (sa?.lat && sa?.lng
+    ? [...mine].sort((a, b) => milesBetween([sa.lat, sa.lng], [a.lat, a.long]) - milesBetween([sa.lat, sa.lng], [b.lat, b.long]))[0]
+    : [...mine].sort((a, b) => b.privateRented - a.privateRented)[0]) ?? null;
+}
+const pr = listing?.pricing?.services ?? {};
+const fromOf = (n: string) => pr[n]?.from;
+const priceBits = listing ? ['Check-in inventory', 'Property inventory report', 'Check-out report'].filter((n) => (listing.services ?? []).includes(n) && fromOf(n)).slice(0, 2)
+  .map((n) => `${n.replace('Property inventory report', 'inventories').replace('Check-in inventory', 'check-ins').replace('Check-out report', 'check-outs')} from £${fromOf(n)}`) : [];
+// Each claimed page's meta description mixes the clerk's details with this town's own (distance, name), in a
+// wording picked per page, so a clerk's pages don't share long runs of text.
+const claimedDesc = (() => {
+  if (!listing || !clerk) return '';
+  const town = p.name.replace(/\s*\([^)]*\)$/, '');
+  const sa = listing.service_area;
+  const mi = sa?.lat && sa?.lng ? Math.round(milesBetween([sa.lat, sa.lng], [p.lat, p.long])) : null;
+  const prices = priceBits.join(', ');
+  const rating = clerk.rating.count ? `Rated ${clerk.rating.avg.toFixed(1)}/5 by ${clerk.rating.count} client${clerk.rating.count === 1 ? '' : 's'}` : '';
+  const seed = [...p.slug].reduce((x, ch) => (x * 31 + ch.charCodeAt(0)) >>> 0, 7) % 3;
+  // The rating only on the clerk's home page: next to their prices it would repeat across all their pages.
+  const rated = home?.url === p.url && rating ? `${rating}.` : '';
+  const near = !sa?.place ? '' : mi !== null && mi <= 1 ? `Based right here in ${town}.` : mi !== null ? `${town} is ${mi} miles from their ${sa.place} base.` : '';
+  const parts = seed === 0
+    ? [`${listing.business_name} covers ${town}${prices ? `: ${prices}` : ''}.`, near, rated, 'Book direct, no agency fees.']
+    : seed === 1
+    ? [`Inventory clerk for ${town}: ${listing.business_name}${sa?.place ? `, based in ${sa.place}` : ''}.`, rated, prices && `Prices in ${town}: ${prices}.`]
+    : [prices ? `${prices[0].toUpperCase()}${prices.slice(1)} in ${town} with ${listing.business_name}.` : `${listing.business_name}, inventory clerk for ${town}.`, near, rated, 'No agency fees.'];
+  const out = parts.filter(Boolean).join(' ');
+  return out.length > 165 ? out.replace(/ (Book direct, no agency fees|No agency fees)\.$/, '') : out;
+})();
 const description = written && !listing ? written.description : listing
-  ? `${listing.business_name}: independent inventory clerk covering ${p.name}. Inventories, check-ins and check-outs booked direct, with no agency fees.`
+  ? claimedDesc
   : `Independent inventory clerk covering ${p.name}${isNb ? '' : ` and ${t.districts.slice(0, 4).join(', ')}`}. Inventories, check-ins and check-outs booked direct, with no agency fees.`;
-const schema = {
-  '@context': 'https://schema.org',
+const breadcrumb = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://propertyinventorydirect.co.uk/' },
@@ -51,6 +89,30 @@ const schema = {
     { '@type': 'ListItem', position: 3, name: p.name, item: `https://propertyinventorydirect.co.uk${p.url}` },
   ],
 };
+// The listed clerk as a business serving this town. Reviews are marked up only where their text is on the page.
+const shownReviews = listing && clerk ? (() => {
+  const tn = p.name.replace(/\s*\([^)]*\)$/, '').toLowerCase();
+  const local = clerk.reviews.filter((r) => r.town && (r.town.toLowerCase().includes(tn) || tn.includes(r.town.toLowerCase())));
+  return (local.length ? local : home?.url === p.url ? clerk.reviews : []).slice(0, 3);
+})() : [];
+const business = listing && clerk ? {
+  '@type': 'ProfessionalService',
+  '@id': `https://propertyinventorydirect.co.uk${clerk.url}#business`,
+  name: listing.business_name,
+  url: `https://propertyinventorydirect.co.uk${clerk.url}`,
+  telephone: listing.phone,
+  ...(listing.logo_url ? { image: listing.logo_url } : {}),
+  ...(listing.price_from ? { priceRange: `From £${listing.price_from}` } : {}),
+  ...(listing.service_area?.place ? { address: { '@type': 'PostalAddress', addressLocality: listing.service_area.place, addressCountry: 'GB' } } : {}),
+  areaServed: { '@type': 'Place', name: p.name },
+  ...((listing.services ?? []).length ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: `Inventory services in ${p.name}`,
+    itemListElement: (listing.services ?? []).map((n) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n },
+      ...(pr[n]?.from ? { priceSpecification: { '@type': 'PriceSpecification', minPrice: pr[n]!.from, priceCurrency: 'GBP' } } : {}) })) } } : {}),
+  ...(clerk.rating.count ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: clerk.rating.avg, reviewCount: clerk.rating.count, bestRating: 5, worstRating: 1 } } : {}),
+  ...(shownReviews.length ? { review: shownReviews.map((x) => ({ '@type': 'Review', reviewRating: { '@type': 'Rating', ratingValue: x.rating, bestRating: 5 },
+    author: { '@type': 'Person', name: x.reviewer_name }, datePublished: x.created_at.slice(0, 10), reviewBody: x.body })) } : {}),
+} : null;
+const schema = { '@context': 'https://schema.org', '@graph': business ? [breadcrumb, business] : [breadcrumb] };
 ---
 <Base title={title} description={description} schema={schema} noindex={!p.indexed}>
   <div class="page-head">
@@ -101,6 +163,7 @@ const schema = {
   <section>
     <div class="wrap layout">
       <main>
+        {listing && clerk && <ClerkLocal listing={listing} clerk={clerk} place={p} home={home} />}
         <h2>{written?.labels.rental ?? `${p.name}'s rental market`}</h2>
         <div class="stats">
           <div class="stat"><House size={22} /><b>{fmt(p.privateRented)}</b><span>privately rented homes</span></div>
