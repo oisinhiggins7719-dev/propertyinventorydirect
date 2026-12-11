@@ -27,5 +27,16 @@ Owner: Oisín (Ebor Property Co, York). Replaces the WordPress site inventorycle
 - `scripts/` data pipeline (build territories, profiles, content checks).
 - `src/` the site.
 
+## SEO change freeze (8-week rule)
+- Any new page structure or SEO strategy runs untouched for at least 8 weeks before it is judged or amended,
+  so its long-term effect can be read in Search Console.
+- Only exception: a critical failure (pages broken or erroring, accidental noindex/robots block, wrong or
+  private data shown, a Search Console manual action, a legal or content-rule breach). Fix those at once.
+- Log each change here with its date and earliest review date. Don't propose changes to a frozen area before then.
+
+Current freezes:
+- 2026-12-11: claimed town pages (ClerkLocal section, ProfessionalService JSON-LD, varied meta descriptions,
+  bio/reviews/add-ons on the clerk's biggest in-radius town). Review no earlier than 2027-02-05.
+
 ## Build checks
 - `npm run build` must pass before pushing.
